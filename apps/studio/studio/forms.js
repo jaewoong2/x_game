@@ -80,10 +80,13 @@ function edit(t,id='',seed={}){
   });
  }
  if(t==='missions'){
+  const prompts=['처음 확인할 곳','한 걸음 더 보여 줄 내용'];
+  const hints=Array.from({length:Math.max(2,o.hints.length)},(_,i)=>
+   textIn('hint'+(i+1),'힌트 '+(i+1),prompts[i]||'',false,2,true,o.hints[i]||''));
   fields+=textIn('title','미션 제목','예  게시자 확인',true)+choose('kind','진행 분류',{main:'본편',side:'선택 조사'})+pick('scene','진입 장면','scenes')+textIn('question','플레이어에게 보일 질문','확인해야 할 내용은 무엇인가요?',true,2)+
   group('필요한 근거',`<small>칸마다 후보 중 하나를 골라야 합니다. 서로 다른 칸에서 같은 관찰을 중복으로 인정하지 않습니다.</small><div class="stack" id="slotList"></div>${btn('근거 칸 추가',()=>addSlot({label:'',options:[]}),'tone','plus')}`+(!p.clues.length?'<small>단서를 먼저 만든 뒤 근거 칸을 추가하세요.</small>':''))+
   group('판정과 다음 이동',textIn('answer','허용할 정답 · 작가용','조작과 결론을 구체적으로 작성하세요.',true,2)+`<div class="fields">${pick('success','성공하면','scenes')}${pick('retry','다시 시도하면','scenes')}</div><small>미션 판정 후 이동 계획입니다. 장면의 선택지 경로는 별도로 편집합니다.</small>`)+
-  group('선행 미션과 단계별 힌트',checkRows('requires','missions',o.requires,o.id)+textIn('hint1','힌트 1','처음 확인할 곳',false,2,true,o.hints[0]||'')+textIn('hint2','힌트 2','한 걸음 더 보여 줄 내용',false,2,true,o.hints[1]||''));
+  group('선행 미션과 단계별 힌트',checkRows('requires','missions',o.requires,o.id)+hints.join(''));
   init.push(()=>o.slots.forEach(s=>addSlot(s)))
  }
  let issued=0;
@@ -111,7 +114,10 @@ function edit(t,id='',seed={}){
    let mode=val('originMode');if(mode==='new')x.origin='origin_'+slug();else if(mode!=='keep')x.origin=get(p,'clues',mode.split('#')[0]).origin;
   }
   if(t==='missions'){
-   x.hints=[val('hint1'),val('hint2')];x.requires=checked('requires');x.slots=[...$('slotList').children].map(d=>({label:val(d.dataset.slot+'_name'),options:checked(d.dataset.slot)}));
+   // 원고에 없던 빈 입력칸은 저장하지 않는다. 기존 힌트는 순서와 공백을 보존한다.
+   x.hints=Array.from({length:Math.max(2,o.hints.length)},(_,i)=>el('hint'+(i+1)).value);
+   while(x.hints.length>o.hints.length&&!x.hints.at(-1).trim())x.hints.pop();
+   x.requires=checked('requires');x.slots=[...$('slotList').children].map(d=>({label:val(d.dataset.slot+'_name'),options:checked(d.dataset.slot)}));
    if(x.slots.some(s=>!s.label||!s.options.length))throw Error('근거 칸마다 이름과 한 개 이상의 단서를 정해 주세요.')
   }
   let q=clone(p);

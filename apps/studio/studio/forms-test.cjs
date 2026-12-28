@@ -151,4 +151,17 @@ for(const optionalEdge of ['enter','leave']){
  graph.choices.find(x=>x.id===optionalEdge).module='core'
  assert.equal(call('audit',graph).errors.length,0)
 }
+// 외부에서 가져온 원고의 힌트 수는 편집기 기본값(2개)과 다를 수 있다.
+for(const hints of [[],['하나'],['하나','둘','셋']]){
+ const id=orig.missions[0].id
+ run('current().missions[0].hints='+JSON.stringify(hints))
+ change('missions',id,{title:'제목만 변경'})
+ assert.deepEqual(row('missions',id).hints,hints)
+ if(!hints.length){
+  change('missions',id,{hint2:'두 번째만 작성'})
+  assert.deepEqual(row('missions',id).hints,['','두 번째만 작성'])
+ }
+}
+change('missions',orig.missions[0].id,{hint3:'수정한 세 번째 힌트'})
+assert.deepEqual(cur().missions[0].hints,['하나','둘','수정한 세 번째 힌트'])
 console.log('All tests passed',checks)
