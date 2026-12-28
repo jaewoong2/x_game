@@ -105,6 +105,29 @@ test("선택 재전송은 요청 키를 유지하고 과거 영수증 대신 최
   assert.equal(p.root.querySelector("h1").textContent, "장면 3");
 });
 
+test("시작 응답이 유실된 뒤 원래 버튼을 눌러도 같은 회차를 요청한다", async () => {
+  const p = await player(null, [cases, 503, { token: "fake", state: state(0) }]);
+  await p.click("조사 시작");
+  await p.click("조사 시작");
+  assert.ok(p.calls[1].body.request_id);
+  assert.deepEqual(p.calls[2].body, p.calls[1].body);
+  assert.equal(p.root.querySelector("h1").textContent, "장면 0");
+});
+
+test("같은 선택 버튼으로 재시도하면 최신 상태를 조회하고 다음 장면에서는 새 키를 쓴다", async () => {
+  const p = await player(saved, [cases, state(0), 503, state(1), state(3), state(4)]);
+  await p.click("이어하기 · v1");
+  await p.click("choice");
+  await p.click("choice");
+  assert.deepEqual(p.calls[3].body, p.calls[2].body);
+  assert.equal(p.calls[4]?.url, "/api/v1/runs/first");
+  assert.equal(p.root.querySelector("h1").textContent, "장면 3");
+  await p.click("choice");
+  assert.notEqual(p.calls[5].body.request_id, p.calls[2].body.request_id);
+  assert.equal(p.calls[5].body.expected_seq, 3);
+  assert.equal(p.calls.length, 6);
+});
+
 test("오래된 순번은 선택을 재전송하지 않고 최신 상태만 조회한다", async () => {
   const p = await player(saved, [cases, state(0), 409, state(2)]);
   await p.click("이어하기 · v1");

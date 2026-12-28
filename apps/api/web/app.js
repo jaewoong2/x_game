@@ -118,6 +118,15 @@ async function perform(work, retried = false) {
     activity.textContent = "";
   }
 }
+// 같은 화면의 원래 버튼과 오류 안내의 재시도 버튼은 하나의 요청을 공유한다.
+function writeAction(work) {
+  let requestId;
+  return () => {
+    const retried = requestId !== undefined;
+    requestId ??= uuid();
+    return perform(retry => work(requestId, retry), retried);
+  };
+}
 function show(title, playing, ...contents) {
   document.title = title + " · DEADFEED";
   shelf.hidden = !playing;
@@ -143,10 +152,11 @@ function catalog() {
       meta.append(el("span", "version", "v" + c.version));
       const actions = el("div", "actions");
       const saved = saves.get(c.case_id);
+      const begin = startAction(c.case_id, saved);
       if (saved) actions.append(button("이어하기 · v" + saved.version, "primary", () => resume(c.case_id, saved)));
       actions.append(button(saved ? "새 회차" : "조사 시작", saved ? "quiet" : "primary", () => {
         if (saved && !window.confirm("새 회차로 시작하면 이 브라우저의 이어하기가 새 회차로 바뀝니다.")) return;
-        start(c.case_id, saved);
+        begin();
       }));
       info.append(meta, el("h2", "", c.title), el("p", "copy", c.description), actions);
       card.append(info);
@@ -162,11 +172,10 @@ function catalog() {
     show("사건 보관함", false, header, list);
   });
 }
-function start(caseId, previous) {
-  const body = { case_id: caseId, request_id: uuid() };
-  perform(async () => {
+function startAction(caseId, previous) {
+  return writeAction(async requestId => {
     if (!unchanged(caseId, previous)) return;
-    const { token, state } = await api("runs", null, body);
+    const { token, state } = await api("runs", null, { case_id: caseId, request_id: requestId });
     if (!unchanged(caseId, previous)) return;
     const saved = { token, run_id: state.run_id, title: state.title, version: state.version };
     render(state, saved);
@@ -179,9 +188,9 @@ function resume(caseId, saved) {
     if (unchanged(caseId, saved)) render(await api(runPath(saved), saved.token), saved);
   });
 }
-function choose(state, saved, id) {
-  const body = { choice_id: id, request_id: uuid(), expected_seq: state.seq };
-  perform(async retried => {
+function choiceAction(state, saved, id) {
+  return writeAction(async (requestId, retried) => {
+    const body = { choice_id: id, request_id: requestId, expected_seq: state.seq };
     let next;
     try {
       next = await api(runPath(saved) + "/choices", saved.token, body);
@@ -264,7 +273,7 @@ function render(state, saved) {
   const actions = el("section", "decide");
   actions.append(el("h2", "subhead", end ? "조사 종료" : "다음 행동"));
   choices.forEach((c, i) => {
-    const b = button("", "choice", () => choose(state, saved, c.id));
+    const b = button("", "choice", choiceAction(state, saved, c.id));
     b.append(el("span", "number", String(i + 1).padStart(2, "0")), el("span", "", c.label));
     actions.append(b);
   });
