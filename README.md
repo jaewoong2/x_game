@@ -21,6 +21,8 @@ python dev.py
 
 이 명령은 저장소 안에 `.venv`를 만들고 의존성을 설치한 후 마이그레이션을 적용합니다. 처음에는 `.local/deadfeed.db`에 예제 사건이 등록됩니다. Node, Docker, API 키가 없어도 위 과정이 됩니다. 기본 웹 미리보기와 Expo 앱은 동일한 API를 사용하는 별도 클라이언트입니다.
 
+**이어하기 확인** · 첫 게시물을 연 뒤 **사건 목록 → 이어하기**를 누르면 방금 읽던 장면이 열립니다. 웹은 브라우저에 사건별로 최근 한 회차를 저장합니다. 응답이 끊겼다면 같은 화면에서 **다시 시도**를 누르거나 방금 누른 버튼을 다시 누르세요. 두 방법 모두 같은 요청 키를 사용합니다.
+
 ## 2. 모바일 앱 개발
 
 서버를 켜 두고 두 번째 터미널에서 시작합니다. Node.js 24 LTS 24.3 이상과 npm을 권장합니다.
@@ -43,7 +45,7 @@ npm run web
 | 작가 편집 | 2번 또는 `python dev.py studio` | [Studio v2](apps/studio/DEADFEED-Studio-v2.html)가 브라우저에서 열립니다. |
 | 원고 저장 | Studio의 **작업본 저장** | 다시 편집할 수 있는 HTML 사본이 생깁니다. 다음 작업은 이 사본을 엽니다. |
 | 서버용 원고 받기 | 상단 폴더 → **현재 사건 내보내기 → 원고 파일** | 현재 사건 한 편을 파일로 저장합니다. 파일 내용을 직접 편집할 필요가 없습니다. |
-| 사전 검사 | 3번 또는 `python dev.py check` | 파일을 고릅니다. 연결과 필수값만 검사합니다. |
+| 사전 검사 | 3번 또는 `python dev.py check` | DB를 변경하지 않고 필수값, 참조, 결말까지의 경로와 미션 근거의 독립성을 검사합니다. |
 | 로컬 적용 | 4번 또는 `python dev.py import` | 선택한 파일을 검사하고 로컬 목록에 적용합니다. |
 | 결과 비교 | 새로고침 → **새 회차** | 새 판본으로 시작합니다. 이어하기는 시작할 때 판본을 유지합니다. |
 
@@ -58,9 +60,18 @@ python dev.py hide case_lab
 python dev.py activate case_lab 1
 ```
 
-## 4. 개발할 때 볼 곳
+## 4. 변경 사항 검증하기
 
-모바일 의존성까지 설치했다면 루트에서 `python dev.py verify`로 서버·Studio·웹·모바일을 함께 검사합니다. 임시 SQLite를 사용하며 실행 중인 서버가 필요 없습니다. [검사 항목과 개별 실행 방법](docs/DEVELOPMENT.md)을 참고하세요.
+Python 3.12와 Node.js 24를 준비하고 저장소 루트에서 실행합니다. 모바일 의존성을 이미 설치했다면 첫 줄은 건너뛰세요.
+
+```sh
+npm --prefix apps/mobile ci
+python dev.py verify
+```
+
+통합 검사는 임시 SQLite를 사용하며 실행 중인 서버가 필요 없습니다. 서버·원고, Studio, 웹, 모바일 통신·타입과 프로젝트 스킬을 검사하고, 공개 API 계약과 Studio HTML이 소스와 일치하는지 확인합니다. PostgreSQL과 실제 서버를 사용하는 [연동 검사](docs/DEVELOPMENT.md)는 별도로 실행합니다.
+
+## 5. 개발할 때 볼 곳
 
 | 목적 | 위치 |
 |---|---|
@@ -68,7 +79,7 @@ python dev.py activate case_lab 1
 | 선택지와 미션 변경, 시나리오 교체, AI 검수 | [작업 예시](docs/WORKFLOW.md) · [Studio 안내](apps/studio/README.md) |
 | PostgreSQL 전환, 디버깅과 검증 | [개발 환경](docs/DEVELOPMENT.md) · [검증 기록](docs/VERIFICATION.md) |
 | 공개 데이터 연동 | [OpenAPI](contracts/openapi.json) · [모바일 통신 코드](apps/mobile/src/transport.ts) · [실행 중 API 문서](http://127.0.0.1:8000/docs) |
-| 코딩 AI와 협업 | [Codex·Claude Code 스킬 5개와 호출 예시](docs/SKILLS.md) · [작업 지침](AGENTS.md) · [원고 변경 예제](apps/studio/examples/AI-proposal.json) |
+| 코딩 AI와 협업 | [공통 작업 지침](AGENTS.md) · [Claude Code 안내](CLAUDE.md) · [스킬 5개와 호출 예시](docs/SKILLS.md) · [원고 변경 예제](apps/studio/examples/AI-proposal.json) |
 | 기획과 UI 참고 자료 28건 | [출처와 적용안](docs/reference/REFERENCES.md) · [검색 보드](docs/reference/reference-board.html) 파일을 내려받아 브라우저에서 열기 |
 | 시스템 설계와 분기 변경 영향 | [설계 개요](docs/reference/DEADFEED-System-Design.pdf) · [상세 설계](docs/reference/DEADFEED-System-Blueprint.pdf) · [선택지 64개 영향표](docs/reference/DEADFEED-Choice-Impact.csv) |
 | 이전 편집기와 확장 DB 실습 | [기존 계약과 실습 안내](apps/studio/legacy/README.md) · 설계 실습 SQL은 실행 중인 서버 DB와 분리 |
