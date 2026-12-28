@@ -80,6 +80,40 @@ class Preview(TestCase):
         self.assertEqual(self.click({**first, "expected_seq": 1}).status_code, 409)
         self.assertEqual(self.click({**first, "request_id": fresh()}).status_code, 409)
 
+    def test_old_receipt_keeps_dm_locked_after_revisit_and_release_switch(self):
+        # Only this test draft has a shortcut to the DM before its attachment.
+        draft = deepcopy(self.draft)
+        dm = next(d for d in draft["dms"] if d["id"] == "dm_clock")
+        for key, src, dst in (("early", draft["start"], dm["scene"]),
+                              ("back", dm["scene"], "sc_clock_inquiry")):
+            draft["choices"].append({"id": key, "module": dm["module"], "from": src, "to": dst,
+                                     "label": key, "action": "navigate", "order": 0})
+        self.assertEqual(publish(self.db, draft), 2)
+        started = self.start({**self.start_body, "request_id": fresh()})
+        state = started["state"]
+        path = V1 + "/runs/" + state["run_id"]
+        auth = {"Authorization": "Bearer " + started["token"]}
+
+        def choose(body):
+            response = self.client.post(path + "/choices", headers=auth, json=body)
+            self.assertEqual(response.status_code, 200)
+            return response.json()
+
+        first = self.action(state)
+        denied = choose(first)
+        self.assertEqual(denied["dms"][0]["reply"], dm["fallback"])
+        self.assertEqual(denied["notes"], [])
+        switch(self.db, "case01", 1)
+        inquiry = choose(self.action(denied))
+        label = next(c["label"] for c in draft["choices"] if c["id"] == "s10_ask_doy")
+        option = next(c for c in inquiry["choices"] if c["label"] == label)
+        revisit = choose({**self.action(inquiry), "choice_id": option["id"]})
+        self.assertEqual(revisit["dms"][0]["reply"], dm["reply"])
+        self.assertEqual(len(revisit["notes"]), len(inquiry["notes"]) + 1)
+        self.assertEqual(choose(first), denied)
+        self.assertEqual(self.client.get(path, headers=auth).json(), revisit)
+        self.assertEqual(revisit["version"], 2)
+
     def test_racing_choices(self):
         body = self.action(self.state)
         with ThreadPoolExecutor(2) as pool:
@@ -95,6 +129,22 @@ class Preview(TestCase):
         other = self.start({**self.start_body, "request_id":fresh()})["state"]
         self.assertEqual(self.click(self.action(other)).status_code, 422)
         self.assertEqual(self.client.get(self.path, headers=self.auth).json()["seq"], 0)
+
+    def test_validation_errors_do_not_echo_credentials_or_unknown_fields(self):
+        key = fresh()
+        marker = "synthetic-private-value"
+        for response in (
+            self.client.post(V1 + "/runs", json={"request_id": key}),
+            self.client.post(V1 + "/runs", json={"case_id": marker + "!", "request_id": key}),
+            self.click({**self.action(self.state), marker: self.started["token"]}),
+            self.client.get(V1 + "/runs/" + marker, headers=self.auth),
+        ):
+            self.assertEqual(response.status_code, 422)
+            for sensitive in (marker, key, self.started["token"]):
+                self.assertFalse(sensitive in response.text, "검증 실패 응답에 요청 값이 포함됐습니다.")
+            self.assertEqual(set(response.json()["detail"][0]), {"loc", "type", "msg"})
+            self.assertEqual(response.headers["cache-control"], "no-store")
+        self.assertEqual(self.client.get(self.path, headers=self.auth).json(), self.state)
 
     def test_web_root_and_public_boundary(self):
         for path in ["/", "/app.js", "/style.css", "/openapi.json", V1 + "/health"]:

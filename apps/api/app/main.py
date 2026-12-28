@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from uuid import UUID
 from fastapi import FastAPI, Depends, APIRouter
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPBearer
@@ -34,6 +35,19 @@ def create_app(engine=None):
     @api.exception_handler(play.PlayError)
     async def play_error(_, exc):
         return JSONResponse({"detail": exc.detail}, status_code=exc.status)
+
+    @api.exception_handler(RequestValidationError)
+    async def invalid_request(_, exc):
+        # Missing fields can attach the entire body (including a start key) to an error.
+        # Even an unknown field name is caller-supplied. Return only known locations.
+        fields = {"body", "path", "run_id", *schemas.Start.model_fields, *schemas.SelectChoice.model_fields}
+        messages = {"missing": "필수 항목이 없습니다.", "extra_forbidden": "허용되지 않은 항목입니다."}
+        detail = [
+            {"loc": [part for part in error["loc"] if part in fields],
+             "type": error["type"], "msg": messages.get(error["type"], "요청 형식을 확인해 주세요.")}
+            for error in exc.errors()
+        ]
+        return JSONResponse({"detail": detail}, status_code=422)
 
     @api.middleware("http")
     async def private_content(request, call_next):

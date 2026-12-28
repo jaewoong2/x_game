@@ -168,6 +168,8 @@ def _validate_links(index: dict, start: str) -> None:
                     _check(all(c in index["clues"] for c in slot["options"]), path, "근거 연결이 없습니다.")
                     _check(any(index["clues"][c]["module"] in {"core", module}
                                for c in slot["options"]), path, "모듈을 끄면 빈 근거 칸이 생깁니다.")
+                _check(_independent(row["slots"], index["clues"], module), path,
+                       "기본 진행과 이 미션의 소속 모듈만으로 모든 근거 칸을 서로 다른 원출처로 채울 수 없습니다.")
     for name, deps in {
         "posts.parent": {i: [r["parent"]] if r["parent"] else [] for i, r in index["posts"].items()},
         "missions.requires": {i: r["requires"] for i, r in index["missions"].items()},
@@ -180,9 +182,12 @@ def _validate_links(index: dict, start: str) -> None:
             raise CaseError(f"{name} · 선행 조건이 순환합니다. {exc.args[1]}") from exc
 
 
-def _independent(slots: list, clues: dict) -> bool:
-    """Each slot needs a distinct observation. Find augmenting paths iteratively."""
-    candidates = [{clues[c]["origin"] for c in s["options"]} for s in slots]
+def _independent(slots: list, clues: dict, module: str) -> bool:
+    """Match distinct origins with only the modules guaranteed to accompany this mission."""
+    # Other modules can only add alternatives. Checking this minimum covers every toggle combination.
+    guaranteed = {"core", module}
+    candidates = [{clues[c]["origin"] for c in s["options"] if clues[c]["module"] in guaranteed}
+                  for s in slots]
     occupied, selected = {}, {}
     for pos in range(len(slots)):
         pending = deque([pos])
@@ -249,7 +254,6 @@ def load_case(payload: dict) -> dict:
     missions = []
     for mission in case["missions"]:
         slots = [{**s, "options": [c for c in s["options"] if c in available]} for s in mission["slots"]]
-        _check(_independent(slots, available), mission["id"], "모든 근거 칸을 서로 다른 원출처로 채울 수 없습니다.")
         missions.append({**mission, "slots": slots})
     case["missions"] = missions
     _routes(case, core=True)

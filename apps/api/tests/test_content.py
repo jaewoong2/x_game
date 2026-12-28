@@ -94,6 +94,28 @@ class ImportTests(unittest.TestCase):
         slots[0]["options"].append("last")
         load_case(self.raw)
 
+    def test_optional_evidence_cannot_mask_a_repeated_origin(self):
+        slots = row(self.raw, "missions", "m_photo")["slots"]
+        slots[0]["options"] = ["lights-r1", "src_clock_dm"]
+        slots[1]["options"] = ["src_light_public"]
+        for enabled in (True, False):
+            row(self.raw, "modules", "alt_clock_dm")["enabled"] = enabled
+            with self.subTest(enabled=enabled), self.assertRaisesRegex(CaseError, "m_photo.*원출처"):
+                load_case(self.raw)
+        slots[0]["options"].append("last")
+        load_case(self.raw)
+
+    def test_side_mission_can_use_its_own_evidence_but_not_require_another_module(self):
+        side = row(self.raw, "missions", "m_queue")
+        side["slots"][-1]["options"] = ["show", "src_clock_dm"]
+        row(self.raw, "modules", "m_queue")["enabled"] = False
+        with self.assertRaisesRegex(CaseError, "m_queue.*원출처"):
+            load_case(self.raw)
+        side["slots"][-1]["options"].append("src_queue")
+        load_case(self.raw)
+        row(self.raw, "modules", "m_queue")["enabled"] = True
+        load_case(self.raw)
+
     def test_backwards_compatible_post_author(self):
         self.raw["posts"][0].pop("writer")
         result = load_case(self.raw)
@@ -105,23 +127,32 @@ class ProjectionTests(unittest.TestCase):
         self.case = load_case(json.loads(SEED.read_text(encoding="utf-8")))
 
     def test_example_dm_attachments_across_branches(self):
+        for clock, queue in product((True, False), repeat=2):
+            draft = copy.deepcopy(self.case)
+            row(draft, "modules", "alt_clock_dm")["enabled"] = clock
+            row(draft, "modules", "m_queue")["enabled"] = queue
+            with self.subTest(clock=clock, queue=queue):
+                self.check_branches(load_case(draft))
+
+    def check_branches(self, case):
         # This seed places each source and its clue together. Therefore two
         # arrivals with the same scene and inventory can share the next steps.
-        paths = deque([[self.case["start"]]])
+        paths = deque([[case["start"]]])
         seen = set()
         while paths:
             path = paths.popleft()
-            view = project_state(self.case, path[-1], path)
+            view = project_state(case, path[-1], path)
             key = path[-1], frozenset(n["id"] for n in view["notes"])
             if key in seen:
                 continue
             seen.add(key)
             for dm in view["dms"]:
-                self.assertEqual(dm["reply"], row(self.case, "dms", dm["id"])["reply"])
+                self.assertEqual(dm["reply"], row(case, "dms", dm["id"])["reply"])
             for choice in view["choices"]:
-                edge = row(self.case, "choices", choice["id"])
+                edge = row(case, "choices", choice["id"])
                 paths.append([*path, edge["to"]])
-        self.assertEqual({i for i, _ in seen}, {s["id"] for s in self.case["scenes"]})
+        self.assertEqual({i for i, _ in seen}, {s["id"] for s in case["scenes"]})
+        self.assertEqual(sum(s["kind"] == "ending" for s in case["scenes"]), 2)
 
     def test_whitelist_and_secret_writer(self):
         scene = project_state(self.case, "sc_feed", ["sc_start", "sc_profile"])
