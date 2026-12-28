@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deadfeed.example/schemas/mission/1.0",
+  "title": "DEADFEED 단일 미션 제작 제안서 1.0",
+  "description": "작가와 기획 AI가 함께 검토할 미션 단위 계약. 배포용 응답이나 데이터베이스 저장 형식은 별도로 설계한다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version","case_id","mission_id","revision","status","default_locale","title","goal","optional","flags","actors","facts","sources","steps","dialogue_rules","lines","media_briefs","completion","tests"],
+  "properties": {
+    "schema_version": {"const":"1.0"},
+    "case_id": {"$ref":"#/$defs/id"},
+    "mission_id": {"$ref":"#/$defs/id"},
+    "revision": {"type":"integer","minimum":1},
+    "status": {"enum":["proposal","in_review","approved"]},
+    "default_locale": {"$ref":"#/$defs/locale"},
+    "title": {"$ref":"#/$defs/text"},
+    "goal": {"$ref":"#/$defs/text"},
+    "optional": {"type":"boolean"},
+    "flags": {"$ref":"#/$defs/ids"},
+    "actors": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/actor"}},
+    "facts": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/fact"}},
+    "sources": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/source"}},
+    "steps": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/step"}},
+    "dialogue_rules": {"type":"array","items":{"$ref":"#/$defs/rule"}},
+    "lines": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/line"}},
+    "media_briefs": {"type":"array","items":{"$ref":"#/$defs/media"}},
+    "completion": {"$ref":"#/$defs/completion"},
+    "optional_fallback": {"$ref":"#/$defs/fallback"},
+    "tests": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/test"}}
+  },
+  "if":{"properties":{"optional":{"const":true}}},
+  "then":{"required":["optional_fallback"],"properties":{"completion":{"properties":{"affects_main_ending":{"const":false}}}}},
+  "else":{"not":{"required":["optional_fallback"]}},
+  "$defs": {
+    "id": {"type":"string","pattern":"^[a-z][a-z0-9_-]{0,63}$"},
+    "ids": {"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/id"}},
+    "required_ids": {"$ref":"#/$defs/ids","minItems":1},
+    "text": {"type":"string","minLength":1,"pattern":"\\S"},
+    "locale": {"type":"string","pattern":"^[a-z]{2,3}(-[A-Z]{2})?$"},
+    "channel": {"enum":["comment","dm"]},
+    "nullable_id": {"oneOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},
+    "actor": {
+      "type":"object","additionalProperties":false,
+      "required":["actor_id","name","knowledge","voice_note"],
+      "properties":{
+        "actor_id":{"$ref":"#/$defs/id"},
+        "name":{"$ref":"#/$defs/text"},
+        "knowledge":{"$ref":"#/$defs/ids","description":"진입 시점에 알고 있는 명제 ID. 공개 권한은 별도로 판정한다."},
+        "voice_note":{"$ref":"#/$defs/text"},
+        "default_line_id":{"$ref":"#/$defs/id"}
+      }
+    },
+    "fact": {
+      "type":"object","additionalProperties":false,
+      "required":["fact_id","statement","limit"],
+      "properties":{
+        "fact_id":{"$ref":"#/$defs/id"},
+        "statement":{"$ref":"#/$defs/text"},
+        "limit":{"$ref":"#/$defs/text"}
+      }
+    },
+    "source": {
+      "type":"object","additionalProperties":false,
+      "required":["source_id","origin_id","kind","owner_id","label","assertion","fact_ids","acquire","visibility"],
+      "properties":{
+        "source_id":{"$ref":"#/$defs/id"},
+        "origin_id":{"$ref":"#/$defs/id"},
+        "kind":{"enum":["post","reply","document","message"]},
+        "owner_id":{"$ref":"#/$defs/id"},
+        "label":{"$ref":"#/$defs/text"},
+        "assertion":{"enum":["fact","claim","lead"]},
+        "fact_ids":{"$ref":"#/$defs/required_ids"},
+        "acquire":{"enum":["read","grant"]},
+        "visibility":{"enum":["public","private"]},
+        "media_id":{"$ref":"#/$defs/id"},
+        "permitted_summary_line_id":{"$ref":"#/$defs/id"}
+      }
+    },
+    "step": {
+      "type":"object","additionalProperties":false,
+      "required":["step_id","instruction","trigger","required_proofs","next_step_id"],
+      "properties":{
+        "step_id":{"$ref":"#/$defs/id"},
+        "instruction":{"$ref":"#/$defs/text"},
+        "trigger":{"enum":["acquire_all","submit_summary"]},
+        "required_proofs":{"$ref":"#/$defs/required_ids"},
+        "next_step_id":{"$ref":"#/$defs/nullable_id"}
+      },
+      "if":{"properties":{"trigger":{"const":"submit_summary"}}},
+      "then":{"properties":{"next_step_id":{"type":"null"}}},
+      "else":{"properties":{"next_step_id":{"$ref":"#/$defs/id"}}}
+    },
+    "effect": {
+      "type":"object","additionalProperties":false,
+      "required":["grant_sources","set_flags","clear_flags"],
+      "properties":{
+        "grant_sources":{"$ref":"#/$defs/ids"},
+        "set_flags":{"$ref":"#/$defs/ids"},
+        "clear_flags":{"$ref":"#/$defs/ids"}
+      }
+    },
+    "rule": {
+      "type":"object","additionalProperties":false,
+      "required":["rule_id","step_id","actor_id","channel","intent","required_proofs","required_flags","forbidden_flags","priority","effect","once_key","reply_line_id","fallback_line_id"],
+      "properties":{
+        "rule_id":{"$ref":"#/$defs/id"},
+        "step_id":{"$ref":"#/$defs/id"},
+        "actor_id":{"$ref":"#/$defs/id"},
+        "channel":{"$ref":"#/$defs/channel"},
+        "intent":{"$ref":"#/$defs/id"},
+        "required_proofs":{"$ref":"#/$defs/ids"},
+        "required_flags":{"$ref":"#/$defs/ids"},
+        "forbidden_flags":{"$ref":"#/$defs/ids"},
+        "priority":{"type":"integer","minimum":0,"maximum":999},
+        "effect":{"$ref":"#/$defs/effect"},
+        "once_key":{"$ref":"#/$defs/nullable_id"},
+        "reply_line_id":{"$ref":"#/$defs/id"},
+        "fallback_line_id":{"$ref":"#/$defs/id"}
+      },
+      "if":{"properties":{"effect":{"properties":{"grant_sources":{"minItems":1}}}}},
+      "then":{"properties":{"once_key":{"$ref":"#/$defs/id"}}}
+    },
+    "line": {
+      "type":"object","additionalProperties":false,
+      "required":["line_id","locale","speaker_id","visibility","text","fact_ids"],
+      "properties":{
+        "line_id":{"$ref":"#/$defs/id"},
+        "locale":{"$ref":"#/$defs/locale"},
+        "speaker_id":{"$ref":"#/$defs/id"},
+        "visibility":{"enum":["public","private","draft"]},
+        "text":{"$ref":"#/$defs/text"},
+        "fact_ids":{"$ref":"#/$defs/ids"}
+      }
+    },
+    "media": {
+      "type":"object","additionalProperties":false,
+      "required":["media_id","kind","locale","visibility","logical_key","direction","must_include","must_avoid","fact_ids"],
+      "properties":{
+        "media_id":{"$ref":"#/$defs/id"},
+        "kind":{"enum":["image","voice"]},
+        "locale":{"$ref":"#/$defs/locale"},
+        "visibility":{"enum":["public","private"]},
+        "logical_key":{"type":"string","pattern":"^[a-z0-9_-]+(/[a-z0-9_-]+)+$"},
+        "direction":{"$ref":"#/$defs/text"},
+        "must_include":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/text"}},
+        "must_avoid":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/text"}},
+        "fact_ids":{"$ref":"#/$defs/ids"},
+        "alt":{"$ref":"#/$defs/text"},
+        "line_id":{"$ref":"#/$defs/id"},
+        "transcript":{"$ref":"#/$defs/text"}
+      },
+      "if":{"properties":{"kind":{"const":"image"}}},
+      "then":{"required":["alt"],"not":{"anyOf":[{"required":["transcript"]},{"required":["line_id"]}]}},
+      "else":{"required":["line_id","transcript"],"not":{"required":["alt"]}}
+    },
+    "completion": {
+      "type":"object","additionalProperties":false,
+      "required":["step_id","required_proofs","choice_line_ids","accepted_line_id","reward_line_id","once_key","affects_main_ending"],
+      "properties":{
+        "step_id":{"$ref":"#/$defs/id"},
+        "required_proofs":{"$ref":"#/$defs/required_ids"},
+        "choice_line_ids":{"$ref":"#/$defs/required_ids"},
+        "accepted_line_id":{"$ref":"#/$defs/id"},
+        "reward_line_id":{"$ref":"#/$defs/id"},
+        "once_key":{"$ref":"#/$defs/id"},
+        "affects_main_ending":{"type":"boolean"}
+      }
+    },
+    "fallback": {
+      "type":"object","additionalProperties":false,
+      "required":["mode","hint","resume_until"],
+      "properties":{
+        "mode":{"const":"leave_unfinished"},
+        "hint":{"$ref":"#/$defs/text"},
+        "resume_until":{"$ref":"#/$defs/text"}
+      }
+    },
+    "snapshot": {
+      "type":"object","additionalProperties":false,
+      "required":["step_id","owned_proofs","flags","done"],
+      "properties":{
+        "step_id":{"$ref":"#/$defs/id"},
+        "owned_proofs":{"$ref":"#/$defs/ids"},
+        "flags":{"$ref":"#/$defs/ids"},
+        "done":{"type":"boolean"}
+      }
+    },
+    "action": {
+      "oneOf":[
+        {"type":"object","additionalProperties":false,"required":["type","source_id"],
+         "properties":{"type":{"const":"read"},"source_id":{"$ref":"#/$defs/id"}}},
+        {"type":"object","additionalProperties":false,"required":["type","actor_id","channel","intent","text","attachments"],
+         "properties":{"type":{"const":"ask"},"actor_id":{"$ref":"#/$defs/id"},"channel":{"$ref":"#/$defs/channel"},"intent":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"attachments":{"$ref":"#/$defs/ids"}}},
+        {"type":"object","additionalProperties":false,"required":["type","line_id"],
+         "properties":{"type":{"const":"submit_summary"},"line_id":{"$ref":"#/$defs/id"}}},
+        {"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"const":"skip"}}}
+      ]
+    },
+    "test": {
+      "type":"object","additionalProperties":false,
+      "required":["test_id","given","actions","expect","expect_lines","public_lines"],
+      "properties":{
+        "test_id":{"$ref":"#/$defs/id"},
+        "given":{"$ref":"#/$defs/snapshot"},
+        "actions":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/action"}},
+        "expect":{"$ref":"#/$defs/snapshot"},
+        "expect_lines":{"type":"array","items":{"$ref":"#/$defs/id"}},
+        "public_lines":{"type":"array","items":{"$ref":"#/$defs/id"}}
+      }
+    }
+  }
+}

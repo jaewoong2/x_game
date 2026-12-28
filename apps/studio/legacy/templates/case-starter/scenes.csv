@@ -1,0 +1,4 @@
+﻿scene_id,module_id,title,is_terminal,legacy_page
+sc_start,core,시작,false,
+sc_extra,extra,선택 조사,false,
+sc_end,core,마침,true,

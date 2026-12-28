@@ -1,0 +1,38 @@
+{
+  "package_format": "casepack-1",
+  "package_version": 1,
+  "case_id": "case01",
+  "variant_id": "preview",
+  "title": "사라진 DJ 〈들리면 두 번〉",
+  "locale": "ko-KR",
+  "scope": "navigation_only",
+  "entry_scene_id": "sc_start",
+  "files": {
+    "modules": "modules.csv",
+    "scenes": "scenes.csv",
+    "choices": "choices.csv"
+  },
+  "roles": {
+    "modules": "묶음의 필수 여부·선행 의존성·기본 사용 설정",
+    "scenes": "장면별 소유 모듈·제목·첫 결말 여부",
+    "choices": "장면 간 방향성 있는 이동과 버튼 문구·정렬·행동 종류"
+  },
+  "checks": {
+    "required_module_ids": [
+      "core"
+    ],
+    "required_terminal_scene_ids": [
+      "sc_end_normal",
+      "sc_end_saved"
+    ],
+    "all_enabled_scenes_reachable": true,
+    "each_reachable_scene_can_finish": true,
+    "first_ending_stops_traversal": true,
+    "required_terminals_without_optional_modules": true
+  },
+  "notes": [
+    "첫 결말은 27쪽과 28쪽이다. 결말 뒤의 다시 보기 버튼은 장면 수와 버튼 수에 포함하고 첫 결말 탐색에서는 제외한다.",
+    "legacy_page와 legacy_target_page는 대조용이다. 조판이 바뀌어도 식별자를 다시 만들지 않는다.",
+    "본편의 대사 원문 전체·미션 판정·지급·권한·매체·회차 저장은 이 예제의 범위 밖이다."
+  ]
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101116">
+  <title>DEADFEED · 사건 보관함</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#screen">본문으로 건너뛰기</a>
+  <header class="mast">
+    <div class="wrap bar">
+      <a class="brand" href="./" translate="no" aria-label="DEADFEED 사건 보관함">
+        <svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true">
+          <rect width="30" height="30" rx="8" fill="currentColor"/>
+          <path d="M5 15h3l3-8 4 16 4-13 2 5h4" fill="none" stroke="#171921" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>
+        DEADFEED
+      </a>
+      <span class="signal">LOCAL</span>
+      <button type="button" id="shelf" class="quiet" hidden>사건 목록</button>
+    </div>
+  </header>
+  <div class="wrap">
+    <noscript>플레이하려면 이 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+    <div id="notice" role="alert" tabindex="-1" hidden></div>
+    <div class="sr" id="activity" role="status" aria-live="polite"></div>
+    <main id="screen" tabindex="-1"><p>사건 목록을 불러오는 중…</p></main>
+    <footer>게임 속 계정은 모두 허구입니다. 메시지는 실제 SNS로 전송되지 않습니다.</footer>
+  </div>
+  <template id="art">
+    <svg class="art" viewBox="0 0 500 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="dusk" cx="56%" cy="72%" r="74%">
+          <stop stop-color="#e9959a"/>
+          <stop offset=".43" stop-color="#8263ce"/>
+          <stop offset="1" stop-color="#242447"/>
+        </radialGradient>
+        <pattern id="windows" width="19" height="16" patternUnits="userSpaceOnUse">
+          <rect x="4" y="3" width="9" height="6" fill="#8772b6" opacity=".5"/>
+        </pattern>
+        <pattern id="scan" width="1" height="4" patternUnits="userSpaceOnUse">
+          <rect width="1" height="1" fill="#191832" opacity=".17"/>
+        </pattern>
+      </defs>
+      <rect width="500" height="420" fill="url(#dusk)"/>
+      <g fill="none" stroke="#f0e2ff" opacity=".39" stroke-width="1">
+        <circle cx="281" cy="134" r="24"/>
+        <circle cx="281" cy="134" r="61"/>
+        <circle cx="281" cy="134" r="114"/>
+        <circle cx="281" cy="134" r="182"/>
+        <circle cx="281" cy="134" r="261"/>
+      </g>
+      <g fill="#eee8ff">
+        <path d="M119 96l2 8 8 2-8 2-2 8-2-8-8-2 8-2zm303 101 1 5 6 1-6 1-1 6-1-6-6-1 6-1z"/>
+        <circle cx="456" cy="105" r="1.8"/><circle cx="188" cy="181" r="1.6"/>
+        <circle cx="331" cy="97" r="1.3"/><circle cx="63" cy="214" r="1.7"/>
+        <circle cx="155" cy="45" r="1.5"/><circle cx="371" cy="223" r="1.4"/>
+      </g>
+      <path fill="#44385f" d="M0 420V250h41v31h15v-5h15v27h40v-63h39v66h21v-28h59v34h88v-67h54v28h26v-11h21v-17h55v25h26v150z"/>
+      <path fill="#30294a" d="M0 420V307h65v-54h29v62h69v-25h36v24h56v-28h31v50h63v-39h27v-24h15v14h26v-66h40v109h43v90z"/>
+      <path fill="url(#windows)" d="M116 245h31v62h-31zm307-18h30v59h-30zm-98 24h46v43h-46z"/>
+      <g fill="none" stroke="#161625" stroke-width="4">
+        <path d="M281 135v39L246 358h70l-35-184M258 298h46m-46-1 40-34h-34l28-32h-22l17-25h-12l17 25m-22 0 28 32m-34 0 40 34m-46 0 57 49h-68l57-49"/>
+        <path d="M269 203h24m-32 25h40m-25-40v-12m11 12v-12"/>
+      </g>
+      <circle fill="#fa70ac" cx="281" cy="134" r="12" opacity=".6"/>
+      <circle fill="#fff1fd" cx="281" cy="134" r="5"/>
+      <path fill="#181824" d="M0 420V273h89v48h18v-37h44v51h31v-17h45v12h111v-24h59v-15h103v129z"/>
+      <path fill="url(#windows)" d="M0 280h84v74H0zm347 34h153v70H347z"/>
+      <path fill="#edf893" d="M23 291h9v6h-9zm38 32h9v6h-9zm323 16h9v6h-9zm57-32h9v6h-9z"/>
+      <path d="M0 239Q152 348 500 263M58 237v87M43 241h30M0 211Q133 337 500 234" stroke="#161625" stroke-width="2" fill="none"/>
+      <path d="M0 357h137v14h56v-13h157v14h93v-9h57v57H0z" fill="#101118"/>
+      <rect width="500" height="420" fill="url(#scan)"/>
+    </svg>
+  </template>
+</body>
+</html>
