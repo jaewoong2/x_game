@@ -21,6 +21,23 @@ const prev=()=>id('previewResult').innerHTML;
 const commit=()=>id('editform').onsubmit({preventDefault(){}});
 run('go("ai")');
 assert.equal(id('aiType').value,'all');
+const sample=name=>JSON.parse(fs.readFileSync('examples/AI-'+name+'.json','utf8'));
+const checkProposal=data=>{id('aiReply').value=JSON.stringify(data);click('bodyArea','변경안 검토')};
+const original=run('JSON.stringify(workspace)'),good=sample('proposal'),blocked=sample('blocked');
+const mixed={...good,changes:[...good.changes,...blocked.changes]};
+for(const data of [blocked,mixed,mixed,{...good,rev:0}]){
+ checkProposal(data);
+ assert(!prev().includes('변경안 적용'));
+ assert(prev().includes(data.rev?'결말로 나갈 수 없어요':'작업본이 달라졌어요'));
+ assert.equal(run('JSON.stringify(workspace)'),original);
+}
+checkProposal(good);assert(prev().includes('변경안 적용'));
+assert.equal(run('JSON.stringify(workspace)'),original);
+click('previewResult','변경안 적용');
+run('currentEntry().rev++');commit();
+assert(id('error').textContent.includes('달라졌어요'));
+assert(!run('get(current(),"people","writer_moon")'));
+run('currentEntry().rev--;go("ai")');
 click('bodyArea','예제로 체험');
 assert(prev().includes('서점 입구의 파란 우산'));
 assert(prev().includes('추가 3'));
@@ -47,4 +64,31 @@ for(let t of ['all','scenes','choices','dms','posts','people','missions','clues'
  run('aiOpen("'+t+'","")');click('bodyArea','예제로 체험');assert(prev().includes('변경안 적용'),t);
  id('aiReply').oninput();assert(!prev());
 }
-console.log('AI panel mock-DOM tests passed');
+// 꺼진 모듈의 참조 오류는 편집기에서만 구체적으로 보여 준다.
+run(`current().modules.push({id:'off',title:'꺼짐',enabled:false});
+ current().clues.push({...current().clues[0],id:'hidden_marker',module:'off',sourceType:'posts',
+ source:current().posts.find(x=>!x.writer&&x.module==='core').id});go('ai')`);
+for(const allow of [false,true]){
+ id('aiPrivate').checked=allow;id('aiPrivate').onchange();
+ checkProposal({...change,changes:[{op:'remove',type:'posts',id:run('current().clues.at(-1).source')}]});
+ assert(prev().includes('hidden_marker'));assert(!prev().includes('변경안 적용'));
+ for(const field of ['aiInstruction','aiFix'])assert(!id(field).value.includes('hidden_marker'));
+}
+// 비공개 체험 예시를 연 뒤 범위를 좁히면 답변과 검토 결과도 폐기한다.
+run('aiOpen("clues",current().clues.find(c=>c.sourceType==="dms").id)');
+id('aiPrivate').checked=true;id('aiPrivate').onchange();click('bodyArea','예제로 체험');
+assert(id('aiReply').value);id('aiPrivate').checked=false;id('aiPrivate').onchange();
+assert(!prev());assert.equal(id('aiReply').value,'');
+// 파일 A가 늦게 도착해도 이후 선택한 파일 B의 검토 결과를 덮어쓸 수 없다.
+(async()=>{
+ run('go("ai")');
+ const picker=id('aiFromFile');let finish;
+ picker.files=[{text:()=>new Promise(resolve=>{finish=resolve})}];
+ const delayed=picker.onchange();
+ picker.files=[{text:async()=>JSON.stringify({...good,rev:3})}];
+ await picker.onchange();assert(prev().includes('변경안 적용'));
+ finish(JSON.stringify(change));await delayed;
+ assert.equal(id('aiReply').value,JSON.stringify({...good,rev:3}));
+ assert(prev().includes('변경안 적용'));assert(!run('$("modal").open'));
+ console.log('AI panel mock-DOM tests passed');
+})().catch(e=>{console.error(e);process.exitCode=1});

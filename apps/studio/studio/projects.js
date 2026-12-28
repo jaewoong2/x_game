@@ -22,7 +22,7 @@ function projReadFile(text){
  text=text.replace(/^\uFEFF/,'').trim();
  if(!text)throw Error('빈 파일입니다.');
  if(text.startsWith('{')){
-  let p;try{p=JSON.parse(text)}catch{throw Error('사건 원고를 읽지 못했어요. 내보낸 원본 파일을 확인하세요.')}
+  const p=parseStudioJSON(text,'사건 원고를 읽지 못했어요. 내보낸 원본 파일을 확인하세요.');
   checkShape(p);return {focus:p.id,cases:[{p,hidden:false,rev:1}]}
  }
  if(!/^<!doctype\s+html\b|^<html\b/i.test(text))throw Error('작업본 HTML 또는 현재 사건 원고 파일을 선택하세요. 체험판용 ZIP에는 전체 원고가 없어요.');
@@ -32,7 +32,7 @@ function projReadFile(text){
   if(markers.length!==1)throw Error('저장 정보가 중복되어 있어요. 원래 사본을 선택하세요.');
   let payload=markers[0][1];
   if(!payload)throw Error('편집기 기본 파일입니다. 사건 관리에서 원본 예제를 추가할 수 있어요.');
-  try{w=JSON.parse(raw64(payload))}catch{throw Error('작업본 데이터가 손상됐어요. 다른 사본을 선택하세요.')}
+  try{w=parseStudioJSON(raw64(payload),'작업본 데이터가 손상됐어요.')}catch{throw Error('작업본 데이터가 손상됐어요. 다른 사본을 선택하세요.')}
  }else{
   const old=window.WorkIO.legacy(text);
   w={cases:old.map(x=>({p:x.p,hidden:x.hidden,rev:1})),focus:(old.find(x=>!x.hidden)||old[0]).p.id}

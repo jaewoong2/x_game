@@ -18,7 +18,10 @@ function bad(a,c=cfg){let x=preview(p,Array.isArray(a)?JSON.stringify({...base,c
 const types=['people','scenes','choices','posts','dms','clues','missions'];
 for(let type of types)for(let id of ['',...p[type].filter(r=>r.module==='core').map(x=>x.id)])for(let allow of [false,true]){
  let c={...cfg,type,id,private:allow};
- if(!allow)test(!/(SENSITIVE_|private_author|writer":)/.test(prompt(p,c)),type+' '+id);
+ if(!allow){
+  test(!/(SENSITIVE_|private_author|writer":)/.test(prompt(p,c)),type+' '+id);
+  test(!/(SENSITIVE_|private_author|writer":)/.test(example(p,c)),type+' '+id);
+ }
  ok(example(p,c),c);
 }
 test(!prompt(p,cfg).includes('SENSITIVE_'));
@@ -34,6 +37,23 @@ ok([{op:'remove',type:'choices',id:'open'}]);
 for(const a of [null,{},'',23,raw+'oops',raw.replace('case01','case02'),raw.replace('8,','9,'),raw.replace('"rev":','"rev":8,"rev":'),raw.replace('"rev":','"r\\u0065v":8,"rev":'),raw.replace('"rev":','"__proto__":{},"rev":'),raw.replace('"rev":','"constructor":{},"rev":'),raw.replace('"rev":','"extra":true,"rev":'),'"'.repeat(300000)])bad(a);
 for(const arr of [[],[upd,upd],Array(41).fill(add),[{...upd,type:'__proto__'}],[{...upd,id:'없음'}],[{...upd,fields:{body:'A'.repeat(9000)}}],[{...upd,id:'x'}],[{...upd,fields:{id:'x'}}],[{...upd,fields:{module:'core'}}],[{...upd,fields:{writer:'friend'}}],[{...upd,fields:{extra:true}}],[null],['x'],[{...add,fields:{...add.fields,order:-1}}],[{...add,fields:{...add.fields,action:'erase'}}],[{...add,fields:{...add.fields,module:'off'}}],[{...add,id:'open'}],[{...add,fields:{}}],[{...add,op:'remove'}],[{op:'remove',type:'posts',id:'p'}],[{op:'remove',type:'scenes',id:'start'}],[{op:'remove',type:'scenes',id:'hidden'}],[{...upd,type:'people',id:'friend',fields:{secret:'x'}}],[{...upd,type:'missions',id:'m',fields:{answer:'x'}}],[{...upd,type:'dms',id:'a',fields:{reply:'x'}}],[{...upd,type:'clues',id:'thread',fields:{limit:'x'}}]])bad(arr);
 const full={...cfg,private:true};
+for(const [type,id] of [['scenes','end'],['clues','thread']]){
+ const edit={op:'update',type,id,fields:{title:'새 제목'}};
+ bad([edit]);ok([edit],full);
+}
+for(const type of ['dms','clues']){
+ const copy=structuredClone(p);
+ copy[type][0].id='private_evidence_marker';
+ test(!prompt(copy,{...cfg,type,id:copy[type][0].id}).includes('private_evidence_marker'));
+}
+const optional=structuredClone(p);
+optional.clues.push({...optional.clues[0],id:'hidden_option_marker',module:'off'});
+optional.missions[0].slots[0].options.push('hidden_option_marker');
+test(!prompt(optional,full).includes('hidden_option_marker'));
+const replaceSlots={...upd,type:'missions',id:'m',fields:{slots:p.missions[0].slots}};
+const result=preview(optional,JSON.stringify({...base,changes:[replaceSlots]}),full);
+test(!result.next&&result.errors[0].includes('꺼진 모듈'));
+bad([{...upd,fields:{body:'\ud800'}}]);ok([{...upd,fields:{body:'🧭'}}]);
 ok([{...upd,type:'people',id:'friend',fields:{secret:'고백'}}],full);
 ok([{...upd,type:'missions',id:'m',fields:{slots:[{label:'첫 근거',options:['thread']}]}}],full);
 for(const slots of [[{label:'',options:['x']}],[{label:'ok',options:['x','x']}],[{label:'ok',options:[]}],[{label:'ok',options:['x'],fake:'x'}],{}])bad([{...upd,type:'missions',id:'m',fields:{slots}}],full);

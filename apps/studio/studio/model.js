@@ -30,8 +30,29 @@ function get(p,t,id){return p[t]?.find(x=>x.id===id)}
 function titleOf(t,o){if(!o)return '연결 없음';return (o.name||o.title||o.label||o.question||o.body||'이름 없음').replace(/\s+/g,' ').trim().slice(0,90)}
 function nextOrder(p,from){return Math.max(0,...p.choices.filter(x=>x.from===from).map(x=>x.order))+10}
 function activeProject(p){let allow=new Set(p.modules.filter(m=>m.enabled).map(m=>m.id)),z={...p};for(let t of kinds)z[t]=p[t].filter(o=>allow.has(o.module));let available=maps(z.clues);z.missions=z.missions.map(m=>({...m,slots:m.slots.map(s=>({...s,options:s.options.filter(x=>available.has(x))}))}));return z}
+// 사건 원고, 작업본과 AI 변경안에서 중복 키가 덮어써지지 않도록 같은 검사를 사용한다.
+function parseStudioJSON(data,invalid){
+ const fail=msg=>{throw Error(msg)},reserved=new Set(['__proto__','prototype','constructor']);
+ let result;
+ try{result=JSON.parse(data)}catch(e){fail(invalid)}
+ // 이미 JSON 구문을 확인했으므로 토큰 단위로 중복·유해 키만 검사한다.
+ const stack=[];
+ for(const token of data.matchAll(/"(?:\\.|[^"\\])*"\s*:?|[{}\[\]]/g)){
+  const v=token[0];
+  if(v==='{'||v==='['){stack.push(new Set());if(stack.length>12)fail('중첩된 항목이 너무 많아요.')}
+  else if(v==='}'||v===']')stack.pop();
+  else if(v.endsWith(':')){
+   const key=JSON.parse(v.slice(0,-1)),seen=stack[stack.length-1];
+   if(reserved.has(key))fail('지원하지 않는 예약 키가 포함돼 있어요.');
+   if(seen.has(key))fail('같은 필드를 두 번 적은 곳이 있어요. 한 값만 남겨 주세요.');
+   seen.add(key);
+  }
+ }
+ return result;
+}
+if(typeof module==='object'&&module.exports)module.exports={parseStudioJSON};
 function checkShape(p){
- const fail=m=>{throw new Error(m)},str=x=>typeof x==='string'&&x.length<=30000,arr=a=>Array.isArray(a)&&a.length<=3000;
+ const fail=m=>{throw new Error(m)},str=x=>typeof x==='string'&&x.length<=30000&&!/[\u0000\uD800-\uDFFF]/u.test(x),arr=a=>Array.isArray(a)&&a.length<=3000;
  if(!p||!validId(p.id)||!str(p.title)||!p.title.trim()||!str(p.description)||!validId(p.start))fail('사건 이름 또는 시작 정보가 올바르지 않아요.');
  for(let k of Object.keys(p))if(!['id','title','description','start',...kindsAll].includes(k))fail('지원하지 않는 사건 속성입니다.');
  for(let t of kindsAll){
@@ -98,7 +119,9 @@ function walk(initial,edges,rev=false){
 function audit(p){
  let a=activeProject(p),issues=[],used=new Set(),idx={},live={},req={scenes:['title'],choices:['label'],people:['name'],posts:['body'],dms:['question','reply'],clues:['title','fact','origin'],missions:['title','question','answer'],modules:['title']};
  for(let t of kindsAll){idx[t]=maps(p[t]);live[t]=maps(a[t])}
- function warn(t,o,msg,level='error'){let id=o?.id||'',k=[t,id,msg].join('|');if(!used.has(k)){issues.push({type:t,id,msg,level,key:k});used.add(k)}}
+ function warn(t,o,msg,level='error',route=false){let id=o?.id||'',k=[t,id,msg].join('|');if(!used.has(k)){issues.push({type:t,id,msg,level,key:k,route});used.add(k)}}
+ // 직접 편집에서는 경로가 미완성인 초안을 허용한다. 판정을 경고 문구와 분리한다.
+ const routeIssue=(t,o,msg)=>warn(t,o,msg,'error',true);
  let start=idx.scenes.get(p.start);
  if(!start||start.module!=='core'||start.kind!=='normal')warn('project',p,'시작 장면을 기본 진행에서 선택하세요.');
  let ord=new Set();
@@ -120,14 +143,18 @@ function audit(p){
     if(!s.label.trim()||!s.options.length)warn(t,o,'비어 있는 근거 칸이 있어요.');
     if(!s.options.some(id=>['core',o.module].includes(idx.clues.get(id)?.module)))warn(t,o,'‘'+s.label+'’에 항상 사용 가능한 후보가 없어요.');
    }
-   if(live.missions.has(o.id)){
-    let selected=live.missions.get(o.id),matched=new Map();
-    function match(i,visited){
-     for(let cid of selected.slots[i].options){let origin=live.clues.get(cid)?.origin;if(!origin||visited.has(origin))continue;visited.add(origin);if(!matched.has(origin)||match(matched.get(origin),visited)){matched.set(origin,i);return true}}
-     return false
+   // 다른 선택 모듈을 모두 끈 뒤에도 이 미션의 각 칸에 서로 다른 관찰을 배정할 수 있어야 한다.
+   const matched=new Map();
+   function match(i,visited){
+    for(let cid of o.slots[i].options){
+     const clue=idx.clues.get(cid);
+     if(!clue?.origin||!['core',o.module].includes(clue.module)||visited.has(clue.origin))continue;
+     visited.add(clue.origin);
+     if(!matched.has(clue.origin)||match(matched.get(clue.origin),visited)){matched.set(clue.origin,i);return true}
     }
-    if(selected.slots.some((s,i)=>!match(i,new Set())))warn(t,o,'모든 칸을 서로 독립된 관찰로 채울 수 없어요. 같은 관찰에서 나온 자료는 한 번만 세요.')
+    return false
    }
+   if(o.slots.some((s,i)=>!match(i,new Set())))warn(t,o,'기본 진행과 이 미션의 모듈만으로 모든 칸을 서로 독립된 관찰로 채울 수 없어요. 같은 관찰에서 나온 자료는 한 번만 세요.')
   }
   if(t==='dms'&&o.needs.length&&!o.fallback)warn(t,o,'첨부가 빠졌을 때의 안내를 권장해요.','note');
   if(t==='clues'&&o.sourceType==='dms'&&!idx.dms.get(o.source)?.summary)warn(t,o,'DM 원문은 비공개예요. 공개 가능한 요약이 없어요.','note');
@@ -142,14 +169,15 @@ function audit(p){
  cycles('clues',o=>o.sourceType==='dms'?(idx.dms.get(o.source)?.needs||[]):[],'필요한 단서를 그 DM에서만 받는 순환이 있어요.');
  let edges=a.choices.filter(c=>live.scenes.get(c.from)?.kind==='normal'&&live.scenes.has(c.to)),ends=a.scenes.filter(s=>s.kind==='ending').map(s=>s.id);
  let reached=walk([p.start],edges),exit=walk(ends,edges,true);
- if(!ends.length)warn('project',p,'활성 결말을 하나 이상 지정하세요.');
+ const coreEdges=edges.filter(c=>c.module==='core'),coreEnds=ends.filter(id=>live.scenes.get(id).module==='core');
+ const basic=walk([p.start],coreEdges),basicExit=walk(coreEnds,coreEdges,true);
+ if(!coreEnds.length)routeIssue('project',p,'기본 진행에 결말이 없어요.');
  for(let o of a.scenes){
-  if(!reached.has(o.id))warn('scenes',o,'시작점에서 도달할 수 없어요.');
-  else if(!exit.has(o.id))warn('scenes',o,'진입 후 결말로 나갈 수 없어요.')
+  if(!reached.has(o.id))routeIssue('scenes',o,'시작점에서 도달할 수 없어요.');
+  else if(!exit.has(o.id))routeIssue('scenes',o,'진입 후 결말로 나갈 수 없어요.');
+  else if(o.module==='core'&&!basic.has(o.id))routeIssue('scenes',o,'선택 조사를 건너뛰면 이 장면에 도달하지 못해요.');
+  else if(o.module==='core'&&!basicExit.has(o.id))routeIssue('scenes',o,'선택 조사를 건너뛰면 이 장면에서 결말로 나갈 수 없어요.');
  }
- let basic=walk([p.start],edges.filter(c=>c.module==='core'));
- for(let id of ends)if(live.scenes.get(id)?.module==='core'&&!basic.has(id))warn('scenes',live.scenes.get(id),'선택 조사를 건너뛰면 이 결말에 도달하지 못해요.');
- if(!ends.some(id=>live.scenes.get(id)?.module==='core'))warn('project',p,'기본 진행에 결말이 없어요.');
  return {issues,errors:issues.filter(x=>x.level==='error'),ends:ends.length,hits:ends.filter(id=>reached.has(id)).length,active:a,dead:a.scenes.filter(x=>reached.has(x.id)&&!exit.has(x.id)).length}
 }
 function addedIssues(p,q){let old=new Set(audit(p).errors.map(i=>i.key));return audit(q).errors.filter(i=>!old.has(i.key))}

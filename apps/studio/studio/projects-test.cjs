@@ -53,6 +53,15 @@ function submit(o={}){
  run('fileBox()');act('modal','사본 가져오기');submit();assert.equal(run('workspace.cases.length'),20);
  run('historyMove(true)');assert.equal(run('workspace.cases.length'),10);
  assert.throws(()=>run('projReadFile("{}")'));
+ const seed=JSON.parse(fs.readFileSync('studio/seed.json','utf8'));
+ ctx.text=JSON.stringify(seed).replace('"id":','"i\\u0064":"duplicate","id":');
+ assert.throws(()=>run('projReadFile(text)'),/같은 필드/);
+ for(const value of ['\u0000','\ud800']){
+  ctx.text=JSON.stringify({...seed,description:value});
+  assert.throws(()=>run('projReadFile(text)'),/시작 정보/);
+ }
+ ctx.text=JSON.stringify({...seed,description:'괄호 { }와 "키": 값 🧭'});
+ assert.equal(run('projReadFile(text).cases[0].p.description'),'괄호 { }와 "키": 값 🧭');
  assert.throws(()=>run('projReadFile("<!doctype html><script>throw 1</script>")'));
  assert.throws(()=>run('projReadFile("<!doctype html><script>const DRAFT64=\\"YQ==\\";</script>")'));
  console.log('project smoke pass');

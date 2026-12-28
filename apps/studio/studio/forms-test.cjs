@@ -129,4 +129,26 @@ remove('scenes',newScene)
 remove('choices','s15_retry_frame','',/경로가/)
 remove('choices','s15_retry_frame','',null,true);assert(run('audit(current()).dead')>0)
 run('historyMove(true)');assert.equal(run('audit(current()).dead'),0)
+// 다른 선택 모듈의 단서가 있을 때만 두 근거를 독립적으로 고를 수 있는 경우.
+change('missions','m_photo',{slot1:['lights-r1','src_clock_dm'],slot2:['src_light_public']},/독립/)
+const dormant=structuredClone(orig)
+dormant.modules.find(x=>x.id==='m_queue').enabled=false
+const optional=dormant.missions.find(x=>x.id==='m_queue')
+optional.slots[0].options=['lights-r1','src_clock_dm']
+optional.slots[1].options=['src_light_public']
+assert(call('audit',dormant).errors.some(x=>x.id===optional.id&&x.msg.includes('독립')))
+optional.slots[0].options.push('last')
+assert.equal(call('audit',dormant).errors.length,0)
+// 활성 상태에서는 정상으로 보여도 기본 진행만 남기면 막히는 진입/탈출을 따로 검사한다.
+for(const optionalEdge of ['enter','leave']){
+ const graph=call('starter','분기 검사','branch_test')
+ graph.scenes.push({...graph.scenes[0],id:'middle'})
+ const edge=(id,from,to)=>({...graph.choices[0],id,from,to,order:30,module:id===optionalEdge?'extra':'core'})
+ graph.choices.push(edge('enter','sc_start','middle'),edge('leave','middle','sc_end'))
+ const report=call('audit',graph)
+ assert.equal(report.hits,report.ends);assert.equal(report.dead,0)
+ assert(report.errors.some(x=>x.route&&x.id==='middle'&&x.msg.includes('선택 조사')))
+ graph.choices.find(x=>x.id===optionalEdge).module='core'
+ assert.equal(call('audit',graph).errors.length,0)
+}
 console.log('All tests passed',checks)

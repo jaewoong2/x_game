@@ -131,7 +131,7 @@ function edit(t,id='',seed={}){
    if(q.choices.some(c=>c.from===x.id))throw Error('이 장면에서 나가는 선택지를 먼저 옮기거나 제외한 뒤 유형을 바꿔 주세요.')
   }
   checkShape(q);
-  let failures=addedIssues(p,q),strict=failures.filter(y=>!['시작점에서 도달할 수 없어요.','진입 후 결말로 나갈 수 없어요.','선택 조사를 건너뛰면 이 결말에 도달하지 못해요.','활성 결말을 하나 이상 지정하세요.','기본 진행에 결말이 없어요.'].includes(y.msg));
+  let failures=addedIssues(p,q),strict=failures.filter(y=>!y.route);
   if(strict.length)throw Error(strict[0].msg+' · '+clip(titleOf(strict[0].type,get(q,strict[0].type,strict[0].id)||x),42));
   if(t==='scenes')focused=x.id;
   saveProject(q,labels[t]+(isNew?' 추가':' 수정')+' 완료'+(failures.length?' · 확인할 연결 '+failures.length+'건이 남았어요.':''))
@@ -155,7 +155,7 @@ function deleteBox(t,id){
   if(back.length&&!repl){output.textContent='';return}
   try{
    let q=removeRebind(p,t,id,repl||'');checkShape(q);
-   let problems=addedIssues(p,q);let unsafe=problems.some(i=>!['scenes','project'].includes(i.type)||i.msg.includes('모듈을')||i.msg.includes('시작 장면'));
+   let problems=addedIssues(p,q);let unsafe=problems.some(i=>!i.route);
    if(!unsafe)proposal=q;
    output.innerHTML=problems.length?`<div class="notice warn"><b>${unsafe?'대체할 항목을 다시 고르세요':'경로 문제가 '+problems.length+'건 생깁니다'}</b>${problems.slice(0,7).map(i=>`<p>${esc(i.type==='project'?q.title:clip(byName(i.type,i.id,q),35))} · ${esc(i.msg)}</p>`).join('')}</div>`:'<div class="notice">새로 끊어지는 연결은 없습니다.</div>';
    $('acceptImpact').hidden=unsafe||!problems.length
