@@ -15,12 +15,42 @@ class E{
 }
 const env=vm.createContext({DEMO64:fs.readFileSync('studio/seed.json').toString('base64'),DRAFT64:'',crypto,atob,btoa,TextEncoder,TextDecoder,setTimeout(){},clearTimeout(){},localStorage:{setItem(){}},document:{getElementById:id,addEventListener(){},body:{classList:{remove(){}}}},window:{FlowMap:{destroy(){}},scrollTo(){}},saveCopy(){},fileBox(){},renderAudit(){},navigator:{}});
 const run=s=>vm.runInContext(s,env);
-for(let f of ['model','app','ai','aipanel'])run(fs.readFileSync('studio/'+f+'.js','utf8'));
+for(let f of ['model','app','episode','ai','aipanel','media','mediapanel'])run(fs.readFileSync('studio/'+f+'.js','utf8'));
 function click(el,text){let btn=[...id(el).innerHTML.matchAll(/<button [^>]*data-run="(c\d+)"[^>]*>([\s\S]*?)<\/button>/g)].find(m=>m[2].includes(text));assert(btn,el+text);return run('cb.get("'+btn[1]+'")()')}
 const prev=()=>id('previewResult').innerHTML;
 const commit=()=>id('editform').onsubmit({preventDefault(){}});
+run('go("media")');
+const mediaBefore=run('JSON.stringify(workspace)');
+const selectedMedia=run('Media.list(currentEntry()).find(r=>r.kind==="voice")');
+id('mediaRows').onchange({target:{checked:true,value:selectedMedia.id}});
+click('bodyArea','AI에 요청하기');
+assert(!id('mediaPrompt').value.includes(selectedMedia.script));
+id('mediaPrivate').checked=true;id('mediaPrivate').onchange();
+assert(id('mediaPrompt').value.includes(JSON.stringify(selectedMedia.script)));
+const makeBrief=()=>JSON.stringify({format:'deadfeed-edit-1',case_id:'case01',rev:1,changes:[
+ {op:'update',type:'media',id:selectedMedia.id,fields:{enabled:true,brief:'조용히 읽어 주세요.',description:'조용한 답장'}}]});
+id('mediaReply').value=makeBrief();
+id('mediaPrivate').checked=false;id('mediaPrivate').onchange();
+assert.equal(id('mediaReply').value,'');
+id('mediaPrivate').checked=true;id('mediaPrivate').onchange();
+id('mediaReply').value=makeBrief();commit();
+assert.equal(run('JSON.stringify(workspace)'),mediaBefore);
+assert(id('modal').innerHTML.includes('제작 지시 적용'));
+commit();
+assert.equal(run('currentEntry().rev'),2);
+assert.equal(run('currentEntry().media.length'),1);
+assert.equal(run('JSON.stringify(current())'),JSON.stringify(JSON.parse(mediaBefore).cases[0].p));
+run('workspace=JSON.parse('+JSON.stringify(mediaBefore)+');undoList=[];redoList=[]');
 run('go("ai")');
 assert.equal(id('aiType').value,'all');
+id('aiType').value='episode';id('aiType').onchange();
+assert(id('aiInstruction').value.includes('deadfeed-episode-1'));
+assert(id('aiPrivate').disabled);
+const beforeEpisode=run('JSON.stringify(workspace)');
+click('bodyArea','예제로 체험');
+assert(prev().includes('자정의 종소리')&&prev().includes('변경안 적용'));
+assert.equal(beforeEpisode,run('JSON.stringify(workspace)'));
+run('go("ai")');
 const sample=name=>JSON.parse(fs.readFileSync('examples/AI-'+name+'.json','utf8'));
 const checkProposal=data=>{id('aiReply').value=JSON.stringify(data);click('bodyArea','변경안 검토')};
 const original=run('JSON.stringify(workspace)'),good=sample('proposal'),blocked=sample('blocked');

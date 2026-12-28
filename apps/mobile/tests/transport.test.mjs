@@ -52,3 +52,16 @@ test("재조회 실패는 과거 화면을 반환하지 않고 같은 요청으�
   assert.equal((await submit(true)).state.seq, 2);
   assert.deepEqual(methods, ["POST", "GET", "POST", "GET"]);
 });
+
+test("단서 조합과 순번을 전송하고 오답이면 그대로 다시 고를 수 있다", async t => {
+  const proof = { mission_id: "m", note_ids: ["a", "b"] };
+  const responses = [400, 200];
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    assert.equal(url, session.origin + "/api/v1/runs/example/proofs");
+    assert.deepEqual(JSON.parse(init.body), { ...proof, expected_seq: 3, request_id: "proof-key" });
+    return Response.json({ seq: 4 }, { status: responses.shift() });
+  });
+  const send = () => api.advance(session, proof, 3, "proof-key", false);
+  await assert.rejects(send(), error => error instanceof ApiError && error.status === 400);
+  assert.deepEqual(await send(), { state: { seq: 4 }, changed: false });
+});

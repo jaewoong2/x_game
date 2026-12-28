@@ -1,8 +1,11 @@
 // Player projections only. Never import Studio data, release snapshots, or grading rules.
 export type Case = { case_id: string; title: string; description: string; version: number };
+export type Proof = { mission_id: string; note_ids: string[] };
+export type Challenge = { id: string; title: string; question: string; count: number };
 export type State = Omit<Case, "description"> & {
   run_id: string;
   seq: number;
+  investigation: { challenges: Challenge[]; solved: string[]; earned: string; new_notes: number } | null;
   scene: { id: string; title: string; body: string; kind: "normal" | "ending" };
   choices: { id: string; label: string }[];
   posts: { id: string; name: string; handle: string; time: string; body: string; parent: string }[];
@@ -51,10 +54,11 @@ export function createApi(origin: string) {
     request<State>(runPath(s) + "/choices", s.token, { choice_id, expected_seq, request_id });
 
   // 재전송 영수증은 최초 선택 직후의 장면이다. 다른 화면에서 이미 더 진행했을 수 있다.
-  async function advance(s: Session, choice: string, seq: number, id: string, retry: boolean) {
+  async function advance(s: Session, choice: string | Proof, seq: number, id: string, retry: boolean) {
     let receipt: State;
     try {
-      receipt = await choose(s, choice, seq, id);
+      receipt = typeof choice === "string" ? await choose(s, choice, seq, id)
+        : await request<State>(runPath(s) + "/proofs", s.token, { ...choice, expected_seq: seq, request_id: id });
     } catch (error) {
       if (!(error instanceof ApiError) || error.status !== 409) throw error;
       return { state: await load(s), changed: true };

@@ -1,6 +1,7 @@
 
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[t])),clip=(v,n=46)=>String(v??'').length>n?String(v).slice(0,n)+'…':String(v??'');
 const paths={
+ media:'M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M16 8h1',
  flow:'M5 8V3h14v5ZM3 16h7v5H3Zm11 0h7v5h-7ZM12 8v4M6 16v-4h12v4',
  scenes:'M3 4h18v16H3zM3 9h18M8 4v5M16 4v5m-6 3 5 2.5-5 2.5Z',
  choices:'M6 20V4m0 0-3 3m3-3 3 3M6 17q0-6 6-6h8m0 0-4-4m4 4-4 4',
@@ -49,7 +50,7 @@ const currentEntry=()=>workspace.cases.find(a=>a.p.id===workspace.focus),current
 let tab='flow',focused='',filters={q:'',module:'',scene:'',inactive:false},report,saveNote='원본 열림',aiFocus=null,undoList=[],redoList=[],dirty=false;
 function verifyWork(w){
  if(!w||!Array.isArray(w.cases)||!w.cases.length||w.cases.length>100)throw Error('작업본의 사건 목록을 확인해 주세요.');
- for(let x of w.cases){checkShape(x.p);if(!Number.isSafeInteger(x.rev)||x.rev<1||typeof x.hidden!=='boolean')throw Error('작업본의 수정 번호나 상태가 올바르지 않습니다.')}
+ for(let x of w.cases){checkShape(x.p);if(x.media!==undefined)Media.validate(x.media);if(!Number.isSafeInteger(x.rev)||x.rev<1||typeof x.hidden!=='boolean')throw Error('작업본의 수정 번호나 상태가 올바르지 않습니다.')}
  if(new Set(w.cases.map(x=>x.p.id)).size!==w.cases.length||!w.cases.some(x=>x.p.id===w.focus))throw Error('사건 이름표 또는 현재 사건을 확인하세요.');
 }
 function checkpoint(){let x=clone(workspace);undoList.push(x);if(undoList.length>35)undoList.shift();redoList=[]}
@@ -87,7 +88,7 @@ function render(){
  <button class="projectbox row" ${hook(()=>go('project'))}><span class="grow"><small>편집 중인 사건</small><b>${esc(p.title)}</b></span>${I('down',16)}</button>
  <div class="navlab">구성</div>${menuItem('flow')}${menuItem('scenes',a.scenes.length)}${menuItem('choices',a.choices.length)}
  <div class="navlab">원고</div>${['people','posts','dms','clues','missions'].map(t=>menuItem(t,a[t].length)).join('')}
- <div class="navlab">제작 도구</div>${menuItem('ai')}${menuItem('audit',errorCount?errorCount:'',!!errorCount)}${menuItem('project')}
+ <div class="navlab">제작 도구</div>${menuItem('ai')}${menuItem('media')}${menuItem('audit',errorCount?errorCount:'',!!errorCount)}${menuItem('project')}
  <div class="between"></div><div class="railfoot">${menuItem('help')}</div>`;
  $('topbar').innerHTML=`<div class="path row">${ib('메뉴 열기',()=>document.body.classList.add('menuopen'),'menu',false,'ghost narrow')}<span class="cut">${esc(p.title)}</span><span class="chev">${I('chev',13)}</span><strong>${pageNames[tab]}</strong></div>
  <div class="actionsbar"><span class="saveState">${I('audit',15)}　${esc(saveNote)}  ·  r${currentEntry().rev}</span>
@@ -102,6 +103,7 @@ function render(){
  }else if(tab==='project')renderProjects(content,p);
  else if(tab==='audit')renderAudit(content,p);
  else if(tab==='ai')renderAI(content,p);
+ else if(tab==='media')renderMedia(content,p);
  else if(tab==='help')renderHelp(content);
  else renderList(content,p)
 }

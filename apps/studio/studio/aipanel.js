@@ -7,6 +7,7 @@ function renderAI(content,p){
  const verbs={add:'추가',update:'수정',remove:'삭제'},colors={add:'ok',update:'purple',remove:'bad'};
  const terms={module:'소유 모듈',title:'제목',kind:'구분',body:'본문',from:'출발 장면',to:'도착 장면',order:'순서',action:'행동',label:'버튼 문구',name:'이름',handle:'계정',role:'역할',voice:'말투',knows:'아는 사실',secret:'비밀',scene:'연결 장면',author:'표시 계정',writer:'실제 작성자',time:'게시 시각',parent:'상위 글',person:'대화 상대',question:'질문',reply:'답변',needs:'필요 첨부',fallback:'첨부 부족 안내',summary:'공개 가능 요약',sourceType:'자료 종류',source:'출처',origin:'원출처',fact:'확인된 사실',limit:'추론의 한계',slots:'근거 칸',answer:'허용 정답',hints:'단계별 힌트',requires:'선행 미션',success:'성공 장면',retry:'재시도 장면'};
  const suggestions={
+  episode:'한밤중에 올라온 게시물 한 건에서 시작해, DM 한 통으로 모순을 찾는 짧은 사건을 만들어 줘. 처음 하는 사람도 풀 수 있게 해 줘.',
   all:'새 주변인 한 명과 그 인물이 쓴 일상 글 한 개, 글에서 확인할 수 있는 단서 한 개를 연결해 줘. 본편 진행과 결말은 그대로 둬.',
   people:'이 인물이 실제로 알고 있는 범위를 지키면서 말투에 개성을 더해 줘. 다른 인물과 구별할 수 있는 짧은 예문도 말투에 포함해 줘.',
   posts:'글의 사실과 게시 시각을 유지하고 친구에게 말하듯 자연스러운 한국어로 다듬어 줘. 첫 두 줄에서 상황이 보이게 해 줘.',
@@ -30,7 +31,7 @@ function renderAI(content,p){
  '<div class="stack"><div class="grid2">'+
  '<section class="box stack">'+step(1,'도움을 받을 범위 정하기')+
  (unavailable?'<div class="notice warn">꺼진 모듈의 항목은 제외했어요. 해당 항목을 고치려면 사건 관리에서 모듈을 먼저 켜세요.</div>':'')+
- '<div class="fields"><div class="field"><label for="aiType">원고 종류</label><select id="aiType">'+opt('all','사건 전체',target)+kinds.map(t=>opt(t,labels[t],target)).join('')+'</select></div><div class="field"><label for="aiItem">대상</label><select id="aiItem"></select></div></div>'+
+ '<div class="fields"><div class="field"><label for="aiType">원고 종류</label><select id="aiType">'+opt('all','사건 전체',target)+opt('episode','짧은 추리 만들기',target)+kinds.map(t=>opt(t,labels[t],target)).join('')+'</select></div><div class="field"><label for="aiItem">대상</label><select id="aiItem"></select></div></div>'+
  '<div class="field"><label for="aiTask">작가의 요청</label><textarea id="aiTask" rows="4" maxlength="2500" placeholder="어떤 부분을 어떻게 바꿀까요?"></textarea><div class="wraprow">'+quick.map(([label,s])=>btn(label,()=>append(s),'mini','plus')).join('')+'</div></div>'+
  '<div class="field"><label class="checklabel"><input type="checkbox" id="aiPrivate">비공개 원고도 포함</label><div id="aiScope"></div></div>'+
  '<details id="aiDetails"><summary>AI에 전달할 요청문 미리보기</summary><textarea id="aiInstruction" aria-label="복사할 요청문" readonly rows="7" style="margin-top:9px"></textarea></details>'+
@@ -45,6 +46,11 @@ function renderAI(content,p){
  function setOptions(id=''){
   const t=$('aiType').value,all=t==='all';
   $('aiItem').disabled=all;
+  if(t==='episode'){
+   $('aiItem').innerHTML=a.scenes.filter(r=>r.module==='core'&&r.kind==='normal').map(r=>opt(r.id,r.title,id||p.start)).join('');
+   $('aiItem').value=id||p.start;
+   return;
+  }
   $('aiItem').innerHTML=all?opt('','활성 원고 전체',''):options(a,t,id,'전체 '+labels[t]);
  }
  function changed(){
@@ -52,13 +58,17 @@ function renderAI(content,p){
   $('aiHint').textContent=trial?'편집기에서 만든 체험용 예시예요.':input.value.trim()?'다시 검토해야 적용할 수 있어요.':'검토 전에는 원고가 바뀌지 않아요.';
  }
  function update(){
+  const episode=$('aiType').value==='episode';
+  $('aiPrivate').disabled=episode;
+  if(episode)$('aiPrivate').checked=false;
   changed();const c=api(),text=A.prompt(p,c);
   $('aiInstruction').value=text;
   $('aiSize').textContent='수정본 '+rev+' · '+text.length.toLocaleString('ko-KR')+'자';
-  $('aiScope').innerHTML=c.private?'<div class="notice warn">선택 범위의 DM·인물 비밀·미션 정답이 포함될 수 있어요. 전달 전 꼭 미리보세요.</div>':'<small>기존 DM, DM에서 얻은 단서, 결말은 수정할 수 없어요. 실제 작성자, 비밀과 정답은 제외해요. 직접 입력한 요청은 그대로 포함돼요.</small>';
+  $('aiScope').innerHTML=episode?'<small>선택한 장면에 선택 조사를 연결해요. AI는 글과 대사만 쓰고 편집기가 단서 3개, 미션과 복귀 경로를 만들어요. 요청문에는 사건 ID, 장면 ID, 수정 번호와 직접 쓴 요청만 들어가요.</small>':c.private?'<div class="notice warn">선택 범위의 DM·인물 비밀·미션 정답이 포함될 수 있어요. 전달 전 꼭 미리보세요.</div>':'<small>기존 DM, DM에서 얻은 단서, 결말은 수정할 수 없어요. 실제 작성자, 비밀과 정답은 제외해요. 직접 입력한 요청은 그대로 포함돼요.</small>';
  }
  $('aiType').value=target;task.value=lastTask;setOptions(unavailable?'':initialId);update();
  $('aiType').onchange=()=>{
+  if(trial){input.value='';trial=false}
   setOptions();
   const next=suggestions[$('aiType').value];
   if(task.value===lastTask||!task.value.trim())task.value=next;

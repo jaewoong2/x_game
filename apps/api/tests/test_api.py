@@ -235,3 +235,54 @@ class Preview(TestCase):
             self.assertEqual(state["scene"]["kind"], "ending")
             self.assertEqual(state["choices"], [])
             self.assertTrue(state["notes"])
+
+    def test_proof_is_optional_private_and_replayable(self):
+        state = self.state
+        for _ in range(5):
+            last = self.action(state)
+            state = self.click(last).json()
+        info = state["investigation"]
+        challenge, = info["challenges"]
+        self.assertEqual(set(challenge), {"id", "title", "question", "count"})
+        self.assertEqual(challenge["count"], 2)
+        self.assertNotIn(self.draft["missions"][0]["answer"], str(state))
+        self.assertEqual(challenge["id"], state["missions"][0]["id"])
+        notes = {n["title"]: n["id"] for n in state["notes"]}
+        mission = self.draft["missions"][0]
+        ids = [notes[n["title"]] for n in self.draft["clues"]
+               if n["title"] in notes and any(n["id"] in s["options"] for s in mission["slots"])]
+        wrong = [key for key in notes.values() if key not in ids]
+        body = dict(request_id=fresh(), expected_seq=state["seq"], mission_id=challenge["id"], note_ids=ids)
+
+        def prove(**changes):
+            return self.client.post(self.path + "/proofs", headers=self.auth, json={**body, **changes})
+
+        self.assertIn(self.client.post(self.path + "/proofs", json=body).status_code, (401, 403))
+        self.assertEqual(prove(mission_id=mission["id"]).status_code, 422)
+        self.assertEqual(prove(note_ids=[ids[0], ids[0]]).status_code, 422)
+        self.assertEqual(prove(note_ids=[ids[0], "not_held"]).status_code, 422)
+        self.assertEqual(prove(note_ids=[ids[0], wrong[0]]).status_code, 400)
+        self.assertEqual(self.client.get(self.path, headers=self.auth).json(), state)
+        award = prove().json()
+        self.assertEqual(award["scene"], state["scene"])
+        self.assertEqual(award["seq"], state["seq"] + 1)
+        self.assertEqual(award["investigation"], dict(earned=mission["title"], solved=[mission["title"]],
+                                                      new_notes=0, challenges=[]))
+        self.assertEqual(self.click(last).json(), state)
+        self.assertEqual(prove(note_ids=wrong).status_code, 409)
+        self.assertEqual(self.click({**self.action(state), "request_id": body["request_id"]}).status_code, 409)
+        self.assertEqual(prove(request_id=fresh(), expected_seq=award["seq"]).status_code, 422)
+        after = self.click(self.action(award)).json()
+        self.assertEqual(after["investigation"]["solved"], [mission["title"]])
+        self.assertEqual(prove(note_ids=ids[::-1]).json(), award)
+        self.assertEqual(self.client.get(self.path, headers=self.auth).json(), after)
+
+    def test_challenge_waits_for_later_dm(self):
+        state = self.click(self.action(self.state)).json()
+        for _ in range(2):
+            state = self.click({**self.action(state), "choice_id": state["choices"][1]["id"]}).json()
+            if state["missions"]:
+                self.assertFalse(state["investigation"]["challenges"])
+                mission = state["missions"][0]["id"]
+        self.assertEqual(state["investigation"]["challenges"][0]["id"], mission)
+        self.assertEqual(state["investigation"]["new_notes"], 1)

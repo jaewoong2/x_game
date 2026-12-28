@@ -6,7 +6,7 @@ import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCAL = {"deadfeed-ai-evals", "deadfeed-branch-review"}
+LOCAL = {"deadfeed-ai-evals", "deadfeed-branch-review", "deadfeed-korean-tone"}
 EXTERNAL = {"vercel-react-native-skills", "web-design-guidelines", "fastapi"}
 
 

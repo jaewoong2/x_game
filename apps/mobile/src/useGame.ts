@@ -1,6 +1,6 @@
 import { randomUUID } from "expo-crypto";
 import { useEffect, useRef, useState } from "react";
-import { api, ApiError, origin, type Case, type Session, type State } from "./api";
+import { api, ApiError, origin, type Case, type Proof, type Session, type State } from "./api";
 import { readSession, remember } from "./session";
 
 function describe(error: unknown) {
@@ -8,6 +8,7 @@ function describe(error: unknown) {
     return `연결이 끊어졌어요. FastAPI 주소와 네트워크를 확인하고 같은 버튼을 다시 눌러 주세요.\n${origin}`;
   }
   switch (error.status) {
+    case 400: return "아직 맞물리지 않아요. 선택한 단서를 눌러 빼고 다른 관찰과 연결해 보세요.";
     case 401: case 403: case 404: return "이 회차나 사건을 찾을 수 없어요. 사건 목록을 갱신하고 새로 시작해 주세요.";
     case 409: return "목록 또는 진행 상태가 바뀌었어요. 새로고침해 주세요.";
     default: return `서버에서 요청을 처리하지 못했어요 (HTTP ${error.status}). 같은 버튼을 다시 눌러 주세요.`;
@@ -89,7 +90,7 @@ export function useGame() {
     void run(async () => setState(await api.load(session)), "run");
   }
 
-  function choose(choice: string) {
+  function choose(choice: string | Proof) {
     if (!session || !state) return;
     void run(async () => {
       const key = JSON.stringify(["choose", session.run_id, state.seq, choice]);

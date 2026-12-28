@@ -180,10 +180,94 @@
           }
         }
       }
+    },
+    "/api/v1/runs/{run_id}/proofs": {
+      "post": {
+        "summary": "Prove",
+        "operationId": "prove_api_v1_runs__run_id__proofs_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitProof"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicState"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Challenge": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "question",
+          "count"
+        ],
+        "title": "Challenge"
+      },
       "Choice": {
         "properties": {
           "id": {
@@ -244,6 +328,41 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Investigation": {
+        "properties": {
+          "challenges": {
+            "items": {
+              "$ref": "#/components/schemas/Challenge"
+            },
+            "type": "array",
+            "title": "Challenges"
+          },
+          "solved": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Solved"
+          },
+          "earned": {
+            "type": "string",
+            "title": "Earned"
+          },
+          "new_notes": {
+            "type": "integer",
+            "title": "New Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "challenges",
+          "solved",
+          "earned",
+          "new_notes"
+        ],
+        "title": "Investigation"
       },
       "Listing": {
         "properties": {
@@ -433,6 +552,16 @@
             },
             "type": "array",
             "title": "Notes"
+          },
+          "investigation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Investigation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -448,7 +577,8 @@
           "posts",
           "dms",
           "missions",
-          "notes"
+          "notes",
+          "investigation"
         ],
         "title": "PublicState"
       },
@@ -550,6 +680,44 @@
           "state"
         ],
         "title": "Started"
+      },
+      "SubmitProof": {
+        "properties": {
+          "mission_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "title": "Mission Id"
+          },
+          "note_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "type": "array",
+            "maxItems": 3000,
+            "minItems": 1,
+            "title": "Note Ids"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid4",
+            "title": "Request Id"
+          },
+          "expected_seq": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mission_id",
+          "note_ids",
+          "request_id",
+          "expected_seq"
+        ],
+        "title": "SubmitProof"
       },
       "ValidationError": {
         "properties": {

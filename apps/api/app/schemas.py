@@ -20,6 +20,27 @@ class SelectChoice(Strict):
     expected_seq: int = Field(ge=0, strict=True)
 
 
+class SubmitProof(Strict):
+    mission_id: Slug
+    note_ids: list[Slug] = Field(min_length=1, max_length=3000)
+    request_id: UUID4
+    expected_seq: int = Field(ge=0, strict=True)
+
+
+class Challenge(Strict):
+    id: str
+    title: str
+    question: str
+    count: int
+
+
+class Investigation(Strict):
+    challenges: list[Challenge]
+    solved: list[str]
+    earned: str
+    new_notes: int
+
+
 class Listing(Strict):
     case_id: str
     title: str
@@ -81,6 +102,7 @@ class PublicState(Strict):
     dms: list[DM]
     missions: list[Mission]
     notes: list[Note]
+    investigation: Investigation | None
 
 
 class Started(Strict):

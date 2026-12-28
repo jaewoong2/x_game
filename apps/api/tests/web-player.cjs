@@ -148,3 +148,26 @@ test("시작 충돌은 같은 키로 복구하고 저장 공간이 부족하면 
   await p.click("이어하기 · v1");
   assert.equal(p.root.querySelector("h1").textContent, "장면 1");
 });
+
+test("단서 조합이 틀리면 교체하고, 응답 유실 뒤 같은 조합은 같은 키로 다시 보낸다", async () => {
+  const current = { ...state(2), investigation: { solved: [], challenges: [
+    { id: "mission", title: "시각", question: "언제?", count: 2 },
+  ] }, notes: ["a", "b", "c"].map(id => ({ id, title: id, fact: id })) };
+  const won = { ...state(3), investigation: { solved: ["시각"], earned: "시각", challenges: [] } };
+  const p = await player(saved, [cases, current, 400, 503, won, won]);
+  await p.click("이어하기 · v1");
+  const cards = [...p.root.walk()].filter(n => n.className === "evidence");
+  cards[0].click();
+  cards[1].click();
+  await p.click("연결 확인");
+  assert.match(p.focused().textContent, /맞물리지/);
+  cards[1].click();
+  cards[2].click();
+  await p.click("연결 확인");
+  await p.click("다시 시도");
+  assert.equal(p.calls[3].url, "/api/v1/runs/first/proofs");
+  assert.deepEqual(p.calls[3].body.note_ids, ["c", "a"]);
+  assert.notEqual(p.calls[2].body.request_id, p.calls[3].body.request_id);
+  assert.deepEqual(p.calls[3].body, p.calls[4].body);
+  assert.ok([...p.root.walk()].some(n => n.className === "win"));
+});

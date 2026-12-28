@@ -22,7 +22,11 @@ function launch(html){
  for(let i=0;i<4;i++){
   let {run,ctx,keys}=launch(html);
   if(before)assert.equal(run('JSON.stringify(workspace)'),before);
-  for(let t of ['scenes','choices','people','posts','dms','clues','missions','help','project','audit','ai','flow']){run('go("'+t+'")');assert(keys.bodyArea.innerHTML.length>100)}
+  for(let t of ['scenes','choices','people','posts','dms','clues','missions','help','project','audit','ai','media','flow']){run('go("'+t+'")');assert(keys.bodyArea.innerHTML.length>100)}
+  if(!i)run(`const item=Media.list(currentEntry())[0];
+    currentEntry().media=Media.update(currentEntry(),[{item,fields:{...item.fields,description:'사진 설명'}}]);`);
+  assert.equal(run('Media.list(currentEntry())[0].status'),'ready');
+  assert(!run('JSON.stringify(current()).includes("사진 설명")'));
   run('openFlow("sc_frame_choice")');assert(!keys.diagram.firstElementChild.querySelector('.fm-panel').hidden);
   run('let q=clone(current());q.title="사례 '+i+'";q.people[0].secret="저장한 비밀 </script> <script>한글🧭"+q.title;saveProject(q,"검사","flow");saveCopy()');
   html=await ctx.blob.text(); before=run('JSON.stringify(workspace)');

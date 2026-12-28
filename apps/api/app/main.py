@@ -40,7 +40,8 @@ def create_app(engine=None):
     async def invalid_request(_, exc):
         # Missing fields can attach the entire body (including a start key) to an error.
         # Even an unknown field name is caller-supplied. Return only known locations.
-        fields = {"body", "path", "run_id", *schemas.Start.model_fields, *schemas.SelectChoice.model_fields}
+        fields = {"body", "path", "run_id", *schemas.Start.model_fields, *schemas.SelectChoice.model_fields,
+                  *schemas.SubmitProof.model_fields}
         messages = {"missing": "필수 항목이 없습니다.", "extra_forbidden": "허용되지 않은 항목입니다."}
         detail = [
             {"loc": [part for part in error["loc"] if part in fields],
@@ -81,6 +82,10 @@ def create_app(engine=None):
     @router.post("/runs/{run_id}/choices", response_model=schemas.PublicState)
     def choose(run_id: UUID, body: schemas.SelectChoice, credentials=Depends(bearer)):
         return play.choose(db, run_id, credentials.credentials, **body.model_dump())
+
+    @router.post("/runs/{run_id}/proofs", response_model=schemas.PublicState)
+    def prove(run_id: UUID, body: schemas.SubmitProof, credentials=Depends(bearer)):
+        return play.prove(db, run_id, credentials.credentials, **body.model_dump())
 
     api.include_router(router)
     # The player never receives the repository root, operator tools, or raw cases.

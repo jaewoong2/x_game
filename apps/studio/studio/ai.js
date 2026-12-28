@@ -70,7 +70,8 @@
  }
  function preview(p,raw,c={}){
   try{
-   const data=parse(raw);
+   const input=parse(raw);
+   const data=c.type==='episode'?header(p,c,window.Episode.compile(p,c,input,only,fail)):input;
    only(data,['format','case_id','rev','changes'],'변경안');
    if(data.format!==format)fail('이 편집기의 변경안 형식은 deadfeed-edit-1이에요.');
    if(!validID(data.case_id)||p.id!==data.case_id)fail('다른 사건의 제안이에요. 현재 사건에서 요청문을 새로 만드세요.');
@@ -123,6 +124,7 @@
   }catch(e){return {next:null,changes:[],errors:[e instanceof Error?e.message:'변경안을 읽을 수 없어요.']}}
  }
  function example(p,c={}){
+  if(c.type==='episode')return window.Episode.example(p,c);
   const changes=[],ids=(type,base,field='id')=>{
    const used=new Set(p[type].map(r=>r[field]));let a=base,n=2;
    while(used.has(a))a=base+'_'+n++;
@@ -165,6 +167,7 @@
   return JSON.stringify(header(p,c,changes),null,2);
  }
  function prompt(p,c={}){
+  if(c.type==='episode')return window.Episode.prompt(p,c);
   const full=c.private===true,active=actives(p),t=types.includes(c.type)?c.type:'all';
   const visible=(type,row)=>active.has(row.module)&&(full||!privateSource(type,row));
   const focus=t==='all'?null:p[t].find(x=>x.id===c.id&&active.has(x.module));

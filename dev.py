@@ -159,6 +159,15 @@ def main():
         ready = load_case(draft)
         print(f"{ready['id']} · {ready['title']} · 장면 {len(ready['scenes'])} · 선택지 {len(ready['choices'])}")
         if cmd == "check":
+            from app.simulation import proof_routes
+            found, missing, complete = proof_routes(ready)
+            if found or missing:
+                print(f"단서 연결 가능 경로 · {len(found)}/{len(found) + len(missing)}건")
+            for key, steps in found.items():
+                print(f"  {key} · 최단 {steps}번 선택")
+            if missing:
+                reason = "획득 경로 없음" if complete else "탐색 한도 도달로 미확인"
+                print(f"주의 · {reason} · {', '.join(sorted(missing))}")
             return
     db = engine_for()
     try:

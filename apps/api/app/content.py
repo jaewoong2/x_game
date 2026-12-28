@@ -9,6 +9,8 @@ import re
 from collections import defaultdict, deque
 from graphlib import CycleError, TopologicalSorter
 
+from .grading import independent
+
 
 class CaseError(ValueError):
     """An authoring error that must stop publication."""
@@ -168,7 +170,7 @@ def _validate_links(index: dict, start: str) -> None:
                     _check(all(c in index["clues"] for c in slot["options"]), path, "근거 연결이 없습니다.")
                     _check(any(index["clues"][c]["module"] in {"core", module}
                                for c in slot["options"]), path, "모듈을 끄면 빈 근거 칸이 생깁니다.")
-                _check(_independent(row["slots"], index["clues"], module), path,
+                _check(independent(row["slots"], index["clues"], module), path,
                        "기본 진행과 이 미션의 소속 모듈만으로 모든 근거 칸을 서로 다른 원출처로 채울 수 없습니다.")
     for name, deps in {
         "posts.parent": {i: [r["parent"]] if r["parent"] else [] for i, r in index["posts"].items()},
@@ -180,38 +182,6 @@ def _validate_links(index: dict, start: str) -> None:
             tuple(TopologicalSorter(deps).static_order())
         except CycleError as exc:
             raise CaseError(f"{name} · 선행 조건이 순환합니다. {exc.args[1]}") from exc
-
-
-def _independent(slots: list, clues: dict, module: str) -> bool:
-    """Match distinct origins with only the modules guaranteed to accompany this mission."""
-    # Other modules can only add alternatives. Checking this minimum covers every toggle combination.
-    guaranteed = {"core", module}
-    candidates = [{clues[c]["origin"] for c in s["options"] if clues[c]["module"] in guaranteed}
-                  for s in slots]
-    occupied, selected = {}, {}
-    for pos in range(len(slots)):
-        pending = deque([pos])
-        parents = {}
-        while pending:
-            slot = pending.popleft()
-            for origin in candidates[slot]:
-                if origin in parents:
-                    continue
-                parents[origin] = slot
-                if origin in occupied:
-                    pending.append(occupied[origin])
-                    continue
-                while origin is not None:
-                    idx = parents[origin]
-                    occupied[origin] = idx
-                    origin, selected[idx] = selected.get(idx), origin
-                break
-            else:
-                continue
-            break
-        else:
-            return False
-    return True
 
 
 def _walk(start: set, edges: dict) -> set:
@@ -261,31 +231,40 @@ def load_case(payload: dict) -> dict:
     return case
 
 
-def _notebook(case: dict, history: list[str]) -> dict:
-    """Replay access in order. A later attachment never unlocks a skipped DM retroactively."""
-    source_seen = set()
-    held = {}
+def sources_by_scene(case):
     by_scene = defaultdict(list)
     for kind in ("posts", "dms", "clues"):
         for row in case[kind]:
             by_scene[row["scene"]].append((kind, row))
+    return by_scene
+
+
+def collect(scene, rows, source_seen, held):
+    """장면 내 역순 의존성도 해소한다. 이전 장면 자료를 소급 공개하지 않는다."""
+    source_seen.add(("scenes", scene))
+    changed = True
+    while changed:
+        changed = False
+        for kind, row in rows:
+            key = row["id"]
+            if kind == "clues":
+                if key not in held and (row["sourceType"], row["source"]) in source_seen:
+                    held[key] = row
+                    changed = True
+            elif (kind, key) not in source_seen:
+                if kind == "posts" or all(c in held for c in row["needs"]):
+                    source_seen.add((kind, key))
+                    changed = True
+
+
+def notebook(case: dict, history: list[str]) -> tuple[dict, int]:
+    source_seen, held = set(), {}
+    by_scene = sources_by_scene(case)
+    previous = 0
     for scene in history:
-        source_seen.add(("scenes", scene))
-        # Resolve dependencies within this scene, even when authored in reverse order.
-        changed = True
-        while changed:
-            changed = False
-            for kind, row in by_scene[scene]:
-                key = row["id"]
-                if kind == "clues":
-                    if key not in held and (row["sourceType"], row["source"]) in source_seen:
-                        held[key] = row
-                        changed = True
-                elif (kind, key) not in source_seen:
-                    if kind == "posts" or all(c in held for c in row["needs"]):
-                        source_seen.add((kind, key))
-                        changed = True
-    return held
+        previous = len(held)
+        collect(scene, by_scene[scene], source_seen, held)
+    return held, len(held) - previous
 
 
 def _pick(row: dict, fields: str) -> dict:
@@ -294,11 +273,17 @@ def _pick(row: dict, fields: str) -> dict:
 
 def project_state(case: dict, scene_id: str, visited: list[str]) -> dict:
     """Return only the current scene and the run's acquired notes. No author DTO passthrough."""
+    view, _, _ = project_with_notes(case, scene_id, visited)
+    return view
+
+
+def project_with_notes(case: dict, scene_id: str, visited: list[str]) -> tuple[dict, dict, int]:
+    """공개 화면과 서버 전용 판정 자료를 같은 방문 이력에서 계산한다."""
     scene = next((s for s in case["scenes"] if s["id"] == scene_id), None)
     _check(scene, "scene_id", "활성 장면을 찾을 수 없습니다.")
     people = {p["id"]: p for p in case["people"]}
     history = visited if visited and visited[-1] == scene_id else [*visited, scene_id]
-    notes = _notebook(case, history)
+    notes, gained = notebook(case, history)
     choices = sorted((c for c in case["choices"] if c["from"] == scene_id), key=lambda c: c["order"])
     messages = []
     for dm in case["dms"]:
@@ -315,4 +300,4 @@ def project_state(case: dict, scene_id: str, visited: list[str]) -> dict:
         "dms": messages,
         "missions": [_pick(m, "id title question hints") for m in case["missions"] if m["scene"] == scene_id],
         "notes": [_pick(n, "id title fact limit") for n in notes.values()],
-    }
+    }, notes, gained

@@ -199,3 +199,25 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(result["posts"], [])
         with self.assertRaises(CaseError):
             project_state(self.case, "missing", [])
+
+
+class ProofRoutes(unittest.TestCase):
+    def test_check_distinguishes_unreachable_from_incomplete(self):
+        from app.simulation import proof_routes
+        case = load_case(json.loads(SEED.read_text(encoding="utf-8")))
+        found, pending, complete = proof_routes(case)
+        self.assertTrue(complete)
+        self.assertFalse(pending)
+        self.assertEqual(found, {"m_photo": 5, "m_queue": 3, "m_clock": 8, "m_room": 12})
+        self.assertFalse(proof_routes(case, limit=1)[2])
+        # 원자료가 나오기 전에만 얻도록 연결하면 구조상 유효해도 실제 획득은 불가능하다.
+        row(case, "clues", "last")["scene"] = case["start"]
+        found, pending, complete = proof_routes(load_case(case))
+        self.assertTrue(complete)
+        self.assertEqual(pending, {"m_photo"})
+
+    def test_two_records_of_one_observation_do_not_count_twice(self):
+        from app.grading import matches
+        mission = {"slots": [{"options": ["a", "b"]}, {"options": ["a"]}]}
+        self.assertFalse(matches(mission, {"a": {"origin": "x"}, "b": {"origin": "x"}}))
+        self.assertTrue(matches(mission, {"a": {"origin": "x"}, "b": {"origin": "y"}}))

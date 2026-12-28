@@ -3,7 +3,7 @@ from pathlib import Path
 import json, base64,re
 base=Path('studio')
 def data(s):return base64.b64encode(s.encode()).decode()
-js=['model.js','storage.js','map.js','ai.js','app.js','forms.js','projects.js','aipanel.js','end.js']
+js=['model.js','storage.js','map.js','episode.js','ai.js','media.js','app.js','forms.js','projects.js','aipanel.js','mediapanel.js','end.js']
 payload=';\n'.join((base/t).read_text() for t in js)
 assert '</script' not in payload.lower()
 seed=json.dumps(json.loads((base/'seed.json').read_text()),ensure_ascii=False,separators=(',',':'))
@@ -12,7 +12,7 @@ page='''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; connect-src 'none'; img-src data:; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; connect-src 'none'; img-src data: blob:; media-src blob:; form-action 'none'; object-src 'none';">
 <title>DEADFEED Studio · 사건 편집기</title>
 <style>'''+(base/'ui.css').read_text()+'\\n'.replace('\\n','\n')+(base/'map.css').read_text()+'''
 /* reset graph fields without touching the other writing forms */

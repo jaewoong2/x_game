@@ -5,7 +5,7 @@ import Flag from "lucide-react-native/icons/flag";
 import LockKeyhole from "lucide-react-native/icons/lock-keyhole";
 import MessagesSquare from "lucide-react-native/icons/messages-square";
 import NotebookPen from "lucide-react-native/icons/notebook-pen";
-import type { State } from "./api";
+import type { State, Challenge, Proof } from "./api";
 import { Action, c, s, Signal } from "./ui";
 
 function Mission({ mission }: { mission: State["missions"][number] }) {
@@ -52,16 +52,58 @@ export function Notes({ state }: { state: State }) {
   );
 }
 
+function Board({ state, challenge, busy, choose }: {
+  state: State; challenge: Challenge; busy: boolean; choose: (proof: Proof) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
+  const full = picked.length === challenge.count;
+  const title = "단서 연결 · " + challenge.title;
+  return (
+    <View style={s.stack}>
+      <Action label={open ? title + " 접기" : title + "  ·  " + challenge.count + "개"}
+        onPress={() => setOpen(value => !value)} disabled={busy} />
+      {open && <View style={s.stack}>
+        {!state.missions.some(item => item.id === challenge.id) && <Text style={s.body}>{challenge.question}</Text>}
+        <Text style={s.caption}>관련 단서를 {challenge.count}개 고르세요. 다시 누르면 선택을 취소해요.</Text>
+        {[...state.notes].reverse().map(note => {
+          const selected = picked.includes(note.id);
+          return <View key={note.id} style={{ gap: 5 }}>
+            <Action label={(selected ? "✓  " : "") + note.title} solid={selected}
+              accessibilityLabel={note.title + (selected ? " 선택 취소" : " 선택")}
+              disabled={busy || (full && !selected)}
+              onPress={() => setPicked(previous => previous.includes(note.id)
+                ? previous.filter(id => id !== note.id) : previous.length < challenge.count ? [...previous, note.id] : previous)} />
+            {selected && <Text style={s.caption}>{note.fact}</Text>}
+          </View>;
+        })}
+        <Action label={`연결 확인  ${picked.length} / ${challenge.count}`} solid disabled={!full || busy}
+          onPress={() => choose({ mission_id: challenge.id, note_ids: picked })} />
+      </View>}
+    </View>
+  );
+}
+
 export function Player({ state, busy, choose, leave }: {
-  state: State; busy: boolean; choose: (id: string) => void; leave: () => void;
+  state: State; busy: boolean; choose: (id: string | Proof) => void; leave: () => void;
 }) {
   const end = state.scene.kind === "ending";
+  const info = state.investigation;
   return (
     <View style={s.stack}>
       <Text style={s.overline}>{end ? "ENDING" : state.title}   ·   v{state.version}</Text>
       <Text style={s.title} accessibilityRole="header">{state.scene.title}</Text>
       {(end || state.seq === 0) && <Signal />}
       <Text style={s.body}>{state.scene.body}</Text>
+      {info && state.seq === 0 && <Text style={s.caption}>피드와 DM에서 단서를 모으세요. 근거가 모이면 단서 연결에 도전할 수 있어요.</Text>}
+      {info && info.new_notes > 0 && <Text style={s.overline}>단서 +{info.new_notes}  ·  {state.notes.slice(-info.new_notes).map(n => n.title).join(" / ")}</Text>}
+      {info && !!info.earned && <Text accessibilityLiveRegion="polite" style={s.overline}>✓ 근거 연결 성공 · {info.earned}</Text>}
+      {info && end && <View style={s.panel}>
+        <Text style={s.heading}>내 조사 기록</Text>
+        <Text style={s.body}>단서 {state.notes.length}개  ·  근거 연결 {info.solved.length}건</Text>
+        {info.solved.map((title, index) => <Text key={index} style={s.overline}>✓ {title}</Text>)}
+        {info.challenges.length > 0 && <Text style={s.caption}>아래에서 남은 단서를 연결해 기록을 완성할 수 있어요.</Text>}
+      </View>}
       {state.posts.length > 0 && <>
         <View style={[s.row, { marginTop: 14 }]}>
           <MessagesSquare size={16} color={c.mint} />
@@ -94,6 +136,7 @@ export function Player({ state, busy, choose, leave }: {
         </View>
       ))}
       {state.missions.map(mission => <Mission key={mission.id} mission={mission} />)}
+      {info?.challenges.map(item => <Board key={item.id} challenge={item} state={state} busy={busy} choose={choose} />)}
       <View style={{ gap: 10, marginTop: 16 }}>
         {state.choices.length > 1 && <Text style={s.label}>다음 행동</Text>}
         {state.choices.map(choice => (

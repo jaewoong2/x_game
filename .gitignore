@@ -30,3 +30,4 @@ apps/studio/studio/public/
 *.p12
 *.keystore
 *.mobileprovision
+.claude/settings.local.json

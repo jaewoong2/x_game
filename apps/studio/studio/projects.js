@@ -38,7 +38,7 @@ function projReadFile(text){
   w={cases:old.map(x=>({p:x.p,hidden:x.hidden,rev:1})),focus:(old.find(x=>!x.hidden)||old[0]).p.id}
  }
  verifyWork(w);
- return {focus:w.focus,cases:w.cases.map(x=>({p:x.p,hidden:x.hidden,rev:x.rev}))}
+ return {focus:w.focus,cases:w.cases.map(x=>({p:x.p,hidden:x.hidden,rev:x.rev,...(x.media?{media:x.media}:{})}))}
 }
 function projMerge(source,reason){
  verifyWork(source);
@@ -55,7 +55,7 @@ function projMerge(source,reason){
    do{p.title=prefix+' · 사본'+(n===1?'':' '+n);n++}while(titles.has(p.title))
   }
   titles.add(p.title);
-  fresh.push({p,hidden:item.hidden,rev:item.rev});
+  fresh.push({p,hidden:item.hidden,rev:item.rev,...(item.media?{media:clone(item.media)}:{})});
   if(originalID===source.focus&&!item.hidden)newfocus=p.id
  }
  next.cases.push(...fresh);
@@ -122,7 +122,7 @@ function projDetails(mode,p=null){
    return saveProject(q,'사건 정보를 바꿨어요.','project')
   }
   if(copying)q.id=newid('project');
-  projMerge({cases:[{p:q,hidden:false,rev:1}],focus:q.id},copying?'사건 사본':'새 사건')
+  projMerge({cases:[{p:q,hidden:false,rev:1,...(copying&&currentEntry().media?{media:currentEntry().media}:{})}],focus:q.id},copying?'사건 사본':'새 사건')
  });
  $('projTitle').focus()
 }

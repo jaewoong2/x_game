@@ -188,13 +188,14 @@ function resume(caseId, saved) {
     if (unchanged(caseId, saved)) render(await api(runPath(saved), saved.token), saved);
   });
 }
-function choiceAction(state, saved, id) {
+function sendAction(state, saved, path, data, mismatch) {
   return writeAction(async (requestId, retried) => {
-    const body = { choice_id: id, request_id: requestId, expected_seq: state.seq };
+    const body = { ...data, request_id: requestId, expected_seq: state.seq };
     let next;
     try {
-      next = await api(runPath(saved) + "/choices", saved.token, body);
+      next = await api(runPath(saved) + path, saved.token, body);
     } catch (e) {
+      if (e.status === 400 && mismatch) return mismatch();
       if (e.status !== 409) throw e;
     }
     // 재전송 영수증은 선택 직후 장면이므로 다른 탭이 진행한 최신 장면과 다를 수 있다.
@@ -240,6 +241,71 @@ function mission(item) {
   });
   return box;
 }
+function board(state, saved, challenge) {
+  const box = el("details", "panel board");
+  const selected = new Set();
+  const status = el("p", "board-status");
+  status.setAttribute("role", "status");
+  status.tabIndex = -1;
+  const cards = el("div", "cards");
+  const count = el("span", "count");
+  const summary = el("summary", "", "단서 연결 · " + challenge.title);
+  summary.append(count);
+  const current = state.missions.some(m => m.id === challenge.id);
+  box.append(summary);
+  if (!current) box.append(el("p", "copy", challenge.question));
+  box.append(el("p", "guide", "근거 " + challenge.count + "개를 골라 보세요. 순서는 상관없고, 나중에 돌아와도 돼요."));
+  let submit;
+  function feedback(message) {
+    status.textContent = message;
+    status.focus();
+  }
+  const confirm = button("연결 확인", "primary", () => {
+    if (selected.size !== challenge.count) return feedback("단서를 " + (challenge.count - selected.size) + "개 더 골라 주세요.");
+    submit ??= sendAction(state, saved, "/proofs",
+      { mission_id: challenge.id, note_ids: [...selected] },
+      () => feedback("아직 맞물리지 않아요. 선택한 단서를 눌러 빼고 다른 관찰과 연결해 보세요."));
+    submit();
+  });
+  count.textContent = "0 / " + challenge.count;
+  for (const n of [...state.notes].reverse()) {
+    const card = button("", "evidence", () => {
+      if (selected.has(n.id)) selected.delete(n.id);
+      else if (selected.size < challenge.count) selected.add(n.id);
+      else return feedback("다른 단서를 넣으려면 먼저 선택한 단서를 빼 주세요.");
+      submit = undefined;
+      notice.hidden = true;
+      const picked = selected.has(n.id);
+      card.setAttribute("aria-pressed", String(picked));
+      detail.hidden = !picked;
+      count.textContent = selected.size + " / " + challenge.count;
+      status.textContent = selected.size === challenge.count ? "준비됐어요. 연결을 확인해 보세요." : count.textContent + " 선택";
+    });
+    card.setAttribute("aria-pressed", "false");
+    const detail = el("span", "fact", n.fact);
+    detail.hidden = true;
+    card.append(el("span", "", n.title), detail);
+    cards.append(card);
+  }
+  box.append(cards, status, confirm);
+  return box;
+}
+function report(state, end) {
+  const info = state.investigation;
+  const box = el("div", "record");
+  if (info.earned) box.append(el("strong", "win", "✓ 근거 연결 성공 · " + info.earned));
+  if (info.new_notes) box.append(el("span", "gain", "단서 +" + info.new_notes + "  ·  " +
+    state.notes.slice(-info.new_notes).map(n => n.title).join("  /  ")));
+  if (end) {
+    box.append(el("h2", "", "내 조사 기록"), el("p", "copy",
+      "단서 " + state.notes.length + "개  ·  근거 연결 " + info.solved.length + "건"));
+    for (const title of info.solved) box.append(el("span", "gain", "✓ " + title));
+    if (info.challenges.length) box.append(el("p", "guide", "아래에서 남은 단서를 연결해 기록을 완성할 수 있어요."));
+  } else if (state.seq === 0) {
+    box.append(el("p", "guide", "피드와 DM에서 단서를 모으세요. 근거가 모이면 단서 연결에 도전할 수 있어요."));
+  }
+  return box;
+}
 function notebook(notes) {
   const box = el("details", "panel notebook");
   box.open = noteOpen;
@@ -267,19 +333,24 @@ function render(state, saved) {
   const intro = el("section", "intro" + (end ? " ending" : ""));
   intro.append(el("h1", "", scene.title), el("p", "copy", scene.body));
   main.append(intro);
+  const info = state.investigation;
+  if (info && (end || info.earned || info.new_notes || !state.seq)) main.append(report(state, end));
   if (state.posts.length) main.append(posts(state.posts));
   for (const dm of state.dms) main.append(conversation(dm));
   for (const item of state.missions) main.append(mission(item));
+  for (const challenge of info?.challenges || []) main.append(board(state, saved, challenge));
   const actions = el("section", "decide");
   actions.append(el("h2", "subhead", end ? "조사 종료" : "다음 행동"));
   choices.forEach((c, i) => {
-    const b = button("", "choice", choiceAction(state, saved, c.id));
+    const b = button("", "choice", sendAction(state, saved, "/choices", { choice_id: c.id }));
     b.append(el("span", "number", String(i + 1).padStart(2, "0")), el("span", "", c.label));
     actions.append(b);
   });
   if (end || !choices.length) actions.append(button("사건 목록으로", "quiet", catalog));
   main.append(actions);
-  grid.append(main, notebook(notes));
+  const book = notebook(notes);
+  if (info?.solved.length) book.append(el("p", "gain", "근거 연결 " + info.solved.length + "건 완료"));
+  grid.append(main, book);
   show(scene.title, true, header, grid);
 }
 shelf.addEventListener("click", catalog);

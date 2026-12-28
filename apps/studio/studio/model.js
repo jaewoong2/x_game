@@ -1,7 +1,7 @@
 
 'use strict';
 const labels={scenes:'장면',choices:'선택지',people:'인물',posts:'게시글',dms:'DM',clues:'단서',missions:'미션'};
-const pageNames={...labels,flow:'전체 흐름도',project:'사건 관리',audit:'연결 검사',ai:'AI 초안',help:'사용 안내'};
+const pageNames={...labels,flow:'전체 흐름도',project:'사건 관리',audit:'연결 검사',ai:'AI 초안',media:'미디어 제작',help:'사용 안내'};
 const kinds=Object.keys(labels), kindsAll=[...kinds,'modules'];
 const kindsLabel={...labels,modules:'모듈'};
 const actions={ask:'질문·사과',check_comparison:'대조 확인',confirm_conclusion:'결론 확정',enter_side:'선택 조사 진입',exit_side:'선택 조사 복귀',navigate:'이동',open_comparison:'대조 열기',open_record:'기록 열기',preview_replay:'결말 후 다시 보기',revise:'재시도',send_request:'요청 보내기',submit_summary:'요약 제출'};
