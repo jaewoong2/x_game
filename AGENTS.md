@@ -1,0 +1,16 @@
+# DEADFEED 개발 안내
+
+프로젝트와 문서는 한국어로 유지한다. 이전 작업을 보존하고 작업 범위와 변경 파일을 먼저 확인한다. [구현 범위](README.md), [모듈 경계](docs/ARCHITECTURE.md), [작가 예제](docs/WORKFLOW.md)를 읽는다. 공개 예제와 미공개 작업본을 분리하고 미공개 원고는 저장소 밖이나 `content/private/`에 둔다.
+
+## 어디를 바꿀까
+
+- 단일 사건의 문구·선택지·미션은 Studio 원고 또는 요청받은 초안 사본에서 수정한다. 특정 인물, 선택지 ID나 정답으로 앱이나 API에 예외 코드를 넣지 않는다. 신규 사건은 고유 ID를 사용한다.
+- 저작 원고는 `content/cases`에 있다. `apps/studio/studio/seed.json`은 편집기 최초 예제다. 두 예제를 함께 바꾸라는 요청일 때만 둘을 동기화하고 `python dev.py build-studio`로 재생성한다. 생성된 HTML을 직접 수정하지 않는다.
+- Studio AI 제안은 `deadfeed-edit-1` 계약과 현재 수정 번호를 지킨다. `apps/studio/studio/ai.js`와 예제를 참고한다. 승인 전 원고 반영·서버 적용·외부 전송을 자동화하지 않는다.
+- 공개 DTO에 정답·미래 장면·비밀 설정·숨긴 자료를 넣지 않는다. `app/content.py`와 `app/schemas.py`의 검사를 모두 유지한다. 요청 본문, 시작 UUID, 회차 토큰과 비밀번호를 로그에 남기지 않는다.
+- 판본 적용은 `publication.py`, 회차 진행은 `play.py`가 담당한다. 선택지를 변경해도 이전 판본의 저장을 덮어쓰지 않는다. DB 구조는 새 Alembic 마이그레이션으로 변경한다.
+- 공개 API를 변경하면 `python dev.py openapi`와 모바일 `src/transport.ts`, 경량 웹 `app.js`를 함께 확인한다.
+
+## 작업 후 확인
+
+서버와 원고에는 `python dev.py test`, Studio에는 `python dev.py test-studio`, Expo에는 `npm run typecheck`를 사용한다. 선택지 추가 시 새 회차와 기존 회차를 모두 확인한다. 모델·실기기·기타 검증을 실행하지 않은 경우 미실행으로 기록한다. 제출물에 .env, DB, 사용자 사본, 토큰, .venv, node_modules, dist를 넣지 않는다.
