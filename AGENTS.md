@@ -2,6 +2,15 @@
 
 프로젝트와 문서는 한국어로 유지한다. 이전 작업을 보존하고 작업 범위와 변경 파일을 먼저 확인한다. [구현 범위](README.md), [모듈 경계](docs/ARCHITECTURE.md), [작가 예제](docs/WORKFLOW.md)를 읽는다. 공개 예제와 미공개 작업본을 분리하고 미공개 원고는 저장소 밖이나 `content/private/`에 둔다.
 
+## 작업별 스킬
+
+필요한 스킬만 선택한다. [호출 예시와 출처](docs/SKILLS.md)를 참고한다.
+
+- Expo 화면은 `vercel-react-native-skills`, Studio와 웹의 접근성 검토는 `web-design-guidelines`를 쓴다. 실제 병목을 확인한 후 라이브러리 변경을 판단한다.
+- 서버 구현은 `fastapi`를 참고한다. 현재 쓰는 `create_app`과 동기 SQLAlchemy, 고정한 의존성, `python dev.py` 실행 방식을 유지한다. 배포·원격 수집·MCP·SDK 전환은 별도 요청이 있을 때만 한다.
+- AI 제안 품질과 질문 분류 평가는 `deadfeed-ai-evals`, 사건 분기와 PR 검토는 `deadfeed-branch-review`를 쓴다.
+- 스킬을 수정할 때는 두 프로젝트 사본을 맞추고 `python scripts/check_skills.py`를 실행한다.
+
 ## 어디를 바꿀까
 
 - 단일 사건의 문구·선택지·미션은 Studio 원고 또는 요청받은 초안 사본에서 수정한다. 특정 인물, 선택지 ID나 정답으로 앱이나 API에 예외 코드를 넣지 않는다. 신규 사건은 고유 ID를 사용한다.

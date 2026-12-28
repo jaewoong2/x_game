@@ -66,7 +66,7 @@ python dev.py activate case_lab 1
 | 선택지와 미션 변경, 시나리오 교체, AI 검수 | [작업 예시](docs/WORKFLOW.md) · [Studio 안내](apps/studio/README.md) |
 | PostgreSQL 전환, 디버깅과 검증 | [개발 환경](docs/DEVELOPMENT.md) · [검증 기록](docs/VERIFICATION.md) |
 | 공개 데이터 연동 | [OpenAPI](contracts/openapi.json) · [모바일 통신 코드](apps/mobile/src/transport.ts) · [실행 중 API 문서](http://127.0.0.1:8000/docs) |
-| 코딩 AI와 협업 | [작업 지침](AGENTS.md) · [원고 변경 예제](apps/studio/examples/AI-proposal.json) |
+| 코딩 AI와 협업 | [Codex·Claude Code 스킬 5개와 호출 예시](docs/SKILLS.md) · [작업 지침](AGENTS.md) · [원고 변경 예제](apps/studio/examples/AI-proposal.json) |
 | 기획과 UI 참고 자료 28건 | [출처와 적용안](docs/reference/REFERENCES.md) · [검색 보드](docs/reference/reference-board.html) 파일을 내려받아 브라우저에서 열기 |
 | 시스템 설계와 분기 변경 영향 | [설계 개요](docs/reference/DEADFEED-System-Design.pdf) · [상세 설계](docs/reference/DEADFEED-System-Blueprint.pdf) · [선택지 64개 영향표](docs/reference/DEADFEED-Choice-Impact.csv) |
 | 이전 편집기와 확장 DB 실습 | [기존 계약과 실습 안내](apps/studio/legacy/README.md) · 설계 실습 SQL은 실행 중인 서버 DB와 분리 |

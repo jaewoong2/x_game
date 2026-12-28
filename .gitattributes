@@ -7,3 +7,5 @@
 *.pdf binary
 *.command text eol=lf
 *.cmd text eol=crlf
+.agents/skills/** text eol=lf
+.claude/skills/** text eol=lf
