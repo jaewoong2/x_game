@@ -23,11 +23,12 @@ export const s = StyleSheet.create({
   btnLabel: { fontSize: 16, fontWeight: "700", lineHeight: 23, flex: 1 },
 });
 
-export function Action({ label, onPress, solid = false, disabled = false }: {
-  label: string; onPress: () => void; solid?: boolean; disabled?: boolean;
+export function Action({ label, accessibilityLabel = label, onPress, solid = false, disabled = false }: {
+  label: string; accessibilityLabel?: string; onPress: () => void; solid?: boolean; disabled?: boolean;
 }) {
   return (
-    <Pressable accessibilityRole="button" disabled={disabled} accessibilityState={{ disabled }}
+    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel}
+      disabled={disabled} accessibilityState={{ disabled }}
       onPress={onPress}
       style={({ pressed }) => [s.row, s.btn, {
         backgroundColor: solid ? c.mint : c.panel, borderColor: solid ? c.mint : c.line,

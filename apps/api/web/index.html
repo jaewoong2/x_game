@@ -9,9 +9,10 @@
   <script defer src="./app.js"></script>
 </head>
 <body>
+  <a class="skip" href="#screen">본문으로 건너뛰기</a>
   <header class="mast">
     <div class="wrap bar">
-      <a class="brand" href="./" aria-label="DEADFEED 사건 보관함">
+      <a class="brand" href="./" translate="no" aria-label="DEADFEED 사건 보관함">
         <svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true">
           <rect width="30" height="30" rx="8" fill="currentColor"/>
           <path d="M5 15h3l3-8 4 16 4-13 2 5h4" fill="none" stroke="#171921" stroke-width="2.5" stroke-linejoin="round"/>
@@ -24,9 +25,9 @@
   </header>
   <div class="wrap">
     <noscript>플레이하려면 이 브라우저에서 자바스크립트를 켜 주세요.</noscript>
-    <div id="notice" role="alert" hidden></div>
-    <div class="sr" id="activity" role="status"></div>
-    <main id="screen"><p>사건 목록을 불러오는 중…</p></main>
+    <div id="notice" role="alert" tabindex="-1" hidden></div>
+    <div class="sr" id="activity" role="status" aria-live="polite"></div>
+    <main id="screen" tabindex="-1"><p>사건 목록을 불러오는 중…</p></main>
     <footer>게임 속 계정은 모두 허구입니다. 메시지는 실제 SNS로 전송되지 않습니다.</footer>
   </div>
   <template id="art">

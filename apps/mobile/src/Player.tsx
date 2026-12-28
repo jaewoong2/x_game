@@ -17,12 +17,14 @@ function Mission({ mission }: { mission: State["missions"][number] }) {
         <Flag color={c.purple} size={16} />
         <Text style={[s.label, { color: c.purple }]}>미션</Text>
       </View>
-      <Text style={s.heading}>{mission.title}</Text>
+      <Text style={s.heading} accessibilityRole="header">{mission.title}</Text>
       <Text style={s.body}>{mission.question}</Text>
       {mission.hints.slice(0, shown).map((hint, i) => (
-        <Text key={i} style={[s.caption, { color: c.purple }]}>힌트 {i + 1}  {hint}</Text>
+        <Text key={i} accessibilityLiveRegion="polite" style={[s.caption, { color: c.purple }]}>힌트 {i + 1}  {hint}</Text>
       ))}
-      {shown < total && <Action label={`힌트 보기  ${shown + 1} / ${total}`} onPress={() => setShown(shown + 1)} />}
+      {shown < total && <Action label={`힌트 보기  ${shown + 1} / ${total}`}
+        accessibilityLabel={`힌트 보기 ${shown + 1} / ${total}, ${mission.title}`}
+        onPress={() => setShown(previous => Math.min(previous + 1, total))} />}
     </View>
   );
 }
@@ -31,13 +33,13 @@ export function Notes({ state }: { state: State }) {
   return (
     <View style={s.stack}>
       <Text style={s.overline}>{state.title}</Text>
-      <Text style={s.title}>단서 노트  {state.notes.length}</Text>
+      <Text style={s.title} accessibilityRole="header">단서 노트  {state.notes.length}</Text>
       {!state.notes.length && <Text style={s.caption}>조사를 진행하면 확인한 단서가 여기에 쌓입니다.</Text>}
       {[...state.notes].reverse().map(note => (
         <View key={note.id} style={s.panel}>
           <View style={s.row}>
             <NotebookPen size={18} color={c.mint} />
-            <Text style={[s.heading, { flex: 1 }]}>{note.title}</Text>
+            <Text style={[s.heading, { flex: 1 }]} accessibilityRole="header">{note.title}</Text>
           </View>
           <Text style={s.body}>{note.fact}</Text>
           {!!note.limit && <>

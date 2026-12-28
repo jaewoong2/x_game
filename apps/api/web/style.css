@@ -15,12 +15,11 @@
 }
 * { box-sizing: border-box; }
 body, h1, h2, p { margin: 0; }
-body { min-width: 280px; }
+body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 [hidden] { display: none !important; }
-h1, h2 { line-height: 1.35; letter-spacing: -.045em; }
+h1, h2 { line-height: 1.35; letter-spacing: -.045em; text-wrap: balance; }
 h1 { font-size: clamp(1.65rem, 4vw, 2.15rem); }
 h2 { font-size: 1.2rem; }
-h1:focus { outline: 0; }
 button, summary, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 a, button { color: inherit; text-decoration: none; }
 button, summary { cursor: pointer; font: inherit; }
@@ -40,6 +39,8 @@ button.primary { background: var(--lime); padding: 14px 26px; color: #1b2410; }
 }
 button.quiet { border-color: #454856; color: #dddfea; }
 .sr { width: 1px; height: 1px; position: absolute; overflow: hidden; clip-path: inset(50%); }
+.skip { position: absolute; left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); z-index: 1; padding: 10px 16px; background: var(--panel); border-radius: 10px; }
+.skip:not(:focus) { clip-path: inset(50%); pointer-events: none; }
 .wrap { width: min(1060px, 90%); margin-inline: auto; }
 .mast { border-bottom: 1px solid #262831; }
 .bar { display: flex; align-items: center; gap: 14px; min-height: 76px; }
@@ -72,7 +73,7 @@ footer { padding: 22px 0 36px; color: #9497a9; border-top: 1px solid #282a33; fo
 .run-title { justify-content: space-between; border-bottom: 1px solid var(--rule); padding-bottom: 17px; color: var(--sub); margin-bottom: 28px; font-size: .94rem; }
 .run-title .eyebrow { flex: none; }
 .play { display: grid; grid-template-columns: minmax(0,1fr) minmax(270px,31%); gap: clamp(22px,4vw,56px); align-items: start; }
-.story { display: grid; gap: 20px; }
+.story { display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; }
 .intro { padding: 6px 0 8px; }
 .intro p { margin-top: 18px; font-size: 1.06rem; }
 .ending { border-top: 2px solid var(--lime); padding: 24px; background: linear-gradient(180deg, #293025, #101116); }
@@ -115,6 +116,7 @@ details[open] > summary::after { content: "−"; }
 .note .copy { font-size: .91rem; margin-bottom: 12px; }
 .note .limit { color: var(--sub); border-left: 2px solid #6e6289; padding-left: 10px; }
 @media (hover:hover) {
+  .brand:hover, .skip:hover { color: var(--lime); }
   button.primary:hover { background: #e3ffac; }
   button.quiet:hover { background: #2d3039; }
   .choice:hover { background: #23272a; border-color: var(--lime); }

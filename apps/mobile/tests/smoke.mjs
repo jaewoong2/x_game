@@ -26,5 +26,7 @@ await assert.rejects(
   (e) => e instanceof ApiError && e.status === 409
 );
 assert.deepEqual(await api.load(session), updated);
+assert.deepEqual(await api.advance(session, first.id, state.seq, receipt, true), { state: updated, changed: false });
+assert.deepEqual(await api.advance(session, first.id, state.seq, randomUUID(), false), { state: updated, changed: true });
 assert.throws(() => api.load({ ...session, origin: "http://localhost:11" }));
 console.log("PASS · list, start, resume, choose, replay, stale, refresh, origin");

@@ -5,34 +5,42 @@ const screenRoot = document.querySelector("#screen");
 const shelf = document.querySelector("#shelf");
 const notice = document.querySelector("#notice");
 const activity = document.querySelector("#activity");
-const saves = new Map();
+let saves = new Map();
 let busy = false;
 let persistent = true;
 let noteOpen = window.matchMedia("(min-width: 800px)").matches;
 const key = id => "deadfeed.preview.v1." + id;
 
 function readSaves() {
+  if (!persistent) return;
+  const current = new Map();
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (!k || !k.startsWith(key(""))) continue;
+      const raw = localStorage.getItem(k);
       try {
-        const v = JSON.parse(localStorage.getItem(k));
+        const v = JSON.parse(raw);
         if (v && typeof v.token === "string" && typeof v.run_id === "string" &&
             typeof v.title === "string" && Number.isInteger(v.version)) {
-          saves.set(k.slice(key("").length), v);
+          current.set(k.slice(key("").length), v);
         }
       } catch { /* Ignore a broken entry without blocking other cases. */ }
     }
+    saves = current;
   } catch { persistent = false; }
 }
+function unchanged(caseId, expected) {
+  readSaves();
+  if (saves.get(caseId)?.run_id === expected?.run_id) return true;
+  warn("다른 탭에서 이어하기가 바뀌었습니다. 목록을 다시 확인해 주세요.", catalog, "목록 새로 고침");
+  return false;
+}
 function save(caseId, value) {
-  if (value) saves.set(caseId, value);
-  else saves.delete(caseId);
-  try {
-    if (value) localStorage.setItem(key(caseId), JSON.stringify(value));
-    else localStorage.removeItem(key(caseId));
-  } catch { persistent = false; }
+  saves.set(caseId, value);
+  if (!persistent) return;
+  try { localStorage.setItem(key(caseId), JSON.stringify(value)); }
+  catch { persistent = false; }
 }
 
 // All player-visible strings, including titles and labels, are untrusted text.
@@ -75,33 +83,38 @@ function warn(message, action, label) {
   notice.replaceChildren(el("span", "", message));
   if (action) notice.append(button(label, "quiet", action));
   notice.hidden = false;
+  if (action) notice.focus({ preventScroll: true });
   notice.scrollIntoView({ block: "nearest" });
 }
-async function perform(work, caseId) {
+async function perform(work, retried = false) {
   if (busy) return;
   busy = true;
   notice.hidden = true;
-  activity.textContent = "불러오는 중";
+  notice.replaceChildren();
+  activity.textContent = "불러오는 중…";
   screenRoot.setAttribute("aria-busy", "true");
-  document.querySelectorAll("button").forEach(b => { b.disabled = true; });
+  const pending = document.querySelectorAll("button:enabled");
+  pending.forEach(b => { b.disabled = true; });
   try {
-    await work();
+    await work(retried);
     if (!persistent && notice.hidden) warn("저장 공간을 사용할 수 없어 이 탭에서만 이어할 수 있습니다.");
   } catch (e) {
-    if (caseId && [401, 403, 404].includes(e.status)) {
-      save(caseId, null);
-      warn("이 회차에 접근할 수 없습니다. 사건 목록에서 새로 시작해 주세요.", catalog, "목록 새로 고침");
+    // 서버나 DB를 잠시 바꿔도 이 브라우저의 이어하기는 보존한다.
+    const retry = () => perform(work, true);
+    if ([401, 403, 404].includes(e.status)) {
+      warn("불러올 수 없습니다. 기존 이어하기는 유지됩니다. 서버와 사건 목록을 확인해 주세요.", retry, "다시 시도");
+    } else if (e.status === 409) {
+      warn("시작 요청이 충돌했습니다. 같은 요청으로 다시 시도해 주세요.", retry, "다시 시도");
     } else if (e.status && e.status < 500) {
       warn("요청을 처리할 수 없습니다. 목록을 새로 고친 뒤 다시 시도해 주세요.", catalog, "목록 새로 고침");
     } else {
       // The same closure reuses the original request_id on uncertain writes.
-      warn("서버 응답을 받지 못했습니다. FastAPI 실행 상태를 확인해 주세요.",
-        () => perform(work, caseId), "다시 시도");
+      warn("서버 응답을 받지 못했습니다. FastAPI 실행 상태를 확인해 주세요.", retry, "다시 시도");
     }
   } finally {
     busy = false;
     screenRoot.removeAttribute("aria-busy");
-    document.querySelectorAll("button").forEach(b => { b.disabled = false; });
+    pending.forEach(b => { b.disabled = false; });
     activity.textContent = "";
   }
 }
@@ -117,6 +130,7 @@ function show(title, playing, ...contents) {
 function catalog() {
   perform(async () => {
     const cases = await api("cases");
+    readSaves();
     const header = el("div", "section-title");
     header.append(el("h1", "", "사건 보관함"), el("span", "count", cases.length + "건"));
     const list = el("div", "library");
@@ -132,7 +146,7 @@ function catalog() {
       if (saved) actions.append(button("이어하기 · v" + saved.version, "primary", () => resume(c.case_id, saved)));
       actions.append(button(saved ? "새 회차" : "조사 시작", saved ? "quiet" : "primary", () => {
         if (saved && !window.confirm("새 회차로 시작하면 이 브라우저의 이어하기가 새 회차로 바뀝니다.")) return;
-        start(c.case_id);
+        start(c.case_id, saved);
       }));
       info.append(meta, el("h2", "", c.title), el("p", "copy", c.description), actions);
       card.append(info);
@@ -148,33 +162,37 @@ function catalog() {
     show("사건 보관함", false, header, list);
   });
 }
-function start(caseId) {
+function start(caseId, previous) {
   const body = { case_id: caseId, request_id: uuid() };
   perform(async () => {
+    if (!unchanged(caseId, previous)) return;
     const { token, state } = await api("runs", null, body);
+    if (!unchanged(caseId, previous)) return;
     const saved = { token, run_id: state.run_id, title: state.title, version: state.version };
-    save(caseId, saved);
     render(state, saved);
+    save(caseId, saved);
   });
 }
 const runPath = saved => "runs/" + encodeURIComponent(saved.run_id);
 function resume(caseId, saved) {
-  perform(async () => render(await api(runPath(saved), saved.token), saved), caseId);
+  perform(async () => {
+    if (unchanged(caseId, saved)) render(await api(runPath(saved), saved.token), saved);
+  });
 }
 function choose(state, saved, id) {
   const body = { choice_id: id, request_id: uuid(), expected_seq: state.seq };
-  perform(async () => {
+  perform(async retried => {
     let next;
     try {
       next = await api(runPath(saved) + "/choices", saved.token, body);
     } catch (e) {
       if (e.status !== 409) throw e;
-      render(await api(runPath(saved), saved.token), saved);
-      warn("다른 곳에서 진행한 기록을 불러왔습니다. 현재 장면에서 다시 선택해 주세요.");
-      return;
     }
-    render(next, saved);
-  }, state.case_id);
+    // 재전송 영수증은 선택 직후 장면이므로 다른 탭이 진행한 최신 장면과 다를 수 있다.
+    const current = !next || retried ? await api(runPath(saved), saved.token) : next;
+    render(current, saved);
+    if (current.seq !== next?.seq) warn("다른 곳에서 진행한 기록을 불러왔습니다. 현재 장면을 확인해 주세요.");
+  });
 }
 function posts(items) {
   const section = el("section", "panel feed");
@@ -190,7 +208,9 @@ function posts(items) {
       text.append(el("span", "reply-to", names.has(p.parent) ? names.get(p.parent) + " 님에게 보낸 답글" : "답글"));
     }
     text.append(el("p", "copy", p.body));
-    post.append(el("span", "avatar", Array.from(p.name)[0] || "·"), text);
+    const avatar = el("span", "avatar", Array.from(p.name)[0] || "·");
+    avatar.setAttribute("aria-hidden", "true");
+    post.append(avatar, text);
     section.append(post);
   }
   return section;
@@ -254,5 +274,4 @@ function render(state, saved) {
   show(scene.title, true, header, grid);
 }
 shelf.addEventListener("click", catalog);
-readSaves();
 catalog();

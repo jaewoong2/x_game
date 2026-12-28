@@ -25,7 +25,7 @@ export function useGame() {
   const pending = useRef<{ key: string; id: string } | null>(null);
 
   // Synchronous guard against double taps. An ambiguous timeout keeps the request id.
-  async function run(work: () => Promise<void>) {
+  async function run(work: () => Promise<void>, scope: "catalog" | "run" = "catalog") {
     if (active.current) return;
     active.current = true;
     setBusy(true);
@@ -33,7 +33,13 @@ export function useGame() {
     try {
       await work();
     } catch (error) {
-      setNotice(describe(error));
+      if (scope === "run" && error instanceof ApiError && [401, 403, 404].includes(error.status)) {
+        // 개발 서버의 DB가 일시적으로 바뀌었을 수 있어 이어하기 정보는 보존한다.
+        setState(null);
+        setNotice("현재 서버에서 이 회차를 열 수 없어요. 저장 정보는 유지했어요. 서버와 DB를 확인한 뒤 다시 이어 주세요.");
+      } else {
+        setNotice(describe(error));
+      }
     } finally {
       active.current = false;
       setBusy(false);
@@ -80,22 +86,19 @@ export function useGame() {
 
   function resume() {
     if (!session) return;
-    void run(async () => setState(await api.load(session)));
+    void run(async () => setState(await api.load(session)), "run");
   }
 
   function choose(choice: string) {
     if (!session || !state) return;
     void run(async () => {
       const key = JSON.stringify(["choose", session.run_id, state.seq, choice]);
-      try {
-        setState(await api.choose(session, choice, state.seq, requestId(key)));
-      } catch (error) {
-        if (!(error instanceof ApiError) || error.status !== 409) throw error;
-        setState(await api.load(session));
-        setNotice("진행 기록이 바뀌어 최신 장면을 불러왔어요. 선택지를 다시 확인해 주세요.");
-      }
+      const retry = pending.current?.key === key;
+      const result = await api.advance(session, choice, state.seq, requestId(key), retry);
+      setState(result.state);
+      if (result.changed) setNotice("진행 기록이 바뀌어 최신 장면을 불러왔어요. 선택지를 다시 확인해 주세요.");
       pending.current = null;
-    });
+    }, "run");
   }
 
   return { cases, session, state, busy, notice, volatile, catalog, start, resume, choose };

@@ -8,6 +8,7 @@ import NotebookPen from "lucide-react-native/icons/notebook-pen";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import X from "lucide-react-native/icons/x";
 import { Notes, Player } from "./src/Player";
+import type { Case } from "./src/api";
 import { Action, c, s, Signal, Tool } from "./src/ui";
 import { useGame } from "./src/useGame";
 
@@ -16,7 +17,8 @@ const page = { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 48, gap: 20
 const header = { paddingHorizontal: 12, minHeight: 62, borderBottomColor: c.line, borderBottomWidth: 1 };
 
 function Library({ game }: { game: ReturnType<typeof useGame> }) {
-  const [confirm, setConfirm] = useState<string | null>(null);
+  // 새로 받은 목록에는 이전 판본에서 열었던 확인 버튼을 넘기지 않는다.
+  const [confirm, setConfirm] = useState<Case | null>(null);
   return (
     <View style={{ gap: 22 }}>
       <View style={{ gap: 6 }}>
@@ -30,15 +32,18 @@ function Library({ game }: { game: ReturnType<typeof useGame> }) {
         <View key={item.case_id} style={s.panel}>
           <Text style={s.overline}>CASE FILE   ·   v{item.version}</Text>
           <Signal />
-          <Text style={s.title}>{item.title}</Text>
+          <Text style={s.title} accessibilityRole="header">{item.title}</Text>
           <Text style={[s.body, { marginBottom: 6 }]}>{item.description}</Text>
-          {game.session && confirm === item.case_id ? <>
+          {game.session && confirm === item ? <>
             <Text style={s.caption}>이어하기는 최근 한 회차만 기억해요. 시작하면 이전 회차로 돌아갈 수 없어요.</Text>
-            <Action solid disabled={game.busy} label="이 사건으로 새로 시작" onPress={() => game.start(item)} />
+            <Action solid disabled={game.busy} label="이 사건으로 새로 시작"
+              accessibilityLabel={`이 사건으로 새로 시작, ${item.title} ${item.version}판, 이전 회차 이어하기 교체`}
+              onPress={() => game.start(item)} />
             <Action disabled={game.busy} label="취소" onPress={() => setConfirm(null)} />
           </> :
             <Action solid={!game.session} disabled={game.busy} label={game.session ? "새 회차 시작" : "조사 시작"}
-              onPress={() => game.session ? setConfirm(item.case_id) : game.start(item)} />}
+              accessibilityLabel={`${game.session ? "새 회차 시작" : "조사 시작"}, ${item.title} ${item.version}판`}
+              onPress={() => game.session ? setConfirm(item) : game.start(item)} />}
         </View>
       ))}
     </View>

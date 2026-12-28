@@ -46,12 +46,28 @@ export function createApi(origin: string) {
     if (session.origin !== origin) throw new Error("Session origin changed");
     return "/runs/" + encodeURIComponent(session.run_id);
   };
+  const load = (s: Session) => request<State>(runPath(s), s.token);
+  const choose = (s: Session, choice_id: string, expected_seq: number, request_id: string) =>
+    request<State>(runPath(s) + "/choices", s.token, { choice_id, expected_seq, request_id });
+
+  // 재전송 영수증은 최초 선택 직후의 장면이다. 다른 화면에서 이미 더 진행했을 수 있다.
+  async function advance(s: Session, choice: string, seq: number, id: string, retry: boolean) {
+    let receipt: State;
+    try {
+      receipt = await choose(s, choice, seq, id);
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.status !== 409) throw error;
+      return { state: await load(s), changed: true };
+    }
+    if (!retry) return { state: receipt, changed: false };
+    const state = await load(s);
+    return { state, changed: state.seq !== receipt.seq };
+  }
+
   return {
     list: () => request<Case[]>("/cases"),
     start: (case_id: string, request_id: string) =>
       request<{ token: string; state: State }>("/runs", undefined, { case_id, request_id }),
-    load: (s: Session) => request<State>(runPath(s), s.token),
-    choose: (s: Session, choice_id: string, expected_seq: number, request_id: string) =>
-      request<State>(runPath(s) + "/choices", s.token, { choice_id, expected_seq, request_id }),
+    load, choose, advance,
   };
 }
