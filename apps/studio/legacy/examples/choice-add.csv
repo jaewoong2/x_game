@@ -1,0 +1,2 @@
+choice_id,scene_id,label_line_id,label_ko,action_kind,target_scene_id,module_id,sort_key,legacy_page,legacy_target_page
+ch_review_clock,sc_frame_review,ln_ch_review_clock,도윤의 시계 비교 글 다시 보기,open_record,sc_clock_archive,core,20,,

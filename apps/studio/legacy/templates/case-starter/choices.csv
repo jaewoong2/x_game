@@ -1,0 +1,4 @@
+﻿choice_id,scene_id,label_line_id,label_ko,action_kind,target_scene_id,module_id,sort_key,legacy_page,legacy_target_page
+ch_next,sc_start,ln_next,본편 진행,navigate,sc_end,core,10,,
+ch_side,sc_start,ln_side,선택 조사 열기,enter_side,sc_extra,extra,20,,
+ch_back,sc_extra,ln_back,조사에서 돌아오기,exit_side,sc_start,extra,10,,

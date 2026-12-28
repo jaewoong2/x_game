@@ -1,0 +1,35 @@
+{
+  "package_format": "casepack-1",
+  "package_version": 1,
+  "case_id": "case_new",
+  "variant_id": "preview",
+  "title": "새 사건 자리표시자",
+  "locale": "ko-KR",
+  "scope": "navigation_only",
+  "entry_scene_id": "sc_start",
+  "files": {
+    "modules": "modules.csv",
+    "scenes": "scenes.csv",
+    "choices": "choices.csv"
+  },
+  "roles": {
+    "modules": "묶음의 필수 여부·선행 의존성·기본 사용 설정",
+    "scenes": "장면별 소유 모듈·제목·첫 결말 여부",
+    "choices": "장면 간 방향성 있는 이동과 버튼 문구·정렬·행동 종류"
+  },
+  "checks": {
+    "required_module_ids": [
+      "core"
+    ],
+    "required_terminal_scene_ids": [
+      "sc_end"
+    ],
+    "all_enabled_scenes_reachable": true,
+    "each_reachable_scene_can_finish": true,
+    "first_ending_stops_traversal": true,
+    "required_terminals_without_optional_modules": true
+  },
+  "notes": [
+    "복사 후 사건 ID와 제목을 먼저 변경합니다. 원고가 없는 연결 연습용입니다."
+  ]
+}
