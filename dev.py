@@ -64,7 +64,32 @@ def studio_action(action):
         shutil.copyfile(STUDIO / "studio/public/index.html", STUDIO / "DEADFEED-Studio-v2.html")
         return
     for file in sorted((STUDIO / "studio").glob("*test*.cjs")):
-        subprocess.run(["node", "studio/" + file.name], cwd=STUDIO, check=True)
+        subprocess.run(["node", "studio/" + file.name], cwd=STUDIO, check=True,
+                       env={**os.environ, "DEADFEED_PYTHON": sys.executable})
+
+
+def verify():
+    """Run repeatable checks without attaching to a developer's DB or running server."""
+    mobile = ROOT / "apps/mobile"
+    npm = shutil.which("npm")
+    if not npm or not shutil.which("node") or not (mobile / "node_modules/typescript").is_dir():
+        raise SystemExit("Node.js 24와 npm을 준비하고 apps/mobile에서 npm ci를 먼저 실행하세요.")
+    os.environ.update(DATABASE_URL="sqlite:///:memory:", DEADFEED_TEST_POSTGRES="")
+    from app.main import app
+
+    if app.openapi() != json.loads((ROOT / "contracts/openapi.json").read_text(encoding="utf-8")):
+        raise SystemExit("API 계약이 달라졌습니다. python dev.py openapi 실행 후 변경 내용을 확인하세요.")
+    python = [sys.executable, "-X", "utf8"]
+    subprocess.run([*python, "scripts/check_skills.py"], cwd=ROOT, check=True)
+    subprocess.run([*python, "dev.py", "test"], cwd=ROOT, check=True)
+    studio_action("test-studio")
+    built = (STUDIO / "studio/public/index.html").read_text(encoding="utf-8")
+    if built != (STUDIO / "DEADFEED-Studio-v2.html").read_text(encoding="utf-8"):
+        raise SystemExit("Studio 배포본이 소스와 다릅니다. python dev.py build-studio 후 확인하세요.")
+    subprocess.run(["node", "--test", "apps/api/tests/web-player.cjs"], cwd=ROOT, check=True)
+    subprocess.run([npm, "test"], cwd=mobile, check=True)
+    subprocess.run([npm, "run", "typecheck"], cwd=mobile, check=True)
+    print("통합 검사 통과 · API 및 원고, Studio, 웹, 모바일, 스킬 사본")
 
 
 def main():
@@ -77,6 +102,7 @@ def main():
     for key, desc in {
         "menu": "번호로 작업 선택", "setup": "가상 환경과 DB 준비", "studio": "작가 편집기 열기", "cases": "전체 판본 목록",
         "test": "격리된 임시 DB에서 API와 원고 검사", "test-studio": "Node로 편집기 테스트",
+        "verify": "임시 SQLite와 Node로 서버·Studio·웹·모바일 통합 검사",
         "build-studio": "편집기 HTML 재빌드", "openapi": "공개 API 계약 다시 쓰기",
     }.items():
         sub.add_parser(key, help=desc)
@@ -105,6 +131,8 @@ def main():
         return studio_action(cmd)
     environment()
     sys.path.insert(0, str(API))
+    if cmd == "verify":
+        return verify()
     if cmd == "serve":
         import uvicorn
         print(f"미리보기 http://127.0.0.1:{args.port}/  ·  API 문서 http://127.0.0.1:{args.port}/docs", flush=True)

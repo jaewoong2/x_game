@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('fs'),os=require('os'),path=require('path'),vm=require('vm'),{execFileSync}=require('child_process');
+const python=process.env.DEADFEED_PYTHON || 'python';
 const DEMO=JSON.parse(fs.readFileSync('studio/seed.json','utf8')),source=fs.readFileSync('legacy/DEADFEED-Editor.html','utf8');
 const ctx=vm.createContext({window:{},atob,btoa,Blob,TextEncoder,TextDecoder,DEMO});
 const run=code=>vm.runInContext(code,ctx)
@@ -11,7 +12,7 @@ const test=async(p,label)=>{
  let out=fs.mkdtempSync(path.join('studio','storage-test-'));
  try{
  fs.writeFileSync(path.join(out,'test.zip'),new Uint8Array(await b.arrayBuffer()));
- execFileSync('python',['-c',`import pathlib,zipfile,sys,csv
+ execFileSync(python,['-c',`import pathlib,zipfile,sys,csv
 p=pathlib.Path(sys.argv[1])
 with zipfile.ZipFile(p/'test.zip') as z:
  assert set(z.namelist())=={'manifest.json','scenes.csv','choices.csv','modules.csv'}
@@ -21,7 +22,7 @@ with (p/'choices.csv').open(encoding='utf-8-sig') as f:
  rows=list(csv.DictReader(f));assert all(len(x['label_line_id'])<=64 for x in rows)
  assert rows[0]['label_ko']==sys.argv[2]
 `,out,p.choices[0].label]);
- const check=(args)=>execFileSync('python',['legacy/check_pack.py',out,...args],{encoding:'utf8'});
+ const check=(args)=>execFileSync(python,['legacy/check_pack.py',out,...args],{encoding:'utf8'});
  console.log(label,check([]).split('\n')[1],check(['--all']).split('\n').slice(-2)[0])
  }finally{fs.rmSync(out,{recursive:true,force:true})}
 };

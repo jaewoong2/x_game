@@ -60,6 +60,8 @@ python dev.py activate case_lab 1
 
 ## 4. 개발할 때 볼 곳
 
+모바일 의존성까지 설치했다면 루트에서 `python dev.py verify`로 서버·Studio·웹·모바일을 함께 검사합니다. 임시 SQLite를 사용하며 실행 중인 서버가 필요 없습니다. [검사 항목과 개별 실행 방법](docs/DEVELOPMENT.md)을 참고하세요.
+
 | 목적 | 위치 |
 |---|---|
 | DB, 판본, 선택 처리 및 모듈 분리 | [아키텍처](docs/ARCHITECTURE.md) · [FastAPI](apps/api/app/main.py) · [실제 마이그레이션](apps/api/migrations/versions/v001_local.py) |

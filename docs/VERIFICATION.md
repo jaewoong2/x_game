@@ -1,5 +1,34 @@
 # 개발 키트 검증 기록
 
+## PR #1 전체 리뷰 · 2026-12-28
+
+비교 기준은 `main`의 `71c3082`과 기능 브랜치의 `8f7b42e`입니다. 〈사라진 DJ〉와 `case_lab`을 사용했고, 재현용 변경은 테스트 안의 사본에만 넣었습니다. 시나리오와 정답, DB 구조, 공개 API 계약 파일은 유지했습니다.
+
+### 재현한 문제와 수정
+
+| 우선순위 | 위치 | 재현과 수정 후 동작 | 회귀 검사 |
+|---|---|---|---|
+| 높음 | `apps/studio/studio/ai.js:28`, `aipanel.js:157` | 비공개 설정을 끈 상태로 DM 출처 단서나 결말을 선택합니다. 체험 예시에 보호된 제목이 들어가지 않고 기존 제목 변경도 거절합니다. 꺼진 모듈의 참조 오류는 수정 요청문에 식별자를 옮기지 않습니다. | `ai-test.cjs`, `aipanel-test.cjs` |
+| 높음 | `apps/api/app/main.py:40` | 시작 요청에서 사건 ID만 누락해도 오류가 요청 전체를 돌려주던 문제를 수정했습니다. 422 검증 오류에는 시작 키, 미등록 필드명과 입력값이 없습니다. | `test_validation_errors_do_not_echo_credentials_or_unknown_fields` |
+| 높음 | `apps/api/web/app.js:33`, `apps/mobile/src/useGame.ts:28` | 로컬 DB를 잠시 바꾸면 회차를 찾지 못합니다. 웹은 기존 저장을 지우지 않고 다른 탭에서 바뀐 저장을 다시 확인합니다. 모바일은 보관함에서 원래 회차를 재조회할 수 있습니다. | `web-player.cjs`, 모바일 모의 요청 |
+| 높음 | `apps/api/web/app.js:182`, `apps/mobile/src/transport.ts:54` | 응답 유실 후 다른 화면에서 한 번 더 진행하고 재전송합니다. 최초 요청 키를 유지하고 최신 장면을 조회해 과거 영수증으로 화면이 되돌아가지 않습니다. | `web-player.cjs`, `transport.test.mjs`, `smoke.mjs` |
+| 높음 | `apps/studio/studio/model.js:148`, `model.js:172`, `apps/api/app/content.py:171` | 기본 장면의 진입·탈출을 선택 모듈에만 맡기거나, `m_photo`의 두 칸에 같은 관찰만 남기고 다른 모듈에 독립 후보를 넣습니다. 편집기와 서버 모두 문제를 표시합니다. | `forms-test.cjs`, `test_content.py` |
+| 보통 | `apps/studio/studio/aipanel.js:79`, `model.js:34` | 파일을 읽는 중 다른 제안을 열어도 늦은 응답이 새 내용을 덮지 않습니다. 중복 키와 잘못된 유니코드가 있는 원고도 거절합니다. | `aipanel-test.cjs`, `projects-test.cjs` |
+
+### 수정본 검증
+
+| 실행 | 결과 |
+|---|---|
+| `python dev.py verify` | 통과. 개발용 DB 주소를 사용할 수 없는 값으로 설정해도 임시 SQLite만으로 완료. 공개 OpenAPI와 Studio 단일 HTML 일치, 스킬 5종의 양쪽 사본 일치 |
+| 서버·원고 | SQLite 24/24, 별도 임시 PostgreSQL 16.2에서도 24/24. 각 실행은 원고 13건과 API·DB 11건으로 구성 |
+| 분기·회차 | 선택 모듈 4조합에서 두 결말 도달과 DM 첨부 확인. 별도 사본에서 첨부 없는 방문 → 판본 교체 → 근거 획득 → 재방문 → 첫 요청 재전송 시 최초 거절 유지, GET은 최신 회차 유지 |
+| Studio | Node 스크립트 8/8. 예시 390조합, 폼 모의 제출 212회, HTML 저장·재개 4회 포함. 정상 추가 뒤 잘못된 삭제를 섞은 경우 두 번 모두 묶음 전체 보류. 만료된 수정 번호도 거절 |
+| 웹·모바일 | 웹 모의 DOM 5/5, 모바일 전송 모듈 5/5, TypeScript 검사 통과. 임시 SQLite를 쓰는 Uvicorn과 `npm run test:api` 통과. Expo iOS·Android·웹 번들 생성 성공 |
+
+이 검사는 구조, 상태 전이와 공개 필드 경계를 다룹니다. 작가가 장면 본문이나 공개 문구에 직접 쓴 비밀, 의도한 난이도와 단서의 의미는 사람이 검토해야 합니다. 외부 생성 모델, 실제 브라우저 조작, 실기기와 보조기기 검사는 미실행입니다.
+
+## 최초 개발 키트 검증
+
 검사 환경은 Linux x86_64, Python 3.12.16, Node.js 24.24.0, npm 11.21.3입니다. 예제는 기존 Studio v2와 같은 원고입니다. 테스트용 DB와 패키지는 ZIP에서 제외했습니다.
 
 | 실행한 검사 | 확인 결과 |

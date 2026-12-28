@@ -1,5 +1,27 @@
 # 개발 환경과 운영 절차
 
+## 변경 후 한 번에 검사하기
+
+Python 3.12, Node.js 24와 npm을 준비합니다. 처음 한 번은 `apps/mobile`에서 `npm ci`를 실행합니다. 이후 저장소 루트에서 아래 명령을 실행합니다.
+
+```sh
+python dev.py verify
+```
+
+이 명령은 테스트용 SQLite를 사용합니다. 셸이나 `.env`에 지정된 개발 DB와 PostgreSQL 테스트 주소는 이 명령에서 사용하지 않습니다. 실패한 단계에서 멈춥니다.
+
+| 확인 범위 | 개별 실행 또는 수정 |
+|---|---|
+| FastAPI 계약 | 차이가 있으면 공개 필드를 먼저 검토하고 `python dev.py openapi`로 계약 갱신 |
+| Codex·Claude Code 스킬 | `python scripts/check_skills.py` |
+| 원고·회차·판본·DM | `python dev.py test` |
+| 편집·AI 제안·저장 | `python dev.py test-studio` |
+| 단일 HTML 일치 | 파일에 수동 변경한 내용이 없는지 확인 후 `python dev.py build-studio` |
+| 브라우저 플레이어 | `node --test apps/api/tests/web-player.cjs` |
+| 모바일 통신·타입 | `apps/mobile`에서 `npm test`와 `npm run typecheck` |
+
+실제 서버에 회차를 저장하는 `npm run test:api`, PostgreSQL 검사, 플랫폼별 번들 및 화면 조작 검사는 별도로 진행합니다.
+
 ## API를 수정할 때
 
 프로젝트 루트에서 실행합니다. `python dev.py setup`은 가상 환경과 DB를 준비합니다. 일반 실행도 같은 초기화를 수행합니다. 처음부터 빈 DB로 시작하면 `content/cases/case01.json`이 한 번 등록됩니다. 원고 수정은 명시적으로 `import` 해야 합니다.
