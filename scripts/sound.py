@@ -321,14 +321,21 @@ def backing(m, ch, bar, name, lvl, reply):
                   .054 if ch in (0,2) else .112,.48,.28)
 
 
-def arrange(m, ch, bar, a, b, lvl, quick, last, acts, switch=False):
+def arrange(m, ch, bar, a, b, lvl, quick, last, acts, switch=False, continuous=False):
     """정규·특집 공통. 교대 신호와 북 채움은 실제로 비는 반 박에만 둔다."""
     backing(m, ch, bar, a, lvl, quick)
     if not quick:
         backing(m, ch, bar+1, b, lvl, True)
     span = 4 if quick else 8
     start = bar*BAR
-    if acts[-1][0] < span-1:
+    if continuous:
+        # 숟가락이 들릴 때의 짧은 마찰음. 마지막 한 타는 정적보다 앞에 둔다.
+        for part in (0, span):
+            for slot, _ in acts:
+                at = start + (part+slot)*STEP
+                lead = .52*R if last and part and slot == acts[-1][0] else STEP
+                m.put(at-lead, brush(), .23, 0, 0)
+    elif acts[-1][0] < span-1:
         cue = start+(span-1)*STEP
         if not switch:    # 채널이 바뀌면 리모컨 소리 하나만
             if ch == 3:
@@ -365,7 +372,7 @@ def demo(m, ch, bar, acts, ask, hit, pop, pull):
             n = round((acts[j+1][0]-slot)*STEP)
             m.put(at, fade(pull[:n], .01, .025), PULL, 0, .05)
 
-def build(ch, patterns, hit, pop, pull):
+def build(ch, patterns, hit, pop, pull, continuous=False):
     song = SONGS[ch]; m = Mix(); names = song['chords'].split(); table = []
     home = song['end']
     # 박자 신호 위에 각 방송의 로고를 연주한다.
@@ -380,9 +387,12 @@ def build(ch, patterns, hit, pop, pull):
         adapt = quick or 9 <= bar <= 16
         ask = melody(ch,a,len(acts),2*g,adapt)
         answer = melody(ch,b,len(acts),2*g+1,adapt)
+        if continuous:
+            table += [n-song['base'] for n in ask]
         table += [n-song['base'] for n in answer]
-        arrange(m, ch, bar, a, b, lvl, quick, g == len(patterns)-1, acts)
-        demo(m, ch, bar, acts, ask, hit, pop, pull)
+        arrange(m, ch, bar, a, b, lvl, quick, g == len(patterns)-1, acts, continuous=continuous)
+        if not continuous:
+            demo(m, ch, bar, acts, ask, hit, pop, pull)
         bar += 1 if quick else 2
     assert bar == 29, (song['name'], bar)
     # 닫는 네 박: 세 번 두드리고 으뜸화음으로 끝낸다.
@@ -494,6 +504,18 @@ def make(job):
     print(ch, SONGS[ch]['name'], 'gain %.2f'%g, len(table), '음', flush=True)
     return table, g
 
+def solo_pudding(show):
+    global rng
+    tempo(show['bpm'])
+    rng = np.random.default_rng(21)
+    x, table = build(0, show['solo_patterns'].split(), None, None, None, continuous=True)
+    gain = 1.
+    for _ in range(3):
+        gain *= 10**((TARGET-loudness(limit(x*gain)))/20)
+    save_track('0_solo', limit(x*gain))
+    (OUT/'tune0_solo.json').write_text(json.dumps(table)+'\n')
+    print('푸딩 연속 방송', len(table), '타', flush=True)
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     shows = json.loads((ROOT/'godot/game/shows.json').read_text())
@@ -509,6 +531,7 @@ def main():
     save('fine.wav', limit(jingle([(0, [67]), (.25, [72]), (.5, [76]), (.75, [74, 79]), (1.0, [72, 76])], both, .9)*.42))
     save('lose.wav', limit(jingle([(0, [67]), (.25, [66]), (.5, [65]), (.8, [60, 64])], lambda m: horn(m-5, .34, .5)*.9, .7)*.42))
     save_menu(shows); save_title(shows); save_perfect(); save_cheer()
+    solo_pudding(shows[0])
     save('finish.wav', limit(fx_finish()))
     save('audience.wav', fx_audience())
 
