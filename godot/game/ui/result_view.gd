@@ -55,6 +55,9 @@ func finish() -> void:
 		if game.play.result().hits==game.play.total and game.play.penalties.is_empty():
 			game.sound.ending("fine")
 		return
+	if game.cherry_mode:
+		game.cherry_view.finish()
+		return
 	game.result_details = false
 	var r = game.play.result()
 	var id := game.session.record_id(game.channel)

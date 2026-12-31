@@ -28,11 +28,17 @@ func _init(owner: BroadcastGame) -> void:
 func countdown_ui() -> void:
 	var y := game.board.size.y-163
 	game.kit.panel(Rect2(24,y,372,139),PAPER,24,3)
-	game.kit.words("연습   %d / %d"%[game.play.practice+1,game.play.patterns.size()] if game.play.practice>=0 else "시범부터 이어서",y+14,26,19,NIGHT)
+	var resume_label := "구간 처음부터" if game.play.continuous else "시범부터 이어서"
+	game.kit.words("연습   %d / %d"%[game.play.practice+1,game.play.patterns.size()] if game.play.practice>=0 else resume_label,y+14,26,19,NIGHT)
 	game.hud.countdown = game.kit.words(str(game.clock.count_beat),y+42,52,48,RED)
 	# 처음 연습하는 사람은 '내 차례'를 바로 누르라는 말로 읽기 쉽다. 쉬는 박을 먼저 알려 준다.
 	var first_time: bool = game.play.practice==0 and game.channel==Catalog.Track.PUDDING and not game.remix_mode and not game.studio_mode and game.records.best(Catalog.Track.PUDDING)==0
-	game.kit.words("손을 펴면 기다려요. 끄덕일 때 톡!" if first_time else game.show_data().help,y+99,24,16)
+	var help: String = "손을 펴면 기다려요. 끄덕일 때 톡!" if first_time else game.show_data().help
+	if game.play.continuous:
+		help = "숟가락이 닿을 때마다 톡!"
+	elif game.cherry_mode:
+		help = game.cherry_view.tip(game.play.upcoming(game.start_ms).kind)
+	game.kit.words(help,y+99,24,16)
 	game.hud.pause = game.kit.air_button(AirButton.Icon.PAUSE,354,game.clock.pause)
 
 func caption(label: Label, strength := 3) -> Label:
@@ -89,6 +95,8 @@ func layout_cues() -> void:
 		game.hud.practice_count.position = Vector2(250,8) if factory else Vector2(158,64)
 
 func update_play(ms: int) -> void:
+	if game.play.cherry and not game.play.watch and ms<game.play.ending_ms:
+		game.cherry_view.sensor(ms,Input.get_accelerometer())
 	# 자동 보기의 타격음은 스피커로 나가는 시간만큼 먼저 내야 그림과 맞는다.
 	var adv: Array[Dictionary] = game.play.advance(ms+(game.clock.lead if game.play.watch else 0))
 	game.sound.hear(adv)
@@ -188,8 +196,8 @@ func update_play(ms: int) -> void:
 		photo.pivot_offset = photo.size/2
 		photo.rotation = deg_to_rad(-3)
 		if not game.stage.reduced:
-			# 사진이 찍히듯 한 번 밝아지고, 크게 떨어져 탁 붙는다. 푸딩 편은 아래에서 박자에 맞춘다.
-			if not game.stage.pudding_end():
+			# 사진이 찍히듯 한 번 밝아지고, 크게 떨어져 탁 붙는다. 방송 끝에서는 아래에서 박자에 맞춘다.
+			if not game.stage.closing():
 				photo.scale = Vector2.ONE*1.5
 				photo.rotation = deg_to_rad(9)
 				var pop = photo.create_tween().set_parallel()
@@ -202,13 +210,13 @@ func update_play(ms: int) -> void:
 			var fade = flash.create_tween()
 			fade.tween_property(flash,"modulate:a",0.0,0.25)
 			fade.tween_callback(flash.queue_free)
-	if game.hud.has("special") and game.stage.pudding_end() and not game.stage.reduced:
+	if game.hud.has("special") and game.stage.closing() and not game.stage.reduced:
 		jiggle(game.hud.special,game.stage.end_beats())
 
-# 푸딩 편의 기념사진은 두 번째 음에 떨어지고, 음마다 푸딩처럼 찰랑거린다.
+# 기념사진은 두 번째 음에 떨어지고, 음마다 튄다. 푸딩 편에서는 푸딩처럼 더 찰랑거린다.
 func jiggle(photo: Control, beats: float) -> void:
 	var fall := pow(clampf(beats/Kitchen.KNOCKS[1],0,1),2)
-	var soft := Kitchen.jelly(beats,1)
+	var soft := Kitchen.jelly(beats,1)*(1.0 if game.stage.pudding_end() else 0.55)
 	photo.pivot_offset = Vector2(photo.size.x/2,photo.size.y)
 	photo.scale = Vector2(1+0.06*soft,1-0.07*soft)*lerpf(1.5,1,fall)
 	photo.rotation = deg_to_rad(lerpf(9,-3,fall)+0.9*Kitchen.sway(beats))
@@ -217,7 +225,9 @@ func jiggle(photo: Control, beats: float) -> void:
 func react(events: Array[Dictionary], ms: int) -> void:
 	if events.any(func(ev): return ev.what in ["miss","extra"]):
 		game.stage.mistake_ms = ms
-	var room: bool = game.play.practice<0 and game.play.quiet(ms,roundi(game.effects.CUT*1000*game.encore.encore_speed+game.play.step_ms),true)
+	# 연속 본방에서는 quiet가 이미 요리사 예고 한 박을 비운다.
+	var guard := 0.0 if game.play.continuous else game.play.step_ms
+	var room: bool = game.play.practice<0 and game.play.quiet(ms,roundi(game.effects.CUT*1000*game.encore.encore_speed+guard),true)
 	var cut := game.effects.on_events(events,game.play.watch,room)
 	if cut=="":
 		return
@@ -251,11 +261,15 @@ func update_cues(ms: int, r: Dictionary) -> void:
 		turn = "방송 끝!"
 	elif game.play.watch:
 		turn = "자동 시범"
+	elif game.play.continuous:
+		turn = ""
 	elif resting:
 		turn = REST[first]
 	elif mine:
 		turn = player_tag+"차례!" if is_coop else "내 차례!"
 	var my_turn: bool = mine and not game.play.watch and ms<game.play.ending_ms and not resting
+	if game.play.continuous and not game.hud.has("special"):
+		game.hud.turn.visible = turn!=""
 	game.hud.turn.show_turn(turn,my_turn,92.0 if game.hud.factory else 210.0)
 	# 차례가 바뀌는 순간에만 짧게 커졌다 돌아온다.
 	game.hud.turn.scale = Vector2.ONE*(1.0 if game.stage.reduced or game.play.watch or group<0 or ms>=game.play.ending_ms else 1+0.14*sin(PI*clampf(local/160.0,0,1)))
@@ -272,11 +286,13 @@ func update_cues(ms: int, r: Dictionary) -> void:
 func judgment(ms: int, r: Dictionary, mine: bool, waiting: bool, since_break: int) -> String:
 	var frame := game.play.frame_at(ms)
 	var active_ch := frame.channel if game.play.is_remix else game.session.track(game.channel)
+	if game.play.cherry:
+		return game.cherry_view.judgment(ms)
 	var hold_on := "꾹… 빈 원에서 떼요!" if game.hud.beats.visible else "꾹…"
 	if ms>=game.hurried and ms-game.hurried<1200:
 		return "먼저 보고 따라 해요"
 	if ms<game.play.intro_ms:
-		return game.show_data().title
+		return "닿을 때마다 톡!" if game.play.continuous else game.show_data().title
 	elif ms>=game.play.ending_ms:
 		return "수고했어요!"
 	elif game.play.active>=0:
@@ -309,6 +325,8 @@ func judgment(ms: int, r: Dictionary, mine: bool, waiting: bool, since_break: in
 	elif game.play.watch and ms-r.last<240:
 		return ""
 	if not mine or waiting:
+		if game.play.continuous:
+			return "닿을 때 톡!" if frame.group==0 else ""
 		if "down" in game.hud.beats.kinds and game.hud.beats.visible:
 			return "점은 쿵! 선은 꾹!"
 		return (game.show_data().cue if game.studio_mode else game.shows[active_ch].cue) if game.hud.beats.visible or frame.group==0 else ""
@@ -320,14 +338,14 @@ func judgment(ms: int, r: Dictionary, mine: bool, waiting: bool, since_break: in
 			return "아차!"
 	return ""
 
-func press(ms: int, id: int, up: bool) -> void:
-	var events: Array[Dictionary] = game.play.tap(ms,id,up)
+func press(ms: int, id: int, up: bool, move := "tap") -> void:
+	var events: Array[Dictionary] = game.play.tap(ms,id,up,move)
 	var combo: int = game.play.live_result(ms).combo if not events.is_empty() and game.play.practice < 0 else 0
 	game.sound.hear(events,combo)
 	if game.stage.studio_cast.touch(ms,id,up):
 		game.sound.lift_key()
 	# 연습에서 시범 중에 누르면 고장으로 오해하지 않게 한 번만 알려 준다. 감점은 없다.
-	if events.is_empty() and not up and game.play.practice>=0 and game.hurried<0 and not game.play.is_responding(ms):
+	if events.is_empty() and not up and game.play.practice>=0 and not game.play.continuous and game.hurried<0 and not game.play.is_responding(ms):
 		game.hurried = ms
 	if not events.is_empty():
 		if game.encore.check_encore_damage(events, ms):

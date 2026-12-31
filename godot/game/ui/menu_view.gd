@@ -30,6 +30,7 @@ func _init(owner: BroadcastGame) -> void:
 
 # 앱을 켜면 처음 나온다. 음악은 반주만 흐르고, 누르면 TV가 켜지면서 방송 선택으로 간다.
 func title() -> void:
+	game.stage.release_art()
 	game.original_play = null
 	game.screen = Mode.TITLE
 	game.play = sample(game.channel)
@@ -91,7 +92,7 @@ func home(index: int) -> void:
 		snow()
 
 func in_menu() -> bool:
-	return game.screen in [Mode.TITLE,Mode.HOME,Mode.OPTIONS,Mode.DESKS,Mode.SETTINGS] or (game.screen==Mode.ALBUM and game.album_return==Mode.HOME)
+	return game.screen in [Mode.TITLE,Mode.HOME,Mode.OPTIONS,Mode.DESKS,Mode.SETTINGS,Mode.CHERRY] or (game.screen==Mode.ALBUM and game.album_return==Mode.HOME)
 
 func menu_music() -> void:
 	if not game.unfocused and not game.backgrounded:
@@ -100,11 +101,13 @@ func menu_music() -> void:
 # 선택한 채널과 관계없이 같은 반주 위에 시범 네 묶음을 반복한다.
 func preview(song_ms: int) -> void:
 	if game.remix_mode and not game.stage.reduced:
-		var spot: int = SPOTS[posmod(song_ms,32000)/Round.GROUP]
+		var slot: int = posmod(song_ms,32000)/Round.GROUP
+		var spot: int = SPOTS[slot]
 		if spot!=game.stage.channel:
 			tune_in(spot)
 			game.sound.lead = spot
 			game.ui.move_child(game.kit.put(Static.new(),game.hud.screen),0)
+		game.stage.prefetch(SPOTS[(slot+1)%SPOTS.size()])
 	var ms := 2900 if game.stage.reduced else Round.INTRO+posmod(song_ms,4*Round.GROUP)
 	game.stage.refresh(ms,game.play.live_result(ms))
 	if game.stage.reduced:
@@ -122,7 +125,7 @@ func sample(index: int) -> Round:
 # TV 화면에 방송 하나를 맞춘다. 특집에서는 다섯 방송이 돌아가며 나온다.
 func tune_in(index: int) -> void:
 	game.play = sample(index)
-	game.stage.setup(index,game.play,false)
+	game.stage.setup(index,game.play,false,game.remix_mode and not game.stage.reduced)
 
 func beat_pulse(song_ms: int) -> float:
 	return pow(1.0-posmod(song_ms,Round.BEAT)/float(Round.BEAT),3)
@@ -142,13 +145,15 @@ func goal(index: int) -> String:
 	if game.records.best(index) < Records.ENDING:
 		return "시청률 90%에 특별 엔딩이 열려요"
 	# 특별 엔딩 다음 목표는 왕관이다. 모두 정확하고 헛친 것이 없어야 한다.
-	var total: int = sample(index).total
-	var exact: int = game.records.best(index,"exact")
+	var total: int = Round.new(game.show_data(index),true,-1,false,true).total
+	var exact: int = game.records.best(index,"solo_exact" if game.show_data(index).has("solo_patterns") else "exact")
 	if game.records.best(index,"crown"):
 		return "왕관까지 받았어요!"
 	return "모두 딱 맞추면 왕관을 받아요" if exact==0 else "딱 맞춤 %d/%d · 왕관까지 %d번"%[mini(exact,total),total,maxi(1,total-exact)]
 
 func start_label() -> String:
+	if game.cherry_mode:
+		return "체리 특집 시작"
 	var prefix := "2인 " if game.coop_mode else ""
 	return prefix+("5편 시작" if game.series and not game.remix_mode and not game.studio_mode and game.records.unlocked(Track.GIMBAP) else "방송 시작")
 
@@ -224,9 +229,13 @@ func menu() -> void:
 		game.kit.button_icon(game.kit.button(start_label(),start,game.begin.bind(false),RED,24),AirButton.Icon.PLAY)
 		var extra := game.remix_mode and game.records.unlocked(Catalog.ENCORE)
 		game.hud.practice = game.kit.small_link("연습",Rect2(46 if extra else 92,below,96,48),game.review_view.practice.bind(0))
+		if now==Track.PUDDING:
+			game.hud.practice.position.x = 42
+			game.hud.cherry = game.kit.small_link("체리 특집",Rect2(154,below,112,48),game.cherry_view.open)
+			game.hud.cherry.add_theme_color_override("font_color",GOLD)
 		if extra:
 			game.hud.encore = game.kit.small_link("무한 앙코르",Rect2(154,below,112,48),game.encore.start_encore)
-		game.hud.options = game.kit.small_link("특집 메뉴" if game.remix_mode else "방송 방식",Rect2(278 if extra else 232,below,96,48),game.settings_view.options)
+		game.hud.options = game.kit.small_link("특집 메뉴" if game.remix_mode else "방송 방식",Rect2(278 if extra or now==Track.PUDDING else 232,below,96,48),game.settings_view.options)
 	else:
 		# 미리 보기는 TV에서 이미 나온다. 큰 단추는 지금 할 수 있는 방송으로 보낸다.
 		var target: String = "%s 하러 가기"%game.show_data(last).short if last>=Catalog.CHANNELS else "%s 편 하러 가기"%game.shows[last].short

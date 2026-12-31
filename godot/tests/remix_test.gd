@@ -150,7 +150,10 @@ func run():
 					var to: int = from+game.voice_ms(game.sound.spoken)
 					clean = clean and not game.play.notes.any(func(n): return n.at>from-(30 if n.demo else 100) and n.at<to+50)
 			print("  %d번 방송 대사 %d번, 그중 간다 %d번 (지연 %d, 화면 간격 %dms)"%[id+1,talked,go,lead,setup[1]])
-			check(clean and go>=(8 if id==5 else 3),"%d번 방송 대사가 박자를 가리지 않고 빠지지도 않는다 (지연 %d)"%[id+1,lead])
+			if id==0:
+				check(clean and go==0,"푸딩 연속 방송에 교대 대사 없음 (지연 %d)"%lead)
+			else:
+				check(clean and go>=(8 if id==5 else 3),"%d번 방송 대사가 박자를 가리지 않고 빠지지도 않는다 (지연 %d)"%[id+1,lead])
 	# 축하 대사를 기다리는 동안 콤보가 끊기면 버린다.
 	game.session.kind = game.Kind.STANDARD
 	game.channel = 0
@@ -175,9 +178,10 @@ func run():
 	game.finish()
 	game.exit_practice()
 	check(game.picked()==5,"특집 연습을 마치면 특집 채널로 돌아온다")
-	# 대사 도중에 멈췄다가 이어 해도 그 구간의 "간다!"가 다시 나온다.
+	# 교대가 남은 2인 방송은 멈췄다가 이어 해도 "간다!"가 다시 나온다.
 	game.session.kind = game.Kind.STANDARD
 	game.channel = 0
+	game.session.relay = true
 	game.begin(false)
 	for again in 2:
 		game.sound.spoken = ""
@@ -187,6 +191,7 @@ func run():
 		game.start_ms = 2000
 		game.play.rewind(2000)
 		game.resume()
+	game.session.relay = false
 	game.records.data.clear()
 	game.records.data.set_value("4","rating",50.0)
 	game.start_remix(false)

@@ -1,7 +1,7 @@
 extends RefCounted
 
 # 트랙은 홈과 음원에서 공유한다. 저장 번호는 기존 백업과 호환해야 한다.
-enum Kind { STANDARD, REMIX, ENCORE, STUDIO }
+enum Kind { STANDARD, REMIX, ENCORE, STUDIO, CHERRY }
 enum Track { PUDDING, OFFICE, MOCHI, PENGUIN, GIMBAP, REMIX, BLEEP, CAPTION, CUTIN, STUDIO_REMIX }
 const REGULAR := Track.REMIX
 const CHANNELS := Track.BLEEP
@@ -36,6 +36,8 @@ static func album_track(slot: int) -> int:
 	return SPECIAL_TRACKS[slot - GROUP_PHOTO - 1]
 
 static func track(kind: Kind, channel: int, desk: int) -> int:
+	if kind == Kind.CHERRY:
+		return Track.PUDDING
 	if kind == Kind.STUDIO:
 		return desk_track(desk)
 	return channel if kind == Kind.STANDARD else Track.REMIX

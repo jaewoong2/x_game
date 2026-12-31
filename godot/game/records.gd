@@ -48,8 +48,10 @@ func record(channel: int, play) -> void:
 		return
 	var r = play.result()
 	for key in ["score","longest","rating","exact"]:
-		if r[key] > best(channel,key):
-			data.set_value(str(channel),key,r[key])
+		# 해금 기준과 기존 보상은 이어 가되, 타수가 다른 두 채보의 기록은 나눈다.
+		var field: String = "solo_"+key if play.continuous and key!="rating" else key
+		if r[key] > best(channel,field):
+			data.set_value(str(channel),field,r[key])
 	# 박자표가 바뀌어도 받은 왕관은 남도록 따로 적는다.
 	if r.exact == r.total and r.rating >= 100:
 		data.set_value(str(channel),"crown",true)

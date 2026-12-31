@@ -279,7 +279,7 @@ func menu_checks():
 	check(lobby.playing,"홈에서 연 앨범으로 복귀하면 재생")
 	game.close_album()
 	game.practice(0)
-	check(not lobby.playing and game.hud.countdown.text=="3" and game.ui.get_child(0) is Studio,"연습 숫자는 셔터 위, 음악은 정지")
+	check(not lobby.playing and game.hud.countdown.text=="4" and game.ui.get_child(0) is Studio,"푸딩 연습 네 박은 셔터 위, 음악은 정지")
 	game.home(0)
 	game.begin(true)
 	check(not lobby.playing and game.sound.music.playing and game.mode=="play","셔터와 동시에 본방 시작")
@@ -357,13 +357,20 @@ func fair_checks():
 		check(bool(crown.best(0,"crown"))==(late==0 or crown.best(0,"exact")==play.total),"왕관 기록")
 	check(crown.best(0,"crown") and crown.best(0,"exact")==47,"왕관과 딱 맞춘 수가 남는다")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(crown.path))
-	# 연습의 시범 중에 누르면 감점 없이 한 번 알려 준다.
+	# 푸딩은 첫 마디부터 채점한다. 교대 연습은 시범 중에 누르면 한 번 알려 준다.
 	game.home(0)
+	game.practice(0)
+	game.resume()
+	game.press(beat(2500),1,false)
+	game.update_play(beat(2600))
+	check(game.play.result().hits==1 and game.hud.judge.text=="딱 맞아요!","푸딩 연습 첫 마디부터 입력")
+	game.session.relay = true
 	game.practice(0)
 	game.resume()
 	game.press(beat(2600),1,false)
 	game.update_play(beat(2700))
 	check(game.hud.judge.text=="먼저 보고 따라 해요" and game.play.penalties.is_empty(),"성급한 탭은 감점 없이 안내한다")
+	game.session.relay = false
 	game.home(0)
 
 func practice_checks(file: String):
@@ -423,10 +430,10 @@ func practice_checks(file: String):
 	check(game.hud.countdown.text=="2" and game.sound.last=="","화면 크기가 바뀌어도 같은 준비 박자 유지")
 	game.count_until = 0
 	game._process(0)
-	check(game.mode=="play" and game.start_ms==game.play.intro_ms,"연습의 시범부터 재생")
+	check(game.mode=="play" and game.start_ms==game.play.intro_ms,"연습 첫 마디부터 재생")
 	touch(beat(4500)-100,true)
 	game.update_play(beat(4500)-90)
-	check(game.hud.turn.text=="내 차례!" and game.hud.judge.text=="살짝 빨라요","일찍 성공한 입력 뒤 쉼 해제")
+	check(not game.hud.turn.visible and game.hud.judge.text=="살짝 빨라요","교대 문구 없이 빠른 입력 판정")
 	game._notification(game.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	check(game.mode=="pause" and game.play.result().hits==0 and game.start_ms==game.play.intro_ms,"연습 중 앱 중단")
 	game._notification(game.NOTIFICATION_APPLICATION_FOCUS_IN)

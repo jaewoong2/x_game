@@ -1,5 +1,8 @@
 extends RefCounted
 
+const Cherry = preload("res://game/cherry.gd")
+var cherry: Cherry
+var continuous := false  # 같은 패턴을 두 번 모두 직접 친다.
 const EXACT := 55
 const WINDOW := 120
 const NEAR := 180      # 판정을 살짝 벗어난 탭은 그 박을 치려던 것으로 본다
@@ -55,7 +58,10 @@ var summary := RoundResult.new()
 var rewinds := 0
 var next := 0           # 아직 결과를 알리지 않은 첫 동작
 
-func _init(show: Dictionary, automatic := false, rehearsal := -1) -> void:
+func _init(show: Dictionary, automatic := false, rehearsal := -1, cherry_mode := false, solo := false) -> void:
+	continuous = solo and not cherry_mode and show.has("solo_patterns")
+	if cherry_mode:
+		cherry = Cherry.new()
 	watch = automatic
 	bpm = int(show.get("bpm", 120))
 	beat_ms = 60000.0 / bpm
@@ -71,7 +77,8 @@ func _init(show: Dictionary, automatic := false, rehearsal := -1) -> void:
 	is_studio = bool(show.get("studio", false))
 	# 숫자는 반 박, 괄호 안의 두 숫자는 누르기와 떼기다. 앞의 '!'는 2박 핑퐁 앙코르 구간이다.
 	var cursor := float(intro_ms)
-	for raw_group in show.patterns.split(" "):
+	var chart: String = show.solo_patterns if continuous else show.patterns
+	for raw_group in chart.split(" "):
 		var pingpong: bool = raw_group.begins_with("!")
 		var group: String = raw_group.substr(1) if pingpong else raw_group
 		var half_steps := 4 if pingpong else 8
@@ -95,6 +102,11 @@ func _init(show: Dictionary, automatic := false, rehearsal := -1) -> void:
 					actions.append(kind)
 					if kind=="down":
 						kind = "up"
+		if cherry:
+			var moves: String = Cherry.MOVES[patterns.size()]
+			assert(moves.length()==slots.length())
+			for i in slots.length():
+				actions[i] = Cherry.KIND[moves[i]]
 		patterns.append(slots)
 		kinds.append(actions)
 	ending_ms = roundi(cursor)
@@ -110,7 +122,7 @@ func _init(show: Dictionary, automatic := false, rehearsal := -1) -> void:
 		phrases.append([])
 		phrases.append([])
 		var first := played
-		played += patterns[bar].length()
+		played += group_total(bar)
 		if practice >= 0 and bar != practice:
 			continue
 		var bar_ch := bar_channels[bar] if is_remix and bar < bar_channels.size() else -1
@@ -120,10 +132,10 @@ func _init(show: Dictionary, automatic := false, rehearsal := -1) -> void:
 			for j in patterns[bar].length():
 				var at: int = roundi(b_start + (0.0 if demo else b_span * 0.5) + int(patterns[bar][j]) * step_ms)
 				spec.at = at
-				spec.demo = demo
+				spec.demo = demo and not continuous
 				spec.kind = kinds[bar][j]
-				spec.order = first+j
-				spec.side = j%2
+				spec.order = first+j + (patterns[bar].length() if continuous and not demo else 0)
+				spec.side = spec.order%2 if continuous else j%2
 				spec.offbeat = int(patterns[bar][j])%2==1
 				spec.phrase_end = j+1==patterns[bar].length()
 				var note := spec.snapshot(watch,bpm)
@@ -132,12 +144,15 @@ func _init(show: Dictionary, automatic := false, rehearsal := -1) -> void:
 				notes.append(note)
 				note_times.append(at)
 				phrases[2*bar + int(not demo)].append(note)
-				if not demo:
+				if not spec.demo:
 					total += 1
 	# 앞 구간을 따로 연습할 때는 그 구간의 마지막 박을 피니시로 만들지 않는다.
 	if not is_studio and not notes.is_empty() and bar_steps[-1] == 4 and practice in [-1,patterns.size()-1]:
 		finish_ms = notes[-1].at
 		notes[-1].finish = true
+
+func group_total(group: int) -> int:
+	return patterns[group].length() * (2 if continuous else 1)
 
 # 채보를 읽을 때만 쓰는 형식이다. 판정 중에는 같은 사전 한 개를 무대·소리·검사와 공유한다.
 class Note:
@@ -186,8 +201,8 @@ func frame_at(ms: int) -> Frame:
 		g = bar_times.bsearch(ms, false)-1
 		frame.group = g
 	var turn := turn_at(g)
-	frame.responding = ms >= turn
-	frame.local = ms - (turn if frame.responding else bar_times[g])
+	frame.responding = continuous or ms >= turn
+	frame.local = ms - (turn if ms >= turn else bar_times[g])
 	# 제작실은 실수 단위의 반 박, 교대 출연자는 정수 ms로 반올림한 반 박을 쓴다.
 	frame.phrase = phrases[2*g + int(ms >= turn-step_ms)]
 	if not bar_channels.is_empty():
@@ -240,6 +255,8 @@ func resume_at(ms: int) -> int:
 
 # ms부터 length 동안 시범도 내 박자도 없으면 참이다. 다음 박 앞의 여유와, 내 박자라면 늦게 칠 시간까지 비운다.
 func quiet(ms: int, length: int, skip_hits := false) -> bool:
+	if continuous:
+		length += roundi(beat_ms) - 60
 	if active>=0 or ms+length>ending_ms:
 		return false
 	if is_remix and not is_studio:
@@ -311,7 +328,22 @@ func advance(t: int) -> Array[Dictionary]:
 				events.back().same = true
 	return events
 
-func tap(t: int, id: int, up := false) -> Array[Dictionary]:
+# 지금 준비할 동작. 판정 창보다 미리 손을 댈 수 있다.
+func upcoming(t: int) -> Dictionary:
+	for i in range(note_times.bsearch(t-WINDOW),notes.size()):
+		var n := notes[i]
+		if n.hit<0 or n.hit>t or n.demo and n.hit==t:
+			return n
+	return {}
+
+# 응답이 끝나기 전에 다음 시범의 화살표가 떠서 한 번 더 치게 하지 않는다.
+func cherry_cue(t: int) -> Dictionary:
+	var n := upcoming(t)
+	if n.is_empty() or n.at-t>beat_ms*1.35 or n not in frame_at(t).phrase:
+		return {}
+	return n
+
+func tap(t: int, id: int, up := false, move := "tap") -> Array[Dictionary]:
 	if watch or t < start or t >= mini(end,ending_ms):
 		return []
 	var events := advance(t)
@@ -332,6 +364,9 @@ func tap(t: int, id: int, up := false) -> Array[Dictionary]:
 			if n.demo or n.kind=="up" or n.hit>=0:
 				continue
 			if absi(t-n.at)<=WINDOW:
+				if cherry and n.kind!=move:
+					judge("wrong",t)
+					return events
 				index = i
 				break
 			if t>n.at and t-n.at<=NEAR:
@@ -352,6 +387,8 @@ func tap(t: int, id: int, up := false) -> Array[Dictionary]:
 		events.append(event("miss","early",note))
 		return events
 	note.hit = t
+	if cherry and move=="flick" and id!=-2:
+		note.launch = cherry.launch
 	if note.kind == "down":
 		active = index
 		finger = id
@@ -370,6 +407,8 @@ func cancel(t: int, id: int) -> Array[Dictionary]:
 
 func rewind(start: int) -> void:
 	rewinds += 1
+	if cherry:
+		cherry.reset()
 	summary.change_at = -1
 	next = 0
 	while next < notes.size() and notes[next].at < start:
@@ -381,6 +420,7 @@ func rewind(start: int) -> void:
 			note.hit = -1
 			note.erase("release_miss")
 			note.erase("exact")
+			note.erase("launch")
 	while not penalties.is_empty() and penalties.back() >= start:
 		penalties.pop_back()
 	feedback_at = -1000
@@ -561,7 +601,7 @@ func bar_stats() -> Dictionary[String, Variant]:
 			peak_combo = combo
 			peak_bar = g
 	for bar in patterns.size():
-		pts.append(100.0 * landed[bar] / maxi(1,patterns[bar].length()))
+		pts.append(100.0 * landed[bar] / maxi(1,group_total(bar)))
 	return {
 		"points": pts,
 		"peak_bar": peak_bar,

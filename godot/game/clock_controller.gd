@@ -36,9 +36,9 @@ func _init(owner: BroadcastGame) -> void:
 
 func launch(watch: bool, rehearsal := -1) -> void:
 	var id := game.session.track(game.channel)
-	game.play = Round.new(game.show_data(id),watch,rehearsal)
+	game.play = Round.new(game.show_data(id),watch,rehearsal,game.cherry_mode,not game.coop_mode)
 	game.stage.setup(id,game.play,true)
-	game.sound.setup(id)
+	game.sound.setup(id,game.play.continuous)
 	game.sound.auto_lift = watch
 	game.sound.set_speed(game.encore.encore_speed)
 	start_ms = game.play.start
@@ -68,7 +68,7 @@ func count_in() -> void:
 		resume()
 		return
 	game.screen = Mode.COUNTDOWN
-	count_beat = 3
+	count_beat = 4 if game.play.continuous else 3
 	game.stage.refresh(start_ms-300,game.play.result(start_ms-300))
 	game.refresh_ui()
 	count_until = Time.get_ticks_msec()+roundi(count_beat*count_interval())
@@ -170,7 +170,11 @@ func update_countdown() -> void:
 	if left<=0:
 		resume()
 	else:
-		var number := mini(3,ceili(float(left)/count_interval()))
+		if game.play.continuous:
+			# 하나에 치는 구간도 카운트의 마지막 한 박부터 준비 동작을 보인다.
+			var at := start_ms-mini(left,roundi(count_interval()))
+			game.stage.refresh(at,game.play.live_result(at))
+		var number := mini(4 if game.play.continuous else 3,ceili(float(left)/count_interval()))
 		if count_beat!=number:
 			count_beat = number
 			game.hud.countdown.text = str(number)

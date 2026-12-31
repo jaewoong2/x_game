@@ -3,7 +3,7 @@ extends RefCounted
 const Catalog = preload("res://game/show_catalog.gd")
 
 # 이동용 기록에는 기기별 음향 지연과 설정을 담지 않는다.
-const FIELDS := ["score","longest","rating","exact","crown"]
+const FIELDS := ["score","longest","rating","exact","crown","solo_score","solo_longest","solo_exact"]
 const LIMIT := 16384
 const ROWS := Catalog.ROWS   # 본편 5, 리믹스, 앙코르, 제작실 4. 제작실이 하나이던 때의 8줄 파일도 읽는다.
 
@@ -37,7 +37,7 @@ static func merge(records, text: String) -> bool:
 					return false
 			elif not (value is float or value is int) or not is_finite(value) or value<0 or value>100000000:
 				return false
-			elif key in ["score","rating"] and value>100:
+			elif key in ["score","solo_score","rating"] and value>100:
 				return false
 			elif key!="rating" and value!=int(value):
 				return false

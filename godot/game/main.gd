@@ -3,6 +3,7 @@ extends Control
 
 const Palette = preload("res://game/palette.gd")
 const Catalog = preload("res://game/show_catalog.gd")
+const Content = preload("res://game/show_content.gd")
 const Track = Catalog.Track
 const Extras = preload("res://game/extras.gd")
 const Studio = preload("res://game/studio.gd")
@@ -26,6 +27,7 @@ const LIGHT := Palette.LIGHT
 const EDGE := 36.0  # 방송 선택에서 로고, 제목, 별, 시작 단추가 시작하는 세로선
 const PAD := 24.0   # 카드 안쪽 여백
 const FINALE := "우리 방송, 계속됩니다"
+var cherry_view := preload("res://game/ui/cherry_view.gd").new(self)
 var kit := preload("res://game/ui/ui_kit.gd").new(self)
 var menu_view := preload("res://game/ui/menu_view.gd").new(self)
 var settings_view := preload("res://game/ui/settings_view.gd").new(self)
@@ -39,10 +41,10 @@ var timing_view := preload("res://game/ui/timing_view.gd").new(self)
 var sponsor := preload("res://game/sponsor.gd").new(self)
 var sponsor_view := preload("res://game/ui/sponsor_view.gd").new(self)
 
-var shows: Array = JSON.parse_string(FileAccess.get_file_as_string("res://game/shows.json"))
-var remix_show: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/remix.json"))
+var shows: Array = JSON.parse_string(FileAccess.get_file_as_string(Content.chart(Track.PUDDING)))
+var remix_show: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Content.chart(Track.REMIX)))
 # 제작실 네 방. 음원 번호는 6부터, 저장 번호는 7부터다.
-var studio_shows: Array = Catalog.DESK_FILES.map(func(file): return JSON.parse_string(FileAccess.get_file_as_string("res://game/%s.json"%file)))
+var studio_shows: Array = range(Catalog.CHANNELS,Catalog.CHANNELS+Catalog.DESKS).map(func(id): return JSON.parse_string(FileAccess.get_file_as_string(Content.chart(id))))
 var records := Records.new()
 var board := Control.new()
 var stage := Stage.new()
@@ -56,6 +58,8 @@ var channel := 0
 const Session = preload("res://game/session.gd")
 const Kind = Session.Kind
 var session := Session.new()
+var cherry_mode: bool:
+	get: return session.kind == Kind.CHERRY
 var remix_mode: bool:
 	get: return session.kind in [Kind.REMIX, Kind.ENCORE]
 var encore_mode: bool:
@@ -210,7 +214,7 @@ func refresh_ui() -> void:
 	effects.size = board.size
 	dial.visible = screen==Mode.HOME
 	dial.modulate = Color.WHITE   # 앞 화면의 밝아지는 효과가 중간에 끊겨도 제 색으로 돌아온다.
-	wall.visible = screen in [Mode.HOME,Mode.BREAK,Mode.SHOP,Mode.OPTIONS,Mode.DESKS] or screen==Mode.RESULT and not result_details or screen==Mode.TEMPO and tuner.step!="check"
+	wall.visible = screen in [Mode.HOME,Mode.BREAK,Mode.SHOP,Mode.OPTIONS,Mode.DESKS,Mode.CHERRY] or screen==Mode.RESULT and not result_details or screen==Mode.TEMPO and tuner.step!="check"
 	wall.size = board.size
 	wall.clear()
 	if screen!=Mode.HOME:
@@ -220,6 +224,7 @@ func refresh_ui() -> void:
 		Mode.HOME: menu_view.menu()
 		Mode.OPTIONS: settings_view.options_ui()
 		Mode.DESKS: settings_view.desks_ui()
+		Mode.CHERRY: cherry_view.menu()
 		Mode.PLAY: play_hud.game_ui()
 		Mode.PAUSE: settings_view.pause_ui()
 		Mode.COUNTDOWN: play_hud.countdown_ui()
@@ -242,7 +247,7 @@ func begin(watch: bool) -> void:
 		return
 	encore.encore_speed = 1.0
 	original_play = null
-	remaining = Catalog.REGULAR-1 if not studio_mode and not remix_mode and series and records.unlocked(Track.GIMBAP) else 0
+	remaining = Catalog.REGULAR-1 if session.kind==Kind.STANDARD and series and records.unlocked(Track.GIMBAP) else 0
 	scores.clear()
 	show_finale = false
 	clock.launch(watch)
@@ -308,7 +313,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if screen != Mode.PLAY or play.watch or hud.has("special"):
 		return
-	if event is InputEventKey and event.keycode == KEY_SPACE and not event.echo:
+	if play.cherry:
+		cherry_view.handle(event,clock.elapsed(),pointer)
+	elif event is InputEventKey and event.keycode == KEY_SPACE and not event.echo:
 		play_hud.press(clock.elapsed(),-2,not event.pressed)
 	elif pointer:
 		var ms := clock.elapsed()
@@ -366,7 +373,7 @@ func go_back() -> void:
 			screen = Mode.RESULT
 			refresh_ui()
 		Mode.ALBUM: result_view.close_album() if selected<0 else result_view.album(-1)
-		Mode.SETTINGS,Mode.OPTIONS: menu_view.home(picked())
+		Mode.SETTINGS,Mode.OPTIONS,Mode.CHERRY: menu_view.home(picked())
 		Mode.DESKS: settings_view.options()
 		Mode.TEMPO: tuner.close()
 		Mode.BREAK:

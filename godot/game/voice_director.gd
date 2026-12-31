@@ -28,7 +28,7 @@ func speak(heard: int) -> void:
 	var turn: int = game.play.turn_at(group) if group >= 0 else 0
 	var cross: bool = game.remix_mode and group>=0 and game.play.bar_channels[group]!=game.play.answer_channels[group]
 	var gap := roundi(game.play.step_ms)+50 if cross else 100
-	if not game.play.watch and group>=0 and group!=last_turn_group and heard>=turn-voice_ms("go")-gap:
+	if not game.play.continuous and not game.play.watch and group>=0 and group!=last_turn_group and heard>=turn-voice_ms("go")-gap:
 		last_turn_group = group
 		var switched: bool = game.remix_mode and group>0 and game.play.bar_channels[group]!=game.play.answer_channels[group-1]
 		# 축하 대사나 연타 때문에 자리가 없으면 다음 시범의 빈 끝박으로 넘긴다.

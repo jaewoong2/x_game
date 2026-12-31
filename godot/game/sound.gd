@@ -1,6 +1,7 @@
 extends Node
 
 const Catalog = preload("res://game/show_catalog.gd")
+const Content = preload("res://game/show_content.gd")
 const Track = Catalog.Track
 
 # 음악과 모든 효과음을 맡는다. 응답 멜로디는 음악에서 비어 있고, 맞힌 순간에 그 음을 채운다.
@@ -27,7 +28,6 @@ const DESKS := {
 		"hold":"typing", "lift":preload("res://sound/enter.wav"), "fail":"flat", "note":preload("res://sound/key_note.wav")},
 	Track.CUTIN:{"hit":preload("res://sound/hit8.wav"), "hold":"soul", "lift":preload("res://sound/hit8.wav"), "fail":"crow", "note":preload("res://sound/skull_note.wav")}}
 const KEY_GAP := 0.09   # ups 앞에 비워 둔 시간(초)
-const DESK_TUNES := Catalog.DESK_TUNES
 const VOICE := {
 	"go":preload("res://sound/vo_go.wav"), "fever":preload("res://sound/vo_fever.wav"),
 	"super":preload("res://sound/vo_super.wav"), "oops":preload("res://sound/vo_oops.wav"),
@@ -37,6 +37,7 @@ const LOOP := 32000   # 메뉴 음악 한 바퀴(ms)
 # shine은 C의 배음으로 만들었다. tune WAV의 기준음(scripts/sound.py의 base)에 맞춘다.
 const BASE := [72,70,74,74,76]
 var music := AudioStreamPlayer.new()
+var installed_songs := {}
 var lobby := AudioStreamPlayer.new()   # 메뉴 음악. 반주 하나와 방송별 멜로디 다섯을 함께 재생한다.
 var lead := 0         # 지금 들리는 멜로디의 방송 번호
 var lobby_ms := 0
@@ -45,9 +46,9 @@ var fx := AudioStreamPlayer.new()
 var cue_fx := AudioStreamPlayer.new()  # 보이스 큐. 판정 효과음(fx/last)과 분리한다.
 var jingle := AudioStreamPlayer.new()
 var tap := AudioStreamPlayer.new()
-var tunes: Array = JSON.parse_string(FileAccess.get_file_as_string("res://sound/tune.json"))
-var remix_tune: Array = JSON.parse_string(FileAccess.get_file_as_string("res://sound/tune_remix.json"))
-var studio_tunes: Array = DESK_TUNES.map(func(file): return JSON.parse_string(FileAccess.get_file_as_string("res://sound/%s.json"%file)))
+var tunes: Array = JSON.parse_string(FileAccess.get_file_as_string(Content.tune(Track.PUDDING)))
+var remix_tune: Array = JSON.parse_string(FileAccess.get_file_as_string(Content.tune(Track.REMIX)))
+var studio_tunes: Array = range(Catalog.CHANNELS,Catalog.CHANNELS+Catalog.DESKS).map(func(id): return JSON.parse_string(FileAccess.get_file_as_string(Content.tune(id))))
 var studio_tune = studio_tunes[0]
 var scene := 0      # 이번 방송의 번호. 리믹스에서는 음마다 적힌 번호를 먼저 쓴다.
 var all_hits: Array[AudioStream] = []
@@ -88,12 +89,13 @@ func _exit_tree() -> void:
 func set_muted(muted: bool) -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"),muted)
 
-func setup(channel: int) -> void:
+func setup(channel: int, continuous := false) -> void:
 	stop()
 	music.pitch_scale = 1.0
 	hold_sound = FX.stretch
 	scene = channel
-	music.stream = load("res://sound/show%d.ogg"%channel)
+	var path := Content.song(channel,continuous)
+	music.stream = AudioStreamOggVorbis.load_from_file(installed_songs[path]) if installed_songs.has(path) else load(path)
 	if channel >= Catalog.CHANNELS:
 		var desk: Dictionary = DESKS[Track.BLEEP if channel==Track.STUDIO_REMIX else channel]
 		tune = studio_tunes[Catalog.desk_index(channel)]
@@ -105,7 +107,7 @@ func setup(channel: int) -> void:
 		hit_sound = all_hits[Track.PUDDING]
 		note_sound = all_notes[Track.PUDDING]
 	else:
-		tune = tunes[channel]
+		tune = JSON.parse_string(FileAccess.get_file_as_string(Content.tune(channel,true))) if continuous else tunes[channel]
 		hit_sound = all_hits[channel]
 		note_sound = all_notes[channel]
 
@@ -154,6 +156,7 @@ func part_on() -> int:
 # 메뉴 음악을 켠다. 이미 나오고 있으면 끊지 않고 멜로디 악기만 그 방송 것으로 바꾼다. -1이면 타이틀이다.
 func menu(channel: int) -> void:
 	hush()
+	music.stream = null
 	lead = channel
 	if lobby.playing:
 		return

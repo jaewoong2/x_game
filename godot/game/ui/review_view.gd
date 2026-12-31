@@ -29,6 +29,9 @@ func practice(group: int) -> void:
 
 func exit_practice() -> void:
 	game.sound.stop()
+	if game.cherry_mode:
+		game.cherry_view.open()
+		return
 	if game.original_play:
 		game.play = game.original_play
 		game.original_play = null
@@ -40,10 +43,14 @@ func exit_practice() -> void:
 func review_notes(offsets: Array, y: float, release_miss: String) -> void:
 	var width := minf(76,336.0/offsets.size())
 	var actions: PackedStringArray = game.play.kinds[game.play.practice]
+	if game.play.continuous:
+		actions = actions + actions
 	var bar_ch: int = game.play.answer_channels[game.play.practice] if game.play.is_remix else game.channel
 	for i in offsets.size():
 		var x := 210+width*(i-offsets.size()/2.0)
 		var caption: String = {"tap":"쿵", "down":"꾹", "up":"떼기"}[actions[i]] if game.play.is_studio or bar_ch==Track.MOCHI else "%d번째"%(i+1)
+		if game.cherry_mode:
+			caption = Round.Cherry.LABEL[actions[i]]
 		var mark := "정확"
 		var color := Color("cfe0d3")
 		if offsets[i]==null:
@@ -67,7 +74,9 @@ func review_ui() -> void:
 	for note in game.play.notes:
 		if note.has("release_miss"):
 			release_miss = note.release_miss
-	if release_miss=="early":
+	if game.cherry_mode and r.hits<r.total:
+		tip = game.cherry_view.tip(game.play.kinds[game.play.practice][data.offsets.find(null)])
+	elif release_miss=="early":
 		tip = "빈 원까지 조금 더 길게 눌러요"
 	elif release_miss=="late":
 		tip = "빈 원에 닿으면 바로 떼요"
@@ -76,10 +85,12 @@ func review_ui() -> void:
 	elif data.extras:
 		tip = "큰 점에만 맞춰 보세요"
 	elif data.early or data.late:
-		tip = "시범의 간격을 따라 해 봐요" if data.early==data.late else ("조금만 더 늦게 해 봐요" if data.early>data.late else "조금만 더 일찍 해 봐요")
+		tip = "숟가락이 닿을 때 맞춰 봐요" if game.play.continuous else "시범의 간격을 따라 해 봐요"
+		if data.early!=data.late:
+			tip = "조금만 더 늦게 해 봐요" if data.early>data.late else "조금만 더 일찍 해 봐요"
 	game.kit.panel(Rect2(Vector2.ZERO,game.board.size),Color("191b2e88"),0,0)
 	var card = game.kit.panel(Rect2(22,0,376,10),PAPER,24,3)
-	game.kit.words("%s  ·  연습 %d / %d"%[game.show_data().short,game.play.practice+1,game.play.patterns.size()],PAD,24,18,NIGHT)
+	game.kit.words("%s  ·  연습 %d / %d"%["체리 특집" if game.cherry_mode else game.show_data().short,game.play.practice+1,game.play.patterns.size()],PAD,24,18,NIGHT)
 	game.kit.words("성공 %d / %d"%[r.hits,r.total],52,48,38)
 	var marks_text := "정확 %d회"%r.exact
 	if r.total>r.hits:
@@ -95,7 +106,7 @@ func review_ui() -> void:
 	game.hud.retry = game.kit.button_icon(game.kit.button("한 번 더",Rect2(46,282,158,52),practice.bind(game.play.practice),SOFT if clear else RED,20),AirButton.Icon.RETRY)
 	game.hud.next = game.kit.button_icon(game.kit.button("다음 구간" if next else "첫 구간",Rect2(216,282,158,52),practice.bind(next),RED if clear and next else SOFT,20),AirButton.Icon.PLAY)
 	game.kit.button_icon(game.kit.button(game.menu_view.start_label(),Rect2(46,334+GAP,328,52),game.begin.bind(false),RED if clear and not next else SOFT,20),AirButton.Icon.PLAY)
-	var leave := game.kit.button("결과로" if game.original_play else "방송 선택",Rect2(46,398+GAP,328,48),exit_practice)
+	var leave := game.kit.button("결과로" if game.original_play else ("체리 특집" if game.cherry_mode else "방송 선택"),Rect2(46,398+GAP,328,48),exit_practice)
 	if not game.original_play:
 		game.kit.button_icon(leave,AirButton.Icon.TV)
 	game.kit.settle(card,458)

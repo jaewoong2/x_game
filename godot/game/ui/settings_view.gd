@@ -33,6 +33,7 @@ func load_motion() -> void:
 	if FileAccess.file_exists(game.motion_file) and settings.load(game.motion_file)==OK:
 		game.motion_mode = clampi(int(settings.get_value("screen","reduce",0)),0,2)
 		game.guide = settings.get_value("screen","guide",false)==true
+		game.stage.keep_chef = settings.get_value("screen","keep_chef",false)==true
 		game.shift = clampi(int(settings.get_value("sound","shift",0)),Tuner.Tempo.LOW,Tuner.Tempo.HIGH)
 	apply_motion()
 
@@ -53,6 +54,11 @@ func toggle_guide() -> void:
 	save_settings()
 	update_settings("guide")
 
+func toggle_chef() -> void:
+	game.stage.keep_chef = not game.stage.keep_chef
+	save_settings()
+	update_settings("chef")
+
 func set_coop(on: bool) -> void:
 	game.session.relay = on
 	update_options("coop")
@@ -66,6 +72,7 @@ func save_settings() -> void:
 	file.load(game.motion_file)   # 다른 설정은 그대로 둔다. 없거나 깨진 파일이면 새로 만든다.
 	file.set_value("screen","reduce",game.motion_mode)
 	file.set_value("screen","guide",game.guide)
+	file.set_value("screen","keep_chef",game.stage.keep_chef)
 	file.set_value("sound","shift",game.shift)
 	game.save_error = file.save(game.motion_file)!=OK
 
@@ -91,6 +98,7 @@ func settings_ui() -> void:
 	var column := game.kit.card_column("설정",game.menu_view.home.bind(game.picked()))
 	var rows := game.kit.row_group(column)
 	game.hud.guide = game.kit.menu_row(rows,Kind.SWITCH,"본방 박자 점","위쪽에 박자를 점으로 보여 줘요",toggle_guide)
+	game.hud.chef = game.kit.menu_row(rows,Kind.SWITCH,"요리사 계속 보기","푸딩 편에서 요리사를 가리지 않아요",toggle_chef)
 	game.hud.motion = game.kit.menu_row(rows,Kind.PICK,"동작 줄이기","",game.cycle_motion)
 	game.hud.motion.mouse_filter = Control.MOUSE_FILTER_STOP
 	game.hud.motion_choices = game.kit.choices(game.hud.motion,["자동","켬","끔"],set_motion,17)
@@ -121,6 +129,8 @@ func update_settings(changed := "") -> void:
 	game.hud.save_warning.visible = game.save_error
 	if changed in ["","guide"]:
 		game.hud.guide.turn(game.guide,changed=="" or game.stage.reduced)
+	if changed in ["","chef"]:
+		game.hud.chef.turn(game.stage.keep_chef,changed=="" or game.stage.reduced)
 	if changed in ["","motion"]:
 		game.kit.pick(game.hud.motion_choices,game.motion_mode)
 		# 자동일 때는 기기 설정을 따라 지금 켜졌는지 함께 알린다.
@@ -183,7 +193,7 @@ func pause_ui() -> void:
 	game.kit.panel(Rect2(Vector2.ZERO,game.board.size),Color("191b2ea8"),0,0)
 	game.hud.sound = game.kit.sound_button(334)
 	var column := game.kit.card_column("잠깐 쉴까요?",Callable(),game.hud.sound)
-	game.kit.row_text(column,"방금 본 시범부터 이어져요")
+	game.kit.row_text(column,"이 구간 처음부터 이어져요" if game.play.continuous else "방금 본 시범부터 이어져요")
 	game.kit.button_icon(game.kit.row_button(column,"계속하기",game.clock.count_in,RED,24,64),AirButton.Icon.PLAY)
 	if game.play.practice>=0:
 		game.kit.button_icon(game.kit.row_button(column,"연습 마치기",game.review_view.exit_practice),AirButton.Icon.TV)
