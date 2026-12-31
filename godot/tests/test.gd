@@ -1,0 +1,788 @@
+extends SceneTree
+
+const Round = preload("res://game/round.gd")
+const Static = preload("res://game/static.gd")
+const Studio = preload("res://game/studio.gd")
+const Records = preload("res://game/records.gd")
+var checks := 0
+var failed := 0
+var game
+
+func landed(play, ms: int, id := 1, up := false) -> bool:
+	return play.tap(ms,id,up).any(func(event): return event.what=="hit")
+
+func _initialize():
+	run.call_deferred()
+
+func check(ok: bool, title: String):
+	checks += 1
+	if not ok:
+		failed += 1
+		printerr("실패  ",title)
+
+func perfect(play, offset := 0):
+	for n in play.notes:
+		if not n.demo:
+			play.tap(n.at+offset,7,n.kind=="up")
+
+func touch(ms: int, down: bool):
+	game.start_us = Time.get_ticks_usec()-(ms-game.start_ms)*1000
+	var event := InputEventScreenTouch.new()
+	event.position = Vector2(200,500)
+	event.index = 3
+	event.pressed = down
+	game._input(event)
+
+# 다이얼 가운데에서 본 방향(도, 위가 0)과 거리로 손가락을 놓는다.
+func dial_touch(kind: String, degrees := 0.0, reach := 0.8, id := 1):
+	var event = InputEventScreenDrag.new() if kind=="drag" else InputEventScreenTouch.new()
+	if kind!="drag":
+		event.pressed = kind=="down"
+	event.index = id
+	var dial = game.dial
+	event.position = dial.get_global_transform()*(dial.center()+Vector2.from_angle(deg_to_rad(degrees-90))*dial.size.x/2*reach)
+	game._input(event)
+
+func dial_checks():
+	var seen := []
+	var note := func(i): seen.append(i)
+	game.dial.turned.connect(note)
+	dial_touch("down",0)
+	for i in 36:
+		dial_touch("drag",(i+1)*10.0)
+	dial_touch("up",360)
+	check(seen==[1,2,3,4,5,0] and not game.remix_mode and game.channel==0,"한 바퀴 돌리면 채널을 하나씩 지난다")
+	seen.clear()
+	dial_touch("down",0)
+	for i in 8:
+		dial_touch("drag",-(i+1)*10.0)
+	dial_touch("up",-80)
+	check(seen==[5] and game.remix_mode and game.picked()==5,"왼쪽으로 돌리면 특집 채널")
+	check(game.ui.get_children().any(func(n): return n is Button and n.text=="방송 시작" and not n.disabled),"특집은 잠기지 않는다")
+	var shown := {}
+	for i in 8:
+		game.preview(i*4000+100)
+		shown[game.stage.channel] = true
+		check(game.sound.lead==game.stage.channel and game.stage.t==2100+i%4*4000,"특집의 그림과 멜로디가 함께 바뀐다")
+	check(shown.size()==5,"특집에서 다섯 방송이 모두 나온다")
+	game.settings()
+	game.go_back()
+	check(game.picked()==5,"설정에서 돌아와도 특집 채널")
+	game.go_back()
+	game.open_tv()
+	check(game.picked()==5,"타이틀에서 돌아와도 특집 채널")
+	game.home(0)
+	seen.clear()
+	dial_touch("down",0)
+	for angle in [25.0,34.0,28.0,34.0]:
+		dial_touch("drag",angle)
+	dial_touch("up",34)
+	check(seen.is_empty(),"칸의 60%를 넘지 않으면 바뀌지 않는다")
+	for i in 6:
+		game.home(i)
+		dial_touch("down",i*60,0.8 if i%2 else 0.0)
+		dial_touch("up",i*60,0.8 if i%2 else 0.0)
+		check(game.picked()==(i+1)%6 and game.dial.value==(i+1)%6,"다이얼 어디를 톡 눌러도 다음 채널")
+	game.home(0)
+	seen.clear()
+	dial_touch("down",0)
+	dial_touch("down",40,0.8,2)
+	dial_touch("drag",130,0.8,2)
+	dial_touch("up",130,0.8,2)
+	check(game.dial.finger==1 and seen.is_empty(),"다른 손가락은 돌리지 못한다")
+	dial_touch("up",0)
+	check(seen==[1],"처음 누른 손가락을 떼면 톡으로 친다")
+	seen.clear()
+	game.home(0)
+	# 단추를 누른 채 앱을 벗어나면, 돌아온 뒤 늦게 온 떼기로 방송이 시작되지 않아야 한다.
+	var start: Button = game.ui.get_children().filter(func(n): return n is Button and n.text=="방송 시작")[0]
+	for back in [false,true]:
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_LEFT
+		press.position = start.get_global_transform()*(start.size/2)
+		press.pressed = true
+		root.push_input(press,true)
+		check(start.button_pressed or start.is_pressed(),"단추가 눌렸다")
+		game._notification(game.NOTIFICATION_APPLICATION_FOCUS_OUT)
+		if back:
+			game._notification(game.NOTIFICATION_APPLICATION_FOCUS_IN)
+		press = press.duplicate()
+		press.pressed = false
+		root.push_input(press,true)
+		check(game.mode=="home" and not game.sound.music.playing,"벗어난 사이 뗀 단추는 누르지 않은 것으로 친다")
+		game._notification(game.NOTIFICATION_APPLICATION_FOCUS_IN)
+	seen.clear()
+	dial_touch("down",0)
+	dial_touch("drag",0,0.05)
+	dial_touch("drag",180)
+	dial_touch("up",180)
+	dial_touch("down",0)
+	dial_touch("drag",180)
+	dial_touch("up",180)
+	dial_touch("down",0)
+	dial_touch("drag",0,0.05)
+	dial_touch("up",0,0.05)
+	check(seen.is_empty(),"가운데를 가로질러 끌면 채널이 튀지 않는다")
+	dial_touch("down",0)
+	game.fit()
+	check(game.dial.finger==1,"크기가 그대로면 계속 돌릴 수 있다")
+	var before: Vector2 = game.size
+	for tall in [Vector2(420,940),Vector2(420,760)]:
+		game.size = Vector2(420,760) if tall.y>800 else Vector2(420,940)
+		game.fit()
+		dial_touch("up",0)
+		dial_touch("down",0)
+		game.size = tall
+		game.fit()
+		check(game.dial.finger==-100,"돌리던 중 화면 높이가 %d로 바뀌면 다이얼을 놓는다"%tall.y)
+	game.size = before
+	game.fit()
+	game.home(0)
+	seen.clear()
+	dial_touch("down",0,0.175)
+	for i in 5:
+		dial_touch("drag",(i+1)*10.0,0.175)
+	dial_touch("up",50,0.175)
+	check(seen==[1],"가운데 가까이에서 돌려도 한 번만 바뀐다")
+	game.home(0)
+	dial_touch("down",0)
+	game.settings()
+	check(game.dial.finger==-100 and not game.dial.visible and not game.wall.visible,"다른 화면으로 가면 다이얼을 놓는다")
+	game.home(0)
+	game.dial.turned.disconnect(note)
+	var rect := Rect2(Vector2.ZERO,game.board.size)
+	check([game.dial.knob,game.TV,game.TitleStage.STUDIO].all(func(t): return t.get_image().has_mipmaps()),"다이얼과 TV 그림이 줄여도 깨지지 않는다")
+	check(rect.encloses(game.hud.screen) and rect.encloses(game.dial.get_rect()) and game.dial.size.x>=120,"TV와 다이얼이 화면 안에 있다")
+	var kept = game.records.data.get_value("0","rating") if game.records.data.has_section_key("0","rating") else null
+	game.records.data.set_value("0","rating",92.0)
+	game.home(0)
+	var tip: Label = game.hud.tip
+	await process_frame
+	check(tip.size.x<=game.marks.panel[2]*420.0/game.marks.tv[0]+1 and tip.get_line_count()==2 and tip.get_minimum_size().y<=42,"가장 긴 목표도 두 줄로 글판에 들어간다")
+	game.records.data.set_value("0","rating",kept)
+	game.home(0)
+	check(game.stage.get_global_rect().size.x<game.board.size.x*game.board.scale.x,"방송은 TV 화면 안에서만 나온다")
+
+func menu_checks():
+	var lobby = game.sound.lobby
+	check(game.mode=="title" and lobby.playing and game.sound.lead==-1 and not game.sound.music.playing,"처음에는 타이틀과 반주만")
+	check(not game.stage.visible and not game.dial.visible,"타이틀에는 무대와 다이얼이 없다")
+	var track = lobby.get_stream_playback()
+	game.motion_mode = 2
+	game.apply_motion()
+	game.open_tv()
+	check(game.mode=="home" and lobby.get_stream_playback()==track and game.sound.lead==0,"누르면 음악이 이어진 채 TV가 켜진다")
+	await create_timer(0.4).timeout
+	check(game.dial.modulate==Color.WHITE,"TV가 켜진 뒤 다이얼이 제 색으로 돌아온다")
+	game.go_back()
+	check(game.mode=="title","방송 선택에서 뒤로 가면 타이틀")
+	game.open_tv()
+	await dial_checks()
+	track = lobby.get_stream_playback()   # 앱을 벗어났다 돌아오는 검사에서 음악이 새로 시작된다
+	game.motion_mode = 2
+	game.apply_motion()
+	for i in [1,2,3,4,0]:
+		game.home(i)
+		check(lobby.get_stream_playback()==track and game.sound.lead==i,"채널 %d의 악기만 바꾼다"%i)
+		game.preview(15999)
+		check(game.stage.t==17999 and not game.stage.live,"미리보기 마지막 프레임")
+		game.preview(16000)
+		check(game.stage.t==2000 and game.hud.left.scale.y>1,"다음 마디 첫 박에 돌아온다")
+		game.preview(16500)
+		check(game.stage.t==2500 and game.hud.right.scale.y>1,"다음 박에 로고 오른쪽이 반응한다")
+	var overlay = game.ui.get_child(0)
+	check(overlay is Static and overlay.mouse_filter==Control.MOUSE_FILTER_IGNORE and overlay.get_rect()==game.hud.screen,"지지직은 TV 화면에만 나온다")
+	game.mute()
+	check(game.muted and AudioServer.is_bus_mute(0) and lobby.get_stream_playback()==track,"음소거해도 메뉴 박자 유지")
+	game.mute()
+	game.settings()
+	check(lobby.get_stream_playback()==track,"설정에서도 반주 유지")
+	game.tune()
+	check(not lobby.playing,"박자 맞추기 안내부터 메뉴 음악 정지")
+	game.go_back()
+	check(lobby.playing,"설정 복귀 시 메뉴 음악 재생")
+	game.go_back()
+	game.album(-1)
+	game._notification(game.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	game._notification(game.NOTIFICATION_APPLICATION_PAUSED)
+	game._notification(game.NOTIFICATION_APPLICATION_FOCUS_IN)
+	check(not lobby.playing,"중단 중 포커스만 돌아와도 음악 정지 유지")
+	game._notification(game.NOTIFICATION_APPLICATION_RESUMED)
+	check(lobby.playing,"홈에서 연 앨범으로 복귀하면 재생")
+	game.close_album()
+	game.practice(0)
+	check(not lobby.playing and game.hud.countdown.text=="3" and game.ui.get_child(0) is Studio,"연습 숫자는 셔터 위, 음악은 정지")
+	game.home(0)
+	game.begin(true)
+	check(not lobby.playing and game.sound.music.playing and game.mode=="play","셔터와 동시에 본방 시작")
+	game.finish()
+	await create_timer(0.3).timeout
+	check(game.ui.get_child(0) is Studio and not game.ui.get_child(0).is_processing(),"전환이 끝나도 결과의 무늬가 남는다")
+	game.album(-1)
+	game._notification(game.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	game._notification(game.NOTIFICATION_APPLICATION_FOCUS_IN)
+	check(not lobby.playing,"결과에서 연 앨범에는 메뉴 음악 없음")
+	game.motion_mode = 1
+	game.apply_motion()
+	game.home(0)
+	game.home(1)
+	game.preview(1000)
+	check(game.stage.t==2900 and game.hud.left.scale==Vector2.ONE
+		and not game.ui.get_children().any(func(n): return n is Static or n is ColorRect),"동작 줄이기는 정지 화면과 즉시 전환")
+	game.motion_mode = 0
+	game.apply_motion()
+	game.home(0)
+
+func practice_checks(file: String):
+	var shows = game.shows
+	for i in shows.size():
+		var full = Round.new(shows[i])
+		var schedule := []
+		for group in full.patterns.size():
+			var part = Round.new(shows[i],false,group)
+			for note in part.notes:
+				schedule.append(note.duplicate())
+			perfect(part)
+			check(part.result().score==100 and part.total==full.patterns[group].length()
+				and part.start==2000+4000*group and part.end==part.start+4000,
+				"%d번 방송 %d구간만 채점"%[i+1,group+1])
+		check(schedule==full.notes,"연습 구간을 이으면 본방과 같은 시각과 동작")
+		perfect(full)
+		check(full.practice_target()==-1,"만점은 추천 구간이 없다")
+		game.home(i)
+		game.guide = false
+		game.begin(true)
+		game.update_play(4000)
+		check(not game.hud.beats.visible and game.hud.turn.text=="자동 시범","자동 시범은 직접 입력을 요구하지 않는다")
+		check(not game.hud.has("rating") and not game.hud.combo.visible,"자동 시범은 시청률과 콤보를 감춘다")
+		game.home(i)
+		game.guide = true
+		game.begin(true)
+		game.update_play(4000)
+		check(game.hud.turn.text=="자동 시범" and game.hud.beats.pattern==full.patterns[0],"자동 시범 중 첫 쉼은 박자 점으로 확인")
+		game.update_play(4000+int(full.patterns[0][0])*250)
+		check(game.hud.turn.text=="자동 시범" and game.hud.beats.pattern==full.patterns[0],"첫 박에도 시범 표시 유지")
+		check(game.hud.beats.visible and game.hud.beats.get_rect().end.y<game.board.size.y*0.12,"%d번 방송 박자 점이 무대를 가리지 않는다"%(i+1))
+	game.guide = false
+	game.home(1)
+	game.practice(0)
+	check(game.mode=="home" and not game.hud.has("practice"),"잠긴 방송 연습 차단")
+	var sees := func(text): return game.ui.get_children().filter(func(n): return n is Button and n.text==text)
+	check(sees.call("미리 보기").size()==1 and sees.call("방송 시작").is_empty(),"잠긴 방송에서 할 일은 미리 보기 하나")
+	game.home(0)
+	var large: Button = sees.call("방송 시작")[0]
+	check(large.position.x>sees.call("연습")[0].position.x and large.size.x>2*sees.call("연습")[0].size.x and sees.call("자동 보기").is_empty(),"열린 방송은 방송 시작이 가장 크다")
+	game.hud.practice.pressed.emit()
+	check(game.play.practice==0,"홈에서 연습 시작")
+	touch(4500,true)
+	check(game.mode=="countdown" and game.play.result().hits==0,"준비 숫자에서 터치 무시")
+	game.go_back()
+	check(game.mode=="pause" and not game.sound.fx.playing,"준비 중 중단")
+	game.go_back()
+	game.count_until = Time.get_ticks_msec()+750
+	game._process(0)
+	check(game.hud.countdown.text=="2","중단 후 준비 박자")
+	game.sound.last = ""
+	game.fit()
+	game._process(0)
+	check(game.hud.countdown.text=="2" and game.sound.last=="","화면 크기가 바뀌어도 같은 준비 박자 유지")
+	game.count_until = 0
+	game._process(0)
+	check(game.mode=="play" and game.start_ms==2000,"연습의 시범부터 재생")
+	touch(4400,true)
+	game.update_play(4410)
+	check(game.hud.turn.text=="내 차례!" and game.hud.judge.text=="살짝 빨라요","일찍 성공한 입력 뒤 쉼 해제")
+	game._notification(game.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(game.mode=="pause" and game.play.result().hits==0 and game.start_ms==2000,"연습 중 앱 중단")
+	game._notification(game.NOTIFICATION_APPLICATION_FOCUS_IN)
+	game.go_back()
+	game.count_until = 0
+	game._process(0)
+	perfect(game.play)
+	game.records.record(0,game.play)
+	game.start_us = Time.get_ticks_usec()-4000000
+	game._process(0)
+	check(game.mode=="review" and game.scores.is_empty() and not FileAccess.file_exists(file)
+		and not game.records.unlocked(1),"연습 만점은 기록과 보상 제외")
+	game.hud.next.pressed.emit()
+	check(game.play.practice==1 and game.mode=="countdown","다음 구간 시범으로 이동")
+	game.resume()
+	game.finish()
+	game.hud.retry.pressed.emit()
+	check(game.play.practice==1 and game.play.result().hits==0,"같은 구간 연습 초기화")
+	game.practice(13)
+	check(game.play.start==54000 and game.play.end==58000,"마지막 연습은 결말 전에 끝난다")
+	game.resume()
+	game.finish()
+	game.hud.next.pressed.emit()
+	check(game.play.practice==0,"14구간 뒤 첫 구간으로 순환")
+	game.resume()
+	game.finish()
+	game.go_back()
+	check(game.mode=="home","홈에서 시작한 연습 종료")
+	game.begin(false)
+	game.press(4500,1,false)
+	game.update_play(5650)
+	check(game.hud.judge.text=="콤보 끊김" and game.hud.combo.text=="0","놓침 직후 콤보 초기화")
+	game.stage.reduced = true
+	game.update_play(5660)
+	check(game.hud.combo.position.x==15 and game.hud.combo.scale==Vector2.ONE,"동작 줄이기에서 정지한 콤보")
+	game.apply_motion()
+
+func practice_return(file: String):
+	game.home(2)
+	game.begin(false)
+	for n in game.play.notes:
+		if not n.demo and n.at<54000:
+			game.play.tap(n.at,3,n.kind=="up")
+	game.finish()
+	var saved := FileAccess.get_file_as_bytes(file)
+	var original = game.play
+	var scores: Array = game.scores.duplicate(true)
+	check(original.practice_target()==13,"가장 많이 감점된 구간 추천")
+	game.hud.details.pressed.emit()
+	check(game.hud.graph.worst_bar==13,"기록에서 마지막 연습 추천")
+	game.hud.graph.jump_practice.emit(13)
+	game.resume()
+	touch(56000,true)
+	game.update_play(56500)
+	check(game.play.active>=0 and game.hud.judge.text=="꾹… 빈 원에서 떼요!","연습에서 누른 손 유지")
+	game.update_play(57450)
+	check(game.hud.judge.text=="지금 떼요!","마지막 빈 원에서 떼기 안내")
+	touch(57500,false)
+	game.update_play(57550)
+	check(game.hud.judge.text=="톡! 딱 맞아요!","제때 떼었을 때 튕김 표시")
+	game.finish()
+	check(game.mode=="review" and game.play.result().hits==2,"마지막 연습의 떼기까지 판정")
+	game.go_back()
+	check(game.mode=="result" and game.play==original and game.scores==scores
+		and FileAccess.get_file_as_bytes(file)==saved,"연습 후 본방 결과와 저장 파일 유지")
+	game.hud.report.pressed.emit()
+	check(game.scores[0].timing.offsets.back()==null,"본방 리포트에 연습 기록 미포함")
+	game.go_back()
+
+func mochi_checks(show: Dictionary):
+	var rice = Round.new(show)
+	var taps := 0
+	var holds := 0
+	for bar in rice.kinds.size():
+		var actions = rice.kinds[bar]
+		taps += actions.count("tap")
+		holds += actions.count("down")
+		check(actions.count("down")<=int(bar>=4) and actions.count("down")==actions.count("up")
+			and (not actions.has("down") or actions.find("up")==actions.find("down")+1),
+			"떡메치기 %d구간 길게 누르기 짝과 횟수"%(bar+1))
+	check(taps==20 and holds==7 and rice.total==34,"떡메치기 20번 탭, 7쌍 길게 누르기")
+	# 박자를 듣지 않고 반 박마다 누르면 어느 방송도 다음 편을 열 수 없다.
+	for info in game.shows:
+		var mash = Round.new(info)
+		for ms in range(4000,Round.ENDING,250):
+			if Round.responding(ms):
+				mash.tap(ms,1)
+				mash.tap(ms+100,1,true)
+		check(mash.result().rating<Records.NEXT,"연타로는 다음 방송이 열리지 않는다")
+		# 한 박을 크게 빗나가면 놓침과 헛침이 함께 생기지만 시청률은 놓친 것과 같다.
+		var ratings := []
+		for wrong in [false,true]:
+			var play = Round.new(info)
+			for i in play.notes.size():
+				var n = play.notes[i]
+				if n.demo:
+					continue
+				if n.order==0:
+					if wrong:
+						play.tap(n.at+125,1)
+					continue
+				play.tap(n.at,1,n.kind=="up")
+			ratings.append([play.result().rating,play.penalties.size()])
+		check(ratings[0][0]==ratings[1][0] and ratings[1][1]==1,"한 번 빗나간 박을 두 번 벌주지 않는다")
+	# 콤보가 끊긴 시각은 처음 끊긴 때 하나다. 이미 0인 콤보가 다시 끊기지 않는다.
+	var slip = Round.new(game.shows[0])
+	slip.tap(4500,1)
+	slip.tap(4700,1)
+	check(slip.result(5620).broken==4700 and slip.result(5621).broken==4700,"헛친 뒤 놓쳐도 콤보는 한 번만 끊긴다")
+	slip = Round.new(game.shows[0])
+	slip.tap(4500,1)
+	slip.tap(5700,1)
+	check(slip.result(5621).broken==5620 and slip.result(5700).broken==5620,"놓친 뒤 헛쳐도 콤보는 한 번만 끊긴다")
+	check(landed(rice,4000) and rice.active<0 and not landed(rice,4100,1,true),"쿵 한 번은 누를 때만 채점한다")
+	check(landed(rice,20000) and landed(rice,21000) and rice.active>=0,"한 구간에서 탭 뒤 꾹")
+	check(not landed(rice,21500,2,true) and landed(rice,21500,1,true),"누른 손으로 떼야 한다")
+	check(rice.result().released and rice.result().hits==4 and rice.penalties.is_empty(),"성공한 떼기에서만 톡")
+	rice.tap(24000,1)
+	rice.advance(25121)
+	check(rice.active<0 and rice.feedback=="timeout","시간이 지나면 누르기를 취소한다")
+	rice.tap(32440,1)
+	rice.tap(33090,1,true)
+	check(rice.timing_report().press==0 and rice.timing_report().release==45,"떡 누르기와 떼기 분리")
+	check(landed(rice,33500) and not rice.result().released,"꾹 직후 일반 탭")
+	var early = Round.new(show,false,7)
+	early.tap(32500,1)
+	check(not landed(early,32600,1,true) and early.feedback=="early" and landed(early,33500),"일찍 뗀 뒤 바로 다음 떡메치기")
+	early.rewind(early.start)
+	check(early.result().hits==0 and early.active<0 and not early.notes[4].has("release_miss"),"일시정지 후 꾹 취소")
+	game.home(2)
+	game.begin(true)
+	game.update_play(19250)
+	check(game.hud.judge.text=="꾹…","박자 점이 없으면 빈 원을 말하지 않는다")
+	game.home(2)
+	game.guide = true
+	game.begin(true)
+	game.update_play(18000)
+	check(game.hud.beats.pattern=="046" and game.hud.beats.kinds==PackedStringArray(["tap","down","up"]),
+		"셋 중 두 번째와 세 번째 박만 선으로 연결")
+	game.update_play(19250)
+	check(game.hud.judge.text=="꾹… 빈 원에서 떼요!","시범에서도 떼는 시점 안내")
+	game.update_play(20900)
+	check(game.hud.judge.text=="이번엔 꾹!" and game.sound.hit_sound.resource_path.ends_with("hit2.wav"),"꾹 예고와 타격음")
+	game.update_play(21000)
+	check(not game.play.result(21000).released,"자동 보기의 꾹은 타격음")
+	game.update_play(21500)
+	check(game.play.result(21500).released and game.sound.last=="pop","자동 보기의 떼기는 톡")
+	game.update_play(24500)
+	check(game.hud.judge.text=="꾹… 빈 원에서 떼요!","자동 보기 1초 꾹 도중에도 안내 유지")
+	game.guide = false
+	game.home(0)
+
+func hold_guidance_checks():
+	game.home(2)
+	game.practice(5)
+	game.resume()
+	game.stage.reduced = false
+	game.update_play(22500)
+	check(game.hud.beats.progress==0.5,"시범에서 꾹의 진행 위치")
+	game.update_play(24000)
+	check(game.hud.beats.progress<0,"응답에서 직접 누르기 전에는 채우지 않는다")
+	game.press(24000,3,false)
+	game.update_play(24250)
+	check(game.hud.beats.progress==0.25,"한 박 안에서도 진행 위치를 갱신")
+	game.stage.reduced = true
+	game.update_play(24450)
+	check(game.hud.beats.progress==0.25 and game.hud.judge.text.contains("빈 원"),"동작 줄이기는 반 박 안에서 진행 표시를 고정")
+	game.update_play(24500)
+	check(game.hud.beats.progress==0.5,"동작 줄이기에서도 반 박마다 차오른다")
+	game.stage.reduced = false
+	game.update_play(25000)
+	check(game.hud.beats.progress==1.0,"목표 시각에 빈 원 도착")
+	game.press(25000,3,true)
+	game.update_play(25010)
+	check(game.hud.beats.progress<0,"정확히 떼고 나면 선을 원래대로")
+	game.finish()
+	check(game.hud.tip.text=="모든 박자가 딱 맞았어요!","정확한 떼기")
+	game.practice(7)
+	game.resume()
+	game.press(32500,3,false)
+	game.press(32800,3,true)
+	game.update_play(32810)
+	check(game.hud.beats.progress<0,"일찍 떼면 차오름 중단")
+	game.press(33500,3,false)
+	game.finish()
+	check(game.hud.tip.text.contains("더 길게") and game.play.result().hits==2,"마지막 탭을 맞혀도 일찍 뗀 원인을 안내")
+	game.practice(5)
+	game.resume()
+	game.press(24000,3,false)
+	game.update_play(25121)
+	game.finish()
+	check(game.hud.tip.text.contains("바로 떼요") and game.play.result().hits==1,"초과 안내는 놓침으로 채점")
+	game.hud.retry.pressed.emit()
+	game.resume()
+	game.finish()
+	check(not game.hud.tip.text.contains("바로 떼요"),"누르기부터 놓치면 이전 초과 안내를 지운다")
+	game.apply_motion()
+	game.home(0)
+
+# 소리가 180ms 늦게 들리는 이어폰을 쓰는 사람이 박자를 맞추고 본편을 하는 과정이다.
+func tuner_checks():
+	var tuner = game.tuner
+	game.hud.tune.pressed.emit()
+	check(game.mode=="tempo" and tuner.step=="guide","박자 맞추기 안내")
+	game.muted = true
+	game.hud.start.pressed.emit()
+	check(tuner.step=="tap" and not game.muted and game.sound.music.playing and not game.stage.visible,"소리를 켜고 그림 없이 잰다")
+	for i in 5:
+		tuner.tap(1000+i*1000+180)
+	game._notification(game.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(tuner.step=="guide" and not game.sound.music.playing and game.shift==0,"앱을 벗어나면 저장하지 않고 멈춘다")
+	game._notification(game.NOTIFICATION_APPLICATION_FOCUS_IN)
+	tuner.measure()
+	for i in 10:
+		tuner.tap(1000+i*1000+[180,140,190,175,180,260,180,185,170,180][i])
+	check(tuner.step=="check" and tuner.value==180 and game.shift==0,"열 번 누르면 확인 화면으로 간다")
+	check(game.stage.visible and game.sound.music.playing,"확인할 때는 그림과 소리를 함께 낸다")
+	check(game.hud.save.disabled and game.hud.locks.size()==5,"다 잰 직후의 탭은 단추를 누르지 않는다")
+	tuner.locked_until = 0
+	tuner.update(500)
+	check(not game.hud.save.disabled,"잠시 뒤 단추를 쓸 수 있다")
+	var before: int = game.start_us
+	tuner.nudge(190)
+	check(game.start_us-before==10000 and tuner.value==190 and game.hud.value.text=="+190 ms","10ms 조절은 바로 시계에 반영된다")
+	tuner.tap(3010)
+	check(tuner.said=="딱 맞아요!","확인 화면에서 눌러 보기")
+	tuner.tap(3920)
+	check(tuner.said=="살짝 빨라요","확인 화면의 빠름")
+	tuner.nudge(999)
+	check(tuner.value==400,"보정 범위의 끝")
+	tuner.nudge(180)
+	game.hud.save.pressed.emit()
+	check(game.mode=="settings" and game.shift==180 and not game.sound.music.playing,"보정값 저장")
+	var extra := ConfigFile.new()
+	extra.load(game.motion_file)
+	extra.set_value("other","keep",7)
+	extra.save(game.motion_file)
+	game.cycle_motion()
+	extra.load(game.motion_file)
+	check(extra.get_value("other","keep",0)==7,"모르는 설정을 지우지 않는다")
+	game.shift = 0
+	game.load_motion()
+	check(game.shift==180 and game.motion_mode==1,"동작 줄이기와 박자 보정을 함께 저장한다")
+	game.motion_mode = 0
+	game.apply_motion()
+	game.settings()
+	game.tune()
+	game.mute()
+	check(game.hud.manual.text=="소리 켜고 직접 조절","소리를 껐을 때의 안내")
+	game.hud.manual.pressed.emit()
+	check(tuner.step=="check" and not game.muted and tuner.value==180 and not game.hud.save.disabled,"직접 조절도 소리를 켠다")
+	tuner.nudge(250)
+	game.go_back()
+	check(tuner.value==180 and game.shift==180,"그만두면 조절하던 값은 버린다")
+	# 결과의 안내는 한쪽으로 뚜렷하게 치우친 때에만 나온다.
+	for item in [[40,99,false],[70,99,true],[70,3,false]]:
+		game.home(0)
+		game.begin(false)
+		var left: int = item[1]
+		for n in game.play.notes:
+			if not n.demo and left>0:
+				left -= 1
+				game.play.tap(n.at+item[0],1)
+		game.finish()
+		check(game.news.contains("소리에 맞춰")==item[2] and game.offbeat==item[2],"결과의 보정 안내 %s"%str(item))
+		if item[2]:
+			# 결과에서 연 박자 맞추기는 저장해도 닫아도 그 결과로 돌아온다.
+			for keep in [true,false]:
+				var saved: int = game.shift
+				game.hud.tune.pressed.emit()
+				check(game.mode=="tempo" and tuner.step=="guide","결과에서 바로 박자 맞추기")
+				if keep:
+					tuner.check(saved)
+					tuner.save()
+				else:
+					game.go_back()
+				check(game.mode=="result" and game.scores.size()==1 and game.hud.has("tune") and not game.sound.lobby.playing,"맞춘 뒤 결과로 복귀")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.records.path))
+	game.records = Records.new(game.records.path)
+	# 보정하지 않으면 놓칠 탭이 보정한 시계에서는 정확하다.
+	game.home(0)
+	game.begin(false)
+	var heard: int = game.start_us-game.shift*1000
+	var tap_ms: int = roundi((heard+(4500+180)*1000-game.start_us)/1000.0)
+	game.update_play(4400)
+	game.press(tap_ms,1,false)
+	check(tap_ms==4500 and game.play.result(4500).exact==1,"보정한 만큼 본편 판정이 맞는다")
+	var free: int = Time.get_ticks_usec()
+	game.run_clock(0,180)
+	var late: int = game.start_us-free
+	free = Time.get_ticks_usec()
+	game.run_clock(0,0)
+	check(absi(late-(game.start_us-free)-180000)<40000,"보정값만큼 시계가 늦게 간다")
+	game.tune()
+	tuner.measure()
+	for i in 10:
+		tuner.tap(1000+i*1000+i%3*200)
+	check(tuner.step=="guide" and tuner.note.contains("흔들렸어요") and game.shift==180,"흔들린 측정은 쓰지 않는다")
+	tuner.measure()
+	for i in 10:
+		tuner.tap(1000+i*1000+600)
+	check(tuner.step=="guide" and tuner.note.contains("너무 어긋나요"),"범위를 넘으면 자르지 않고 알린다")
+	check(game.hud.start.disabled and game.hud.manual.disabled,"실패를 알린 직후의 탭은 다시 시작하지 않는다")
+	tuner.locked_until = 0
+	tuner.update(0)
+	check(not game.hud.start.disabled,"잠시 뒤 다시 시작할 수 있다")
+	tuner.measure()
+	tuner.update(13000)
+	check(tuner.step=="guide" and tuner.note.contains("소리가 날 때마다"),"누르지 않으면 안내로 돌아간다")
+	# 노란 칸을 누른 것만 센다. 떼기, 단추, 키 반복은 박자가 아니다.
+	tuner.measure()
+	game.start_us = Time.get_ticks_usec()-1020*1000
+	var place = game.board.get_global_transform()
+	var pad: Control = game.hud.pad
+	for item in [[game.board.size/2,false],[Vector2(330,pad.position.y-40),true]]:
+		var touch_event := InputEventScreenTouch.new()
+		touch_event.position = place*item[0]
+		touch_event.pressed = item[1]
+		game._input(touch_event)
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.pressed = true
+	key.echo = true
+	game._input(key)
+	check(tuner.tempo.last==-1,"떼기, 단추와 키 반복은 세지 않는다")
+	key.echo = false
+	game._input(key)
+	check(tuner.tempo.last==0,"누른 순간을 센다")
+	game.go_back()
+	check(tuner.step=="guide" and not game.sound.music.playing,"재는 중 뒤로 가면 안내")
+	game.go_back()
+	check(game.mode=="settings","뒤로 가면 설정")
+	game.go_back()
+	check(game.mode=="home","설정에서 홈으로")
+	game.set_shift(0)
+
+func run():
+	var file := "user://test-%d.cfg"%Time.get_ticks_usec()
+	game = preload("res://main.tscn").instantiate()
+	game.records = Records.new(file)
+	game.motion_file = file+".motion"
+	root.add_child(game)
+	game.set_process(false)
+	check(game.motion_mode==0 and game.stage.reduced==(DisplayServer.accessibility_should_reduce_animation()==1),"기기 설정을 따르는 기본값")
+	await menu_checks()
+	game.hud.settings.pressed.emit()
+	check(game.mode=="settings" and game.shift==0,"설정 화면과 박자 보정 기본값")
+	game.hud.motion.pressed.emit()
+	check(game.stage.reduced and game.motion_mode==1,"동작 줄이기 켬")
+	game.motion_mode = 0
+	game.load_motion()
+	check(game.motion_mode==1 and game.stage.reduced,"동작 설정 복원")
+	game.hud.motion.pressed.emit()
+	check(not game.stage.reduced and game.motion_mode==2,"동작 줄이기 끔")
+	game.hud.motion.pressed.emit()
+	check(game.motion_mode==0 and not FileAccess.file_exists(file),"자동 복귀와 기록 파일 분리")
+	tuner_checks()
+	var shows = game.shows
+	practice_checks(file)
+	for i in 5:
+		var play = Round.new(shows[i])
+		check(play.total==[47,40,34,50,47][i],"방송별 동작 수")
+		perfect(play)
+		var r = play.result()
+		check(r.score==100 and r.rating==100 and r.longest==play.total,"모든 동작을 맞힌 결과")
+		play = Round.new(shows[i])
+		perfect(play,100)
+		check(play.result().score==60 and play.result().rating==100,"타이밍과 시청률 구분")
+		var track = load("res://sound/show%d.mp3"%i)
+		check(absf(track.get_length()-60)<0.1,"음원 길이")
+	for error in [-121,-120,-56,-55,55,56,120,121]:
+		var play = Round.new(shows[0])
+		play.tap(4500+error,1)
+		check(play.result().hits==int(absi(error)<=120) and play.result().exact==int(absi(error)<=55),"판정 경계 %d"%error)
+		var data = play.timing_report()
+		check(data.median==(error if absi(error)<=120 else null) and data.early==int(error>=-120 and error< -55) and data.late==int(error>55 and error<=120),"리포트 경계 %d"%error)
+	var sample = Round.new(shows[0])
+	for ms in [4501,5500,8400,9560]:
+		sample.tap(ms,1)
+	var report = sample.timing_report()
+	check(report.median==0.5 and report.offsets.size()==47 and report.offsets.slice(0,5)==[1,0,-100,60,null],"짝수 중앙값과 입력 순서, 놓침")
+	sample.rewind(6000)
+	check(sample.timing_report().offsets[2]==null and sample.timing_report().late==0,"되돌린 입력 제외")
+	var roll = Round.new(shows[0])
+	for t in [4500,5500,8500,8800,9500]:
+		roll.tap(t,1)
+	check(roll.result(9500).combo==1 and roll.result().longest==3,"중복 입력이 콤보를 끊는다")
+	check(roll.timing_report().extras==1 and roll.timing_report().median==0,"추가 탭은 중앙값에서 제외")
+	roll.rewind(6000)
+	check(roll.result(6000).combo==2 and roll.penalties.is_empty(),"이어하기가 현재 묶음만 되돌린다")
+	mochi_checks(shows[2])
+	for rate in [49.9,50.0,69.9,70.0,89.9,90.0]:
+		var temp = Records.new(file)
+		temp.data.set_value("0","rating",rate)
+		check(temp.unlocked(1)==(rate>=50) and temp.count()==int(rate>=70) and (temp.best(0)>=Records.ENDING)==(rate>=90),"시청률 %.1f"%rate)
+	game.home(3)
+	game.begin(false)
+	check(game.mode=="home","잠긴 방송에서 직접 플레이 차단")
+	game.begin(true)
+	game.update_play(59000)
+	check(not game.hud.has("special") and game.stage.normal_ending(),"자동 보기에서 일반 결말만 표시")
+	game.finish()
+	check(not FileAccess.file_exists(file) and game.records.count()==0,"자동 보기 보상과 기록 제외")
+	check(game.play.timing_report().is_empty() and not game.hud.has("report"),"자동 보기 리포트 제외")
+	game.next_channel()
+	check(game.channel==0 and game.mode=="home","자동 보기 뒤 열린 채널로 복귀")
+	game.begin(false)
+	touch(4500,true)
+	touch(4520,false)
+	game.update_play(4600)
+	check(game.play.result().hits==1,"터치 입력")
+	game.start_us=Time.get_ticks_usec()-8800000
+	game.pause()
+	check(game.mode=="pause" and game.start_ms==6000 and game.play.result().hits==1,"앱 중단")
+	game.resume()
+	check(game.mode=="play" and game.elapsed()>=6000,"앱 복귀")
+	game.update_play(57999)
+	check(not game.stage.normal_ending(),"마지막 응답까지 결말 숨김")
+	game.update_play(58000)
+	check(game.stage.normal_ending() and not game.hud.has("special"),"58초부터 일반 결말")
+	game.home(0)
+	for i in 5:
+		game.begin(false)
+		perfect(game.play)
+		game.update_play(59000)
+		check(game.hud.has("special") and not game.stage.normal_ending(),"특별 엔딩에서 일반 결말 제외")
+		game.finish()
+		check(game.mode=="result" and game.records.count()==i+1,"스티커 획득")
+		game.hud.details.pressed.emit()
+		game.hud.report.pressed.emit()
+		check(game.mode=="timing" and game.hud.median.text=="0 ms","단편 리포트")
+		game.go_back()
+		check(game.mode=="result" and game.scores.size()==1,"리포트에서 결과 복귀")
+		if i<4:
+			game.home(i+1)
+	check(game.show_finale and Records.new(file).count()==5,"단체 사진과 저장 복원")
+	game.album(5)
+	game.go_back()
+	check(game.mode=="album" and game.selected==-1,"앨범으로 돌아오기")
+	game.go_back()
+	check(game.mode=="result","기존 결과로 복귀")
+	practice_return(file)
+	hold_guidance_checks()
+	game.home(2)
+	game.series = true
+	game.begin(false)
+	touch(24000,true)
+	touch(25000,false)
+	check(game.play.result().hits==2,"꾹 누르고 떼기")
+	var playbacks: Array[WeakRef] = []
+	for i in 5:
+		playbacks.append(weakref(game.sound.music.get_stream_playback()))
+		game.finish()
+	check(game.scores.size()==5 and game.mode=="result" and game.channel==1,"다섯 편 이어서")
+	game.hud.report.pressed.emit()
+	check(game.scores[0].timing.channel==2 and game.scores[0].timing.release!=null,"연속 방송 첫 편 입력 유지")
+	game.show_timing(4)
+	check(game.scores[4].timing.channel==1 and game.hud.median.text=="기록 없음","연속 방송 마지막 편 성공 없음")
+	game.go_back()
+	check(Records.new(file).best(2)==100,"낮은 기록은 최고 기록을 덮어쓰지 않는다")
+	for last_only in [false,true]:
+		game.home(0)
+		game.series = true
+		game.begin(false)
+		for i in 5:
+			playbacks.append(weakref(game.sound.music.get_stream_playback()))
+			if (i==4)==last_only:
+				for note in game.play.notes:
+					if not note.demo:
+						game.play.tap(note.at,1,note.kind=="up")
+			game.finish()
+		check(game.sound.last==("lose" if last_only else "win"),"이어서 한 결과 음악은 평균 시청률을 따른다")
+	game.home(2)
+	game.series = false
+	game.begin(false)
+	playbacks.append(weakref(game.sound.music.get_stream_playback()))
+	game.press(24000,0,false)
+	check(game.sound.pull>=0,"꾹 소리 시작")
+	var cancel := InputEventScreenTouch.new()
+	cancel.canceled = true
+	game._input(cancel)
+	check(game.play.active==-1 and game.sound.pull<0,"터치가 취소되면 꾹 소리도 멈춘다")
+	game.sound.stop()
+	game.free()
+	# 한 프레임에 교체한 다섯 음원이 모두 정리된 뒤 검사를 종료한다.
+	var deadline := Time.get_ticks_msec()+2000
+	for playback in playbacks:
+		while playback.get_ref() != null and Time.get_ticks_msec() < deadline:
+			await process_frame
+		check(playback.get_ref() == null, "연속 방송 음원 재생 객체 해제")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(file+".motion"))
+	print("Godot 검사 %d개 중 %d개 실패"%[checks,failed])
+	quit(1 if failed else 0)

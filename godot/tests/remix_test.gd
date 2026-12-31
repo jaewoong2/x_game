@@ -1,0 +1,201 @@
+extends SceneTree
+
+# 특집 채널 돌리기 리믹스(128 BPM), 타격감/피버/방송사고 연출, 한국어 보이스 큐를 검사한다.
+const Round = preload("res://game/round.gd")
+const Records = preload("res://game/records.gd")
+var checks := 0
+var failed := 0
+
+func _initialize():
+	run.call_deferred()
+
+func check(ok: bool, title: String):
+	checks += 1
+	if not ok:
+		failed += 1
+		printerr("실패  ",title)
+
+func run():
+	var file := "user://remix-test-%d.cfg"%Time.get_ticks_usec()
+	var game = preload("res://main.tscn").instantiate()
+	game.records = Records.new(file)
+	game.motion_file = file+".motion"
+	root.add_child(game)
+	game.set_process(false)
+	game.motion_mode = 2
+	game.apply_motion()
+	game.home(0)
+
+	# 1. 리믹스 박자표 & 128 BPM 길이·음원 일치
+	var remix_data: Dictionary = game.remix_show
+	var rplay = Round.new(remix_data)
+	check(rplay.is_remix and rplay.bpm==128,"리믹스 128 BPM 설정")
+	check(rplay.intro_ms==1875 and rplay.ending_ms==54375 and rplay.end==56250,"128 BPM 구간 시각")
+	check(rplay.total==45 and game.sound.remix_tune.size()==45,"리믹스 동작 수와 멜로디 수 일치")
+	var track: AudioStream = load("res://sound/show5.mp3")
+	check(absf(track.get_length()-56.25)<0.12,"리믹스 음원 길이 56.25초")
+	for key in ["go","fever","super","oops","zap"]:
+		check(game.sound.VOICE.has(key) and game.sound.VOICE[key].get_length()>0.1,"보이스/전환음 "+key)
+
+	# 2. 홈 화면에서 바로 리믹스 시작 & 채널 전환 확인
+	game.home(5)
+	check(game.mode=="home" and game.picked()==5,"다이얼 여섯 번째 칸이 특집 리믹스")
+	game.ui.get_children().filter(func(n): return n is Button and n.text=="방송 시작")[0].pressed.emit()
+	check(game.mode=="play" and game.remix_mode and game.play.is_remix,"리믹스 바로 시작")
+	check(game.stage.active_channel()==0,"첫 구간은 푸딩 채널")
+
+	# 14개 구간 순회하며 채널 전환과 TV 노이즈/OSD 동작 확인
+	var seen := {}
+	for bar in remix_data.channels.size():
+		var t: int = roundi(game.play.intro_ms + bar * game.play.group_ms + 100)
+		game.update_play(t)
+		var expected_ch: int = int(remix_data.channels[bar])
+		seen[expected_ch] = true
+		check(game.stage.active_channel()==expected_ch,"리믹스 %d구간 채널 %d 전환"%[bar+1,expected_ch])
+	check(seen.size()==5,"다섯 방송이 리믹스에 모두 등장한다")
+
+	# 3. 타격감(판정·링·펀치줌) + 피버(15/25콤보) + 시청자 댓글 + 방송사고 컬러바
+	game.start_remix(false)
+	game.effects.reduced = false
+	var first_note = null
+	for n in game.play.notes:
+		if not n.demo:
+			first_note = n
+			break
+	game.press(first_note.at, 1, false)
+	check(game.play.feedback=="exact" and game.effects.rings.size()==1 and game.effects.punch_age==0.0,"정확 타격 시 판정·링·펀치 줌")
+	# 25콤보까지 연속 정확 타격 -> 피버 & 황금시간대 & 시청자 댓글 확인
+	var hit_count := 0
+	var saw_chat := false
+	for n in game.play.notes:
+		if not n.demo:
+			if hit_count > 0:
+				game.press(n.at, 1, n.kind=="up")
+			game.update_play(n.at + 5)
+			if game.effects.combo>=10 and game.stage.active_channel() in [0,1] and game.effects.chats.size()==1:
+				saw_chat = true
+			hit_count += 1
+			if hit_count == 27:
+				break
+	check(game.fever_tier==2 and game.effects.combo>=25,"25콤보 달성 시 황금시간대 피버 진입")
+	check(saw_chat,"10콤보 이상에서 푸딩·직장인에 댓글 한 개 등장")
+	check(game.stage.active_channel()==3 and game.effects.chats.is_empty(),"펭귄 무대로 넘어가면 이전 댓글 제거")
+	# 10구간 마지막 타격 직전까지 성공하고 마지막 한 박만 놓친다.
+	for n in game.play.notes:
+		if n.demo or n.hit>=0:
+			continue
+		if n.at==roundi(game.play.intro_ms+9*game.play.group_ms+12*game.play.step_ms):
+			game.update_play(n.at+150)
+			break
+		game.press(n.at, 1, n.kind=="up")
+		game.update_play(n.at+5)
+	check(game.effects.glitch_age==0.0,"큰 콤보가 끊기고 다음 예고까지 여유가 있으면 컬러바 발동")
+	for id in 5:
+		game.records.data.set_value(str(id),"rating",60.0)
+	game.home(3)
+	game.begin(false)
+	for n in game.play.notes:
+		if not n.demo and n.at<52250:
+			game.press(n.at,1,n.kind=="up")
+			game.update_play(n.at+5)
+	game.update_play(52400)
+	check(game.effects.glitch_age>=0.24 and game.effects.miss_streak==1,"52.25초를 놓쳐도 52.50초의 펭귄 예고가 보인다")
+	game.press(52500,1,false)
+	game.update_play(52505)
+	check(game.hud.judge.text=="딱 맞아요!","연타 복귀 시 앞선 판정과 겹치지 않는다")
+
+	# 대사는 어느 방송에서도 시범, 내 박자와 앞뒤로 겹치지 않는다. 소리가 늦는 이어폰에서도 같다.
+	for id in 6:
+		for setup in [[0,16],[0,33],[180,16],[180,33]]:
+			var lead: int = setup[0]
+			game.remix_mode = id==5
+			game.channel = id%5
+			game.begin(false)
+			game.lead = lead
+			var talked := 0
+			var go := 0
+			var clean := true
+			var due: Array = game.play.notes.filter(func(n): return not n.demo)
+			for t in range(0,game.play.ending_ms,setup[1]):
+				while not due.is_empty() and due[0].at<=t:
+					game.press(due[0].at,1,due[0].kind=="up")
+					due.pop_front()
+				game.sound.spoken = ""
+				game.sound.last = ""
+				game.update_play(t)
+				if game.sound.last=="cheer":
+					game.sound.spoken = "cheer"
+				if game.sound.spoken!="":
+					talked += 1
+					go += int(game.sound.spoken=="go")
+					var from: int = t+lead
+					var to: int = from+game.voice_ms(game.sound.spoken)
+					clean = clean and not game.play.notes.any(func(n): return n.at>from-(30 if n.demo else 100) and n.at<to+50)
+			print("  %d번 방송 대사 %d번, 그중 간다 %d번 (지연 %d, 화면 간격 %dms)"%[id+1,talked,go,lead,setup[1]])
+			check(clean and go>=(8 if id==5 else 3),"%d번 방송 대사가 박자를 가리지 않고 빠지지도 않는다 (지연 %d)"%[id+1,lead])
+	# 축하 대사를 기다리는 동안 콤보가 끊기면 버린다.
+	game.remix_mode = false
+	game.channel = 0
+	game.begin(false)
+	game.say("fever",3000)
+	game.update_play(3000)
+	check(game.line=="","콤보가 끊긴 뒤 축하하지 않는다")
+	# 특집 결과는 다이얼이 마지막으로 가리킨 방송과 섞이지 않는다.
+	game.records.data.set_value("3","rating",0.0)
+	game.channel = 4
+	game.start_remix(true)
+	game.finish()
+	var labels := func(): return game.ui.get_children().filter(func(n): return n is Button).map(func(n): return n.text)
+	check("직접 하기" in labels.call(),"특집 자동 보기 뒤 바로 직접 하기")
+	game.records.data.set_value("4","rating",95.0)
+	game.start_remix(false)
+	game.finish()
+	check("기념 앨범 보기" in labels.call() and not "특별 엔딩 보기" in labels.call(),"특집 결과에서 다른 방송의 보상을 권하지 않는다")
+	game.home(5)
+	game.practice(0)
+	game.resume()
+	game.finish()
+	game.exit_practice()
+	check(game.picked()==5,"특집 연습을 마치면 특집 채널로 돌아온다")
+	# 대사 도중에 멈췄다가 이어 해도 그 구간의 "간다!"가 다시 나온다.
+	game.remix_mode = false
+	game.channel = 0
+	game.begin(false)
+	for again in 2:
+		game.sound.spoken = ""
+		for t in range(2000,4000,16):
+			game.update_play(t)
+		check(game.sound.spoken=="go","이어 해도 차례 앞의 대사 %d"%again)
+		game.start_ms = 2000
+		game.play.rewind(2000)
+		game.resume()
+	game.records.data.clear()
+	game.start_remix(false)
+
+	# 4. 동작 줄이기 켜면 방송사고 컬러바/흔들림/파동 생략
+	game.motion_mode = 1
+	game.apply_motion()
+	game.effects.glitch_age = 1.0
+	game.effects.trigger_glitch()
+	check(game.effects.glitch_age==1.0,"동작 줄이기에서 방송사고 컬러바 생략")
+	game.motion_mode = 0
+	game.apply_motion()
+
+	# 5. 리믹스 완주 시 기록이 키 "5"에 저장되고 본편 5개 해금/스티커를 건드리지 않는다
+	game.start_remix(false)
+	for n in game.play.notes:
+		if not n.demo:
+			game.press(n.at, 1, n.kind=="up")
+	game.update_play(game.play.ending_ms + 100)
+	check(game.hud.has("special"),"리믹스 90% 이상 특별 엔딩 표시")
+	game.finish()
+	check(game.mode=="result" and game.records.best(5)==100.0 and game.records.count()==0 and not game.records.unlocked(1),
+		"리믹스 기록은 별도 저장되고 본편 해금에 영향을 주지 않는다")
+
+	game.sound.stop()
+	game.free()
+	await create_timer(0.5).timeout
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(file+".motion"))
+	print("리믹스·연출 검사 %d개 중 %d개 실패"%[checks,failed])
+	quit(1 if failed else 0)
