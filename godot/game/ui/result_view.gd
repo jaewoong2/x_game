@@ -68,7 +68,7 @@ func finish() -> void:
 	if game.encore_mode:
 		game.records.record_encore(game.encore.encore_bars,game.encore.encore_wave)
 	elif not game.coop_mode:
-		game.records.record(id,game.play)
+		game.records.record(id,game.play,game.session.is_pro())
 	r.bar_stats = game.play.bar_stats()
 	var timing: Dictionary[String, Variant] = {}
 	if not game.encore_mode:
@@ -100,7 +100,7 @@ func finish() -> void:
 	# 누르긴 했는데 거의 안 맞거나, 맞힌 탭의 가운데가 정확 범위를 벗어나면 기기 지연일 수 있다.
 	var middle = timing.get("median")
 	game.offbeat = false
-	if not game.coop_mode and not game.encore_mode and (r.hits*3<r.total and (r.hits+game.play.penalties.size())*2>=r.total or middle!=null and r.hits>=8 and absf(middle)>Round.EXACT):
+	if not game.coop_mode and not game.encore_mode and (r.hits*3<r.total and (r.hits+game.play.penalties.size())*2>=r.total or middle!=null and r.hits>=8 and absf(middle)>game.play.exact_ms):
 		game.news = "박자가 계속 어긋나면 소리에 맞춰 보세요"
 		game.offbeat = not game.play.watch and game.scores.size()==1
 	if not game.offbeat and not game.encore_mode and not game.studio_mode and not game.remix_mode and not open and game.records.unlocked(next) and r.rating<Records.STICKER:
@@ -223,6 +223,9 @@ func result_ui() -> void:
 	game.kit.tv_body(at)
 	game.kit.side_words("다섯 편 연속 방송" if many else "무한 앙코르" if game.encore_mode else game.show_data().title,31,18,MIST).size.x = 290
 	if not game.play.watch:
+		if game.session.is_pro() and not game.encore_mode:
+			var crown := game.scores.all(func(item): return Stars.perfect(item))
+			game.hud.pro = game.kit.pro_badge(248,19,crown)
 		game.hud.share = game.kit.air_button(AirButton.Icon.SHARE,347,open_news)
 		game.hud.share.position.y = 5
 		game.hud.share.size = Vector2(52,52)
@@ -316,6 +319,18 @@ func result_screen(rect: Rect2, rating: float) -> void:
 func result_line(y: float) -> void:
 	if game.offbeat:
 		game.hud.tune = line_link("박자가 밀리나요? 맞추러 가기  >",y,game.settings_view.tune.bind("result"))
+	elif not game.play.watch and not game.encore_mode and not game.session.is_pro() and not game.guide and average("rating")<Records.NEXT:
+		var link := line_link("박자 점 켜고 다시 하기 >",y,retry_with_guide)
+		game.hud.guide_retry = link
+		# 같은 줄에 교대 승부나 기록 저장 경고도 남긴다.
+		if game.coop_mode and game.scores.size()==1 or not game.coop_mode and game.records.save_error:
+			var label := next_goal() if game.coop_mode else "기록 저장 실패"
+			var width := ceilf(FONT.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x)
+			game.hud.line = game.kit.side_words(label,y,17,INK)
+			game.hud.line.size.x = width
+			link.add_theme_font_size_override("font_size",17)
+			link.position.x += width+GAP
+			link.size.x = 420-EDGE-link.position.x
 	elif game.show_finale and not game.play.watch:
 		game.hud.finale = line_link("단체 사진이 열렸어요! 보러 가기  >",y,album.bind(Catalog.GROUP_PHOTO))
 	else:
@@ -331,7 +346,7 @@ func line_link(value: String, y: float, action: Callable) -> Button:
 	var link = game.kit.menu_link(value,Rect2(EDGE,y-24,420-2*EDGE,48),action,20)
 	link.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	for state in ["font_color","font_pressed_color","font_hover_color"]:
-		link.add_theme_color_override(state,RED.darkened(0.16))
+		link.add_theme_color_override(state,INK)
 	return link
 
 func next_goal() -> String:
@@ -359,6 +374,11 @@ func next_goal() -> String:
 	if Stars.perfect(r):
 		return "모든 박자가 딱 맞았어요!"
 	return "%d번만 더 딱 맞추면 왕관!"%(r.total-r.exact) if r.tries==r.total else "헛치지 않고 모두 딱 맞추면 왕관!"
+
+func retry_with_guide() -> void:
+	game.guide = true
+	game.settings_view.save_settings()
+	retry()
 
 func retry() -> void:
 	if game.encore_mode:

@@ -45,7 +45,7 @@ static func last_hit(play, t: int) -> Vector2:
 	var found := Vector2(9000,0)
 	for i in range(play.window_start(t),play.notes.size()):
 		var n: Dictionary = play.notes[i]
-		if n.at>t+play.WINDOW:
+		if n.at>t+play.window_ms:
 			break
 		if n.hit>=0 and n.hit<=t:
 			found = Vector2(t-n.hit,0.45 if n.demo else (1.0 if n.get("exact",play.watch) else 0.65))

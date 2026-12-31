@@ -1,5 +1,5 @@
 #!/bin/sh
-# 검사를 동시에 돌린다. 이름을 주면 그 검사만 돌린다: test art broadcast remix sound stage tempo web
+# 검사를 동시에 돌린다. difficulty_test.gd 등 *test.gd를 자동 수집한다. 이름을 주면 그 검사만 돌린다.
 set -u
 cd "$(dirname "$0")/../../../.." || exit 1
 logs="$(mktemp -d "${TMPDIR:-/tmp}/hanip-check.XXXXXX")"

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Difficulty = preload("res://game/difficulty.gd")
 const Studio = preload("res://game/studio.gd")
 const Round = preload("res://game/round.gd")
 const Schedule = preload("res://game/schedule.gd")
@@ -36,7 +37,11 @@ func _init(owner: BroadcastGame) -> void:
 
 func launch(watch: bool, rehearsal := -1) -> void:
 	var id := game.session.track(game.channel)
-	game.play = Round.new(game.show_data(id),watch,rehearsal,game.cherry_mode,not game.coop_mode)
+	# 무한 앙코르는 방송 방식과 독립된 웨이브 규칙을 쓴다.
+	var profile := game.encore.wave_spec(1) if game.encore_mode else Difficulty.profile(game.session.tier)
+	game.play = Round.new(game.show_data(id),watch,rehearsal,game.cherry_mode,not game.coop_mode,profile)
+	if game.encore_mode:
+		game.play.rewind(game.play.start)
 	game.stage.setup(id,game.play,true)
 	game.sound.setup(id,game.play.continuous)
 	game.sound.auto_lift = watch
@@ -89,11 +94,10 @@ func resume() -> void:
 	game.effects.reset(game.stage, game.last_remix_ch, Schedule.slot(game.slot_hour))
 	if game.encore_mode:
 		game.effects.set_encore(game.encore.encore_lives, game.encore.encore_wave, roundi(game.play.bpm * game.encore.encore_speed))
-	game.effects.cut_top = 66.0 if game.guide else 56.0
 	if game.play.is_remix:
 		game.effects.trigger_zap(game.last_remix_ch, game.show_data(game.last_remix_ch).short)
-	run_clock(start_ms,game.shift)
 	game.sound.set_speed(game.encore.encore_speed)
+	run_clock(start_ms,game.shift)
 	game.sound.start(start_ms)
 
 # 소리가 귀에 들리는 때에 맞춰 시계를 늦춘다. 그림, 판정과 결말이 모두 이 시계를 읽는다.
@@ -108,7 +112,7 @@ func run_clock(ms: int, extra: int) -> void:
 	shift_ms = extra
 	set_output_latency(latency)
 	latency_after = start_us + LATENCY_US
-	tracking = game.screen==Mode.PLAY and DisplayServer.get_name()!="headless" and AudioServer.get_driver_name()!="Dummy"
+	tracking = game.screen in [Mode.PLAY,Mode.ARCADE] and DisplayServer.get_name()!="headless" and AudioServer.get_driver_name()!="Dummy"
 	sample_after = start_us+300000
 	last_ms = ms
 
@@ -159,6 +163,8 @@ func pause() -> void:
 		return
 	var ms := elapsed()
 	start_ms = game.play.start if game.play.practice>=0 else game.play.resume_at(ms)
+	if game.encore_mode:
+		start_ms = maxi(start_ms,game.play.bar_times[game.encore.wave_start_bar])
 	game.play.rewind(start_ms)
 	game.effects.clear()
 	game.sound.stop()

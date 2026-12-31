@@ -12,6 +12,7 @@ var slots := CHANNELS
 var step := TAU/CHANNELS
 var marks: Array[Color] = []
 var crowns: Array[bool] = []
+var star := true       # 마지막 칸이 리믹스인 밴드에만 별을 그린다.
 const INK := Palette.INK
 const RED := Palette.RED
 var knob: Texture2D = preload("res://art/tv/selector.svg")
@@ -38,6 +39,7 @@ func band(studio: bool, records) -> void:
 		let_go()
 		slots = count
 		step = TAU/slots
+	star = true
 	marks.clear()
 	crowns.clear()
 	for i in slots:
@@ -46,6 +48,16 @@ func band(studio: bool, records) -> void:
 		var gold: bool = records.best(id)>=records.ENDING
 		marks.append(Palette.GOLD if gold else Color(INK,0.65 if open else 0.22))
 		crowns.append(bool(records.best(id,"crown")))
+
+# 오락실처럼 방송 기록과 관계없는 칸을 건다.
+func custom(colors: Array[Color], crowned: Array[bool]) -> void:
+	if star or slots!=colors.size():
+		let_go()
+	star = false
+	slots = colors.size()
+	step = TAU/slots
+	marks = colors
+	crowns = crowned
 
 func choose(index: int, animate := true) -> void:
 	value = index
@@ -116,7 +128,7 @@ func _draw() -> void:
 		var tint := marks[i]
 		if i==value:
 			draw_circle(point,9,RED,false,2.3,true)
-		if i==slots-1:
+		if star and i==slots-1:
 			draw_texture_rect_region(Goals.ART,Rect2(point-Vector2.ONE*9,Vector2.ONE*18),Goals.STAR,tint)
 		else:
 			if tint.a==1:

@@ -346,8 +346,8 @@ func fair_checks():
 	var rush := Round.new({"patterns":"0123456","bpm":156})
 	for n in rush.notes:
 		if not n.demo:
-			rush.tap(n.at+100,1)
-	check(rush.result().hits==7 and rush.penalties.is_empty(),"156 BPM 연타를 100ms씩 늦게 쳐도 모두 맞는다")
+			rush.tap(n.at+92,1)
+	check(rush.result().hits==7 and rush.penalties.is_empty(),"156 BPM 연타를 상한인 92ms씩 늦게 쳐도 모두 맞는다")
 	# 왕관은 모두 정확할 때만 받고, 다음에 못해도 남는다.
 	var crown = Records.new("user://crown-%d.cfg"%Time.get_ticks_usec())
 	for late in [100,0,100]:
@@ -699,7 +699,7 @@ func tuner_checks():
 				game.play.tap(n.at+item[0],1)
 		game.finish()
 		check(game.news.contains("소리에 맞춰")==item[2] and game.offbeat==item[2],"결과의 보정 안내 %s"%str(item))
-		check(game.hud.has("tune")==item[2] and game.hud.has("line")!=item[2],"보정 안내는 한 줄 자리에서 바로 누른다")
+		check(game.hud.has("tune")==item[2] and game.hud.has("guide_retry" if item[1]==3 else "line")!=item[2],"보정 안내는 한 줄 자리에서 바로 누른다")
 		if item[2]:
 			# 결과에서 연 박자 맞추기는 저장해도 닫아도 그 결과로 돌아온다.
 			for keep in [true,false]:

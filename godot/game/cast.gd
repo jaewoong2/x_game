@@ -648,7 +648,7 @@ func factory(p: Dictionary, play, ms: int, still: bool) -> void:
 	# 오래된 조각부터 그려 새 조각이 위에 놓인다. 두 가지 단면을 번갈아 쓴다.
 	for i in range(play.window_start(ms), play.notes.size()):
 		var note: Dictionary = play.notes[i]
-		if note.at > ms + play.WINDOW:
+		if note.at > ms + play.window_ms:
 			break
 		if note.get("ch",4) != 4 or note.hit < 0 or note.hit > ms or ms-note.hit >= 800:
 			continue

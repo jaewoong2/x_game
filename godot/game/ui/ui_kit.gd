@@ -93,6 +93,12 @@ func words(value: String, y: float, height: float, px := 20, color := INK, x := 
 	node.add_theme_color_override("font_color",color)
 	return node
 
+func pro_badge(x: float, y: float, crown := false) -> Label:
+	var width := 88 if crown else 48
+	var label := words("PRO 왕관" if crown else "PRO",y,24,16,GOLD,x,width)
+	label.add_theme_stylebox_override("normal",box(NIGHT,12,0))
+	return label
+
 func button(value: String, rect: Rect2, action: Callable, color := SOFT, px := 18) -> Button:
 	var b = put(Button.new(),rect)
 	b.text = value
@@ -265,7 +271,7 @@ func picture(index: int, rect: Rect2, ending := false, missing := false) -> Text
 	return node
 
 func air_button(kind: AirButton.Icon, x: float, action: Callable) -> Button:
-	var icon := AirButton.new(kind,MIST if game.screen in [Mode.HOME,Mode.RESULT] else INK if game.screen==Mode.PAUSE else LIGHT if game.studio_mode else NIGHT)
+	var icon := AirButton.new(kind,MIST if game.screen in [Mode.HOME,Mode.RESULT,Mode.ARCADE] else INK if game.screen==Mode.PAUSE else LIGHT if game.studio_mode else NIGHT)
 	put(icon,Rect2(x,2,60,60))
 	icon.mouse_filter = Control.MOUSE_FILTER_STOP
 	icon.pressed.connect(game.sound.tap.play)

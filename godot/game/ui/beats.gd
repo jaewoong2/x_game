@@ -14,7 +14,7 @@ var responding := false
 var half_slots := 8   # 한 차례 반 박 수: 기본 8(4박), 2박 핑퐁 앙코르는 4(2박)
 
 # 한 칸은 한 박이다. 엇박은 두 점 사이에, 누르고 떼는 쌍은 선으로 표시한다.
-func show_pattern(value: String, ms: int, actions: PackedStringArray, mine: bool, trace: bool, reduced: bool, step_ms := 250.0, intro_ms := 2000, slots := 8, local_override := -1.0) -> void:
+func show_pattern(value: String, ms: int, actions: PackedStringArray, mine: bool, trace: bool, reduced: bool, step_ms := 250.0, intro_ms := 2000, slots := 8, local_override := -1.0, window_ms := Round.WINDOW) -> void:
 	var half := float(slots) * step_ms
 	var local := local_override if local_override >= 0.0 else fposmod(float(ms - intro_ms), half)
 	var next := mini(slots - 1, int(floor(local / step_ms)))
@@ -23,7 +23,7 @@ func show_pattern(value: String, ms: int, actions: PackedStringArray, mine: bool
 	if trace and start>=0:
 		var down := int(value[start]) * step_ms
 		var up := int(value[start+1]) * step_ms
-		if local>=down and local<=up+Round.WINDOW:
+		if local>=down and local<=up+window_ms:
 			# 동작 줄이기에서도 길이를 알 수 있도록 반 박씩 채운다.
 			var position_ms := next * step_ms if reduced else local
 			fill = minf(1.0, (position_ms - down) / (up - down))

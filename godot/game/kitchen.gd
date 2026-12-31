@@ -66,39 +66,6 @@ static func chef_frame(play, t: int, live: bool) -> int:
 				return Chef.PASS
 	return Chef.WAIT
 
-# 앞 두 마디의 실수도 검사한다. 되감기와 일시정지 후에도 같은 시각이면 같은 양이다.
-static func cover(play, t: int) -> float:
-	if not play.continuous or play.practice >= 0:
-		return 0.0
-	var g: int = play.group_of(t)
-	if g not in [1,3,9,14]:
-		return 0.0
-	var beat: float = play.beat_ms
-	var local: float = (t-play.bar_times[g])/beat
-	var length: float = play.bar_spans[g]/beat
-	var rise := smoothstep(0,1.3,local)*0.25 + smoothstep(3.2,4,local)*0.75
-	if g == 9:
-		rise = smoothstep(3.2,4,local)
-	elif g == 14:
-		rise = smoothstep(0,0.8,local)
-	var amount := rise*(1.0-smoothstep(length-0.84,length-0.05,local))
-	var since := roundi(play.bar_times[g]-8*beat)
-	# 첫 실수부터 줄여야 뒤이은 실수로 김이 다시 생기지 않는다.
-	var mistake := t+1
-	var first: int = play.penalties.bsearch(since)
-	if first < play.penalties.size():
-		mistake = play.penalties[first]
-	for i in range(play.note_times.bsearch(since),play.notes.size()):
-		var n: Dictionary = play.notes[i]
-		if n.at+play.WINDOW >= t:
-			break
-		if n.hit<0:
-			mistake = mini(mistake,n.at+play.WINDOW)
-			break
-	if mistake > t:
-		return amount
-	return amount*(1.0-smoothstep(0,beat*0.5,t-mistake))
-
 # 냄비에서 요리사 쪽으로 부푸는 김. 조리대와 박자 점 사이에만 그린다.
 static func steam(canvas: Control, floor_y: float, k: float, amount: float) -> void:
 	if amount<=0:

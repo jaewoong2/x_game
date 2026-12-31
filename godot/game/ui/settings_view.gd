@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Difficulty = preload("res://game/difficulty.gd")
+const LevelBadge = preload("res://game/ui/level_badge.gd")
 const Palette = preload("res://game/palette.gd")
 const Catalog = preload("res://game/show_catalog.gd")
 const Track = Catalog.Track
@@ -28,12 +30,13 @@ func mute() -> void:
 		game.hud.manual.text = "소리 켜고 직접 조절" if game.muted else "직접 조절"
 		game.hud.start.text = "소리 켜고 시작" if game.muted else "시작하기"
 
+# 푸딩에서 먼저 제공한 가림 해제 설정의 저장 키를 유지한다.
 func load_motion() -> void:
 	var settings := ConfigFile.new()
 	if FileAccess.file_exists(game.motion_file) and settings.load(game.motion_file)==OK:
 		game.motion_mode = clampi(int(settings.get_value("screen","reduce",0)),0,2)
 		game.guide = settings.get_value("screen","guide",false)==true
-		game.stage.keep_chef = settings.get_value("screen","keep_chef",false)==true
+		game.stage.keep_guide = settings.get_value("screen","keep_chef",false)==true
 		game.shift = clampi(int(settings.get_value("sound","shift",0)),Tuner.Tempo.LOW,Tuner.Tempo.HIGH)
 	apply_motion()
 
@@ -54,10 +57,16 @@ func toggle_guide() -> void:
 	save_settings()
 	update_settings("guide")
 
-func toggle_chef() -> void:
-	game.stage.keep_chef = not game.stage.keep_chef
+func toggle_background_guide() -> void:
+	game.stage.keep_guide = not game.stage.keep_guide
 	save_settings()
-	update_settings("chef")
+	update_settings("background_guide")
+
+func set_tier(index: int) -> void:
+	if index==Difficulty.Tier.PRO and not game.records.pro_unlocked():
+		return
+	game.session.tier = index as Difficulty.Tier
+	update_options("tier")
 
 func set_coop(on: bool) -> void:
 	game.session.relay = on
@@ -72,11 +81,13 @@ func save_settings() -> void:
 	file.load(game.motion_file)   # 다른 설정은 그대로 둔다. 없거나 깨진 파일이면 새로 만든다.
 	file.set_value("screen","reduce",game.motion_mode)
 	file.set_value("screen","guide",game.guide)
-	file.set_value("screen","keep_chef",game.stage.keep_chef)
+	file.set_value("screen","keep_chef",game.stage.keep_guide)
 	file.set_value("sound","shift",game.shift)
 	game.save_error = file.save(game.motion_file)!=OK
 
 func settings() -> void:
+	if game.screen in [Mode.HOME,Mode.ARCADE]:
+		game.arcade.return_here = game.screen==Mode.ARCADE
 	game.menu_view.menu_music()
 	game.screen = Mode.SETTINGS
 	game.refresh_ui()
@@ -94,11 +105,17 @@ func tuned() -> void:
 	else:
 		settings()
 
+func close_settings() -> void:
+	if game.arcade.return_here:
+		game.arcade.open()
+	else:
+		game.menu_view.home(game.picked())
+
 func settings_ui() -> void:
-	var column := game.kit.card_column("설정",game.menu_view.home.bind(game.picked()))
+	var column := game.kit.card_column("설정",close_settings)
 	var rows := game.kit.row_group(column)
 	game.hud.guide = game.kit.menu_row(rows,Kind.SWITCH,"본방 박자 점","위쪽에 박자를 점으로 보여 줘요",toggle_guide)
-	game.hud.chef = game.kit.menu_row(rows,Kind.SWITCH,"요리사 계속 보기","푸딩 편에서 요리사를 가리지 않아요",toggle_chef)
+	game.hud.background_guide = game.kit.menu_row(rows,Kind.SWITCH,"박자 동작 계속 보기","뒤쪽 박자 힌트를 가리지 않아요",toggle_background_guide)
 	game.hud.motion = game.kit.menu_row(rows,Kind.PICK,"동작 줄이기","",game.cycle_motion)
 	game.hud.motion.mouse_filter = Control.MOUSE_FILTER_STOP
 	game.hud.motion_choices = game.kit.choices(game.hud.motion,["자동","켬","끔"],set_motion,17)
@@ -129,8 +146,8 @@ func update_settings(changed := "") -> void:
 	game.hud.save_warning.visible = game.save_error
 	if changed in ["","guide"]:
 		game.hud.guide.turn(game.guide,changed=="" or game.stage.reduced)
-	if changed in ["","chef"]:
-		game.hud.chef.turn(game.stage.keep_chef,changed=="" or game.stage.reduced)
+	if changed in ["","background_guide"]:
+		game.hud.background_guide.turn(game.stage.keep_guide,changed=="" or game.stage.reduced)
 	if changed in ["","motion"]:
 		game.kit.pick(game.hud.motion_choices,game.motion_mode)
 		# 자동일 때는 기기 설정을 따라 지금 켜졌는지 함께 알린다.
@@ -142,7 +159,7 @@ func options_ui() -> void:
 	var rows := game.kit.row_group(column)
 	if game.remix_mode:
 		var best := int(game.records.best(Catalog.ENCORE,"bars"))
-		var solo := "혼자 도전 · 세 번 틀리면 종료" if best==0 else "혼자 도전 · 최고 %d구간 돌파"%best
+		var solo := "혼자 도전 · 목숨 3개로 시작" if best==0 else "혼자 도전 · 최고 %d구간 돌파"%best
 		var unlocked := game.records.unlocked(Catalog.ENCORE)
 		game.hud.encore = door(rows,"무한 앙코르",solo if unlocked else "리믹스 혼자 하기 50%에 열려요",unlocked,game.encore.start_encore)
 		unlocked = game.records.unlocked(Catalog.FIRST_DESK)
@@ -150,6 +167,8 @@ func options_ui() -> void:
 	elif not game.studio_mode and game.records.unlocked(Track.GIMBAP):
 		game.hud.series = game.kit.menu_row(rows,Kind.SWITCH,"5편 이어서","",toggle_series)
 	game.kit.menu_row(rows,Kind.LINK,"리믹스 자동 보기" if game.remix_mode else "자동 보기","",game.begin.bind(true))
+	game.hud.tiers = game.kit.choices(column,["생방송","프로 PD"],set_tier)
+	game.hud.tier_tip = game.kit.row_text(column,"")
 	var pair := game.kit.choices(column,["혼자 하기","2인 교대"],func(i: int): set_coop(i==1))
 	game.hud.solo = pair[0]
 	game.hud.coop = pair[1]
@@ -171,6 +190,12 @@ func door(rows: Container, title: String, note: String, open: bool, action: Call
 func update_options(changed := "") -> void:
 	if not game.hud.has("coop"):
 		return
+	if changed in ["","tier"]:
+		var pro: Button = game.hud.tiers[Difficulty.Tier.PRO]
+		pro.disabled = not game.records.pro_unlocked()
+		pro.add_theme_color_override("font_disabled_color",Color(INK,0.5))
+		game.kit.pick(game.hud.tiers,game.session.tier)
+		game.hud.tier_tip.text = "아무 편 별 셋에 열려요" if pro.disabled else ("판정이 엄격하고 박자 점이 꺼져요" if game.session.is_pro() else "기본 판정으로 방송해요")
 	if changed!="series":
 		game.kit.pick([game.hud.solo,game.hud.coop] as Array[Button],int(game.coop_mode))
 		game.hud.coop_tip.text = "둘이 한 구간씩 번갈아 해요" if game.coop_mode else "모든 구간을 혼자 해요"
@@ -186,8 +211,14 @@ func desks_ui() -> void:
 		var track := Catalog.desk_track(i)
 		var id := Catalog.record(track)
 		var open: bool = game.records.unlocked(id)
-		var tip: String = "최고 시청률 %.1f%%"%game.records.best(id) if game.records.best(id) else game.studio_shows[i].help
-		game.hud.desks.append(door(rows,game.studio_shows[i].title if open else game.studio_shows[i].short,tip if open else game.menu_view.goal(track),open,game.menu_view.start_studio.bind(false,i)))
+		var tip := LevelBadge.caption(Difficulty.analyze(game.studio_shows[i]))
+		if not open:
+			tip += "  ·  "+game.menu_view.goal(track)
+		elif game.records.best(id):
+			tip += "  ·  최고 시청률 %.1f%%"%game.records.best(id)
+		else:
+			tip += "  ·  "+game.studio_shows[i].cue
+		game.hud.desks.append(door(rows,game.studio_shows[i].title if open else game.studio_shows[i].short,tip,open,game.menu_view.start_studio.bind(false,i)))
 
 func pause_ui() -> void:
 	game.kit.panel(Rect2(Vector2.ZERO,game.board.size),Color("191b2ea8"),0,0)

@@ -42,10 +42,46 @@ func _initialize():
 	check(Extras.transfer(game,"restore",copy).contains("반영했어요"),"기록 파일 가져오기")
 	check(rec.best(0,"crown") and rec.best(6,"bars")==25 and Records.new(path).best(7)==100,"왕관과 특집 기록 복원, 높은 점수 유지")
 	var doc = JSON.parse_string(Backup.encode(rec))
+	check(not doc.has("pro") and doc.hanip==1 and doc.records.size()==11,"기존 11줄은 pro 키 없이 내보내기")
+	var restored := Records.new(path+".pro")
+	check(not restored.pro_unlocked() and Backup.merge(restored,JSON.stringify(doc)) and restored.pro_unlocked(),"일반 11줄 복원과 프로 해금")
+	restored.data.clear()
+	var old := {"hanip":1,"records":doc.records.slice(0,8)}
+	old.records[0] = {}
+	old.records[7] = {"rating":89.9}
+	check(Backup.merge(restored,JSON.stringify(old)) and not restored.pro_unlocked(),"8줄 제작실 89.9%는 잠김")
+	old.records[7].rating = 90
+	check(Backup.merge(restored,JSON.stringify(old)) and restored.pro_unlocked(),"제작실 별 셋으로도 해금")
+	restored.data.clear()
+	restored.record(0,Round.new({"patterns":"0"},true),true)
+	restored.record(0,Round.new({"patterns":"0"},false,0),true)
+	check(not JSON.parse_string(Backup.encode(restored)).has("pro"),"시범과 연습은 프로 기록 없음")
+	restored.record(0,play,true)
+	var copy_pro := Backup.encode(restored)
+	var exported = JSON.parse_string(copy_pro)
+	check(exported.pro.size()==11 and exported.pro[0].pro_rating==100 and exported.pro[0].pro_crown and not exported.records[0].has("pro_rating"),"일반 행을 바꾸지 않고 프로 성적 별도 저장")
+	check(Records.new(restored.path).best(0,"pro_exact")==1 and restored.best(0,"crown") and restored.best(0)==100,"프로와 기본 기록 함께 저장")
+	restored.data.clear()
+	check(Backup.merge(restored,copy_pro) and restored.best(0,"pro_crown") and restored.best(0,"pro_exact")==1,"프로 백업 복원")
+	check(Backup.merge(restored,JSON.stringify(old)) and restored.best(0,"pro_crown"),"8줄 백업이 프로 기록 보존")
+	restored.data.set_value("0","pro_exact",2)
+	restored.data.set_value("0","exact",2)
+	check(Backup.merge(restored,copy_pro) and restored.best(0,"pro_exact")==2,"프로 항목별 최댓값 병합")
+	for bad in [{"pro_rating":101},{"pro_rating":-1},{"pro_rating":"90"},{"pro_exact":0.5},{"pro_exact":2},{"pro_crown":1},{"pro_crown":true,"pro_rating":99},{"rating":100}]:
+		var invalid = JSON.parse_string(copy_pro)
+		invalid.records[1].rating = 90
+		invalid.pro[0].merge(bad,true)
+		check(not Backup.merge(restored,JSON.stringify(invalid)) and restored.best(1)==0,"위조 거부 및 일반 기록 원자성 "+str(bad))
+	for value in [null,{},[],[1]]:
+		exported.pro = value
+		check(not Backup.merge(restored,JSON.stringify(exported)),"pro 배열 형식과 길이 검사 "+str(value))
+	exported = JSON.parse_string(copy_pro)
+	exported.pro[6] = {"pro_rating":80}
+	check(not Backup.merge(restored,JSON.stringify(exported)),"앙코르 행에 프로 기록 금지")
 	doc.records[1].rating = 90
 	doc.records[7].rating = 101
 	check(not Backup.merge(rec,JSON.stringify(doc)) and rec.best(1)==0,"잘못된 파일은 일부도 반영하지 않음")
-	for file in [path,copy]:
+	for file in [path,copy,restored.path]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	print("저장·복원 검사 %d개 중 %d개 실패"%[checks,failed])
 	quit(1 if failed else 0)

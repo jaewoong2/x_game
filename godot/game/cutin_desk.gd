@@ -102,7 +102,7 @@ func skull(play, t: int, cell: Rect2, n: Dictionary, calm: bool) -> void:
 		var off: int = n.hit - n.at
 		var slam := 0.0 if calm else 1.0 - smoothstep(0.0, 70.0, age)
 		var hop := 0.0 if calm else 7.0 * sin(PI * clampf((age - 70) / 110.0, 0.0, 1.0))
-		Cutin.draw(on, Cutin.Kind.SKULL, at + Vector2(0, -26.0 * slam - hop), size * (1.0 + 0.22 * slam), 0.0 if absi(off) <= play.EXACT else (16.0 if off > 0 else -16.0))
+		Cutin.draw(on, Cutin.Kind.SKULL, at + Vector2(0, -26.0 * slam - hop), size * (1.0 + 0.22 * slam), 0.0 if n.get("exact", true) else (16.0 if off > 0 else -16.0))
 		return
 	var near := clampf(1.0 - (n.at - t) / play.step_ms, 0.0, 1.0)
 	ring(at, size * (0.44 + (0.0 if calm else 0.05 * near)), near)

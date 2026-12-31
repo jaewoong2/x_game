@@ -130,7 +130,7 @@ func monitor(play, t: int, mon: Rect2, still: bool, list: Array) -> void:
 				continue
 			var pop := 1.0 if still else 1.0 + 0.35 * (1.0 - smoothstep(FLY, FLY + 80.0, t - n.hit))
 			# 살짝 어긋나면 그만큼 삐뚤게 쳐진다.
-			var tilt := 0.0 if absi(off) <= play.EXACT else (7.0 if off > 0 else -7.0)
+			var tilt := 0.0 if n.get("exact", true) else (7.0 if off > 0 else -7.0)
 			print_word(cell, c.text, GOLD if tilt == 0.0 else PAPER, INK, tilt, pop)
 			caret = x
 		else:

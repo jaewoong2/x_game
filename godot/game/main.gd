@@ -38,6 +38,7 @@ var play_hud := preload("res://game/ui/play_hud.gd").new(self)
 var result_view := preload("res://game/ui/result_view.gd").new(self)
 var review_view := preload("res://game/ui/review_view.gd").new(self)
 var timing_view := preload("res://game/ui/timing_view.gd").new(self)
+var arcade := preload("res://game/arcade/arcade.gd").new(self)
 var sponsor := preload("res://game/sponsor.gd").new(self)
 var sponsor_view := preload("res://game/ui/sponsor_view.gd").new(self)
 
@@ -45,7 +46,7 @@ var shows: Array = JSON.parse_string(FileAccess.get_file_as_string(Content.chart
 var remix_show: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Content.chart(Track.REMIX)))
 # 제작실 네 방. 음원 번호는 6부터, 저장 번호는 7부터다.
 var studio_shows: Array = range(Catalog.CHANNELS,Catalog.CHANNELS+Catalog.DESKS).map(func(id): return JSON.parse_string(FileAccess.get_file_as_string(Content.chart(id))))
-var records := Records.new()
+var records: Records
 var board := Control.new()
 var stage := Stage.new()
 var effects := Effects.new()
@@ -148,11 +149,14 @@ var count_until: int:
 var original_play: Round
 
 func _ready() -> void:
+	if records == null:
+		records = Records.new()
 	for node in [board,sound]:
 		add_child(node)
 	board.add_child(wall)
 	board.add_child(stage)
 	board.add_child(effects)
+	board.add_child(arcade.layer)
 	board.add_child(ui)
 	board.add_child(dial)
 	dial.turned.connect(menu_view.turn_dial)
@@ -212,12 +216,15 @@ func refresh_ui() -> void:
 	effects.visible = screen == Mode.PLAY
 	effects.position = Vector2.ZERO
 	effects.size = board.size
-	dial.visible = screen==Mode.HOME
+	dial.visible = screen==Mode.HOME or screen==Mode.ARCADE and arcade.in_menu()
+	arcade.layer.visible = screen==Mode.ARCADE
+	if screen!=Mode.ARCADE:
+		arcade.leave()
 	dial.modulate = Color.WHITE   # 앞 화면의 밝아지는 효과가 중간에 끊겨도 제 색으로 돌아온다.
-	wall.visible = screen in [Mode.HOME,Mode.BREAK,Mode.SHOP,Mode.OPTIONS,Mode.DESKS,Mode.CHERRY] or screen==Mode.RESULT and not result_details or screen==Mode.TEMPO and tuner.step!="check"
+	wall.visible = screen in [Mode.HOME,Mode.BREAK,Mode.SHOP,Mode.OPTIONS,Mode.DESKS,Mode.CHERRY] or screen==Mode.RESULT and not result_details or screen==Mode.TEMPO and tuner.step!="check" or screen==Mode.ARCADE and arcade.on_tv()
 	wall.size = board.size
 	wall.clear()
-	if screen!=Mode.HOME:
+	if not dial.visible:
 		dial.let_go()
 	match screen:
 		Mode.TITLE: menu_view.title_ui()
@@ -225,6 +232,7 @@ func refresh_ui() -> void:
 		Mode.OPTIONS: settings_view.options_ui()
 		Mode.DESKS: settings_view.desks_ui()
 		Mode.CHERRY: cherry_view.menu()
+		Mode.ARCADE: arcade.ui()
 		Mode.PLAY: play_hud.game_ui()
 		Mode.PAUSE: settings_view.pause_ui()
 		Mode.COUNTDOWN: play_hud.countdown_ui()
@@ -277,6 +285,8 @@ func sync_edges() -> void:
 func tick() -> void:
 	if screen==Mode.COUNTDOWN:
 		clock.update_countdown()
+	elif screen == Mode.ARCADE:
+		arcade.tick()
 	elif screen == Mode.TEMPO:
 		tuner.update(clock.elapsed())
 	elif screen == Mode.TITLE:
@@ -311,6 +321,9 @@ func _input(event: InputEvent) -> void:
 	if screen==Mode.HOME:
 		menu_view.dial_input(event)
 		return
+	if screen==Mode.ARCADE:
+		arcade.handle(event,id,pointer)
+		return
 	if screen != Mode.PLAY or play.watch or hud.has("special"):
 		return
 	if play.cherry:
@@ -343,6 +356,8 @@ func _notification(what: int) -> void:
 		if screen==Mode.TEMPO and tuner.step!="guide":
 			tuner.guide()
 		clock.pause()
+		if is_node_ready() and screen==Mode.ARCADE:
+			arcade.pause()
 	elif what in [NOTIFICATION_APPLICATION_RESUMED,NOTIFICATION_APPLICATION_FOCUS_IN] and is_node_ready():
 		if what==NOTIFICATION_APPLICATION_RESUMED:
 			backgrounded = false
@@ -350,6 +365,8 @@ func _notification(what: int) -> void:
 			unfocused = false
 		if menu_view.in_menu():
 			menu_view.menu_music()
+		elif screen==Mode.ARCADE:
+			arcade.wake()
 		if motion_mode==0:
 			settings_view.apply_motion()
 			if screen in [Mode.TITLE,Mode.HOME]:
@@ -373,8 +390,10 @@ func go_back() -> void:
 			screen = Mode.RESULT
 			refresh_ui()
 		Mode.ALBUM: result_view.close_album() if selected<0 else result_view.album(-1)
-		Mode.SETTINGS,Mode.OPTIONS,Mode.CHERRY: menu_view.home(picked())
+		Mode.SETTINGS: settings_view.close_settings()
+		Mode.OPTIONS,Mode.CHERRY: menu_view.home(picked())
 		Mode.DESKS: settings_view.options()
+		Mode.ARCADE: arcade.back()
 		Mode.TEMPO: tuner.close()
 		Mode.BREAK:
 			if sponsor.step=="after":

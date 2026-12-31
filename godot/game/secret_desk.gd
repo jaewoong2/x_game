@@ -112,7 +112,7 @@ func secret(play, t: int, cell: Rect2, c: Dictionary, still: bool) -> void:
 	var said: bool = n.hit >= 0 and n.hit <= t
 	var off: int = n.hit - n.at if said else 0
 	# 제때 다 가린 짧은 말은 그리지 않아 옆으로 새지 않는다.
-	if not said or c.has("up") or absi(off) > play.EXACT:
+	if not said or c.has("up") or not n.get("exact", true):
 		word(cell, c.text, px, Color(PAPER, 0.5).lerp(GOLD, near), INK, 1.0 if still or said else 1.0 + 0.12 * near)
 	if not said:
 		return
@@ -129,7 +129,7 @@ func secret(play, t: int, cell: Rect2, c: Dictionary, still: bool) -> void:
 		long_beep(bar, INK if soon else PAPER)
 		return
 	# 살짝 어긋나면 그만큼 밀려 붙어 글자 끝이 보인다.
-	if absi(off) > play.EXACT:
+	if not n.get("exact", true):
 		bar = bar.grow_individual(-bar.size.x * 0.42 if off > 0 else 0.0, 0, 0.0 if off > 0 else -bar.size.x * 0.42, 0)
 	var pop := 0.0 if still else 5.0 * (1.0 - smoothstep(0.0, 90.0, t - n.hit))
 	cover(bar.grow(pop), "삐!", RED, PAPER)

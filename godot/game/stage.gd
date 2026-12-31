@@ -9,6 +9,7 @@ const CHEF = preload("res://art/chef.png")
 const CherryStage = preload("res://game/cherry_stage.gd")
 const Kitchen = preload("res://game/kitchen.gd")
 const Chef = Kitchen.Chef
+const BeatGuide = preload("res://game/beat_guide.gd")
 const PROPS = Kitchen.PROPS
 const FANS = preload("res://art/audience.png")
 const Round = preload("res://game/round.gd")
@@ -38,7 +39,7 @@ var play: Round
 var t := 0
 var live := false
 var reduced := false
-var keep_chef := false
+var keep_guide := false
 var stats: Dictionary
 var mistake_ms := -10000
 var star_ms := -10000   # 방송 중에 별을 새로 딴 시각
@@ -117,6 +118,9 @@ func refresh(ms: int, result: Dictionary) -> void:
 	t = ms
 	stats = result
 	queue_redraw()
+
+func guide_cover() -> float:
+	return 0.0 if not live or reduced or keep_guide else BeatGuide.cover(play,t)
 
 func _draw() -> void:
 	if not play:
@@ -331,16 +335,15 @@ func kitchen() -> void:
 		var pulse := 0.0
 		if play.continuous and not reduced and not over:
 			pulse = 11*beat_pulse()
-			if not keep_chef:
-				var amount := Kitchen.cover(play,t)
-				if play.group_of(t)==14 and amount>0:
-					for j in 3:
-						var rect: Rect2 = CROWD[2][j]
-						var dim := rect.size*k*1.13
-						var feet := Vector2(96+(j-1)*58,floor_y)
-						draw_texture_rect_region(FANS,Rect2(feet-Vector2(dim.x*0.5,dim.y),dim),rect,Color(1,1,1,amount))
-				else:
-					Kitchen.steam(self,floor_y,k,amount)
+			var amount := guide_cover()
+			if play.group_of(t)==14 and amount>0:
+				for j in 3:
+					var rect: Rect2 = CROWD[2][j]
+					var dim := rect.size*k*1.13
+					var feet := Vector2(96+(j-1)*58,floor_y)
+					draw_texture_rect_region(FANS,Rect2(feet-Vector2(dim.x*0.5,dim.y),dim),rect,Color(1,1,1,amount))
+			else:
+				Kitchen.steam(self,floor_y,k,amount)
 		draw_texture_rect_region(CHEF,Rect2(anchor+Vector2(-84,-165+pulse)*k,Vector2(198,168-pulse)*k),Rect2(284,290,198,168))
 	for j in (0 if reduced else 5):
 		var u := ((t + 247*j) % 1400) / 1400.0
@@ -377,7 +380,7 @@ func cherry_at(y: float) -> Vector2:
 		cherry_count = 0
 		cherry_last = -10000
 	cherry_time = t
-	while cherry_index < play.notes.size() and play.note_times[cherry_index] < t-play.WINDOW:
+	while cherry_index < play.notes.size() and play.note_times[cherry_index] < t-play.window_ms:
 		var hit: int = play.notes[cherry_index].hit
 		if hit >= 0:
 			cherry_count += 1
@@ -387,7 +390,7 @@ func cherry_at(y: float) -> Vector2:
 	var last := cherry_last
 	for i in range(cherry_index,play.notes.size()):
 		var n := play.notes[i]
-		if n.at > t+play.WINDOW:
+		if n.at > t+play.window_ms:
 			break
 		if n.hit >= 0 and n.hit <= t:
 			side = 1-side

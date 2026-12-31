@@ -1,11 +1,13 @@
 extends RefCounted
 
+const Difficulty = preload("res://game/difficulty.gd")
 const Catalog = preload("res://game/show_catalog.gd")
 
 # 앙코르는 리믹스 음원을 쓴다. 제작실은 다이얼과 음원 6~9, 기록 7~10이다.
-enum Mode { HOME, TITLE, OPTIONS, DESKS, SETTINGS, PLAY, PAUSE, COUNTDOWN, REVIEW, RESULT, TIMING, NEWS, ALBUM, TEMPO, BREAK, OFFER, SHOP, CHERRY }
-const MODE_NAMES := ["home", "title", "options", "desks", "settings", "play", "pause", "countdown", "review", "result", "timing", "news", "album", "tempo", "break", "offer", "shop", "cherry"]
+enum Mode { HOME, TITLE, OPTIONS, DESKS, SETTINGS, PLAY, PAUSE, COUNTDOWN, REVIEW, RESULT, TIMING, NEWS, ALBUM, TEMPO, BREAK, OFFER, SHOP, CHERRY, ARCADE }
+const MODE_NAMES := ["home", "title", "options", "desks", "settings", "play", "pause", "countdown", "review", "result", "timing", "news", "album", "tempo", "break", "offer", "shop", "cherry", "arcade"]
 const Kind = Catalog.Kind
+var tier := Difficulty.Tier.NORMAL
 var kind := Kind.STANDARD
 var relay := false
 var series := false
@@ -19,3 +21,7 @@ func record_id(channel: int) -> int:
 
 func coop() -> bool:
 	return relay and kind not in [Kind.ENCORE,Kind.CHERRY]
+
+
+func is_pro() -> bool:
+	return tier == Difficulty.Tier.PRO

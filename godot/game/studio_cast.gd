@@ -114,7 +114,7 @@ func hold_prompt(play, t: int, p: Dictionary) -> String:
 		return talk[0]
 	if p.release_in>play.step_ms:
 		return talk[1]
-	return talk[3] if p.release_in<=play.EXACT else talk[2]
+	return talk[3] if p.release_in<=play.exact_ms else talk[2]
 
 func draw(play, t: int, live: bool, still: bool) -> void:
 	var size: Vector2 = on.size
@@ -333,7 +333,7 @@ static func just_lost(play, t: int) -> bool:
 
 # 판정 시간이 지났거나 일찍 떼어 놓친 동작
 static func lost(play, n: Dictionary, t: int) -> bool:
-	return n.hit < 0 and (t > n.at + play.WINDOW or n.has("release_miss"))
+	return n.hit < 0 and (t > n.at + n.window_ms or n.has("release_miss"))
 
 # 손그림 테두리의 모서리는 그대로 두고 변만 늘린다.
 func frame(rect: Rect2, art: Rect2, zoom: float, gold: bool) -> void:
@@ -401,6 +401,6 @@ func next_is_down(play, t: int) -> bool:
 		var n: Dictionary = play.notes[i]
 		if n.at > t+play.step_ms:
 			break
-		if n.at >= t - play.WINDOW and n.at <= t + play.step_ms:
+		if n.at >= t - play.window_ms and n.at <= t + play.step_ms:
 			return n.kind == "down"
 	return false

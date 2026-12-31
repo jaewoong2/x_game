@@ -35,7 +35,7 @@ func countdown_ui() -> void:
 	var first_time: bool = game.play.practice==0 and game.channel==Catalog.Track.PUDDING and not game.remix_mode and not game.studio_mode and game.records.best(Catalog.Track.PUDDING)==0
 	var help: String = "손을 펴면 기다려요. 끄덕일 때 톡!" if first_time else game.show_data().help
 	if game.play.continuous:
-		help = "숟가락이 닿을 때마다 톡!"
+		help = game.show_data().help
 	elif game.cherry_mode:
 		help = game.cherry_view.tip(game.play.upcoming(game.start_ms).kind)
 	game.kit.words(help,y+99,24,16)
@@ -50,7 +50,10 @@ func caption(label: Label, strength := 3) -> Label:
 func game_ui() -> void:
 	var h := game.board.size.y
 	game.hud.pause = game.kit.air_button(AirButton.Icon.PAUSE,354,game.clock.pause)
-	var dots: bool = game.guide or game.play.practice>=0
+	var dots := game.play.practice>=0 or (game.guide and game.play.allow_guide)
+	game.effects.cut_top = 66.0 if dots else 56.0
+	if game.session.is_pro() and not game.encore_mode and game.play.practice<0 and not game.play.watch:
+		game.hud.pro = game.kit.pro_badge(EDGE,20)
 	game.stage.studio_cast.guide = dots
 	game.effects.guide = dots
 	var top_ink := LIGHT if game.studio_mode else NIGHT
@@ -89,6 +92,9 @@ func layout_cues() -> void:
 	if game.hud.get("factory")==factory:
 		return
 	game.hud.factory = factory
+	if game.hud.has("pro"):
+		# 공장은 차례 표시가 왼쪽으로 옮겨 오므로 그 아래 칸을 쓴다.
+		game.hud.pro.position.y = 64 if factory else 20
 	game.hud.beats.scale = Vector2.ONE*(0.84 if factory else 1.0)
 	game.hud.beats.position = Vector2(253,33 if game.play.practice>=0 else 23) if factory else Vector2(151,42)
 	if game.hud.has("practice_count"):
@@ -253,7 +259,7 @@ func update_cues(ms: int, r: Dictionary) -> void:
 	var waiting: bool = mine and local<first*game.play.step_ms and r.last<ms-int(local)
 	var resting: bool = waiting and game.hud.beats.visible
 	var trace: bool = not mine or game.play.watch or game.play.active>=0
-	game.hud.beats.show_pattern(pattern,ms,actions,mine,trace,game.stage.reduced,game.play.step_ms,game.play.intro_ms,slots,local)
+	game.hud.beats.show_pattern(pattern,ms,actions,mine,trace,game.stage.reduced,game.play.step_ms,game.play.intro_ms,slots,local,game.play.window_ms)
 	var turn := player_tag+"준비!" if is_coop else "잘 봐요"
 	if ms<game.play.intro_ms:
 		turn = "준비!"
@@ -292,30 +298,38 @@ func judgment(ms: int, r: Dictionary, mine: bool, waiting: bool, since_break: in
 	if ms>=game.hurried and ms-game.hurried<1200:
 		return "먼저 보고 따라 해요"
 	if ms<game.play.intro_ms:
-		return "닿을 때마다 톡!" if game.play.continuous else game.show_data().title
+		return game.show_data().cue if game.play.continuous else game.show_data().title
 	elif ms>=game.play.ending_ms:
 		return "수고했어요!"
 	elif game.play.active>=0:
 		if game.studio_mode:
 			# 제작실은 모니터의 말풍선과 진행 막대로만 떼는 시각을 알린다.
 			return ""
-		return "지금 떼요!" if game.play.notes[game.play.active+1].at-ms<=Round.WINDOW else hold_on
+		var release := game.play.notes[game.play.active+1]
+		return "지금 떼요!" if release.at-ms<=release.window_ms else hold_on
 	elif ms-game.play.feedback_at<350 and game.play.feedback in ["early","timeout"]:
 		return SAYS[game.play.feedback]
 	elif since_break<350 and r.combo==0:
 		return "콤보 끊김"
+	# 첫 박에 바로 누르는 꾹도 앞 마디 끝부터 예고한다.
+	if game.play.continuous:
+		var next := game.play.note_times.bsearch(ms+1)
+		if next < game.play.notes.size():
+			var n: Dictionary = game.play.notes[next]
+			if n.kind=="down" and n.at-ms<=350 and (n.hit<0 or game.play.watch):
+				return "이번엔 꾹!"
 	# 같은 박자표에서 시범과 자동 보기의 길게 누르는 구간도 끝까지 안내한다.
 	var hold: int = game.hud.beats.kinds.find("down")
 	if hold>=0:
 		var local := frame.local
 		var down: float = int(game.hud.beats.pattern[hold])*game.play.step_ms
 		var up: float = int(game.hud.beats.pattern[hold+1])*game.play.step_ms
-		if local>=down-350 and local<down and (not mine or game.play.watch or r.last<ms-int(local)+int(down)-Round.WINDOW):
+		if local>=down-350 and local<down and (not mine or game.play.watch or r.last<ms-int(local)+int(down)-game.play.window_ms):
 			return "이번엔 꾹!"
-		if (not mine or game.play.watch) and local>=down and local<=up+Round.WINDOW:
+		if (not mine or game.play.watch) and local>=down and local<=up+game.play.window_ms:
 			if game.studio_mode:
 				return ""
-			return "톡! 떼요" if up-local<=Round.WINDOW else hold_on
+			return "톡! 떼요" if up-local<=game.play.window_ms else hold_on
 	if not game.play.watch and r.combo and r.combo%5==0 and ms-r.last<380:
 		return "%d연속!"%r.combo
 	elif ms-game.play.feedback_at<285:
@@ -326,7 +340,7 @@ func judgment(ms: int, r: Dictionary, mine: bool, waiting: bool, since_break: in
 		return ""
 	if not mine or waiting:
 		if game.play.continuous:
-			return "닿을 때 톡!" if frame.group==0 else ""
+			return game.show_data().cue if frame.group==0 else ""
 		if "down" in game.hud.beats.kinds and game.hud.beats.visible:
 			return "점은 쿵! 선은 꾹!"
 		return (game.show_data().cue if game.studio_mode else game.shows[active_ch].cue) if game.hud.beats.visible or frame.group==0 else ""
@@ -334,7 +348,7 @@ func judgment(ms: int, r: Dictionary, mine: bool, waiting: bool, since_break: in
 		var n: Dictionary = game.play.notes[i]
 		if n.at > ms:
 			break
-		if not n.demo and n.hit<0 and ms-n.at>Round.WINDOW and ms-n.at<420:
+		if not n.demo and n.hit<0 and ms-n.at>n.window_ms and ms-n.at<420:
 			return "아차!"
 	return ""
 

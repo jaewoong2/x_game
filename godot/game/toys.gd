@@ -32,7 +32,7 @@ func fling() -> void:
 	var from: float = on.size.y*0.32+(on.size.y*0.68-90)*(0.42 if play.is_studio else 0.5)
 	for i in range(play.window_start(t),play.notes.size()):
 		var n: Dictionary = play.notes[i]
-		if n.at>t+play.WINDOW:
+		if n.at>t+play.window_ms:
 			break
 		if n.demo or n.hit<0 or n.hit>t:
 			continue

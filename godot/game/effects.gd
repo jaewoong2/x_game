@@ -218,10 +218,14 @@ func set_encore(lives: int, wave: int, bpm_now: int) -> void:
 	encore_bpm = bpm_now
 	queue_redraw()
 
-func trigger_wave(wave: int, bpm_now: int) -> void:
+func trigger_wave(wave: int, bpm_now: int, rule := "") -> void:
 	encore_wave = wave
 	encore_bpm = bpm_now
-	wave_text = "WAVE %d · %d BPM!" % [wave, bpm_now]
+	wave_text = "WAVE %d"%wave
+	if wave<=5:
+		wave_text += " · %d BPM"%bpm_now
+	if not rule.is_empty():
+		wave_text += " · "+rule+"!"
 	wave_age = 0.0
 	queue_redraw()
 
@@ -391,7 +395,7 @@ func _draw() -> void:
 		subtitle(Vector2(63,77),"W%d"%encore_wave,16,NIGHT)
 	if wave_age < 1.3 and not wave_text.is_empty():
 		var wa := 1.0 - smoothstep(0.85,1.3,wave_age)
-		subtitle(Vector2(cx,size.y*0.33+23),wave_text,20,INK,wa,HORIZONTAL_ALIGNMENT_CENTER,stage_ref.lighting.dark())
+		subtitle(Vector2(cx,108),wave_text,Cutin.fit(wave_text,380,20),INK,wa,HORIZONTAL_ALIGNMENT_CENTER,stage_ref.lighting.dark())
 
 	if cut_age < CUT:
 		draw_cut(cut_zone())

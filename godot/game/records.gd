@@ -43,7 +43,13 @@ func count() -> int:
 			n += 1
 	return n
 
-func record(channel: int, play) -> void:
+func pro_unlocked() -> bool:
+	for id in Catalog.ROWS:
+		if id!=Catalog.ENCORE and best(id)>=ENDING:
+			return true
+	return false
+
+func record(channel: int, play, pro := false) -> void:
 	if play.watch or play.practice >= 0:
 		return
 	var r = play.result()
@@ -52,9 +58,16 @@ func record(channel: int, play) -> void:
 		var field: String = "solo_"+key if play.continuous and key!="rating" else key
 		if r[key] > best(channel,field):
 			data.set_value(str(channel),field,r[key])
+	if pro:
+		for key in ["rating","exact"]:
+			var field: String = "pro_"+key
+			if r[key]>best(channel,field):
+				data.set_value(str(channel),field,r[key])
 	# 박자표가 바뀌어도 받은 왕관은 남도록 따로 적는다.
 	if r.exact == r.total and r.rating >= 100:
 		data.set_value(str(channel),"crown",true)
+		if pro:
+			data.set_value(str(channel),"pro_crown",true)
 	save()
 
 func record_encore(bars: int, wave: int) -> void:

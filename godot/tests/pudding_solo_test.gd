@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Round = preload("res://game/round.gd")
+const BeatGuide = preload("res://game/beat_guide.gd")
 const Kitchen = preload("res://game/kitchen.gd")
 const Records = preload("res://game/records.gd")
 const Backup = preload("res://game/backup.gd")
@@ -46,8 +47,8 @@ func run() -> void:
 		game.update_play(n.at)
 	check(play.result().hits==64 and play.result().exact==64 and play.result().rating==100,"전부 직접 쳐서 100%")
 	check(play.bar_stats().points.all(func(p): return p==100.0),"모든 구간 분모에 두 마디 합산")
-	check(Kitchen.cover(play,4000)==0 and Kitchen.cover(play,7600)>0 and Kitchen.cover(play,7600)<0.5 and Kitchen.cover(play,9200)==1,"김이 단계적으로 올라옴")
-	check(Kitchen.cover(play,10600)==0 and Kitchen.cover(play,57600)==1 and Kitchen.cover(play,60000)==0,"새 패턴 전에 복귀, 막판 관객과 피니시")
+	check(BeatGuide.cover(play,4000)==0 and BeatGuide.cover(play,7600)>0 and BeatGuide.cover(play,7600)<0.5 and BeatGuide.cover(play,9200)==1,"김이 단계적으로 올라옴")
+	check(BeatGuide.cover(play,10600)==0 and BeatGuide.cover(play,57600)==1 and BeatGuide.cover(play,60000)==0,"새 패턴 전에 복귀, 막판 관객과 피니시")
 	game.records.data.set_value("0","exact",45)
 	game.records.record(0,play)
 	var rec := Records.new(tmp+".copy")
@@ -55,26 +56,26 @@ func run() -> void:
 	var cursor := 0
 	for g in play.patterns.size():
 		var part := Round.new(show,false,g,false,true)
-		check(part.total==play.group_total(g) and part.notes[0].order==cursor and part.notes[-1].order==cursor+part.total-1 and Kitchen.cover(part,part.start+500)==0,"연습 %d 입력 수와 음높이 순서"%g)
+		check(part.total==play.group_total(g) and part.notes[0].order==cursor and part.notes[-1].order==cursor+part.total-1 and BeatGuide.cover(part,part.start+500)==0,"연습 %d 입력 수와 음높이 순서"%g)
 		cursor += part.total
 	play.rewind(play.bar_times[1])
-	check(play.result().hits==4 and Kitchen.cover(play,9200)==0,"되감은 마디의 누락으로 가림 해제")
+	check(play.result().hits==4 and BeatGuide.cover(play,9200)==0,"되감은 마디의 누락으로 가림 해제")
 	play.tap(play.note_times[4],1)
 	play.tap(play.note_times[5],1)
 	var miss := play.note_times[6]+Round.WINDOW
-	check(Kitchen.cover(play,miss)==1 and Kitchen.cover(play,miss+270)==0,"놓치고 반 박 뒤에는 요리사가 보인다")
+	check(BeatGuide.cover(play,miss)==1 and BeatGuide.cover(play,miss+270)==0,"놓치고 반 박 뒤에는 요리사가 보인다")
 	play.tap(miss+300,1)
-	check(Kitchen.cover(play,miss+310)==0,"추가 헛손질로 김이 다시 생기지 않는다")
+	check(BeatGuide.cover(play,miss+310)==0,"추가 헛손질로 김이 다시 생기지 않는다")
 	play.rewind(play.bar_times[1])
 	for i in range(4,8):
 		play.tap(play.note_times[i],1)
-	check(play.penalties.is_empty() and Kitchen.cover(play,9200)==1,"되감은 뒤 다시 성공하면 김도 복원")
+	check(play.penalties.is_empty() and BeatGuide.cover(play,9200)==1,"되감은 뒤 다시 성공하면 김도 복원")
 	game.home(0)
 	game.settings()
-	game.settings_view.toggle_chef()
-	game.stage.keep_chef = false
+	game.settings_view.toggle_background_guide()
+	game.stage.keep_guide = false
 	game.settings_view.load_motion()
-	check(game.stage.keep_chef and not game.guide,"요리사 설정과 상단 점은 독립 저장")
+	check(game.stage.keep_guide and not game.guide,"요리사 설정과 상단 점은 독립 저장")
 	game.home(0)
 	game.practice(2)
 	check(game.clock.count_beat==4 and game.play.total==6,"연습 네 박 준비와 6타")

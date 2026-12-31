@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Difficulty = preload("res://game/difficulty.gd")
+const LevelBadge = preload("res://game/ui/level_badge.gd")
 const Palette = preload("res://game/palette.gd")
 const Round = preload("res://game/round.gd")
 const Cherry = Round.Cherry
@@ -26,6 +28,8 @@ func finish() -> void:
 func menu() -> void:
 	var kit := game.kit
 	var column := kit.card_column("체리 특집",game.menu_view.home.bind(game.picked()))
+	game.hud.level = LevelBadge.new(Difficulty.analyze(game.show_data(),{"cherry":true}))
+	column.add_child(game.hud.level)
 	if result.is_empty():
 		kit.row_text(column,"푸딩 위에 체리를 올려 봐요!",22)
 		kit.row_text(column,"원이 체리에 닿을 때 동작을 맞춰요.")
@@ -94,5 +98,5 @@ func sensor(ms: int, acceleration: Vector3) -> void:
 		return
 	# 걷거나 화면을 밀 때 생긴 진동은 다른 동작이나 시범에 간섭하지 않는다.
 	var n := play.upcoming(ms)
-	if not n.is_empty() and not n.demo and n.kind=="shake" and absi(n.at-ms)<=Round.WINDOW:
+	if not n.is_empty() and not n.demo and n.kind=="shake" and absi(n.at-ms)<=n.window_ms:
 		game.play_hud.press(ms,-4,false,"shake")

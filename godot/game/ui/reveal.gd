@@ -111,6 +111,6 @@ func caption(after: float) -> void:
 		game.hud.tape.scale.x = smoothstep(60,320,after)
 	if game.hud.has("line"):
 		game.hud.line.visible_ratio = clampf((after-120)/360,0,1)
-	for key in ["tune","finale"]:
+	for key in ["tune","finale","guide_retry"]:
 		if game.hud.has(key):
 			game.hud[key].modulate.a = clampf((after-120)/200,0,1)

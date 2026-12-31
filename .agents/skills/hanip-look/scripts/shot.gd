@@ -2,10 +2,11 @@ extends SceneTree
 
 # 게임 화면을 상태별로 열어 PNG로 저장한다. 사용자의 기록과 설정 파일은 쓰지 않는다.
 # ./scripts/run-godot.command --audio-driver Dummy --script "$PWD/.agents/skills/hanip-look/scripts/shot.gd" -- 출력폴더 390x744,360x640 title home:2 play:2:9000
+const Difficulty = preload("res://game/difficulty.gd")
 const Records = preload("res://game/records.gd")
 const ALL := ["title","home:0","home:5","settings","album","play:0:6500","play:1:6500","play:2:6500","play:3:6500","play:4:6500","practice:0:0","pause:0:6500","result:0"]
 # 상태를 연 뒤 게임이 있어야 할 mode. 창이 뒤로 밀리면 게임이 스스로 일시정지하므로 다시 연다.
-const MODES := {"play":"play","practice":"countdown","result":"result"}
+const MODES := {"pro":"play","wave":"play","pro_result":"result","fail":"result","duo_fail":"result","play":"play","practice":"countdown","result":"result"}
 var game
 var temp := "user://look-%d.cfg"%OS.get_process_id()   # 여러 개를 동시에 돌려도 겹치지 않게
 var failed := 0
@@ -34,7 +35,39 @@ func open(state: String) -> bool:
 	var part := state.split(":")
 	var channel := int(part[1]) if part.size()>1 else 0
 	var ms := int(part[2]) if part.size()>2 else 6500
+	game.session.tier = Difficulty.Tier.NORMAL
+	game.session.relay = part[0]=="duo_fail"
+	game.guide = false
+	if part[0] in ["pro","pro_result","pro_options"]:
+		game.records.data.set_value("0","rating",90)
+		game.session.tier = Difficulty.Tier.PRO
+		game.guide = true
 	match part[0]:
+		"options","pro_options":
+			game.home(channel)
+			game.options()
+		"desks":
+			game.home(5)
+			game.settings_view.desks()
+		"cherry":
+			game.home(0)
+			game.cherry_view.open()
+		"pro":
+			game.home(channel)
+			game.begin(false)
+			await wait(0.3)
+			jump(ms)
+		"wave":
+			game.records.data.set_value("5","rating",75)
+			game.home(5)
+			game.guide = true
+			game.start_encore()
+			await wait(0.3)
+			for wave in range(1,channel):
+				for n in game.play.notes:
+					if not n.demo and n.at>=game.play.start:
+						game.play.tap(n.at,1,n.kind=="up")
+				game.next_encore_wave(game.play.ending_ms)
 		"title": game.title()
 		"home": game.home(channel)
 		"settings":
@@ -50,12 +83,12 @@ func open(state: String) -> bool:
 		"practice":
 			game.home(channel)
 			game.practice(ms)
-		"result":   # 전부 정확하게 친 결과
+		"result","pro_result","fail","duo_fail":
 			game.home(channel)
 			game.begin(false)
 			await wait(0.3)
 			for n in game.play.notes:
-				if not n.demo:
+				if part[0] not in ["fail","duo_fail"] and not n.demo:
 					game.play.tap(n.at,1,n.kind=="up")
 			jump(game.play.end+1)
 		_:
@@ -88,7 +121,7 @@ func run():
 				failed += 1
 				continue
 			if not state.begins_with("play"):
-				await wait(0.45)   # 등장 효과가 끝난 뒤
+				await wait(2.0 if state.split(":")[0] in ["result","pro_result","fail","duo_fail"] else 0.45)   # 등장 효과가 끝난 뒤
 			var want: String = MODES.get(state.split(":")[0],game.mode)
 			await process_frame   # 여기부터 그릴 때까지 기다리는 곳이 없어야 그사이 멈추지 않는다.
 			for again in 3:

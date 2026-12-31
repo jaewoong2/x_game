@@ -40,7 +40,7 @@ func exit_practice() -> void:
 	else:
 		game.menu_view.home(game.picked())
 
-func review_notes(offsets: Array, y: float, release_miss: String) -> void:
+func review_notes(offsets: Array, y: float) -> void:
 	var width := minf(76,336.0/offsets.size())
 	var actions: PackedStringArray = game.play.kinds[game.play.practice]
 	if game.play.continuous:
@@ -55,10 +55,12 @@ func review_notes(offsets: Array, y: float, release_miss: String) -> void:
 		var color := Color("cfe0d3")
 		if offsets[i]==null:
 			mark = "놓침"
-			if actions[i]=="up" and release_miss!="":
-				mark = "일찍 뗌" if release_miss=="early" else "시간 초과"
+			if actions[i]=="up":
+				var note: Dictionary = game.play.notes[i if game.play.continuous else i+offsets.size()]
+				if note.has("release_miss"):
+					mark = "일찍 뗌" if note.release_miss=="early" else "시간 초과"
 			color = Color("f4cdbd")
-		elif absi(offsets[i])>Round.EXACT:
+		elif absi(offsets[i])>game.play.exact_ms:
 			mark = "빠름" if offsets[i]<0 else "늦음"
 			color = GOLD
 		game.kit.panel(Rect2(x+2,y,width-4,54),color,12,1)
@@ -85,7 +87,7 @@ func review_ui() -> void:
 	elif data.extras:
 		tip = "큰 점에만 맞춰 보세요"
 	elif data.early or data.late:
-		tip = "숟가락이 닿을 때 맞춰 봐요" if game.play.continuous else "시범의 간격을 따라 해 봐요"
+		tip = game.show_data().cue if game.play.continuous else "시범의 간격을 따라 해 봐요"
 		if data.early!=data.late:
 			tip = "조금만 더 늦게 해 봐요" if data.early>data.late else "조금만 더 일찍 해 봐요"
 	game.kit.panel(Rect2(Vector2.ZERO,game.board.size),Color("191b2e88"),0,0)
@@ -98,7 +100,7 @@ func review_ui() -> void:
 	if data.extras:
 		marks_text += "  ·  추가 탭 %d회"%data.extras
 	game.kit.words(marks_text,104,24,17)
-	review_notes(data.offsets,142,release_miss)
+	review_notes(data.offsets,142)
 	game.hud.tip = game.kit.words(tip,210,30,21,NIGHT)
 	game.kit.words("연습 기록은 저장하지 않아요",242,22,15)
 	var clear: bool = r.hits==r.total and data.extras==0

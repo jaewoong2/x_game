@@ -72,7 +72,7 @@ func setup(game: BroadcastGame) -> void:
 		sub = "웨이브 %d     누적 성공 %d회"%[game.encore_wave,game.encore_hits]
 		chart = "마지막 웨이브"
 		# 아직 치지 못한 구간은 실패로 세지 않는다.
-		points = points.slice(0,game.encore_bars%game.play.patterns.size())
+		points = points.slice(game.encore.wave_start_bar,game.encore.wave_start_bar+game.encore.wave_passed)
 		if points.is_empty():
 			chart = "첫 구간에서 종영"
 		ending = false

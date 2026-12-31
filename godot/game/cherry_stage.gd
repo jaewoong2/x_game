@@ -26,7 +26,7 @@ static func draw(on, table: float) -> void:
 	var last := {}
 	for i in range(play.window_start(ms),play.notes.size()):
 		var n := play.notes[i]
-		if n.at>ms+Round.WINDOW:
+		if n.at>ms+play.window_ms:
 			break
 		if n.hit>=0 and n.hit<=ms:
 			last = n
@@ -36,7 +36,7 @@ static func draw(on, table: float) -> void:
 	var wide := 0.66
 	if not next.is_empty():
 		var pulse := clampf(1.0-due/play.beat_ms,0,1)
-		var radius := 32.0+(12.0*float(due>Round.WINDOW) if still else 25*(1-pulse))
+		var radius := 32.0+(12.0*float(due>play.window_ms) if still else 25*(1-pulse))
 		on.draw_circle(base,radius,INK,false,7,true)
 		on.draw_circle(base,radius,accent,false,4,true)
 		var reach := 93.0 if still else 80+16*pulse
@@ -108,7 +108,7 @@ static func sequence(on: Control, play: Round, ms: int, table: float) -> void:
 		var n: Dictionary = notes[i]
 		var at := Vector2(210+(i-(notes.size()-1)*0.5)*width,table-22)
 		var hit: bool = n.hit>=0 and n.hit<=ms
-		var missed: bool = not hit and ms>n.at+Round.WINDOW
+		var missed: bool = not hit and ms>n.at+n.window_ms
 		var focus := not hit and not missed and not current
 		current = current or focus
 		var ink := INK if hit or focus else PAPER

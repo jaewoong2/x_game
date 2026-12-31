@@ -57,12 +57,12 @@ func timing_ui() -> void:
 		game.kit.words(["빠름","정확","늦음"][i],436,24,16,INK,x,108)
 		game.kit.words("%d회"%[data.early,r.exact,data.late][i],461,34,24,INK,x,108)
 	game.kit.words("놓침 %d회  ·  추가 탭 %d회"%[r.total-r.hits,data.extras],516,26,18)
-	game.kit.words("정확은 ±%d ms 이내예요.\n성공 범위(±%d ms) 밖의 입력은 중앙값에서 빠져요.\n손의 반응과 기기 지연이 함께 반영돼요."%[Round.EXACT,Round.WINDOW],550,70,15,NIGHT)
+	game.kit.words("정확은 ±%d ms 이내예요.\n성공 범위(±%d ms) 밖의 입력은 중앙값에서 빠져요.\n손의 반응과 기기 지연이 함께 반영돼요."%[game.play.exact_ms,game.play.window_ms],550,70,15,NIGHT)
 	game.kit.settle(card,620)
 
 func timing_chart(offsets: Array, top: float) -> void:
 	var center := top+64
-	var band := 60.0*Round.EXACT/Round.WINDOW
+	var band: float = 60.0*game.play.exact_ms/game.play.window_ms
 	game.kit.panel(Rect2(84,top,298,128),LIGHT,10,1)
 	game.kit.panel(Rect2(85,center-band,296,2*band),Color("f6dfb0"),0,0)
 	game.kit.panel(Rect2(85,center,296,1),Color("af8956"),0,0)
@@ -73,7 +73,7 @@ func timing_chart(offsets: Array, top: float) -> void:
 		if offsets[i] == null:
 			game.kit.panel(Rect2(x-2,top+134,4,6),RED,1,0)
 		else:
-			var dy: float = offsets[i]*60.0/Round.WINDOW
+			var dy: float = offsets[i]*60.0/game.play.window_ms
 			game.kit.panel(Rect2(x-2.5,center+dy-2.5,5,5),NIGHT,3,0)
 	game.kit.words("첫 박",top+144,21,14,INK,84,40)
 	game.kit.words("노란 띠는 정확, 빨간 선은 놓침",top+144,21,14,INK,128,204)
