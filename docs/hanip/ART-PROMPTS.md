@@ -379,3 +379,111 @@ Create one finished square full-bleed mobile rhythm game app icon, a fresh close
 첫 번째 결과를 참고 이미지로 넣었다. 파란 바탕을 포함한 불투명 전경이다. [크기별 비교](godot/app-icon-compare.png)의 원형은 가운데 288px을 잘라 축소했다.
 
 Outpaint this exact image for Android adaptive launcher icon overscan, square canvas. Zoom OUT so the attached original square takes up exactly the middle 64 percent of the new square's width and height, centered. Add equal extra artwork on all four sides. Leave every detail of the original including colors, proportions and linework untouched within that middle square. This should show the FULL rabbit ears, the FULL red button with a simple thin dark navy base, the full pink apron bow, on the exact same flat periwinkle blue. Leave plenty of empty blue breathing space above the ears, on the left and right, below the button. No more characters, no writing, no marks, no scene, no table, no icons, no border or frame. One continuous solid blue background extending to all edges with no seams. Final art will be cropped to a circle of diameter 66.67 percent of the canvas width, centered. Do not draw a circle. Keep the face, yellow headphone, the contact between paw and red button clearly within this central area.
+
+## 오락실 · 2027-01-01
+
+원본은 `assets/arcade/`, 게임에서 쓰는 파일은 `godot/art/arcade/`에 있다. 칸 좌표는 `scripts/arcade_boxes.py`로 잰다.
+
+### burger.png
+
+```text
+Create a landscape 1536x1024 transparent RGBA PNG game sprite sheet. Use the six attached references (chef, pudding props, stickers, kitchen, buzzer, keycaps) for drawing style only. Draw twelve separate burger-making sprites. Prioritize extra breathing room. Fit each sprite inside the central THREE QUARTERS of its cell width. Aim for 44 px empty space on the left AND right of each sprite within its cell, so about 88 px empty space between neighbors. Keep even the tallest item (alarm clock) under 245 px tall. Invisible grid of 4 equal columns by 3 equal rows, cells 384x341 px. Center each silhouette at its own cell center, x = 192, 576, 960, 1344 and y = 171, 512, 853. Leave at least 24 px of completely clear padding on all four sides INSIDE each cell. Keep every sprite whole, isolated, uncropped and clear of all borders.
+
+View everything straight from the side and very slightly from above. The burger ingredients must stack perfectly in a game, all WIDE and FLAT, about 300 px across, the same width, horizontal, with only a very shallow sliver of top surface visible. Flatten the layers into slim horizontal bands, especially the middle row, where silhouettes should be five to seven times wider than tall. Keep the generous vertical empty space between rows. No assembled burger, no faces on food.
+
+Top row, left to right
+1. Golden bottom bun alone, flat, 300x70 px.
+2. A golden round domed top bun alone with five or six big simple sesame seeds, 300x130 px.
+3. Thick dark brown grilled beef patty alone, 300x60 px.
+4. A single thin yellow square cheese slice about 300 px wide with two soft corners drooping down in front.
+Middle row, left to right
+1. One bright green lettuce leaf, wavy ruffled edge, 300x60 px.
+2. A single red tomato slice in side view, 300x45 px.
+3. Pale violet and white onion rings together as one low flat layer, 300x40 px.
+4. A fried egg with a flat white and a yellow yolk bump in the middle, 300x70 px.
+Bottom row, left to right
+1. One rolled sock lying horizontally on its side, broad coral red and ivory stripes, about 280 px wide.
+2. A yellow rubber duck toy in profile with a simple dot eye, about 240 px wide.
+3. A slightly tilted navy retro alarm clock with two bells, ivory dial with hands and no numbers, about 240 px tall.
+4. Exactly TWO distinct skinny wavy bacon rashers, each with its own brown outline and a cream streak, one just above the other, together 300x45 px.
+
+STYLE (match the attached reference art exactly; it must look drawn by the same artist as the pudding and the chef): thick-and-thin warm dark chocolate brown (#492828) hand-inked contours, big clean colour shapes, ONE soft cel shadow per shape on the lower right, a couple of crisp milky white glints at the upper left. Warm Korean variety-show animation cel look. Not vector icons, not clay, not 3D, not photorealistic, no texture noise, no tiny details, no patterns. No text, letters, numbers, speed lines, sparkles, floor, cast shadows, sticker rims, halos, glow, panels or grid lines. For sprite sheets: actual transparent alpha, zero opacity outside the brown outline, hard clean edge.
+```
+
+### squish1.png
+
+```text
+Create a landscape 1536x1024 transparent RGBA PNG game sprite sheet. The six attached images (chef, pudding props, stickers, kitchen, buzzer, keycaps) are drawing style references only. Draw six unique soft squishy stress toys as plump, gently rounded blobs, straight-on front view with a softly flattened bottom so each can sit on a table. Use big simple shapes with hand-drawn charm and the warm dimensional cel shading of the pudding and buzzer.
+
+Use an invisible 3-column by 2-row grid, six equal 512x512 px square cells. Place ONE complete isolated sprite at the center of each cell. Centers at x = 256, 768, 1280 and y = 256, 768. Keep all six sprites equally scaled, each about 380–390 px wide and 360–390 px tall INCLUDING all protrusions. Aim for 65 px clear space inside each cell on all sides, minimum 40 px. Leave wide empty gutters of about 130 px between adjacent silhouettes. There should be half as much empty space at the left and right edges of the canvas as between toys. Give the center and right columns plenty of space on their left sides. No cropped edges, no touching, nothing outside these six toys.
+
+Top row, left to right
+1. A soft blush-pink peach fading to cream, one small green leaf, no face.
+2. A single upright ivory cat paw seen from the pad side with four rounded toes and coral pink jelly pads, no face or arm.
+3. A round yellow chick, smooth simple ball shape with a tiny orange beak, two dark dot eyes and coral cheeks. No projecting wings. Keep its entire shape between x=1090 and x=1470.
+Bottom row, left to right
+1. A single tall and plump white mochi rice cake dome about 365 px tall, soft pink shading, perfectly plain, no face, no topping.
+2. A compact chubby coral red octopus, 375 px wide, with a big round head, short stubby rounded legs, two dark dot eyes and a small round mouth.
+3. A plump flat-bottomed red strawberry with a few big cream seeds and a green leafy cap, no face.
+
+STYLE (match the attached reference art exactly; it must look drawn by the same artist as the pudding and the chef): thick-and-thin warm dark chocolate brown (#492828) hand-inked contours, big clean colour shapes, ONE soft cel shadow per shape on the lower right, a couple of crisp milky white glints at the upper left. Warm Korean variety-show animation cel look. Not vector icons, not clay, not 3D, not photorealistic, no texture noise, no tiny details, no patterns. No text, letters, numbers, speed lines, sparkles, floor, cast shadows, sticker rims, halos, glow, panels or grid lines. For sprite sheets: actual transparent alpha, zero opacity outside the brown outline, hard clean edge.
+```
+
+### squish2.png
+
+```text
+Create a landscape 1536x1024 transparent RGBA PNG game sprite sheet. The six attached images (chef, pudding props, stickers, kitchen, buzzer, keycaps) are drawing style references only. Draw six unique soft squishy stress toys as plump, gently rounded blobs, straight-on front view with a softly flattened bottom so each can sit on a table. Use big simple shapes with hand-drawn charm and the warm dimensional cel shading of the pudding and buzzer.
+
+Leave conspicuously generous transparent padding around every isolated toy. Use an invisible 3-column by 2-row grid, six equal 512x512 px square cells. Place ONE complete isolated sprite at the center of each cell. Centers at x = 256, 768, 1280 and y = 256, 768. Keep all six sprites equally scaled and almost as tall as they are wide. Every sprite fits within the central 70% of its own square cell, about 360 px wide and 360 px tall INCLUDING all protrusions. Make room for extra margin. Allow 76 px clear space inside each cell on all sides, minimum 40 px. Leave wide empty gutters of about 152 px between adjacent silhouettes. There should be half as much empty space at the left and right edges of the canvas as between toys. Give the center and right columns plenty of space on their left sides. No cropped edges, no touching, nothing outside these six toys.
+
+Top row, left to right
+1. A thick slice of toast bread standing upright, golden crust with a soft cream inside, plump and rounded, no face.
+2. A compact ball-shaped sleeping white seal pup, closed eyes, tiny nose, coral cheeks, tiny flippers resting close against its body.
+3. A small compact sky-blue cloud shaped like a ball of cotton, puffy and high with rounded lobes and a flat base, no face. Keep its whole shape between x=1090 and x=1470.
+Bottom row, left to right
+1. A compact round bright green frog with big eyes on the top of its head and a wide smile.
+2. A high-domed ivory steamed dumpling about as tall as wide with a few soft folds gathered into a pleated top, no face.
+3. A tall plump golden pudding, warm yellow with a brown caramel top, rounded and soft, no face, no plate, no garnish. Keep its whole shape between x=1090 and x=1470.
+
+STYLE (match the attached reference art exactly; it must look drawn by the same artist as the pudding and the chef): thick-and-thin warm dark chocolate brown (#492828) hand-inked contours, big clean colour shapes, ONE soft cel shadow per shape on the lower right, a couple of crisp milky white glints at the upper left. Warm Korean variety-show animation cel look. Not vector icons, not clay, not 3D, not photorealistic, no texture noise, no tiny details, no patterns. No text, letters, numbers, speed lines, sparkles, floor, cast shadows, sticker rims, halos, glow, panels or grid lines. For sprite sheets: actual transparent alpha, zero opacity outside the brown outline, hard clean edge.
+```
+
+
+### wax.png
+
+```text
+Create one new raster game sprite. Square 1024x1024 PNG with genuine transparent alpha. Use the attached images for style only, especially the pudding's brushwork and the keycap highlights. Do not include any reference objects.
+STYLE (match the attached reference art exactly; it must look drawn by the same artist as the pudding and the chef): thick-and-thin warm dark chocolate brown (#492828) hand-inked contours, big clean colour shapes, ONE soft cel shadow per shape on the lower right, a couple of crisp milky white glints at the upper left. Warm Korean variety-show animation cel look. Not vector icons, not clay, not 3D, not photorealistic, no texture noise, no tiny details, no patterns. No text, letters, numbers, speed lines, sparkles, floor, cast shadows, sticker rims, halos, glow, panels or grid lines. For sprite sheets: actual transparent alpha, zero opacity outside the brown outline, hard clean edge.
+
+ONE big perfectly round ball of smooth hard candy-like wax coating, front view. Place its center precisely at (512,512). The outermost ink silhouette is a 900 px diameter circle with 62 px transparent margins on all four sides. The ball is solid opaque pale ivory white (#fbf3e6) so it can be tinted by code. Give it a confident hand-inked chocolate brown outline with slight line-weight variation, ONE soft cool very pale blue-gray cel shadow crescent hugging the lower right inside the ball, and exactly two crisp milky white glints at the upper left, one longer and one shorter. Within the lower part only, suggest a few soft thick rounded wax drip edges very subtly with a near-ivory tonal change, no dark interior lines. Keep the outside silhouette a perfect circle. Smooth, simple and luminous like a hand-painted animation cel. No cracks, no face, no stand, nothing else.
+```
+
+### notes.png
+
+```text
+Create a new landscape 1536x1024 transparent PNG sprite sheet for a rhythm game. Use the attached art only for style, especially the hand-inked low coral spacebar key of the keycaps reference. Draw just the tops and shallow front lips of the keys without the navy bases. Five independent sprites total, completely isolated and floating in clear alpha with wide empty gutters. No backdrop.
+STYLE (match the attached reference art exactly; it must look drawn by the same artist as the pudding and the chef): thick-and-thin warm dark chocolate brown (#492828) hand-inked contours, big clean colour shapes, ONE soft cel shadow per shape on the lower right, a couple of crisp milky white glints at the upper left. Warm Korean variety-show animation cel look. Not vector icons, not clay, not 3D, not photorealistic, no texture noise, no tiny details, no patterns. No text, letters, numbers, speed lines, sparkles, floor, cast shadows, sticker rims, halos, glow, panels or grid lines. For sprite sheets: actual transparent alpha, zero opacity outside the brown outline, hard clean edge.
+
+Top row occupies y 0–512. Exactly THREE matching short wide, low horizontal keyboard keycaps, front view from slightly above. Each is a wide bar about 440 px wide by 170 px tall including the lip, with soft rounded corners and a small visible front face in the same hue. Align all at y=256. Left centered at x=256 is ivory cream (#f7ecd8), middle at x=768 is warm golden yellow (#f3c77b), right at x=1280 is dusty pink-coral (#ef9a86). Each has a pair of hand-painted glints near the upper left. Keep a clear gap of 72 pixels between keys.
+Bottom row occupies y 512–1024. Exactly TWO separate vertical soft jelly tubes for held notes. Each is a tall rectangular strip about 300 px wide by 420 px tall. One ivory cream (#f7ecd8) at center (384,768), one warm golden yellow (#f3c77b) at center (1152,768). Both have completely straight parallel vertical sides and perfectly horizontal flat cut top and bottom edges, square ends, with one long thin milky vertical glint line just inside the left side and a soft cel shade along the right. No buttons, rims, base or caps on these tubes. Leave the space between the two tubes entirely empty. Keep every outline complete and clear of the canvas edges, especially at the bottom. No lettering, symbols, extra objects, dividing lines or shadows outside the silhouettes.
+```
+
+### diner.png
+
+```text
+Create one full-bleed opaque portrait background illustration, 1024x1792 or the closest tall portrait size, for a burger stand mobile game. Use the attached art for STYLE ONLY, particularly the mint kitchen background with the checked tabletop. Match its hand-painted animation brushwork, straight-on wall, viewpoint looking slightly down across an immense empty table, simple shapes and restrained background contrast. Draw a different location.
+STYLE (match the attached reference art exactly; it must look drawn by the same artist as the pudding and the chef): thick-and-thin warm dark chocolate brown (#492828) hand-inked contours, big clean colour shapes, ONE soft cel shadow per shape on the lower right, a couple of crisp milky white glints at the upper left. Warm Korean variety-show animation cel look. Not vector icons, not clay, not 3D, not photorealistic, no texture noise, no tiny details, no patterns. No text, letters, numbers, speed lines, sparkles, floor, cast shadows, sticker rims, halos, glow, panels or grid lines. For sprite sheets: actual transparent alpha, zero opacity outside the brown outline, hard clean edge.
+
+Composition is critical. Use the upper 32 percent ONLY for the entire wall scene including the slim wooden counter edge. The remaining lower 68 percent, beginning just above one-third of the canvas height, is a wide unobstructed tabletop extending all the way off the bottom and both sides. Its surface is very soft cream and pale peach-coral gingham checks with subtle perspective widening toward the viewer, just like the kitchen reference, low contrast and light. No table legs or visible floor. The requested checks and wall tiles are the only exceptions to the pattern restriction. Use color changes for the checks, no drawn grid overlay.
+At the very top, the wall is a simple field of soft dusty coral square tiles with thin cream grout. One small simple empty wooden shelf at the far left, one small order window opening at the right with a softly warm buttery light behind it, an empty opening in a rounded wood frame. Both are fully inside the frame with breathing room, separated by a broad empty calm center. Below them a clean narrow horizontal honey-wood counter front edge across the width, ending at 32 percent of the image height. Keep it cheerful and spare. No people, no food, no lettering, no signs, no text, no registers or appliances, no camera, no decorations, no objects on the table, no UI. The empty checkered tabletop is the dominant subject.
+```
+
+### desk.png
+
+```text
+Create one full-bleed opaque portrait 1024x1792 raster background illustration, or the closest tall portrait size. A cozy toy desk at night in a small broadcasting studio. Use the attached images only as style references, especially the mint kitchen background's simple brushwork, tiny shelf and jars, straight-on wall and slightly elevated view across the huge empty foreground table. Translate that gentle hand-painted animation look to a quiet night palette.
+STYLE (match the attached reference art exactly; it must look drawn by the same artist as the pudding and the chef): thick-and-thin warm dark chocolate brown (#492828) hand-inked contours, big clean colour shapes, ONE soft cel shadow per shape on the lower right, a couple of crisp milky white glints at the upper left. Warm Korean variety-show animation cel look. Not vector icons, not clay, not 3D, not photorealistic, no texture noise, no tiny details, no patterns. No text, letters, numbers, speed lines, sparkles, floor, cast shadows, sticker rims, halos, glow, panels or grid lines. For sprite sheets: actual transparent alpha, zero opacity outside the brown outline, hard clean edge.
+
+Keep the entire room wall confined to the TOP 32 percent. Place the horizontal rear edge of the desk just ABOVE the upper third of the image, at y=573 on a 1792px tall canvas. The wall is plain dusty navy (#2b2f4a to #3f4467). On the upper left a single small warm wooden shelf holding exactly two plain little lidded jars, no labels. On the upper right a single small round wood-framed window showing a simple soft buttery crescent moon in a quiet blue night sky. Both groupings small and completely visible with generous clearance from all frame edges. Broad blank navy wall between them.
+The entire remaining lower 68 percent is one vast, bare, soft felt cutting-mat tabletop, muted lavender blue extending edge to edge and off the bottom of the canvas. It is a single unbroken surface, very low contrast with just a broad, gentle, slightly lighter oval area of diffuse illumination in the middle, feathered into the felt without any visible boundary. No outlined ellipse, no separate mat or rug. Keep the center empty and calm for gameplay. No tiles, no checks, no grid, no markings, no clutter. No people, text, letters, numbers, toys, cameras, microphones, stars, decorations, lamps, furniture legs or other objects.
+```

@@ -1,5 +1,9 @@
 # 채널 쿵짝 | 다음 세션에서 먼저 읽기
 
+홈에 **오락실** 밴드와 게임 네 편(왁뿌볼, 키캡, 버거, 말랑이)을 넣었다. [기획과 구조](docs/hanip/ARCADE.md), [화면](docs/hanip/godot/arcade.png)을 본다. 사용자 평가, 청음, 휴대폰 멀티터치 확인이 남았고 오락실 기록은 백업에 들어가지 않는다.
+
+**푸딩 1인 본방과 연습**에 [64타 연속 플레이](docs/hanip/BEAT-GUIDE.md)를 적용했다. [첫 19초 영상](docs/hanip/godot/pudding-solo.mp4)에서 3~4마디의 김과 5마디의 복귀를 확인할 수 있다. 설정 ‘요리사 계속 보기’로 같은 채보에서 가림을 비교한다. 2인과 체리 특집은 기존 채보를 사용한다. 다른 방송에 확대하기 전 초심자와 휴대폰으로 첫 4타와 김이 낀 뒤의 성공률을 확인한다.
+
 **푸딩 → 체리 특집**에 [동작별 연습과 16구간 플레이](docs/hanip/godot/cherry.mp4)를 넣었다. [입력과 판정](docs/ARCHITECTURE.md#체리-특집)을 확인한다. 화면 왕복으로 흔들기를 대신할 수 있다. Mac에서 모의 가속도 검사를 했고 iOS·Android 실기기에서 감도와 지연을 확인해야 한다.
 
 콤보에 따라 [무대 조명이 바뀐다](docs/hanip/godot/stage-light-compare.png). [영상](docs/hanip/godot/stage-light.mp4)과 [조절값](docs/hanip/FEEL_TUNING.md)을 본다. [콤보 끊김, 제작실 피버, 특별 엔딩 영상](docs/hanip/godot/stage-break-ending.mp4)도 있다. macOS의 "동작 줄이기"가 켜져 있으면 게임 설정 "자동"에서 움직이는 효과가 꺼진다. 사용자 평가와 휴대폰 프레임 확인이 남았다.

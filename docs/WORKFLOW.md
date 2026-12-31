@@ -27,8 +27,9 @@ node --test tests/rhythm.test.cjs
 - `python3 scripts/sound.py`를 실행하면 박자표를 읽어 다섯 방송의 음악, 효과음과 멜로디 표를 `godot/sound/`에 모두 다시 만든다. Python의 numpy, soundfile 0.13 이상(Vorbis 지원), FFmpeg가 필요하다. 다른 폴더를 인자로 주면 게임 파일을 건드리지 않고 미리 들어 볼 수 있다. Godot에서 다시 불러온 뒤 `sound_test.gd`까지 검사한다. 예전 스크립트 `mochi-sound.cjs`는 3번 방송의 새 음악을 옛 음악으로 덮어쓰므로 실행하지 않는다.
 - `python3 scripts/remix_sound.py 출력폴더`는 특집 리믹스의 시범과 반주, 응답 음높이 표, 전환음과 음성 파일을 만든다. 정규 방송과 리믹스가 마지막 300ms를 비우는 함수를 공유한다. 임시 폴더에서 결과를 먼저 확인하고 필요한 파일만 반영한다.
 - `python3 scripts/studio_sound.py`는 제작실 네 방의 음악과 효과음, 본방 컷인 소리를 만든다. 제작실 박자표를 바꾸면 다시 실행한다. 이것도 `godot/sound/`를 덮어쓰므로 먼저 다른 폴더를 인자로 주고 비교한다.
-- 배포용 본방은 세 생성기의 `show0.ogg`부터 `show9.ogg`까지다. 공통 save_track은 같은 출력 폴더에 임시 파일을 만들고 Vorbis 형식, 44.1kHz, 스테레오와 프레임 수를 확인한 뒤 곡별로 교체한다. 기존 MP3는 test.gd와 remix_test.gd가 읽으므로 유지하되 내보내기에서 제외한다. 메뉴는 WAV 루프를 유지한다. 임시 폴더의 tune*.json과 WAV도 현재 작업본과 비교하고 의도한 파일만 반영한다.
-- 재임포트는 `./scripts/run-godot.command --headless --import`로 한다. `python3 scripts/check_broadcast_audio.py`로 시범 파형과 정적을, `./scripts/run-godot.command --headless --script "$PWD/scripts/check_audio_sync.gd"`로 열 곡의 실제 디코더 시크와 시계 보정을 확인한다. 이후 전체 헤드리스 검사를 돌린다.
+- `uv run --no-project --with numpy --with soundfile python scripts/arcade_sound.py`는 오락실의 음악, 채보, 효과음을 `godot/sound/arcade/`에 다시 만든다. 약 6초 걸린다. 원화를 바꾸면 `uv run --no-project --with numpy --with pillow python scripts/arcade_boxes.py`로 칸 좌표를 다시 잰다.
+- 배포용 본방은 세 생성기의 `show0.ogg`부터 `show9.ogg`까지와 푸딩 1인용 `show0_solo.ogg`다. 푸딩 1인용은 `sound.py`가 `solo_patterns`에서 `tune0_solo.json`과 함께 만든다. 공통 save_track은 같은 출력 폴더에 임시 파일을 만들고 Vorbis 형식, 44.1kHz, 스테레오와 프레임 수를 확인한 뒤 곡별로 교체한다. 기존 MP3는 test.gd와 remix_test.gd가 읽으므로 유지하되 내보내기에서 제외한다. 메뉴는 WAV 루프를 유지한다. 임시 폴더의 tune*.json과 WAV도 현재 작업본과 비교하고 의도한 파일만 반영한다.
+- 재임포트는 `./scripts/run-godot.command --headless --import`로 한다. `python3 scripts/check_broadcast_audio.py`로 시범 파형과 정적을, `./scripts/run-godot.command --headless --script "$PWD/scripts/check_audio_sync.gd"`로 열한 곡의 실제 디코더 시크와 시계 보정을 확인한다. 이후 전체 헤드리스 검사를 돌린다.
 - 메뉴 음악은 반주 `menu.wav`와 방송별 멜로디 `menu0.wav`~`menu4.wav`로 나뉜다. 여섯 파일 모두 120 BPM, 32초이고 함께 재생한다. 멜로디는 `shows.json`의 앞 네 구간 박자에 맞추므로 그 박자를 바꾸면 음악도 다시 만들어야 홈 무대의 동작과 맞는다.
 - [떡메치기 실행](../scripts/preview-mochi.command)은 다섯 편을 모두 연 시험 창에서 떡메치기를 먼저 보여 준다. 시험 점수는 `user://try-all.cfg`에 따로 남긴다.
 
