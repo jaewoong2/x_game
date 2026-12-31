@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""다섯 방송의 60초 음악, 시범음, 효과음과 멜로디 표를 만든다. numpy와 ffmpeg가 필요하다.
+"""다섯 방송의 1분 안팎 음악, 시범음, 효과음과 멜로디 표를 만든다. numpy, soundfile 0.13 이상과 ffmpeg가 필요하다.
 
   python3 scripts/sound.py [출력 폴더]    기본값은 godot/sound
 
-박자표는 godot/game/shows.json을 읽는다. 멜로디는 박자표와 같은 자리에 놓인다. 시범 멜로디는 음악에 담고,
+박자표와 빠르기(bpm)는 godot/game/shows.json을 읽는다. 앞에 !가 붙은 묶음은 두 박씩 주고받는다. 멜로디는 박자표와 같은 자리에 놓인다. 시범 멜로디는 음악에 담고,
 응답 멜로디는 비워 둔 채 음높이만 tune.json에 적는다. 게임은 맞힌 순간에 그 음을 채운다.
 같은 입력은 매번 같은 소리를 만든다.
 """
-import json, re, subprocess, sys
+import json, re, subprocess, sys, wave
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 
+import house_band
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT/'godot/sound'
 R = 44100
-STEP = R//4           # 반 박 250ms
+STEP = R//4           # 반 박 250ms. 메뉴 음악은 이 120 BPM을 쓰고, 방송은 make에서 자기 빠르기로 바꾼다.
 BAR = 8*STEP          # 네 박 2초
 LONG = 30*BAR
 TARGET = -17.0        # 휴대폰 게임 권장 범위(-18~-16 LUFS)의 가운데
@@ -93,42 +95,74 @@ def add(*xs):         # 길이가 다른 소리를 겹친다.
     return y
 
 # ---------- 효과음 ----------
+def foley(name, lo, hi):
+    """첫 접점부터 잘라 둔 모노 PCM. 방송용·응답용에 같은 파형을 쓴다."""
+    with wave.open(str(ROOT/'assets/foley'/f'{name}.wav')) as src:
+        assert (src.getframerate(), src.getsampwidth(), src.getnchannels()) == (R, 2, 1)
+        x = np.frombuffer(src.readframes(src.getnframes()), '<i2').astype(float)
+    x = fade(band(x, lo, hi), .0004, .023)
+    return x / np.max(abs(x))
+
 def fx_pudding():   # 숟가락이 닿는 '팅'과 탱글한 '뽀잉'
-    n = int(.3*R); t = T(.3)
-    f = 300+230*(1-np.exp(-34*t))+75*np.exp(-9*t)*np.sin(2*np.pi*15*t)
+    t = T(.23)
+    f = 240+270*(1-np.exp(-47*t))+110*np.exp(-14*t)*np.sin(2*np.pi*14*t)
     ph = 2*np.pi*np.cumsum(f)/R
-    jelly = (np.sin(ph)+.38*np.sin(2*ph)+.14*np.sin(3*ph))*np.exp(-13*t)
-    return fade(.8*jelly+modes(.3, [(2140, .28, 60), (3390, .2, 75), (5230, .1, 90)]))
+    jelly = (np.sin(ph)+.32*np.sin(2*ph)+.14*np.sin(3*ph))*np.exp(-17*t)
+    return add(.62*foley('china', 900, 6500), .64*fade(jelly, .004))
 def fx_office():    # 책상을 '탁' 치고 눈이 '번쩍'
-    t = T(.2)
-    up = tone(620+900*np.minimum(1, t/.07)**.7, len(t))
-    return fade(modes(.2, [(410, .6, 48), (930, .45, 65), (1560, .25, 85)])+.35*noise(.2, 1200, 6000)*np.exp(-120*t)+.42*up*np.exp(-20*t))
+    t = T(.16)
+    up = tone(490+620*np.minimum(1, t/.06)**.7, len(t))
+    desk = modes(.16, [(280, .42, 38), (615, .29, 58), (1560, .13, 85)])
+    return add(.74*foley('stamp', 160, 5200), .42*foley('paper', 1600, 8500),
+               fade(desk+.23*up*np.exp(-21*t)))
 def fx_mochi():     # 묵직한 '쿵'에 떡이 '찰싹' 붙는 소리
     t = T(.26)
     body = np.tanh(2.2*tone(92+150*np.exp(-42*t), len(t))*np.exp(-15*t))
     slap = noise(.26, 600, 3200)*np.exp(-65*t)*.55+noise(.26, 350, 1100)*np.exp(-24*t)*.3
-    return fade(.75*body+slap+modes(.26, [(372, .35, 45), (812, .22, 70)]))
+    return add(.73*foley('mallet', 180, 5800),
+               fade(.46*body+slap+modes(.26, [(372, .34, 45), (812, .22, 70)])))
 def fx_penguin():   # 날개를 마주치는 '짝'
     t = T(.2)
-    return fade(noise(.2, 850, 3600)*(np.exp(-75*t)+.22*np.exp(-20*t))*.95+modes(.2, [(270, .35, 45), (540, .2, 60)]))
+    wing = noise(.2, 850, 3600)*(np.exp(-75*t)+.22*np.exp(-20*t))
+    return add(foley('clap', 350, 9600), fade(.58*wing+modes(.2, [(270, .35, 45), (540, .2, 60)])))
 def fx_kimbap():    # 도마에 닿는 '탁'과 김이 바삭 잘리는 소리
     t = T(.18); crunch = noise(.18, 2400, 8000)
     grains = np.zeros(len(t))
     for at, a in ((0, 1), (.011, .6), (.021, .7), (.034, .4), (.047, .3)):
         k = int(at*R); grains[k:] += a*np.exp(-240*t[:len(t)-k])
-    return fade(modes(.18, [(505, .75, 48), (1120, .5, 68), (1890, .25, 95)])+.5*crunch*grains)
+    board = modes(.18, [(405, .62, 45), (950, .42, 68), (1890, .25, 95)])
+    return add(.76*foley('crack', 1450, 10200), fade(board+.42*crunch*grains))
 def fx_pop():       # 떡이 떨어지는 '뽁'
     t = T(.13); return fade(tone(360+1150*np.minimum(1, t/.05)**1.6, len(t))*np.exp(-24*t)+.25*noise(.13, 900, 4000)*np.exp(-160*t))
-def fx_stretch():   # 떡이 늘어나는 '쭈우욱'. 길게 누를수록 높아진다.
-    sec = 1.8; t = T(sec); f = 170*2**(t*1.05)*(1+.02*np.sin(2*np.pi*(9+5*t)*t))
+def fx_stretch(bpm=120):   # 반 박마다 탄력이 살아나는 '쭈우욱'
+    sec = 1.8; t = T(sec)
+    f = 158*2**(t*.87)*(1+.027*np.sin(2*np.pi*6*t))
     ph = 2*np.pi*np.cumsum(f)/R
     x = np.sin(ph)+.6*np.sin(2*ph)+.4*np.sin(3*ph)+.2*np.sin(5*ph)
-    return fade(np.tanh(x)*(.72+.28*np.sin(2*np.pi*(15+9*t)*t)), .05, .06)
-def fx_shine():     # 정확히 맞혔을 때만 얹히는 짧은 반짝임
-    return fade(modes(.28, [(3136, .5, 17), (4699, .3, 24), (6272, .16, 34)]), .003)
+    pull = fade(np.tanh(x)*(.73+.27*np.cos(2*np.pi*4*t)), .07, .06)
+    return np.interp(np.arange(0, len(pull), bpm/120), np.arange(len(pull)), pull)
+def fx_shine():     # 응답 음의 배음. 접점이 들린 뒤 부풀고 다음 연타 전에 사라진다.
+    return fade(modes(.124, [(hz(96), .72, 22), (hz(103), .44, 30), (hz(108), .24, 48)]), .012)
+
+def fx_finish():    # 마지막 성공에만 터지는 종이 폭죽과 낮은 큰북
+    t = T(.44)
+    air = noise(.44, 2900, 11200)*np.exp(-8*t)
+    drum = tone(68+208*np.exp(-32*t), len(t))*np.exp(-12*t)
+    return fade(.23*air+.32*drum+.13*modes(.44, [(195, 1, 11), (392, .6, 19)]), .008, .08)
+
+def fx_audience():
+    """피버 때 관객이 응답 끝박을 받는다. 중앙의 손 소리보다 조금 늦게 좌우로 펼친다."""
+    hand = foley('clap', 650, 8500)
+    crowd = np.zeros((round(.165*R), 2))
+    for ms, speed, pan in [(10, .9, -.72), (16, 1.14, .62), (23, .8, .8),
+                           (31, 1.04, -.5), (36, .94, .35)]:
+        x = np.interp(np.arange(0, len(hand), speed), np.arange(len(hand)), hand)
+        at = round(ms*R/1000)
+        crowd[at:at+len(x)] += x[:, None]*np.sqrt([1-pan, 1+pan])
+    return crowd * (.38/np.max(abs(crowd)))
 def fx_miss():      # 놓친 박: 힘 빠지는 '뚜웅'. 다음 박을 가리지 않게 0.2초 안에 끝난다.
-    t = T(.2); ph = 2*np.pi*np.cumsum(330*2**(-t*4.2))/R
-    return fade((np.sin(ph)+.35*np.sin(2*ph)+.2*np.sin(3*ph))*np.exp(-11*t), .004, .04)
+    t = T(.105); ph = 2*np.pi*np.cumsum(365*2**(-t*9))/R
+    return fade((np.sin(ph)+.35*np.sin(2*ph)+.2*np.sin(3*ph))*np.exp(-16*t), .002, .03)
 def fx_oops():      # 쉬는 박에 누름: 둔탁한 '툭'
     t = T(.1); return fade(modes(.1, [(233, .7, 45), (247, .6, 45)])+.2*noise(.1, 200, 900)*np.exp(-60*t))
 def fx_button(): return fade(modes(.07, [(880, .6, 60), (1320, .35, 70)]), .002)
@@ -166,19 +200,18 @@ def root(s, low): return low+((chord(s)[0]-low) % 12)
 
 # 두 마디가 한 묶음(시범, 응답)이다. 1~4 주제, 5~7 전개, 8 숨 고르기, 9~12 다시 주제, 13~14 마무리.
 SONGS = [
- dict(name='푸딩 보사노바', base=72, tune=lambda m: add(.85*marimba(m), .35*bell(m+12, .5)), scale=(0, 2, 4, 5, 7, 9, 11),
+ dict(name='푸딩 보사노바', base=72, tune=lambda m: add(.85*marimba(m), .35*bell(m+12, .5)),
   chords='C6 Am7 Dm7 G7 Em7 A7 Dm7 G7 FM7 Fm6 Em7 Am7 D7 G7 Dm7 G7 C6 Am7 Dm7 G7 Em7 A7 Dm7 G7 FM7 G7 Em7 G7', end='C6'),
- dict(name='졸린 사무실 재즈', base=70, tune=lambda m: epiano(m, .5), scale=(0, 2, 4, 5, 7, 9, 10),
-  chords='FM7 Dm7 Gm7 C7 Am7 D7 Gm7 C7 BbM7 Bbm6 Am7 Dm7 G7 C7 Gm7 C7 FM7 Dm7 Gm7 C7 Am7 D7 Gm7 C7 BbM7 C7 Am7 C7', end='F6', key=5),
- dict(name='달밤 떡메 장단', base=74, tune=lambda m: pluck(m, .7, .62, .035), scale=(0, 2, 4, 7, 9),
-  chords='G D Em D G C G D C G Em Bm C D Em D G D Em D G C G D C D Em D', end='G', key=7),
- dict(name='펭귄 국민체조', base=74, tune=lambda m: horn(m, .24, .62), scale=(0, 2, 4, 5, 7, 9, 11),
-  chords='Bb F Gm Dm Eb Bb C7 F Eb F Dm Gm Eb C7 F F7 Bb F Gm Dm Eb Bb C7 F Eb F Gm F7', end='Bb', key=10),
- dict(name='김밥 공장 디스코', base=76, tune=lambda m: add(.8*pluck(m, .35, .8), .3*horn(m, .16, .7)), scale=(0, 2, 3, 5, 7, 8, 10),
-  chords='Am7 Am7 Dm7 G7 CM7 FM7 Dm7 E7 FM7 G7 Em7 Am7 Dm7 G7 E7 E7 Am7 Am7 Dm7 G7 CM7 FM7 Dm7 E7 FM7 G7 Am7 E7', end='Am', key=9),
+ dict(name='졸린 사무실 재즈', base=70, tune=lambda m: epiano(m, .5),
+  chords='FM7 Dm7 Gm7 C7 Am7 D7 Gm7 C7 BbM7 Bbm6 Am7 Dm7 G7 C7 Gm7 C7 FM7 Dm7 Gm7 C7 Am7 D7 Gm7 C7 BbM7 C7 Am7 C7', end='F6'),
+ dict(name='달밤 떡메 장단', base=74, tune=lambda m: pluck(m, .7, .62, .035),
+  chords='G D Em D G C G D C G Em Bm C D Em D G D Em D G C G D C D Em D', end='G'),
+ dict(name='펭귄 국민체조', base=74, tune=lambda m: horn(m, .24, .62),
+  chords='Bb F Gm Dm Eb Bb C7 F Eb F Dm Gm Eb C7 F F7 Bb F Gm Dm Eb Bb C7 F Eb F Gm F7', end='Bb'),
+ dict(name='김밥 공장 디스코', base=76, tune=lambda m: add(.8*pluck(m, .35, .8), .3*horn(m, .16, .7)),
+  chords='Am7 Am7 Dm7 G7 CM7 FM7 Dm7 E7 FM7 G7 Em7 Am7 Dm7 G7 E7 E7 Am7 Am7 Dm7 G7 CM7 FM7 Dm7 E7 FM7 G7 Am7 E7', end='Am'),
 ]
 LEVEL = [0, 0, 1, 1, 2, 2, 2, 0, 2, 2, 3, 3, 3, 3]
-CURVE = [(0, 1, 2, 1, 3, 2), (2, 1, 0, 1, 2, 3), (0, 2, 1, 3, 2, 4), (1, 2, 3, 2, 1, 2)]
 
 class Mix:
     def __init__(self): self.dry = np.zeros((LONG+R, 2)); self.wet = np.zeros((LONG+R, 2))
@@ -195,6 +228,20 @@ class Mix:
         k = int(.35*R); x[-k:] *= np.linspace(1, 0, k)[:, None]
         return x
 
+def finish_break(wave, last_group, bar_samples, fade_seconds=.032):
+    """마지막 응답 한 타 전 300ms는 잔향까지 비운다. 박자와 곡 길이는 그대로 둔다."""
+    assert last_group.startswith('!')
+    slot, kind = parse(last_group[1:])[-1]
+    assert kind == 'tap'
+    hit = round((28 + (4 + slot) / 8) * bar_samples)
+    # Vorbis 인코딩 때 앞 마디의 잔향이 번질 여유를 둔다.
+    start = hit - round(.34 * R)
+    fade_out = round(fade_seconds * R)
+    wave[start-fade_out:start] *= np.linspace(1, 0, fade_out)[:, None]
+    wave[start:hit] = 0
+    wave[hit:hit+64] *= np.linspace(0, 1, 64)[:, None]
+    return wave
+
 def parse(group):
     out, kind = [], 'tap'
     for c in group:
@@ -204,124 +251,194 @@ def parse(group):
             out.append((int(c), kind)); kind = 'up' if kind == 'down' else kind
     return out
 
-def melody(song, name, count, curve, last, base):
-    """화음 구성음을 따라 움직이고, 응답의 끝음은 으뜸음이나 3음에 내려앉는다."""
-    r, q = chord(name); tones = [m for m in range(base-9, base+13) if (m-r) % 12 in q[:3]+((9,) if len(q) > 3 else ())]
-    mid = min(range(len(tones)), key=lambda i: abs(tones[i]-base+3))
-    out = [tones[np.clip(mid+curve[j]-1, 0, len(tones)-1)] for j in range(count)]
-    if last:
-        rest = [m for m in tones if (m-r) % 12 in q[:2]]; out[-1] = min(rest, key=lambda m: abs(m-out[-1]))
-    return out
+def melody(ch, name, count, bar, adapt=False, base=None):
+    """화성이 달라지는 구간과 리믹스에서는 주제의 윤곽을 새 화음에 맞춘다."""
+    tones = {n % 12 for n in voice(name, 60)}
+    return house_band.melody(ch, bar, count, tones, base or SONGS[ch]['base'], adapt)
 
-def backing(m, ch, song, bar, name, lvl, reply):
-    """반주. 신호가 울리는 중고음은 비우고, 묶음 끝의 마지막 반 박에만 넘겨주는 소리를 넣는다."""
-    o = bar*BAR; s = lambda k: o+k*STEP
-    v = voice(name, 55); lo = root(name, 36 if ch != 2 else 38); fifth = lo+(chord(name)[1][2] if len(chord(name)[1]) > 2 else 7)
-    for k in range(4): m.put(s(2*k), hat(.045), .10 if k else .13, .25)
+
+def tempo(bpm):
+    global STEP, BAR, LONG
+    STEP = R//4 if bpm == 120 else R*30/bpm; BAR = 8*STEP; LONG = int(round(30*BAR))
+
+# 네 박 로고. 음정과 악기를 바꿔도 각 채널의 등장 리듬은 유지한다.
+LOGOS = [
+    ('flute', [(0,76),(1.5,79),(2,81),(3.5,79),(5,74),(6,76)]),
+    ('piano', [(0,69),(1.33,72),(2,69),(4,65),(5.33,67),(6,69)]),
+    ('flute', [(0,79),(2,81),(3,86),(4.5,83),(5,81),(6,79)]),
+    ('horn', [(0,70),(1,74),(2,77),(3,77),(5,74),(6,70)]),
+    ('guitar', [(0,64),(1,64),(1.5,67),(3,69),(4.5,64),(6,60)]),
+]
+
+
+def logo(m, ch, at, gain=1.):
+    inst, line = LOGOS[ch]
+    for k, n in line:
+        # 짧은 로고에서만 두 악기를 한 옥타브로 겹친다.
+        m.put(at+k*STEP, house_band.note(inst,n,round(1.45*STEP)),
+              gain*[.115,.26,.11,.24,.32][ch], -.25, .23)
+        m.put(at+k*STEP, marimba(n-12 if n >= 74 else n+12,.28), .095*gain, .28, .18)
+
+
+def backing(m, ch, bar, name, lvl, reply):
+    o = bar*BAR
+    notes = voice(name, 55)
+    house_band.groove(m, house_band.STYLES[ch], o, STEP, bar, root(name, 34), notes, level=lvl, reply=reply)
+    if bar in (15,16):
+        return
+    # 각 채널의 빈 박을 채우는 악기. 시범과 응답의 접점은 arrange에서 비운다.
     if ch == 0:
-        for k, n, g in ((0, lo+12, .5), (3, fifth+12, .34), (4, fifth+12, .44), (7, lo+12, .3)): m.put(s(k), bass(n, .32, 1.1), g*.6, 0, .03)
-        for k in ((0, 3, 6) if reply else (1, 4)):
-            for j, n in enumerate(v): m.put(s(k)+j*180, pluck(n, .45, .45), .085, -.35)
-        for k in range(16): m.put(s(k/2), shaker(), .11 if k % 4 == 2 else .06, .45)
-        m.put(s(0), kick(), .3, 0, .02); m.put(s(4), kick(), .25, 0, .02)
-        if lvl >= 1:
-            for k in (0, 3, 6) if bar % 2 else (2, 5): m.put(s(k), rim(), .085, -.5)
+        for k in range(16):
+            m.put(o+(k*.5-.10)*STEP, shaker(), .102 if k%4==2 else .047, .54)
+        for k in ((0,3,6) if reply else (2,5)):
+            m.put(o+k*STEP, rim(), .11, -.48)
     elif ch == 1:
-        walk = [lo, lo+(chord(name)[1][1]), fifth, fifth+2 if chord(name)[1][1] == 4 else fifth+3]
-        for k in range(4): m.put(s(2*k), bass(walk[k]+12, .36, 1.), .32, 0, .03)
-        for k in range(4): m.put(s(2*k), block(1500 if k % 2 == 0 else 1150), .05, .6, .3)  # 벽시계
-        for k in (2, 6): m.put(s(k), brush(), .26, -.2)
-        for k in ((1, 6) if reply else (3,)):
-            for n in v: m.put(s(k), epiano(n, .5), .07, -.3)
-        if lvl >= 1: m.put(s(0), kick(), .24, 0, .02); m.put(s(4), kick(), .2, 0, .02)
-        if lvl >= 2:
-            for k in (3.33, 7.33) if not reply else (3.33,): m.put(s(k), hat(.04), .09, .3)
+        for k in (0,2,4,6):
+            m.put(o+k*STEP, block(1450 if not k%4 else 1100), .052, .53)
+        for k in (2,5+1/3,6):
+            m.put(o+k*STEP, brush(), .22, -.43)
     elif ch == 2:
-        for k, low, g in ((0, 1, .5), (3, 0, .14), (4, 1, .36), (6, 0, .16)) if bar % 2 else ((0, 1, .5), (2.5, 0, .1), (3, 0, .13), (5, 1, .3), (6, 0, .15)):
-            m.put(s(k), janggu(low), g*.8, -.25 if low else .3, .15)
-        arp = [lo+12, fifth+12, lo+24, fifth+12]
-        for j, k in enumerate((0, 2, 4, 6)): m.put(s(k), pluck(arp[j], .6, .55), .17, -.3, .2)
-        if lvl >= 2 and bar % 4 == 1: m.put(s(0), flute(v[-1]+12, 1.9), .055, .4, .6)
-        if lvl >= 3: m.put(s(4), modes(.9, [(523, .4, 5), (787, .3, 7), (1310, .2, 9)]), .07, .5, .4)  # 꽹과리 대신 부드러운 징
+        for k in ((0,3,4,6) if reply else (0,2.5,3,5,6)):
+            low = k in (0,4,5)
+            m.put(o+k*STEP, janggu(low), .30 if low else .17, -.22 if low else .33)
+        for j,k in enumerate((0,2,4,6)):
+            m.put(o+k*STEP, pluck(notes[(j+1)%len(notes)], .46, .54, .018), .14, -.36, .26)
     elif ch == 3:
-        for k, n in ((0, lo), (4, fifth-12 if fifth-12 >= 34 else fifth)): m.put(s(k), horn(n+12, .3, .5), .34, -.15, .1); m.put(s(k), kick(), .3, 0, .03)
-        for k in (2, 6):
-            for n in v[:3]: m.put(s(k), horn(n, .14, .45), .075, .3)
-            m.put(s(k), snare(), .2, .1)
-        if lvl >= 1:
-            for k in (3, 3.5) if not reply else (5, 5.5): m.put(s(k), snare(), .075, .1)
-        if lvl >= 2: m.put(s(0), noise(.5, 5000, 13000)*np.exp(-7*T(.5)), .035, .4) if bar % 4 == 1 else None
+        for k in (1,3,5,7):
+            m.put(o+k*STEP, shaker(), .16, -.45)
     else:
-        for k in range(4): m.put(s(2*k), kick(), .36, 0, .02); m.put(s(2*k+1), hat(.07), .15, .3)
-        line = (0, 1.5, 3, 4, 5.5, 7) if bar % 2 else (0, 1, 2.5, 4, 5, 6.5)
-        for j, k in enumerate(line): m.put(s(k), bass(lo+(12 if j % 3 == 1 else 0)+12, .15, 1.8), .27, 0, .02)
-        for k in (2, 6): m.put(s(k), snare(), .17, -.1)
-        for k in ((1.5, 3, 5.5) if reply else (3.5,)):
-            for n in v: m.put(s(k), pluck(n, .16, .75), .06, -.4)
-        if lvl >= 2 and not reply: m.put(s(6.5), noise(.22, 3000, 9000)*np.exp(-9*T(.22)), .035, .6)  # 증기
-    if lvl >= 2: m.put(o, pad([n for n in voice(name, 52)], 2.05), .045 if ch != 2 else .035, 0, .3)
-    # 마지막 반 박: 시범 뒤에는 '이제 네 차례' 신호, 응답 뒤에는 다음 시범으로 넘어가는 북소리
-    if not reply:
-        if ch == 3: m.put(s(7), whistle(.17), .13, 0, .15)
-        else:
-            up = [n for n in voice(name, 79)]
-            for j, k in enumerate((7, 7.5)): m.put(s(k), bell(up[j*(len(up)-1)//1], .35), .115, 0, .25)
-    else:
-        for j, k in enumerate((7, 7.33, 7.67)): m.put(s(k), (janggu(0) if ch == 2 else snare() if ch in (3, 4) else rim()), .07+.03*j, -.2+.2*j)
+        for k in (1.5,3,5.5):
+            m.put(o+k*STEP, pluck(notes[0]+12,.12,.75), .105, -.54)
+    # B단에서는 긴 음을 얹고, 재현부에서는 채널의 로고가 다시 들린다.
+    if 9 <= bar < 15 or 17 <= bar < 25:
+        m.put(o,pad(voice(name,53),BAR/R+.1), .11, .1, .27)
+    if bar == 17:
+        logo(m,ch,o,.62)
+    elif bar%4==2 and bar < 25:
+        for j,k in enumerate((1,2.5,5)):
+            n = notes[(j+bar//4)%len(notes)] + 12
+            m.put(o+k*STEP,house_band.note('flute' if ch in (0,2) else 'horn',n,round(1.4*STEP)),
+                  .054 if ch in (0,2) else .112,.48,.28)
+
+
+def arrange(m, ch, bar, a, b, lvl, quick, last, acts, switch=False):
+    """정규·특집 공통. 교대 신호와 북 채움은 실제로 비는 반 박에만 둔다."""
+    backing(m, ch, bar, a, lvl, quick)
+    if not quick:
+        backing(m, ch, bar+1, b, lvl, True)
+    span = 4 if quick else 8
+    start = bar*BAR
+    if acts[-1][0] < span-1:
+        cue = start+(span-1)*STEP
+        if not switch:    # 채널이 바뀌면 리모컨 소리 하나만
+            if ch == 3:
+                m.put(cue, whistle(.125), .105, 0, .08)
+            else:
+                notes = voice(a, 79)
+                m.put(cue, bell(notes[0], .145), .12, -.15, .09)
+                m.put(cue+.5*STEP, bell(notes[-1], .098), .145, .15, .06)
+        if not last and (bar % 4 == 3 or quick):
+            # 매번 같은 세 번의 필인 대신, 두 구간마다 한 번 짧게 예고한다.
+            for j in range(2):
+                drum = janggu(False) if ch == 2 else snare() if ch in (3, 4) else rim()
+                m.put(cue+(span+j*.5)*STEP, drum, .085+.04*j, -.2+.4*j)
+
+    # 손이 닿기 직전부터 반주만 살짝 낮춘다. 신호와 응답을 뒤에 얹어 첫 접점을 보존한다.
+    before, after = round(.012*R), round(.105*R)
+    env = np.interp(np.arange(-before, after), [-before, 0, round(.028*R), after], [1, .71, .71, 1])
+    for part in (0, span):
+        for slot, _ in acts:
+            at = round(start+(part+slot)*STEP)
+            i = at-before
+            for buf in (m.dry, m.wet):
+                buf[i:i+len(env)] *= env[:, None]
+
+
+def demo(m, ch, bar, acts, ask, hit, pop, pull):
+    """엇박은 2.5dB 가볍게. sound.gd도 같은 강약으로 받는다."""
+    for j, (slot, kind) in enumerate(acts):
+        at = bar*BAR+slot*STEP
+        strength = 10**(-2.5/20) if slot % 2 else 1.
+        m.put(at, pop if kind == 'up' else hit, (POP if kind == 'up' else HIT[ch])*strength, 0, .05)
+        m.put(at, SONGS[ch]['tune'](ask[j]), TUNE[ch]*strength, 0, .13)
+        if kind == 'down':
+            n = round((acts[j+1][0]-slot)*STEP)
+            m.put(at, fade(pull[:n], .01, .025), PULL, 0, .05)
 
 def build(ch, patterns, hit, pop, pull):
     song = SONGS[ch]; m = Mix(); names = song['chords'].split(); table = []
-    key = song.get('key', 0); home = song['end']
-    # 여는 두 초: 네 박 신호 위로 화음이 올라가고 마지막 반 박에 시범을 부른다.
-    for k in range(4): m.put(2*k*STEP, block(980 if k < 3 else 1310), .22, 0, .2); m.put(2*k*STEP, kick(), .26, 0, .02)
-    for j, n in enumerate((voice(home, 60)+voice(home, 72))[:6]): m.put((2+j)*STEP, song['tune'](n), .12, -.3+.12*j, .25)
+    home = song['end']
+    # 박자 신호 위에 각 방송의 로고를 연주한다.
+    for k in range(4):
+        m.put(2*k*STEP, block(980 if k<3 else 1310), .24, 0, .16)
+    house_band.groove(m,house_band.STYLES[ch],0,STEP,0,root(home,34),voice(home,55))
+    logo(m,ch,0)
+    bar = 1               # 준비 네 박 다음 마디부터 센다.
     for g, group in enumerate(patterns):
-        acts = parse(group); a, b = names[2*g], names[2*g+1]
-        ask = melody(song, a, len(acts), CURVE[g % 4], False, song['base'])
-        answer = melody(song, b, len(acts), CURVE[(g+1) % 4], True, song['base'])
+        quick = group[0] == '!'; acts = parse(group.lstrip('!')); lvl = LEVEL[(bar-1)//2]
+        a = names[bar-1]; b = a if quick else names[bar]
+        adapt = quick or 9 <= bar <= 16
+        ask = melody(ch,a,len(acts),2*g,adapt)
+        answer = melody(ch,b,len(acts),2*g+1,adapt)
         table += [n-song['base'] for n in answer]
-        backing(m, ch, song, 1+2*g, a, LEVEL[g], False); backing(m, ch, song, 2+2*g, b, LEVEL[g], True)
-        for j, (slot, kind) in enumerate(acts):
-            at = (1+2*g)*BAR+slot*STEP
-            m.put(at, pop if kind == 'up' else hit, POP if kind == 'up' else HIT[ch], 0, .05)
-            m.put(at, song['tune'](ask[j]), TUNE[ch], 0, .16)
-            if kind == 'down':
-                n = (acts[j+1][0]-slot)*STEP; m.put(at+.07*R, fade(pull[:int(n-.07*R)], .05, .03), PULL, 0, .05)
-    # 닫는 두 초: 세 번 두드리고 으뜸화음으로 끝낸다.
+        arrange(m, ch, bar, a, b, lvl, quick, g == len(patterns)-1, acts)
+        demo(m, ch, bar, acts, ask, hit, pop, pull)
+        bar += 1 if quick else 2
+    assert bar == 29, (song['name'], bar)
+    # 닫는 네 박: 세 번 두드리고 으뜸화음으로 끝낸다.
     o = 29*BAR
+    m.put(o, house_band.sample('snare'), .32)
+    m.put(o+4*STEP, house_band.sample('splash'), .18, .25)
+    for n in voice(home,60):
+        m.put(o+4*STEP,house_band.note('horn',n,R),.105,-.22)
     for k in (0, 1, 2): m.put(o+k*STEP, kick(), .34, 0, .05); [m.put(o+k*STEP, song['tune'](n), .10, 0, .2) for n in voice(names[-1] if k == 1 else home, 60+2*k)[:3]]
     m.put(o+4*STEP, kick(), .4, 0, .1); m.put(o+4*STEP, bass(root(home, 36)+12, .8, 1.), .32)
     for j, n in enumerate(voice(home, 60)+voice(home, 72)): m.put(o+4*STEP+j*420, song['tune'](n), .13, -.4+.12*j, .35)
     m.put(o+4*STEP, noise(.9, 5000, 14000)*np.exp(-4.5*T(.9)), .05, .2, .2)
-    return m.done(), table
+    return finish_break(m.done(), patterns[-1], BAR), table
 
-HIT = [.50, .52, .62, .60, .56]; TUNE = [.26, .30, .27, .25, .25]; POP = .5; PULL = .10; SHINE = .10; MISS = .34; OOPS = .34
+HIT = [.52, .57, .63, .69, .58]; TUNE = [.29, .29, .30, .21, .24]; POP = .48; PULL = .14; SHINE = .19; MISS = .26; OOPS = .29
 
 # ---------- 메뉴 음악 ----------
-MENU = 'F6 Em7 Dm7 G7 Em7 A7 Dm7 G7 F6 Fm6 Em7 A7 Dm7 G7 C6 C7'.split()
+MENU = 'C6 Am7 Dm7 G7 Em7 A7 Dm7 G7 FM7 Fm6 Em7 Am7 Dm7 G7 C6 G7'.split()
+# 타이틀에서 숟가락이 없는 박에 노래하는 방송국 주제. 같은 반주를 다이얼과 공유한다.
+IDENT = [
+    [(0,76),(1.5,79),(3,81),(4.5,79)], [(0,76),(1,72),(3,69),(5,72)],
+    [(0,74),(1.5,77),(3,76),(4.5,74)], [(1,71),(3,74),(4,79)],
+    [(0,76),(1.5,79),(3,81),(4.5,79)], [(0,76),(1,73),(3,69),(5,73)],
+    [(0,74),(1.5,77),(3,81),(4.5,84)], [(0,83),(1,81),(3,79)],
+    [(0,81),(3,79),(5,76)], [(0,80),(3,77),(5,74)],
+    [(0,79),(3,76),(5,71)], [(0,72),(1,76),(3,79)],
+    [(0,77),(1.5,81),(3,79),(4.5,77)], [(0,74),(1,71),(3,67),(5,71)],
+    [(0,72),(1.5,76),(3,79),(4.5,76)], [(0,74),(3,71),(6,67),(7,71)],
+]
+
+
 def loop(m):          # 끝에 남은 잔향을 앞으로 접어 마지막 박이 첫 박으로 이어지게 한다.
     n = len(MENU)*BAR; x = m.done(); x[:2*R] += x[n:n+2*R]; return x[:n]
 def menu_backing():
-    """본방의 네 박 신호와 헷갈리지 않게 두드리는 소리를 줄인 32초 반주."""
     m = Mix()
     for i, name in enumerate(MENU):
-        s = lambda k: i*BAR+k*STEP
-        for k, g in ((0, .20), (4, .14)):
-            m.put(s(k), kick(), g, 0, .02); m.put(s(k), bass(root(name, 36)+(7 if k else 0), .48), .18 if k else .24)
-        for k in (2, 6): m.put(s(k), brush(), .14 if k == 2 else .11, -.23)
-        for k in (1, 3, 5, 7) if i % 4 != 3 else (1, 5): m.put(s(k)-.033*R, shaker(), .045 if k == 5 else .03, .32)
-        for k in (0, 5) if i % 2 == 0 else (0, 3, 6):
-            for j, n in enumerate(voice(name, 53)): m.put(s(k)+.008*R*j, epiano(n, .6 if k == 0 else .36), .043 if k == 0 else .029, -.32+j*.1, .2)
+        o = i*BAR
+        house_band.groove(m,'lobby',o,STEP,i+1,root(name,34),voice(name,55),level=2 if 4<=i<8 or i>=12 else 1)
+        for k,n in IDENT[i]:
+            m.put(o+k*STEP,house_band.note('piano',n,round(STEP*1.5)),.205,-.24,.24)
+            if i<8 or i>=12:
+                m.put(o+k*STEP,house_band.note('flute',n,round(STEP*1.35)),.076,.19,.25)
+        if i in (7,15):
+            m.put(o+7.5*STEP,house_band.sample('open'),.09,.44)
     return loop(m)
+
+
 def menu_lead(ch, patterns):
     """방송별 멜로디. 홈 무대가 보여 주는 앞 네 구간의 시범과 응답 자리에만 음을 놓아 그림과 소리가 겹친다."""
     m = Mix(); song = SONGS[ch]
     for i, name in enumerate(MENU):
         acts = parse(patterns[i//2 % 4])
-        notes = melody(song, name, len(acts), CURVE[(i//2+i % 2) % 4], i % 2 == 1, song['base'])
+        notes = melody(ch, name, len(acts), i, True)
         for (slot, _), n in zip(acts, notes): m.put(i*BAR+slot*STEP, song['tune'](n), LEAD[ch]*(1 if slot % 4 == 0 else .82), 0, .25)
     return loop(m)
-LEAD = [.150, .165, .150, .140, .140]
+LEAD = [.116, .123, .115, .108, .111]
 
 # ---------- 저장 ----------
 def loudness(x):
@@ -335,6 +452,27 @@ def limit(x, top=.84):  # 큰 봉우리만 부드럽게 누른다.
 def save(name, x, *opt, rate=R):
     x = np.asarray(x, np.float32); c = 1 if x.ndim == 1 else x.shape[1]
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(rate), '-ac', str(c), '-i', 'pipe:0', *opt, str(OUT/name)], input=x.tobytes(), check=True)
+
+
+def save_track(index, samples):
+    """시범과 반주를 PCM 마스터에서 직접 인코딩하고 끝 샘플까지 검증한다."""
+    import soundfile as sf
+
+    path = OUT / f"show{index}.ogg"
+    # 펭귄 편의 마지막 300ms 무음은 기본 품질에서 -63.9 dBFS까지 잔향이 번진다.
+    compression = 0.2 if index == 3 else 0.5
+    # 세 생성기 모두 검증이 끝난 파일만 교체한다. 인코딩 실패 시 이전 방송이 남는다.
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory(dir=OUT, prefix=".vorbis-") as folder:
+        pending = Path(folder) / path.name
+        sf.write(pending, np.asarray(samples, dtype=np.float32), R, format="OGG",
+                 subtype="VORBIS", compression_level=compression)
+        info = sf.info(pending)
+        if (info.subtype, info.samplerate, info.channels, info.frames) != ("VORBIS", R, 2, len(samples)):
+            raise ValueError(f"{path} 코덱, 샘플 수 또는 채널 확인 필요")
+        pending.replace(path)
+
+
 def jingle(notes, inst, tail=.8, extra=()):
     n = int((max(a for a, _ in notes)+tail)*R); x = np.zeros(n)
     for at, ms in notes:
@@ -345,11 +483,11 @@ def jingle(notes, inst, tail=.8, extra=()):
 
 def make(job):
     global rng
-    ch, patterns = job; rng = np.random.default_rng(21+ch)  # 방송마다 따로 만들어도 결과가 같다.
+    ch, patterns, bpm = job; tempo(bpm); rng = np.random.default_rng(21+ch)  # 방송마다 따로 만들어도 결과가 같다.
     hit, pop, pull = HITS[ch](), fx_pop(), fx_stretch()
     x, table = build(ch, patterns, hit, pop, pull); g = 1.
     for _ in range(3): g *= 10**((TARGET-loudness(limit(x*g)))/20)
-    save(f'show{ch}.mp3', limit(x*g), '-b:a', '128k')
+    save_track(ch, limit(x*g))
     # 손으로 치는 소리는 시범에 쓴 것과 같은 파형, 같은 크기로 저장한다.
     if ch == 2: save('pop.wav', limit(pop*POP*g)); save('stretch.wav', limit(pull*PULL*g))
     save(f'hit{ch}.wav', limit(hit*HIT[ch]*g)); save(f'tune{ch}.wav', limit(SONGS[ch]['tune'](SONGS[ch]['base'])*TUNE[ch]*g))
@@ -359,7 +497,7 @@ def make(job):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     shows = json.loads((ROOT/'godot/game/shows.json').read_text())
-    with ProcessPoolExecutor(5) as pool: tunes, gains = zip(*pool.map(make, [(i, s['patterns'].split()) for i, s in enumerate(shows)]))
+    with ProcessPoolExecutor(5) as pool: tunes, gains = zip(*pool.map(make, [(i, s['patterns'].split(), s['bpm']) for i, s in enumerate(shows)]))
     g = float(np.mean(gains)); (OUT/'tune.json').write_text(json.dumps(tunes)+'\n')
     save('shine.wav', fx_shine()*SHINE*g); save('miss.wav', limit(fx_miss()*MISS*g)); save('oops.wav', limit(fx_oops()*OOPS*g))
     save('button.wav', fx_button()*.16*g); save('count.wav', limit(add(marimba(79, .25), .5*block(1000))*.3*g))
@@ -371,6 +509,8 @@ def main():
     save('fine.wav', limit(jingle([(0, [67]), (.25, [72]), (.5, [76]), (.75, [74, 79]), (1.0, [72, 76])], both, .9)*.42))
     save('lose.wav', limit(jingle([(0, [67]), (.25, [66]), (.5, [65]), (.8, [60, 64])], lambda m: horn(m-5, .34, .5)*.9, .7)*.42))
     save_menu(shows); save_title(shows); save_perfect(); save_cheer()
+    save('finish.wav', limit(fx_finish()))
+    save('audience.wav', fx_audience())
 
 def save_cheer():
     """열 콤보마다 나는 환호. 네 박 사이의 빈틈에 들어가도록 0.7초로 끝낸다."""

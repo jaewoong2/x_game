@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """특집 리믹스(128 BPM) 음원과 채널 전환 효과음, 한국어 방송 보이스 큐를 만든다.
 
-기존 5편 음원(show0~4.mp3)과 tune.json은 건드리지 않고 새 파일만 생성한다:
-  - godot/sound/show5.mp3
+기존 5편 음원(show0~4.ogg)과 tune.json은 건드리지 않고 새 파일만 생성한다:
+  - godot/sound/show5.ogg
   - godot/sound/tune_remix.json
   - godot/sound/zap.wav
   - godot/sound/vo_go.wav
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import sound as S
 
-OUT = ROOT / "godot/sound"
+OUT = S.OUT
 REMIX = json.loads((ROOT / "godot/game/remix.json").read_text())
 R = S.R
 BPM = int(REMIX["bpm"])
@@ -27,8 +27,8 @@ BAR_F = 8.0 * STEP_F
 TOTAL_SAMPLES = int(round(30.0 * BAR_F))
 
 # sound.py의 Mix/backing이 참조하는 전역 박자 길이를 리믹스 BPM에 맞춘다.
-S.STEP = int(round(STEP_F))
-S.BAR = int(round(BAR_F))
+S.STEP = STEP_F
+S.BAR = BAR_F
 S.LONG = TOTAL_SAMPLES
 
 
@@ -61,49 +61,48 @@ def save_voice(name, gain_db):
 def build_remix(zap_wave):
     patterns = REMIX["patterns"].split()
     channels = REMIX["channels"]
+    answers = [REMIX.get("answers", {}).get(str(i), ch) for i, ch in enumerate(channels)]
     hits = [fn() for fn in S.HITS]
     pop = S.fx_pop()
-    pull = S.fx_stretch()
+    pull = S.fx_stretch(BPM)
     m = S.Mix()
     table = []
     # 인트로 4박: 신나는 방송 시작 카운트 + 상승 화음
-    intro_ch = channels[0]
-    intro_song = S.SONGS[intro_ch]
+    S.logo(m, channels[0], 0)
+    S.house_band.groove(m, "funk", 0, STEP_F, 0, 36, S.voice("C6",55))
     for k in range(4):
         at = round(2 * k * STEP_F)
         m.put(at, S.block(1040 if k < 3 else 1420), 0.25, 0, 0.2)
-        m.put(at, S.kick(), 0.30, 0, 0.02)
-    for j, n in enumerate((S.voice("C6", 60) + S.voice("C6", 72))[:6]):
-        m.put(round((2 + j) * STEP_F), intro_song["tune"](n), 0.13, -0.3 + 0.12 * j, 0.25)
 
+    assert len(channels) == len(patterns)
+    bar = 1
     for g, group in enumerate(patterns):
         ch = channels[g]
-        song = S.SONGS[ch]
-        names = song["chords"].split()
-        acts = S.parse(group)
-        a, b = names[2 * g], names[2 * g + 1]
-        ask = S.melody(song, a, len(acts), S.CURVE[g % 4], False, song["base"])
-        answer = S.melody(song, b, len(acts), S.CURVE[(g + 1) % 4], True, song["base"])
-        table += [int(n - song["base"]) for n in answer]
-        lvl = min(3, S.LEVEL[g] + (1 if g >= 6 else 0))
-        S.backing(m, ch, song, 1 + 2 * g, a, lvl, False)
-        S.backing(m, ch, song, 2 + 2 * g, b, lvl, True)
+        names = S.SONGS[0]["chords"].split()   # 바뀌는 악기 아래로 한 조성의 반주를 잇는다.
+        quick = group.startswith("!")
+        acts = S.parse(group.lstrip("!"))
+        a = names[bar - 1]
+        b = a if quick else names[bar]
+        ask = S.melody(ch, a, len(acts), 2*g, True)
+        reply = S.SONGS[answers[g]]
+        answer = S.melody(answers[g], b, len(acts), 2*g+1, True)
+        table += [int(n - reply["base"]) for n in answer]
+        lvl = min(3, S.LEVEL[(bar - 1) // 2] + (1 if g >= 6 else 0))
+        S.arrange(m, ch, bar, a, b, lvl, quick, g == len(patterns)-1, acts, answers[g] != ch)
         # 채널이 바뀌는 마디의 시작 직전에 리모컨 전환음 삽입
-        if g > 0 and channels[g] != channels[g - 1]:
-            zap_at = round((1 + 2 * g) * BAR_F - 0.11 * R)
+        # 교대 반 박 전에 화면과 함께 바꾼다. 첫 응답과 피니시 정적은 비운다.
+        if answers[g] != ch:
+            handoff = (bar + (0.5 if quick else 1)) * BAR_F
+            m.put(round(handoff - STEP_F), zap_wave, 0.34, 0.0, 0.0)
+        if g > 0 and ch != answers[g - 1]:
+            zap_at = round(bar * BAR_F - 0.11 * R)
             m.put(max(0, zap_at), zap_wave, 0.42, 0.0, 0.05)
-        for j, (slot, kind) in enumerate(acts):
-            at = round((1 + 2 * g) * BAR_F + slot * STEP_F)
-            m.put(at, pop if kind == "up" else hits[ch], S.POP if kind == "up" else S.HIT[ch], 0, 0.05)
-            m.put(at, song["tune"](ask[j]), S.TUNE[ch], 0, 0.16)
-            if kind == "down":
-                dur = int(round((acts[j + 1][0] - slot) * STEP_F - 0.07 * R))
-                if dur > 1000:
-                    m.put(at + int(0.07 * R), S.fade(pull[:dur], 0.05, 0.03), S.PULL, 0, 0.05)
-
+        S.demo(m, ch, bar, acts, ask, hits[ch], pop, pull)
+        bar += 1 if quick else 2
+    assert bar == 29
     # 엔딩 4박: 전 채널 피날레 팡파레
     o = round(29 * BAR_F)
-    last_song = S.SONGS[channels[-1]]
+    last_song = S.SONGS[answers[-1]]
     for k in (0, 1, 2):
         at = round(o + k * STEP_F)
         m.put(at, S.kick(), 0.36, 0, 0.05)
@@ -116,15 +115,16 @@ def build_remix(zap_wave):
         m.put(fin + j * 400, last_song["tune"](n), 0.14, -0.4 + 0.12 * j, 0.35)
     m.put(fin, S.fx_cheer(1.4), 0.32, 0, 0.1)
 
-    wave = m.done()
+    wave = S.finish_break(m.done(), patterns[-1], BAR_F)
     gain = 10 ** ((S.TARGET - S.loudness(wave)) / 20.0)
     wave = S.limit(wave * gain)
-    S.save("show5.mp3", wave, "-b:a", "128k")
+    S.save_track(5, wave)
     (OUT / "tune_remix.json").write_text(json.dumps(table))
     return len(table), len(wave) / R
 
 
 def main():
+    OUT.mkdir(parents=True, exist_ok=True)
     zap = S.limit(fx_zap())
     S.save("zap.wav", zap)
     for name, gain_db in VOICES.items():
