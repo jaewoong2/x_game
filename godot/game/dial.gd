@@ -1,11 +1,20 @@
 extends Control
 
-# TV의 채널 다이얼. 끌어서 돌리면 60도마다 걸리고, 톡 누르면 다음 채널로 간다. 마지막 칸은 특집 리믹스다.
+const Catalog = preload("res://game/show_catalog.gd")
+
+const Palette = preload("res://game/palette.gd")
+
+# 정규 방송은 60도, 제작실은 90도마다 걸린다. 마지막 칸은 각 밴드의 리믹스다.
 signal turned(channel: int)
-const CHANNELS := 6
-const STEP := TAU/CHANNELS
-const KNOB := 0.94      # 다이얼 전체 반지름에 대한 손잡이 크기
-var knob: Texture2D
+const CHANNELS := Catalog.CHANNELS
+const Goals = preload("res://game/goals.gd")
+var slots := CHANNELS
+var step := TAU/CHANNELS
+var marks: Array[Color] = []
+var crowns: Array[bool] = []
+const INK := Palette.INK
+const RED := Palette.RED
+var knob: Texture2D = preload("res://art/tv/selector.svg")
 var value := 0
 var still := false      # 동작 줄이기
 var shown := 0.0        # 지금 그리는 손잡이 각도
@@ -16,17 +25,32 @@ var down := Vector2.ZERO # 처음 누른 자리
 var twist := 0.0        # 마지막으로 걸린 칸에서 더 돌린 각도
 var travel := 0.0       # 누른 자리에서 가장 멀리 간 거리. 작으면 톡 누른 것이다.
 
-func _init():
+func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 func center() -> Vector2:
 	return size/2
 
-func choose(index: int, animate := true):
+func band(studio: bool, records) -> void:
+	var count := Catalog.DESKS if studio else CHANNELS
+	if count!=slots:
+		let_go()
+		slots = count
+		step = TAU/slots
+	marks.clear()
+	crowns.clear()
+	for i in slots:
+		var id := Catalog.record(Catalog.desk_track(i)) if studio else i
+		var open: bool = records.unlocked(id)
+		var gold: bool = records.best(id)>=records.ENDING
+		marks.append(Palette.GOLD if gold else Color(INK,0.65 if open else 0.22))
+		crowns.append(bool(records.best(id,"crown")))
+
+func choose(index: int, animate := true) -> void:
 	value = index
 	if still or not animate:
-		shown = value*STEP
+		shown = value*step
 	queue_redraw()
 
 func press(id: int, at: Vector2) -> bool:
@@ -37,9 +61,10 @@ func press(id: int, at: Vector2) -> bool:
 	down = held
 	twist = 0
 	travel = 0
+	queue_redraw()
 	return true
 
-func drag(id: int, at: Vector2):
+func drag(id: int, at: Vector2) -> void:
 	if id!=finger:
 		return
 	var before := held
@@ -50,15 +75,15 @@ func drag(id: int, at: Vector2):
 		return
 	twist += before.angle_to(held)
 	# 칸의 60%를 넘겨야 걸려서 경계에서 두 채널을 오가지 않는다.
-	while absf(twist)>STEP*0.6:
+	while absf(twist)>step*0.6:
 		var way := 1 if twist>0 else -1
-		twist -= way*STEP
-		value = posmod(value+way,CHANNELS)
+		twist -= way*step
+		value = posmod(value+way,slots)
 		travel = INF   # 한 번이라도 돌렸으면 톡 누른 것이 아니다.
 		turned.emit(value)
 	queue_redraw()
 
-func release(id: int, at: Vector2, canceled := false):
+func release(id: int, at: Vector2, canceled := false) -> void:
 	if id!=finger:
 		return
 	finger = -100
@@ -66,24 +91,47 @@ func release(id: int, at: Vector2, canceled := false):
 	queue_redraw()
 	if canceled or maxf(travel,(at-center()).distance_to(down))>REACH:
 		return
-	value = posmod(value+1,CHANNELS)
+	value = posmod(value+1,slots)
 	turned.emit(value)
 
-func let_go():
+func let_go() -> void:
 	finger = -100
 	twist = 0
 	queue_redraw()
 
-func _process(delta):
-	var goal := value*STEP+(twist if finger!=-100 else 0.0)
+func _process(delta) -> void:
+	var goal := value*step+(twist if finger!=-100 else 0.0)
 	var gap := angle_difference(shown,goal)
 	if absf(gap)<0.002:
 		return
 	shown = goal if still else shown+gap*minf(1,delta*24)
 	queue_redraw()
 
-func _draw():
-	draw_set_transform(center(),shown)
-	var wide := size.x/2*KNOB
-	draw_texture_rect(knob,Rect2(-wide,-wide,2*wide,2*wide),false)
+func _draw() -> void:
+	# 눈금과 빛은 TV에 고정하고 손잡이만 돌린다.
+	var scale_by := Vector2.ONE * size.x / 172.0
+	draw_set_transform(center(),0,scale_by)
+	for i in marks.size():
+		var point := Vector2.UP.rotated(i*step)*74
+		var tint := marks[i]
+		if i==value:
+			draw_circle(point,9,RED,false,2.3,true)
+		if i==slots-1:
+			draw_texture_rect_region(Goals.ART,Rect2(point-Vector2.ONE*9,Vector2.ONE*18),Goals.STAR,tint)
+		else:
+			if tint.a==1:
+				draw_circle(point,5.4,INK,true,-1,true)
+			draw_circle(point,4.0,tint,true,-1,true)
+		if crowns[i]:
+			var spark := point+Vector2(11,-6)
+			draw_line(spark-Vector2(0,4),spark+Vector2(0,4),INK,2,true)
+			draw_line(spark-Vector2(3,0),spark+Vector2(3,0),INK,2,true)
+	draw_circle(Vector2(0,3),59,INK,true,-1,true)
+	draw_circle(Vector2(0,3),55,Color("d7af83"),true,-1,true)
+	var face := Vector2(0,0 if still or finger==-100 else 2)
+	draw_circle(face,58,INK,true,-1,true)
+	draw_circle(face,54,Palette.LIGHT,true,-1,true)
+	draw_arc(face,50,0.3,1.8,40,Palette.PAPER,6,true)
+	draw_set_transform(center()+face*scale_by,shown,scale_by)
+	draw_texture_rect(knob,Rect2(-56,-56,112,112),false)
 	draw_set_transform(Vector2.ZERO)

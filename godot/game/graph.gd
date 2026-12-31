@@ -1,21 +1,28 @@
 extends Control
 
-# 결과 화면에 1~14구간 성공률 꺾은선 그래프를 그린다.
+const Palette = preload("res://game/palette.gd")
+
+# 결과 화면에 구간별 성공률 꺾은선 그래프를 그린다.
 # 최고 콤보(금색)와 추천 구간(산호색)을 표시하고, 누르면 추천 구간 연습으로 바로 이동한다.
 signal jump_practice(bar: int)
 
-const FONT = preload("res://art/Jua-Regular.ttf")
-const NIGHT := Color("2b2f4a")
-const PAPER := Color("fff8ea")
-const GOLD := Color("f3c77b")
-const RED := Color("e2674e")
+const FONT = Palette.FONT
+const NIGHT := Palette.NIGHT
+const PAPER := Palette.LIGHT
+const GOLD := Palette.GOLD
+const RED := Palette.RED
 
 
+const PLAYERS := [Color("7ce6d3"),Color("ffb0ad")]
+var relay := false
 var points: Array[float] = []
 var peak_bar := -1
 var worst_bar := -1
 
-func setup(stats: Dictionary):
+var box := StyleBoxFlat.new()
+
+func setup(stats: Dictionary, coop := false) -> void:
+	relay = coop
 	points = stats.points
 	peak_bar = stats.peak_bar
 	worst_bar = stats.worst_bar
@@ -33,7 +40,7 @@ static func headline(show_short: String, r: Dictionary, worst: int, coop := fals
 		return "기록 보기에서 %d구간을 연습해 보세요"%(worst+1)
 	return "%s 방송을 마쳤어요"%show_short
 
-func _gui_input(event):
+func _gui_input(event) -> void:
 	if worst_bar < 0:
 		return
 	var clicked: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
@@ -42,8 +49,7 @@ func _gui_input(event):
 		jump_practice.emit(worst_bar)
 		accept_event()
 
-func _draw():
-	var box := StyleBoxFlat.new()
+func _draw() -> void:
 	box.bg_color = NIGHT
 	box.set_corner_radius_all(12)
 	draw_style_box(box,Rect2(Vector2.ZERO,size))
@@ -51,7 +57,10 @@ func _draw():
 		return
 	# 글과 점 사이 여백은 100%에서도 유지한다.
 	var peak := "   최고 콤보 %d구간"%(peak_bar+1) if peak_bar >= 0 else ""
-	draw_string(FONT,Vector2(12,17),"구간 성공률"+peak,HORIZONTAL_ALIGNMENT_LEFT,-1,13,PAPER)
+	draw_string(FONT,Vector2(12,17),"구간 성공률"+("" if relay else peak),HORIZONTAL_ALIGNMENT_LEFT,-1,13,PAPER)
+	if relay:
+		for player in 2:
+			draw_string(FONT,Vector2(90+player*54,17),"%dP"%(player+1),HORIZONTAL_ALIGNMENT_LEFT,-1,14,PLAYERS[player])
 	var tag := "%d구간 연습  >"%(worst_bar+1) if worst_bar >= 0 else "모든 박 정확!"
 	draw_string(FONT,Vector2(0,17),tag,HORIZONTAL_ALIGNMENT_RIGHT,size.x-12,13,GOLD)
 	var top := 28.0
@@ -65,9 +74,8 @@ func _draw():
 	if line.size() >= 2:
 		draw_polyline(line,Color(PAPER,0.8),2.0,true)
 	for i in line.size():
-		draw_circle(line[i],2.5,PAPER,true,-1,true)
+		draw_circle(line[i],4.0 if relay else 2.5,PLAYERS[i%2] if relay else PAPER,true,-1,true)
 	if peak_bar >= 0 and peak_bar < line.size():
-		draw_circle(line[peak_bar],5.0,GOLD,true,-1,true)
+		draw_circle(line[peak_bar],6.5,GOLD,false,2.0,true)
 	if worst_bar >= 0 and worst_bar < line.size():
-		draw_circle(line[worst_bar],5.0,RED,true,-1,true)
-		draw_circle(line[worst_bar],5.0,PAPER,false,1.5,true)
+		draw_circle(line[worst_bar],7.0,RED,false,2.0,true)
