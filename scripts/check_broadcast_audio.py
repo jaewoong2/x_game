@@ -54,27 +54,29 @@ def check(index, show, hits, pop):
         raise ValueError(f"show{index} 시범음 위치 또는 마지막 정적 확인 필요")
 
 
-def check_solo(show, hit):
-    stereo = decode("show0_solo.ogg", 2).reshape(-1, 2)
+def check_solo(index, show, hit, pop):
+    name = show["short"]
+    stereo = decode(f"show{index}_solo.ogg", 2).reshape(-1, 2)
     signal = np.diff(stereo.mean(axis=1))
-    ref = np.diff(hit[:2300])
+    refs = [np.diff(wave[:2300]) for wave in (hit, pop)]
     step = RATE * 30 / show["bpm"]
     offset = 8
     taps = []
     for group in show["solo_patterns"].split():
         span = 4 if group.startswith("!") else 8
         for _ in range(2):
-            taps.extend(round((offset + slot) * step) for slot, _ in sound.parse(group.lstrip("!")))
+            taps.extend((round((offset + slot) * step), kind) for slot, kind in sound.parse(group.lstrip("!")))
             offset += span
-    tune = json.loads((GAME / "sound/tune0_solo.json").read_text())
+    tune = json.loads((GAME / f"sound/tune{index}_solo.json").read_text())
     if len(taps) != len(tune) or offset != 232 or abs(len(stereo)-240*step) > RATE*.001:
-        raise ValueError("푸딩 연속 방송 타수, 음높이 표 또는 길이 오류")
+        raise ValueError(f"{name} 연속 방송 타수, 음높이 표 또는 길이 오류")
     # 시범이 남아 있으면 접점에 녹음된 타격음이 기준 파형과 거의 같은 세기로 검출된다.
-    scale = max(abs(np.dot(signal[t:t+len(ref)], ref)) for t in taps) / np.dot(ref, ref)
-    silence = abs(stereo[taps[-1]-round(.29*RATE):taps[-1]-round(.01*RATE)]).max()
+    scale = max(abs(np.dot(signal[t:t+len(ref)], ref)) / np.dot(ref, ref)
+                for t, kind in taps for ref in [refs[kind == "up"]])
+    silence = abs(stereo[taps[-1][0]-round(.29*RATE):taps[-1][0]-round(.01*RATE)]).max()
     if scale > .5 or silence > 10**(-70/20):
-        raise ValueError("푸딩 연속 방송에 시범음 또는 정적 구간의 소리가 남음")
-    print(f"푸딩 연속 {len(taps)}타, 시범 타격음 대비 최대 {scale:.3f}, 끝 타 직전 피크 {silence:.6f}")
+        raise ValueError(f"{name} 연속 방송에 시범음 또는 정적 구간의 소리가 남음")
+    print(f"{name} 연속 {len(taps)}타, 시범 타격음 대비 최대 {scale:.3f}, 끝 타 직전 피크 {silence:.6f}")
 
 
 def check_attacks(hits, pop):
@@ -96,8 +98,8 @@ def main():
     hits = [decode(f"hit{i}.wav") for i in range(len(shows))]
     pop = decode("pop.wav")
     check_attacks(hits, pop)
-    check_solo(shows[0], hits[0])
     for index, show in enumerate(shows):
+        check_solo(index, show, hits[index], pop)
         check(index, show, hits, pop)
     # 리믹스는 독자적인 타격음 난수를 쓴다. 생성기와 같은 순서로 기준 파형을 얻는다.
     sound.rng = np.random.default_rng(21)

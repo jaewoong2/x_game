@@ -8,8 +8,8 @@ const POSES := [[], ["office","props"], ["rice","mochi"], ["penguin"], ["gimbap"
 const EARS := "res://art/rabbit_cues.png"
 
 static func song(track: int, continuous := false) -> String:
-	if continuous and track == Track.PUDDING:
-		return "res://sound/show0_solo.ogg"
+	if continuous and track < Catalog.REGULAR:
+		return "res://sound/show%d_solo.ogg" % track
 	return "res://sound/show%d.ogg" % track
 
 static func chart(track: int) -> String:
@@ -20,8 +20,8 @@ static func chart(track: int) -> String:
 	return "res://game/%s.json" % Catalog.DESK_FILES[Catalog.desk_index(track)]
 
 static func tune(track: int, continuous := false) -> String:
-	if continuous and track == Track.PUDDING:
-		return "res://sound/tune0_solo.json"
+	if continuous and track < Catalog.REGULAR:
+		return "res://sound/tune%d_solo.json" % track
 	if track < Catalog.REGULAR:
 		return "res://sound/tune.json"
 	if track == Track.REMIX:

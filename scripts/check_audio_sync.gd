@@ -3,6 +3,7 @@ extends SceneTree
 # ./scripts/run-godot.command --headless --script "$PWD/scripts/check_audio_sync.gd"
 # 같은 디코더로 처음부터 재생한 구간과 곧장 찾아간 구간을 비교한다.
 const Catalog = preload("res://game/show_catalog.gd")
+const Content = preload("res://game/show_content.gd")
 const Clock = preload("res://game/clock_controller.gd")
 const TIMES := [2210,22000,41000]
 var errors := 0
@@ -11,6 +12,8 @@ var seeks := 0
 func _initialize() -> void:
 	for i in Catalog.CHANNELS+Catalog.DESKS:
 		check_track(i)
+	for i in Catalog.REGULAR:
+		check_track(i,true)
 	check_clock()
 	print("Ogg 시크 %d개와 시계 보정 검사, 실패 %d개"%[seeks,errors])
 	quit(1 if errors else 0)
@@ -20,8 +23,9 @@ func check(ok: bool, label: String) -> void:
 		errors += 1
 		printerr("실패  ",label)
 
-func check_track(i: int) -> void:
-	var stream: AudioStreamOggVorbis = load("res://sound/show%d.ogg"%i)
+func check_track(i: int, continuous := false) -> void:
+	var path := Content.song(i,continuous)
+	var stream: AudioStreamOggVorbis = load(path)
 	var straight := stream.instantiate_playback()
 	straight.start()
 	var cursor := 0
@@ -40,7 +44,7 @@ func check_track(i: int) -> void:
 		var energy := 0.0
 		for j in range(512,expected.size()):
 			energy += expected[j].length_squared()
-		check(energy>0 and actual.slice(512)==expected.slice(512),"show%d, %dms"%[i,ms])
+		check(energy>0 and actual.slice(512)==expected.slice(512),"%s, %dms"%[path,ms])
 		seeks += 1
 
 func check_clock() -> void:
