@@ -1,5 +1,7 @@
 # 채널 쿵짝 | 다음 세션에서 먼저 읽기
 
+**푸딩 → 체리 특집**에 [동작별 연습과 16구간 플레이](docs/hanip/godot/cherry.mp4)를 넣었다. [입력과 판정](docs/ARCHITECTURE.md#체리-특집)을 확인한다. 화면 왕복으로 흔들기를 대신할 수 있다. Mac에서 모의 가속도 검사를 했고 iOS·Android 실기기에서 감도와 지연을 확인해야 한다.
+
 콤보에 따라 [무대 조명이 바뀐다](docs/hanip/godot/stage-light-compare.png). [영상](docs/hanip/godot/stage-light.mp4)과 [조절값](docs/hanip/FEEL_TUNING.md)을 본다. [콤보 끊김, 제작실 피버, 특별 엔딩 영상](docs/hanip/godot/stage-break-ending.mp4)도 있다. macOS의 "동작 줄이기"가 켜져 있으면 게임 설정 "자동"에서 움직이는 효과가 꺼진다. 사용자 평가와 휴대폰 프레임 확인이 남았다.
 
 [광고와 결제 화면](docs/hanip/godot/ads-flow.png)을 넣었다. 언제 어떻게 나오는지는 [기획](docs/hanip/MONETIZATION.md)에 있다. 실제 광고 SDK와 스토어 결제는 연결하지 않아 디버그 빌드에서만 시험 광고가 보인다.

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>채널 쿵짝 · 푸딩 탄력 검사 | 박자 가이드 시안</title>
+<style>
+*{box-sizing:border-box}
+body{background:#12182b;color:#fff5df;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;margin:0;word-break:keep-all}
+main{max-width:990px;margin:auto;padding:5vh 28px;display:grid;grid-template-columns:minmax(290px,370px) 1fr;gap:7%;align-items:center;min-height:100svh}
+canvas{display:block;width:100%;border-radius:23px;touch-action:none;cursor:pointer;user-select:none;outline:6px solid #423f56;box-shadow:0 18px 70px #08091480}
+canvas:focus-visible{outline-color:#ffcd69}
+small,b{color:#88e7cf;font-weight:750;letter-spacing:.04em}
+h1{font-size:clamp(34px,4vw,50px);line-height:1.17;letter-spacing:-.052em;margin:18px 0}
+p{color:#d4d7e5;margin:12px 0}
+.controls{display:flex;gap:10px;margin:24px 0 14px}
+button{font:inherit;font-weight:750;background:#303955;color:#fff5df;cursor:pointer;border:0;border-radius:12px;padding:12px 17px;touch-action:manipulation}
+#start{background:#ffce66;color:#201a29;flex:1}
+button:disabled{opacity:.5}
+label{display:inline-flex;align-items:center;gap:7px;margin-right:16px;font-size:15px;cursor:pointer}
+input{accent-color:#88e7cf;width:18px;height:18px;margin:0}
+ol{padding:0;list-style:none;margin:24px 0 12px}
+li{padding:11px 0;border-top:1px solid #343d57;display:grid;grid-template-columns:86px 1fr;font-size:15px}
+footer,a{color:#a7b2cd;font-size:14px}
+@media(max-width:735px){
+ main{display:flex;flex-direction:column;padding:18px;gap:14px}
+ .stage{width:min(100%,33svh)}section{width:min(100%,440px)}
+ h1{font-size:26px;margin:6px 0}h1 br{display:none}
+ .controls{margin:10px 0}p{font-size:14px;margin:6px 0}
+}
+</style>
+<main>
+<div class="stage"><canvas width="840" height="1520" tabindex="0" role="button" aria-label="푸딩 무대. 눌러서 시작한 뒤 숟가락이 닿을 때마다 누르세요."></canvas></div>
+<section>
+<small>채널 쿵짝　/　01　푸딩 탄력 검사</small>
+<h1>요리사가 사라져도<br> 손은 계속 움직여요</h1>
+<p>요리사가 몸을 세우면 준비하고, 숟가락이 푸딩에 닿을 때 화면을 톡! 스페이스바로도 칠 수 있어요.</p>
+<div class="controls"><button id="start" disabled>준비 중</button><button id="stop" disabled>중지</button></div>
+<label><input type="checkbox" id="stay">요리사 계속 보기</label>
+<label><input type="checkbox" id="sound" checked>효과음</label>
+<ol>
+<li><b>01 – 02</b>둘, 넷에 톡. 요리사와 함께 두 번 반복해요.</li>
+<li><b>03 – 04</b>같은 박자예요. 냄비에서 김이 올라와 요리사를 가려요.</li>
+<li><b>05 – 06</b>김이 걷히면 둘, 셋, 넷. 숟가락이 한 번 더 튀어요.</li>
+<li><b>07 – 08</b>다시 김이 차올라요. 숟가락을 보며 끝까지 쳐요.</li>
+</ol>
+<footer>114 BPM · 8마디 · 20타 · 브라우저 시안<br>반주와 기기 지연 보정은 제외했어요. <a href="BEAT-GUIDE.md">상세 기획서</a></footer>
+</section>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d')
+ctx.scale(2,2)
+const start=el('start'),stop=el('stop'),stay=el('stay'),sound=el('sound')
+const [set,chef,pot,props]=['set','chef_cues','chef','props'].map(name=>{
+  const img=new Image()
+  img.src='../../godot/art/'+name+'.png'
+  return img
+})
+const frames=[[88,12,470,614,364,624],[682,12,460,614,956,624],[133,675,460,572,278,1244]]
+const beat=60/114
+const room=document.createElement('canvas')
+room.width=canvas.width
+room.height=canvas.height
+const targets=Array.from({length:8},(_,bar)=>(bar<4?[1,3]:[1,2,3]).map(n=>bar*4+n)).flat()
+const clamp=x=>Math.max(0,Math.min(1,x))
+const smooth=x=>clamp(x)**2*(3-2*clamp(x))
+let audio,master,origin,running=false,ready=false,done=false,frame
+let hits,extra,feedback,at,impact
+function clearScore(){
+  hits=new Map()
+  extra=0
+  feedback=''
+  at=impact=-99
+}
+clearScore()
+function text(str,y,size,color='#312339'){
+  ctx.fillStyle=color
+  ctx.textAlign='center'
+  ctx.font='800 '+size+'px system-ui, sans-serif'
+  ctx.fillText(str,210,y)
+}
+// 짧은 마찰음과 타격음만 합성한다. 입력, 그림, 소리가 하나의 시계를 공유한다.
+function noise(when,duration,freq,volume,rise=0.003){
+  const buf=audio.createBuffer(1,Math.ceil(duration*audio.sampleRate),audio.sampleRate)
+  const data=buf.getChannelData(0)
+  for(let i=0;i<data.length;i++) data[i]=Math.random()*2-1
+  const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain()
+  src.buffer=buf
+  filter.type='bandpass'
+  filter.frequency.value=freq
+  filter.Q.value=1.5
+  gain.gain.setValueAtTime(0,when)
+  gain.gain.linearRampToValueAtTime(volume,when+rise)
+  gain.gain.exponentialRampToValueAtTime(.0001,when+duration)
+  src.connect(filter).connect(gain).connect(master)
+  src.start(when)
+}
+function clock(){return (audio.currentTime-origin)/beat}
+function cover(b){
+  if(stay.checked||b<0||b>=32)return 0
+  const p=b%16
+  return .24*smooth((p-7.2)/2.2)+.76*smooth((p-11.2)/.8)-smooth((p-15.16)/.84)
+}
+function draw(b){
+  const next=targets.find(n=>n>=b)??999
+  const prev=targets.filter(n=>n<b).pop()??-999
+  const until=next-b,age=b-prev,active=running&&b>=0
+  ctx.drawImage(room,0,0,420,760)
+  // 뒷줄 신호와 가림은 전경 스프라이트보다 먼저 그린다.
+  const nod=active&&(age<.16||until===0)
+  const readyPose=active&&until<=1
+  const [x,y,w,h,ax,ay]=frames[nod?2:readyPose?1:0]
+  const k=.25
+  ctx.drawImage(chef,x,y,w,h,94+(x-ax)*k,237+(y-ay)*k,w*k,h*k)
+  const steam=cover(b)
+  if(steam>0){
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(0,51,222,185)
+    ctx.clip()
+    ctx.globalAlpha=Math.min(1,steam*4)
+    ctx.fillStyle='#fffbed'
+    ctx.strokeStyle='#cae5d8'
+    ctx.lineWidth=3
+    ctx.beginPath()
+    const top=218-145*steam
+    ctx.moveTo(196,209)
+    ctx.bezierCurveTo(145,199,236,top+10,157,top+20)
+    ctx.bezierCurveTo(143,top-13,99,top-18,80,top+4)
+    ctx.bezierCurveTo(24,top-15,14,top+34,22,top+47)
+    ctx.bezierCurveTo(-18,top+80,-2,244,86,235)
+    ctx.lineTo(158,236)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+    ctx.strokeStyle='#e6ddca'
+    ctx.beginPath()
+    ctx.arc(90,top+49,19,-2.6,1.35)
+    ctx.stroke()
+    ctx.restore()
+  }
+  const pulse=running?Math.max(0,Math.cos(2*Math.PI*b))**2:0
+  ctx.drawImage(pot,284,290,198,168,160,177+4*pulse,71,61-4*pulse)
+  // 숟가락 예고와 입력 반동은 따로 계산한다.
+  const since=(b-impact)*beat
+  const bounce=since>=0&&since<.23?Math.sin(Math.PI*since/.23)*Math.exp(-4*since):0
+  const ph=clamp(1-2*until)
+  const lift=Math.sin(Math.PI*ph)
+  const contact=Math.max(smooth((ph-.46)/.54),1-smooth(age/.28))
+  const pw=242+34*bounce,phgt=177-48*bounce
+  const gap=42*(1-contact)+55*lift
+  const tip=550-177*.88-gap+42*bounce*smooth(age/.11)
+  ctx.drawImage(props,82,740,588,249,13,428,394,167)
+  ctx.drawImage(props,197,28,370,274,194-pw/2,550-phgt,pw,phgt)
+  ctx.save()
+  ctx.translate(184-16*lift,tip)
+  ctx.rotate((6*contact+14*lift)*Math.PI/180)
+  ctx.drawImage(props,850,714,609,265,-54,-117,277,121)
+  ctx.restore()
+  if(since>=0&&since<.18){
+    ctx.strokeStyle='#fff'
+    ctx.lineWidth=5
+    for(let j=0;j<5;j++){
+      const a=3.4+j*.55,r=55+since*280
+      ctx.beginPath()
+      ctx.moveTo(184+Math.cos(a)*r,tip+Math.sin(a)*r)
+      ctx.lineTo(184+Math.cos(a)*(r+15),tip+Math.sin(a)*(r+15))
+      ctx.stroke()
+    }
+  }
+  const top=running?(b<0?'준비  '+Math.min(4,Math.ceil(-b)):''):(done?'방송 끝!':'푸딩 탄력 검사')
+  text(top,44,22)
+  if(active){
+    text((b-at)*beat<.38?feedback:'',679,26)
+    ctx.fillStyle='#f0644b'
+    ctx.fillRect(0,753,420*clamp(b/32),7)
+  }else if(done){
+    text(hits.size+' / 20 타 성공',657,26)
+    text('딱 맞음 '+[...hits.values()].filter(v=>Math.abs(v)<=55).length+'회   ·   헛손질 '+extra+'회',694,17)
+  }else text('숟가락이 닿을 때 톡!',675,24)
+}
+function update(){
+  const b=clock()
+  if(b>=32){finish(true);return}
+  for(const n of targets){
+    if(!hits.has(n)&&b>n+.120/beat&&at<n+.120/beat){
+      at=n+.120/beat
+      feedback='놓쳤어요'
+    }
+  }
+  draw(b)
+  frame=requestAnimationFrame(update)
+}
+async function play(){
+  if(!ready||start.disabled)return
+  start.disabled=true
+  audio??=new AudioContext()
+  await audio.resume()
+  clearScore()
+  running=true
+  done=false
+  stop.disabled=false
+  start.textContent='방송 중'
+  master=audio.createGain()
+  master.gain.value=sound.checked?1:0
+  master.connect(audio.destination)
+  origin=audio.currentTime+.09+4*beat
+  for(let n=-4;n<32;n++)noise(origin+n*beat,.105,n<0?1450:420,n<0?.58:.48)
+  for(const n of targets)noise(origin+(n-.5)*beat,.18,3900,.105,.045)
+  update()
+}
+function finish(completed){
+  cancelAnimationFrame(frame)
+  master.disconnect()
+  running=false
+  done=completed
+  start.disabled=false
+  start.textContent='다시 시작'
+  stop.disabled=true
+  draw(-4)
+}
+function tap(){
+  if(!running){play();return}
+  const b=clock()
+  if(b<0||b>=32)return
+  const n=targets.find(n=>!hits.has(n)&&Math.abs((b-n)*beat)<=.12)
+  at=b
+  if(n===undefined){extra++;feedback='헛손질';return}
+  const diff=(b-n)*beat*1000
+  hits.set(n,diff)
+  feedback=Math.abs(diff)<=55?'딱 맞아요!':diff<0?'조금 빨라요':'조금 늦어요'
+  impact=b
+  noise(audio.currentTime,.14,930,.86)
+}
+start.onclick=()=>{canvas.focus({preventScroll:true});play()}
+stop.onclick=()=>finish(false)
+sound.onchange=()=>{if(master)master.gain.value=sound.checked?1:0}
+canvas.onpointerdown=e=>{if(e.isPrimary&&e.button===0){e.preventDefault();canvas.focus({preventScroll:true});tap()}}
+document.onkeydown=e=>{
+  if(e.code==='Space'&&(running||e.target===canvas||e.target===document.body)){
+    e.preventDefault()
+    if(!e.repeat)tap()
+  }
+}
+document.onvisibilitychange=()=>{if(document.hidden&&running)finish(false)}
+Promise.all([set,chef,pot,props].map(img=>img.decode())).then(()=>{
+  const backdrop=room.getContext('2d')
+  backdrop.drawImage(set,0,0,941,630,0,0,840,564)
+  backdrop.drawImage(set,0,628,941,1044,0,562,840,958)
+  ready=true
+  draw(-4)
+  start.disabled=false
+  start.textContent='19초 플레이'
+}).catch(()=>{start.textContent='원화 경로를 확인하세요'})
+</script>
+</html>

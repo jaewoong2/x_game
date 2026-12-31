@@ -8,6 +8,8 @@
 
 iOS와 Android에 출시할 세로형 리듬게임을 [Godot 4.8 프로젝트](godot/project.godot)에서 만들고 있어요. 이 Mac에서는 [게임 실행](scripts/run-godot.command) 파일을 열거나 저장소 루트에서 `./scripts/run-godot.command`를 실행하세요.
 
+**푸딩 → 체리 특집**에서 [끌기, 던지기, 흔들기](docs/hanip/godot/cherry.mp4)를 해 보세요. [메뉴에서 동작을 고르면](docs/hanip/godot/cherry.png) 한 구간씩 연습할 수 있어요. 체리를 좌우로 끌고, 위로 휙 올리며 박자에 맞춰 손을 떼요. 흔들기는 폰을 가볍게 흔들거나 화면을 좌우로 한 번 왕복하면 돼요. Mac에서는 마우스로 같은 동작을 하거나 방향키 왼쪽·오른쪽으로 끌기, 위로 던지기, 아래로 흔들기, 스페이스바로 탭을 할 수 있어요. 혼자 하는 특집이라 정규 방송의 기록과 보상은 그대로예요.
+
 [타이틀과 TV 방송 선택 21초](docs/hanip/godot/title-tv.mp4)에서 다이얼을 돌려 채널을 바꾸는 모습을 볼 수 있어요. 반주가 이어지면서 방송마다 멜로디와 동작이 바뀌어요. 미리보기가 멈춰 있으면 설정에서 **동작 줄이기**를 확인하세요. [비교표와 출처](docs/hanip/MENU.md)에서 바꾼 이유를 볼 수 있어요.
 
 **[찹쌀떡 떡메치기 12초 영상](docs/hanip/godot/mochi.mp4)**에서 토끼가 떡메를 들면 준비하고, 떡메가 닿을 때 한 번 눌러요. [선으로 이어진 박자](docs/hanip/godot/mochi.png)에서는 길게 누르다가 [흰 선이 빈 원에 닿으면](docs/hanip/godot/hold.png) 떼세요. [연습 결과](docs/hanip/godot/hold-review.png)에서 일찍 뗐는지, 너무 오래 눌렀는지 확인할 수 있어요. Mac에서 [떡메치기 실행](scripts/preview-mochi.command)을 열거나 아래 명령을 쓰면 다섯 편을 모두 플레이할 수 있어요. 시험용 점수는 본방 기록과 따로 저장해요.
