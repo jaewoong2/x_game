@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""특집 리믹스(128 BPM) 음원과 채널 전환 효과음, 한국어 방송 보이스 큐를 만든다.
+
+기존 5편 음원(show0~4.mp3)과 tune.json은 건드리지 않고 새 파일만 생성한다:
+  - godot/sound/show5.mp3
+  - godot/sound/tune_remix.json
+  - godot/sound/zap.wav
+  - godot/sound/vo_go.wav
+  - godot/sound/vo_fever.wav
+  - godot/sound/vo_super.wav
+  - godot/sound/vo_oops.wav
+"""
+import json, sys, wave
+from pathlib import Path
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import sound as S
+
+OUT = ROOT / "godot/sound"
+REMIX = json.loads((ROOT / "godot/game/remix.json").read_text())
+R = S.R
+BPM = int(REMIX["bpm"])
+STEP_F = R * 60.0 / BPM / 2.0   # 반 박 샘플 수 (128 BPM = 10335.9375)
+BAR_F = 8.0 * STEP_F
+TOTAL_SAMPLES = int(round(30.0 * BAR_F))
+
+# sound.py의 Mix/backing이 참조하는 전역 박자 길이를 리믹스 BPM에 맞춘다.
+S.STEP = int(round(STEP_F))
+S.BAR = int(round(BAR_F))
+S.LONG = TOTAL_SAMPLES
+
+
+def fx_zap():
+    """리모컨 '찰칵!' 클릭 + 짧은 TV 치직 노이즈."""
+    click = S.fade(S.modes(0.045, [(1850, 0.85, 95), (3400, 0.55, 130)]), 0.001, 0.008)
+    t = S.T(0.14)
+    static = S.noise(0.14, 1400, 9500) * np.exp(-18 * t) * (0.65 + 0.35 * np.sin(2 * np.pi * 60 * t))
+    out = np.zeros(int(0.16 * R))
+    out[:len(click)] += click * 0.9
+    start = int(0.015 * R)
+    out[start:start + len(static)] += static * 0.45
+    return S.fade(out, 0.001, 0.02)
+
+
+# assets/voice/pick의 원본을 게임 안의 다른 소리에 맞춰 줄이는 크기(dB)
+VOICES = {"vo_go": -4.7, "vo_fever": -4.4, "vo_super": -3.8, "vo_oops": -4.3}
+
+
+def save_voice(name, gain_db):
+    """Inworld로 더빙한 대사를 크기만 맞춰 넣는다. 성우를 바꾸려면 assets/voice/pick의 파일을 바꾼다."""
+    with wave.open(str(ROOT / "assets/voice/pick" / f"{name}.wav")) as src:
+        assert (src.getframerate(), src.getnchannels(), src.getsampwidth()) == (R, 1, 2), name
+        x = np.frombuffer(src.readframes(src.getnframes()), "<i2")
+    with wave.open(str(OUT / f"{name}.wav"), "wb") as out:
+        out.setnchannels(1); out.setsampwidth(2); out.setframerate(R)
+        out.writeframes(np.round(x * 10 ** (gain_db / 20)).astype("<i2").tobytes())
+
+
+def build_remix(zap_wave):
+    patterns = REMIX["patterns"].split()
+    channels = REMIX["channels"]
+    hits = [fn() for fn in S.HITS]
+    pop = S.fx_pop()
+    pull = S.fx_stretch()
+    m = S.Mix()
+    table = []
+    # 인트로 4박: 신나는 방송 시작 카운트 + 상승 화음
+    intro_ch = channels[0]
+    intro_song = S.SONGS[intro_ch]
+    for k in range(4):
+        at = round(2 * k * STEP_F)
+        m.put(at, S.block(1040 if k < 3 else 1420), 0.25, 0, 0.2)
+        m.put(at, S.kick(), 0.30, 0, 0.02)
+    for j, n in enumerate((S.voice("C6", 60) + S.voice("C6", 72))[:6]):
+        m.put(round((2 + j) * STEP_F), intro_song["tune"](n), 0.13, -0.3 + 0.12 * j, 0.25)
+
+    for g, group in enumerate(patterns):
+        ch = channels[g]
+        song = S.SONGS[ch]
+        names = song["chords"].split()
+        acts = S.parse(group)
+        a, b = names[2 * g], names[2 * g + 1]
+        ask = S.melody(song, a, len(acts), S.CURVE[g % 4], False, song["base"])
+        answer = S.melody(song, b, len(acts), S.CURVE[(g + 1) % 4], True, song["base"])
+        table += [int(n - song["base"]) for n in answer]
+        lvl = min(3, S.LEVEL[g] + (1 if g >= 6 else 0))
+        S.backing(m, ch, song, 1 + 2 * g, a, lvl, False)
+        S.backing(m, ch, song, 2 + 2 * g, b, lvl, True)
+        # 채널이 바뀌는 마디의 시작 직전에 리모컨 전환음 삽입
+        if g > 0 and channels[g] != channels[g - 1]:
+            zap_at = round((1 + 2 * g) * BAR_F - 0.11 * R)
+            m.put(max(0, zap_at), zap_wave, 0.42, 0.0, 0.05)
+        for j, (slot, kind) in enumerate(acts):
+            at = round((1 + 2 * g) * BAR_F + slot * STEP_F)
+            m.put(at, pop if kind == "up" else hits[ch], S.POP if kind == "up" else S.HIT[ch], 0, 0.05)
+            m.put(at, song["tune"](ask[j]), S.TUNE[ch], 0, 0.16)
+            if kind == "down":
+                dur = int(round((acts[j + 1][0] - slot) * STEP_F - 0.07 * R))
+                if dur > 1000:
+                    m.put(at + int(0.07 * R), S.fade(pull[:dur], 0.05, 0.03), S.PULL, 0, 0.05)
+
+    # 엔딩 4박: 전 채널 피날레 팡파레
+    o = round(29 * BAR_F)
+    last_song = S.SONGS[channels[-1]]
+    for k in (0, 1, 2):
+        at = round(o + k * STEP_F)
+        m.put(at, S.kick(), 0.36, 0, 0.05)
+        for n in S.voice("C6", 60 + 2 * k)[:3]:
+            m.put(at, last_song["tune"](n), 0.11, 0, 0.2)
+    fin = round(o + 4 * STEP_F)
+    m.put(fin, S.kick(), 0.42, 0, 0.1)
+    m.put(fin, S.bass(S.root("C6", 36) + 12, 0.8, 1.0), 0.34)
+    for j, n in enumerate(S.voice("C6", 60) + S.voice("C6", 72)):
+        m.put(fin + j * 400, last_song["tune"](n), 0.14, -0.4 + 0.12 * j, 0.35)
+    m.put(fin, S.fx_cheer(1.4), 0.32, 0, 0.1)
+
+    wave = m.done()
+    gain = 10 ** ((S.TARGET - S.loudness(wave)) / 20.0)
+    wave = S.limit(wave * gain)
+    S.save("show5.mp3", wave, "-b:a", "128k")
+    (OUT / "tune_remix.json").write_text(json.dumps(table))
+    return len(table), len(wave) / R
+
+
+def main():
+    zap = S.limit(fx_zap())
+    S.save("zap.wav", zap)
+    for name, gain_db in VOICES.items():
+        save_voice(name, gain_db)
+    notes, secs = build_remix(zap)
+    print(f"리믹스 생성 완료: {notes}개 동작, {secs:.2f}초 ({BPM} BPM)")
+
+
+if __name__ == "__main__":
+    main()
