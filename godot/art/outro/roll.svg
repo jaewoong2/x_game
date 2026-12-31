@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="396" height="396" viewBox="-66 -66 132 132" stroke="#4b2928" stroke-width="4" fill="#4b2928" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="0" cy="0" rx="60" ry="60" fill="#263f42" stroke-width="4"/>
+<ellipse cx="0" cy="0" rx="49" ry="49" fill="#fffbed" stroke-width="3"/>
+<g transform="translate(0 0) rotate(0) scale(1)">
+<ellipse cx="0" cy="38" rx="3" ry="5" fill="#efe0b4" stroke-width="0"/>
+</g>
+<g transform="translate(0 0) rotate(30) scale(1)">
+<ellipse cx="0" cy="38" rx="3" ry="5" fill="#efe0b4" stroke-width="0"/>
+</g>
+<g transform="translate(0 0) rotate(60) scale(1)">
+<ellipse cx="0" cy="38" rx="3" ry="5" fill="#efe0b4" stroke-width="0"/>
+</g>
+<g transform="translate(0 0) rotate(90) scale(1)">
+<ellipse cx="0" cy="38" rx="3" ry="5" fill="#efe0b4" stroke-width="0"/>
+</g>
+<g transform="translate(0 0) rotate(120) scale(1)">
+<ellipse cx="0" cy="38" rx="3" ry="5" fill="#efe0b4" stroke-width="0"/>
+</g>
+<g transform="translate(0 0) rotate(150) scale(1)">
+<ellipse cx="0" cy="38" rx="3" ry="5" fill="#efe0b4" stroke-width="0"/>
+</g>
+<g transform="translate(0 0) rotate(180) scale(1)">
+<ellipse cx="0" cy="38" rx="3" ry="5" fill="#efe0b4" stroke-width="0"/>
+</g>
+<g transform="translate(0 0) rotate(210) scale(1)">
+<ellipse cx="0" cy="38" rx="3" ry="5" fill="#efe0b4" stroke-width="0"/>
+</g>
+<g transform="translate(0 0) rotate(240) scale(1)">
+<ellipse cx="0" cy="38" rx="3" ry="5" fill="#efe0b4" stroke-width="0"/>
+</g>
+<g transform="translate(0 0) rotate(270) scale(1)">
+<ellipse cx="0" cy="38" rx="3" ry="5" fill="#efe0b4" stroke-width="0"/>
+</g>
+<g transform="translate(0 0) rotate(300) scale(1)">
+<ellipse cx="0" cy="38" rx="3" ry="5" fill="#efe0b4" stroke-width="0"/>
+</g>
+<g transform="translate(0 0) rotate(330) scale(1)">
+<ellipse cx="0" cy="38" rx="3" ry="5" fill="#efe0b4" stroke-width="0"/>
+</g>
+<rect x="-26" y="-25" width="27" height="29" rx="6" fill="#f47840" stroke-width="3"/>
+<rect x="2" y="-25" width="25" height="29" rx="6" fill="#ffc936" stroke-width="3"/>
+<rect x="-26" y="5" width="33" height="19" rx="5" fill="#77be70" stroke-width="3"/>
+<rect x="8" y="4" width="18" height="21" rx="5" fill="#f2949d" stroke-width="3"/>
+</svg>
