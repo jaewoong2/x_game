@@ -1,0 +1,73 @@
+extends Control
+
+# 오락실 무대의 공통 부분. 판정은 judge가 정하고 무대는 읽기만 한다. 가운데는 늘 size.x/2다.
+const Palette = preload("res://game/palette.gd")
+const Judge = preload("res://game/arcade/judge.gd")
+const Toys = preload("res://game/arcade/toys.gd")
+const INK := Palette.INK
+const PAPER := Palette.PAPER
+const GOLD := Palette.GOLD
+const RED := Palette.RED
+const LIGHT := Palette.LIGHT
+const FONT := Palette.FONT
+var judge: Judge
+var t := 0
+var reduced := false
+var live := false      # 직접 치는 화면이면 참. TV 미리보기와 결과에서는 거짓이다.
+var still := false     # 결과의 TV에 놓는 그림
+var before := {}       # 결과 그림에 쓰는 이번 판의 정보
+
+func _init() -> void:
+	mouse_filter = MOUSE_FILTER_IGNORE
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+func setup(play: Judge) -> void:
+	judge = play
+	t = 0
+
+func refresh(ms: int) -> void:
+	t = ms
+	queue_redraw()
+
+func react(_events: Array[Dictionary], _ms: int) -> void:
+	pass
+
+func rewound() -> void:
+	pass
+
+func mid() -> float:
+	return size.x/2
+
+func line() -> float:
+	return roundf(size.y*0.345)
+
+# 벽은 비율을 지키고 바닥만 화면 높이에 맞춰 늘린다. seam은 원화에서 벽이 끝나는 높이다.
+func room(art: Texture2D, seam: float) -> void:
+	var k := size.x/art.get_width()
+	var top := line()-seam*k
+	if top>0:
+		draw_texture_rect_region(art,Rect2(0,0,size.x,top+1),Rect2(0,0,art.get_width(),6))
+	draw_texture_rect_region(art,Rect2(0,top,size.x,seam*k),Rect2(0,0,art.get_width(),seam))
+	draw_texture_rect_region(art,Rect2(0,line(),size.x,size.y-line()),Rect2(0,seam,art.get_width(),art.get_height()-seam))
+
+# 어느 배경에서도 보이게 짙은 테두리를 두른 고리.
+func ring(at: Vector2, radius: float, color: Color, width := 5.0) -> void:
+	draw_circle(at,radius,Color(INK,color.a),false,width+4,true)
+	draw_circle(at,radius,color,false,width,true)
+
+func text(value: String, at: Vector2, px: int, color: Color, outline := Color.TRANSPARENT) -> void:
+	var wide := FONT.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+	var from := at+Vector2(-wide/2,px*0.36)
+	if outline.a>0:
+		draw_string_outline(FONT,from,value,HORIZONTAL_ALIGNMENT_LEFT,-1,px,roundi(px*0.3),outline)
+	draw_string(FONT,from,value,HORIZONTAL_ALIGNMENT_LEFT,-1,px,color)
+
+static func luck(value: float) -> float:
+	return fposmod(sin(value*12.9898)*43758.5453,1.0)
+
+static func ease_out(u: float) -> float:
+	return 1-pow(1-clampf(u,0,1),3)
+
+# 말랑하게 튀는 정도. 0에서 시작해 두어 번 출렁이고 멎는다.
+static func wobble(age: float, high: float) -> float:
+	return 0.0 if age<0 else high*exp(-age*0.006)*cos(age*0.021)
