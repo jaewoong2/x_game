@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="480" height="480">
+  <!-- The narrow cream inlay points at the selected channel. -->
+  <path fill="#bb4835" stroke="#492828" stroke-width="8" stroke-linejoin="round"
+        d="M120 13C136 13 146 22 148 41L162 165C166 205 144 223 120 223C93 223 74 202 78 165L92 41Q95 13 120 13Z"/>
+  <path fill="#e2674e" d="M120 17Q142 17 144 42L155 162C157 187 141 200 120 200C96 200 82 184 85 159L96 42Q99 17 120 17Z"/>
+  <path stroke="#ffab82" stroke-linecap="round" stroke-width="7" fill="none" d="M104 44Q101 63 100 80M91 158L91 166"/>
+  <path stroke="#fff8ea" stroke-width="11" stroke-linecap="round" d="M120 32L120 65"/>
+</svg>
