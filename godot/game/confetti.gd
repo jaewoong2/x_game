@@ -1,19 +1,22 @@
 extends Control
 
+const Palette = preload("res://game/palette.gd")
+
 # 시청률 100%에서만 한 번 내리는 금빛 종이. 입력을 막지 않고 다 내리면 사라진다.
-const COLORS := [Color("f3c77b"),Color("fff8ea"),Color("e2674e")]
+const COLORS := [Palette.GOLD,Palette.LIGHT,Palette.RED]
 const LENGTH := 2.4
 var age := 0.0
 
-func _process(delta):
+var rng := RandomNumberGenerator.new()
+
+func _process(delta) -> void:
 	age += delta
 	if age>=LENGTH:
 		queue_free()
 	else:
 		queue_redraw()
 
-func _draw():
-	var rng := RandomNumberGenerator.new()
+func _draw() -> void:
 	rng.seed = 7
 	for i in 46:
 		var from := rng.randf()

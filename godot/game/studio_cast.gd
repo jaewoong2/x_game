@@ -1,73 +1,148 @@
 extends RefCounted
 
-# 예능 제작실 1호 '음향실 삐— 처리!' 무대.
-# 위쪽 모니터에는 시즌 1 출연진과 짧은 자막, 길게 누를 때 빨간 말풍선이 뜨고,
-# 아래쪽 음향 콘솔에는 대왕 빨간 버튼(톡/삐— 꾹)과 VU 미터, PD의 손이 박자에 맞춰 움직인다.
+const Catalog = preload("res://game/show_catalog.gd")
+const Track = Catalog.Track
+
+const Palette = preload("res://game/palette.gd")
+
+# 예능 제작실 무대. 위쪽 모니터에는 시즌 1 출연진이, 아래쪽 콘솔에는 방마다 다른 도구와 PD의 손이 나온다.
+# 음향실(버튼)의 모니터는 secret_desk.gd, 자막실(키보드)은 caption_desk.gd, 컷인실(레버)은 cutin_desk.gd에서 그린다.
+const CaptionDesk = preload("res://game/caption_desk.gd")
+const CutinDesk = preload("res://game/cutin_desk.gd")
+const SecretDesk = preload("res://game/secret_desk.gd")
+var console: Texture2D
+const SCREEN_FRAME := Rect2(56,37,1424,441)   # 가운데가 뚫린 모니터 테두리
+const PANEL_FRAME := Rect2(54,548,1428,442)   # 콘솔 판
 const Cast = preload("res://game/cast.gd")
-const FONT = preload("res://art/Jua-Regular.ttf")
-const INK := Color("492828")
-const NIGHT := Color("2b2f4a")
-const PAPER := Color("fff8ea")
-const CREAM := Color("f7ecd8")
-const GOLD := Color("f3c77b")
-const RED := Color("e2674e")
-const MINT := Color("70f2cf")
-const SUBS := ["[충격!]", "[실화?!]", "[대박ㅋㅋ]", "[레전드!]", "[갓PD]", "[시청률↑]"]
-const TYPOS := ["[츙격;;]", "[자막누락]", "[진짜최종]"]
+const FONT = Palette.FONT
+const INK := Palette.INK
+const NIGHT := Palette.NIGHT
+const PAPER := Palette.LIGHT
+const CREAM := Palette.PAPER
+const GOLD := Palette.GOLD
+const RED := Palette.RED
+const MINT := Palette.MINT
 
 # 모니터 속 출연진의 가장 큰 폭과, 폭에 대한 가장 큰 키의 비율(직장인, 펭귄, 토끼).
+const GUESTS := ["office", "penguin", "mochi"]
 const GUEST_WIDE := [165.0, 132.0, 148.0]
 const GUEST_TALL := [1.04, 1.06, 1.12]
 
-# 장갑의 바깥 윤곽. 원점은 버튼에 닿는 집게손가락 끝이고, 손목에서 엄지, 집게손가락, 접은 세 손가락 순서로 돈다.
-const GLOVE := [
-	Vector2(3,-77), Vector2(-9,-67), Vector2(-21,-58), Vector2(-28,-48), Vector2(-25,-39), Vector2(-17,-38), Vector2(-11,-44),
-	Vector2(-10,-32), Vector2(-10,-14), Vector2(-7,-4), Vector2(0,0), Vector2(7,-4), Vector2(10,-14), Vector2(11,-32),
-	Vector2(14,-26), Vector2(20,-24), Vector2(26,-27), Vector2(28,-34),
-	Vector2(32,-29), Vector2(38,-31), Vector2(41,-37), Vector2(41,-43),
-	Vector2(46,-43), Vector2(49,-50), Vector2(47,-60), Vector2(41,-69), Vector2(35,-77)]
-# 손가락 사이의 짧은 접힌 선
-const CREASES := [[Vector2(11,-32),Vector2(13,-45)], [Vector2(28,-34),Vector2(28,-46)], [Vector2(41,-43),Vector2(39,-52)], [Vector2(-11,-44),Vector2(-5,-53)]]
+# 버튼과 손 원화(3열 2행, 칸마다 512). 버튼은 받침 밑면의 가운데, 손은 집게손가락 끝이 기준점이다.
+const BUZZER := "res://art/poses/buzzer.png"
+const CELL := 512.0
+const UP := {"at": Vector2(260.5, 451), "top": 104.0}   # 튀어나온 버튼
+const DOWN := {"at": Vector2(766, 451), "top": 234.0}   # 끝까지 눌린 버튼
+const LIT := {"at": Vector2(1278, 451), "top": 234.0}   # 눌린 채 불이 켜진 버튼
+const READY := Vector2(279, 987)   # 내려오는 손
+const PUSH := Vector2(772, 988)   # 힘주어 누르는 손
+# 말풍선 문구: 준비, 누르는 중, 떼기 반 박 전, 떼는 순간
+const HOLD_TALK := {
+	Track.BLEEP:["길게 꾹!","삐— 가리는 중","떼기 준비","지금 떼요!"],
+	Track.CAPTION:["긴 키 꾹!","계속 치는 중","떼기 준비","지금 떼요!"],
+	Track.CUTIN:["영혼 꾹!","영혼 가출 중","떼기 준비","지금 떼요!"]}
+const GUEST_TALK := {
+	Track.BLEEP:SecretDesk.OPENING,
+	Track.CAPTION:["저 안 졸았어요","박자 맞았죠?","팔 안 아파요"],
+	Track.CUTIN:["","",""]}   # 컷인실은 CutinDesk.JOKES를 쓴다.
+const LEAKED := {Track.BLEEP:SecretDesk.LEAKED, Track.CAPTION:CaptionDesk.LEAKED, Track.CUTIN:CutinDesk.LEAKED}
+const BUTTON_ZOOM := 0.42
+const HAND_ZOOM := 0.30
 
 var on: Control
 var cast: Cast
-var glove := PackedVector2Array()
+var buzzer: Texture2D
+var captions: CaptionDesk
+var cutins: CutinDesk
+var secrets: SecretDesk
+var let_go := {}   # 일찍 뗀 시각
 var guide := false   # 본방에서도 위쪽 박자 점이 보이면 켠다. 연습은 따로 켜지 않아도 된다.
 
-func _init(canvas: Control, shared_cast: Cast):
+var last_phrase: Array = []
+var items: Array = []
+
+var flat_box := StyleBoxFlat.new()
+
+var panel_box := StyleBoxTexture.new()
+
+func _init(canvas: Control, shared_cast: Cast) -> void:
 	on = canvas
 	cast = shared_cast
-	# 점 사이를 부드럽게 이어 손 전체를 한 덩어리로 만든다.
-	var n := GLOVE.size()
-	for i in n:
-		for step in 5:
-			glove.append(GLOVE[i].cubic_interpolate(GLOVE[(i + 1) % n], GLOVE[(i + n - 1) % n], GLOVE[(i + 2) % n], step / 5.0))
+	captions = CaptionDesk.new(self)
+	cutins = CutinDesk.new(self)
+	secrets = SecretDesk.new(self)
 
-# 차례 표시와 일시정지 버튼 아래에서 모니터를 시작하고, 콘솔은 하단 판정판 위에 둔다.
+func prepare(track: int) -> void:
+	let_go.clear()
+	last_phrase = []
+	items = []
+	if not console:
+		console = load("res://art/poses/console.png")
+		for guest in GUESTS:
+			var _texture: Texture2D = cast.poses[guest].tex
+	# PD의 손도 이 그림에 있어 자막실에서도 쓴다.
+	if track in [Track.BLEEP,Track.CAPTION,Track.STUDIO_REMIX] and not buzzer:
+		buzzer = load(BUZZER)
+	if track in [Track.CAPTION,Track.STUDIO_REMIX] and not captions.sheet:
+		captions.sheet = load("res://art/poses/keycaps.png")
+	if track in [Track.CUTIN,Track.STUDIO_REMIX]:
+		if not cutins.sheet:
+			cutins.sheet = load("res://art/poses/lever.png")
+
+# 조명, 무대, 댓글과 양옆 확장이 같은 좌표를 읽는다. 크기나 안내 영역이 바뀔 때만 계산한다.
+var plan_size := Vector2.ZERO
+var plan_top := -1.0
+var plan_cache := {}
+
 func layout(size: Vector2, play, live: bool) -> Dictionary:
-	var top := (96.0 if guide or play.practice >= 0 else 64.0) + 8.0
-	var line := maxf(top + 132.0, roundf(size.y * 0.42) - 50.0)
-	var ground := size.y - (90.0 if live else 16.0)
+	var top := (104.0 if guide or play.practice>=0 else 72.0) if live else 0.0
+	if size!=plan_size or top!=plan_top:
+		plan_size = size
+		plan_top = top
+		plan_cache = measure(size,top)
+	return plan_cache
+
+func measure(size: Vector2, top: float) -> Dictionary:
+	# 홈 TV에는 출연자와 방송 자막을 확대해 보여 준다.
+	if top==0:
+		return {"mon":Rect2(32,32,size.x-64,size.y-64),"line":size.y,"center":size/2}
+	var line := maxf(top + 137.0, roundf(size.y * 0.42) - 50.0)
+	var ground := size.y - 90.0
 	# 들어 올린 장갑은 center보다 175쯤 위, 앙코르 배지는 122 아래까지 닿는다.
 	var center := Vector2(210.0, roundf(lerpf(line + 186.0, ground - 122.0, 0.6)))
-	return {"mon": Rect2(44, top, 332, line - 12.0 - top), "line": line, "center": center}
+	return {"mon": Rect2(44, top, 332, line - 17.0 - top), "line": line, "center": center}
 
-func draw(play, t: int, live: bool, still: bool):
+func hold_prompt(play, t: int, p: Dictionary) -> String:
+	var talk: Array = HOLD_TALK[scene_at(play,t)]
+	if p.stretch<0.0:
+		return talk[0]
+	if p.release_in>play.step_ms:
+		return talk[1]
+	return talk[3] if p.release_in<=play.EXACT else talk[2]
+
+func draw(play, t: int, live: bool, still: bool) -> void:
 	var size: Vector2 = on.size
 	var plan := layout(size, play, live)
 	var line: float = plan.line
-	var p := Cast.motion(play, t)
+	var p := Cast.motion(play, t, still)
 	var group: int = maxi(0, play.group_of(t))
 	var pingpong: bool = play.is_pingpong(t)
-	var hold_bar: bool = group < play.kinds.size() and "down" in play.kinds[group]
 	var holding: bool = p.stretch >= 0.0
+	var scene := scene_at(play, t)
+	var notes := beat_notes(play, t)
+	if not is_same(notes, last_phrase):
+		last_phrase = notes
+		match scene:
+			Track.CAPTION: items = CaptionDesk.keys(group,notes)
+			Track.CUTIN: items = CutinDesk.drops(notes)
+			_: items = SecretDesk.cells(group,notes)
 
 	# 1. 위쪽: 부조정실 벽 + 레트로 방송 모니터
-	on.draw_rect(Rect2(0, 0, size.x, line), NIGHT)
+	on.draw_rect(Rect2(0, 0, size.x, line), Cast.WALL)
 	var mon: Rect2 = plan.mon
-	# 홈의 TV처럼 아이보리 몸체 안에 모서리가 둥근 화면을 넣는다.
-	box(mon.grow(6), GOLD if pingpong else PAPER, 22, 3)
-	box(mon, Color("3c4364") if not holding else Color("4a2832"), 16, 3)
+	if p.exact and p.age < 80:
+		mon = mon.grow(3.0*(1.0-smoothstep(0,80,p.age)))
+	box(mon.grow(2), Color("4a2832") if holding and scene == Track.BLEEP else Color("3c4364"), 12)
 
 	# 모니터 속 시즌 1 출연진 (직장인 · 펭귄 · 토끼 순환 출연)
 	var guest := group % 3
@@ -75,53 +150,77 @@ func draw(play, t: int, live: bool, still: bool):
 	var g_pos := Vector2(mon.position.x + mon.size.x * 0.34, mon.end.y - 8)
 	# 키가 가장 큰 자세도 모니터 위로 넘치지 않는 폭
 	var g_wide := minf(GUEST_WIDE[guest], (mon.size.y - 16.0) / GUEST_TALL[guest])
+	if guest == 2:
+		g_pos.x += 26
+	# 흑백 정지 컷(0~1). 컷인실에서만 쓴다.
+	var grey: float = cutins.grey(notes, t, p) if scene == Track.CUTIN else 0.0
 	cast.home()
-	match guest:
-		0: cast.pose("office", guest_pose, g_pos, g_wide)
-		1: cast.pose("penguin", guest_pose, g_pos, g_wide)
-		2: cast.pose("mochi", guest_pose, g_pos + Vector2(26, 0), g_wide)
+	if grey < 1.0:
+		cast.pose(GUESTS[guest], guest_pose, g_pos, g_wide)
+	if grey > 0.0:
+		cast.home()
+		box(mon.grow(2), Color(cutins.WALL, grey), 12)
+		cutins.still(GUESTS[guest], cutins.STARE[guest], g_pos, g_wide, grey)
 	cast.home()
 
-	# 모니터 우측 말풍선 (홀드 예고/진행 중 빨간 해골 금지 멘트 vs 일반 예능 드립)
-	var bubble := Rect2(mon.position.x + mon.size.x * 0.54, mon.position.y + 18, mon.size.x * 0.41, 46)
+	# 모니터 우측 말풍선 (홀드 예고/진행 중 빨간 경고 vs 일반 예능 드립)
+	var bubble := Rect2(mon.position.x + mon.size.x * 0.54, mon.position.y + 14, mon.size.x * 0.41, 46)
 	# 앞 구간에 꾹이 없어도 다음 구간 첫 박이 꾹이면 미리 알린다.
 	var warn_hold: bool = holding or (p.due <= 250 and next_is_down(play, t))
 	if warn_hold:
-		var swell := 0.0 if still else 3.0 * sin(t * TAU / 120.0)
+		var release_soon: bool = holding and p.release_in <= play.step_ms
+		var swell := 0.0 if still or release_soon else 3.0 * sin(t * TAU / 120.0)
 		var bb := bubble.grow(swell)
-		box(bb, RED, 14, 2, PAPER)
-		var b_txt := "삐————!!" if holding else "#%@! ☠"
-		on.draw_string(FONT, Vector2(bb.position.x, bb.position.y + 30), b_txt, HORIZONTAL_ALIGNMENT_CENTER, bb.size.x, 22, PAPER)
+		box(bb, MINT if release_soon else RED, 14, 2, PAPER)
+		var b_txt := hold_prompt(play,t,p)
+		if holding:
+			# 실제로 누른 시점부터 악보의 떼는 박까지 남은 길이. 동작 줄이기에서도 유지한다.
+			var bar := Rect2(bb.position.x + 14, bb.end.y - 10, bb.size.x - 28, 5)
+			box(bar, NIGHT, 2)
+			bar.size.x *= 1.0 - p.stretch
+			if bar.size.x > 0:
+				box(bar, PAPER, 2)
+		on.draw_string(FONT, Vector2(bb.position.x, bb.position.y + (26 if holding else 30)), b_txt, HORIZONTAL_ALIGNMENT_CENTER, bb.size.x, 21, INK if release_soon else PAPER)
 	else:
-		box(bubble, PAPER, 14, 2)
-		var line_txt := "이거 실화?!" if guest == 0 else ("빙판 찢었다!" if guest == 1 else "떡 하나만!")
-		on.draw_string(FONT, Vector2(bubble.position.x, bubble.position.y + 29), line_txt, HORIZONTAL_ALIGNMENT_CENTER, bubble.size.x, 15, INK)
+		var leaked: bool = just_lost(play, t)
+		if scene == Track.CUTIN:
+			bubble.size.y = 54
+		box(bubble, PAPER, 14, 2, RED if leaked else INK)
+		if scene == Track.CUTIN and not leaked:
+			var joke: Array = CutinDesk.JOKES[group % CutinDesk.JOKES.size()]
+			for i in 2:
+				on.draw_string(FONT, bubble.position + Vector2(0, 22 + 23 * i), joke[i], HORIZONTAL_ALIGNMENT_CENTER, bubble.size.x, CutinDesk.Cutin.fit(joke[i], bubble.size.x - 14, [15, 21][i]), INK)
+		var line_txt: String = LEAKED[scene] if leaked else GUEST_TALK[scene][guest]
+		on.draw_string(FONT, Vector2(bubble.position.x, bubble.position.y + 30), line_txt, HORIZONTAL_ALIGNMENT_CENTER, bubble.size.x, CutinDesk.Cutin.fit(line_txt, bubble.size.x - 16, 19), RED if leaked else INK)
 
-	# 성공과 실패 자막은 출연자의 손이 닿지 않는 모니터 오른쪽 아래에 짧게 띄운다. 길게 누르기 예고와 진행 중에는 쉰다.
-	if not warn_hold:
-		if p.age < 380:
-			var pop := 1.0 if still else (1.0 + 0.14 * sin(PI * clampf(p.age / 160.0, 0.0, 1.0)))
-			caption(mon, SUBS[group % SUBS.size()], roundi(22 * pop), GOLD, INK)
-		elif p.miss > 0.15:
-			caption(mon, "심의 경고!!" if hold_bar else TYPOS[group % TYPOS.size()], 20, RED, PAPER)
+	if scene == Track.CAPTION:
+		captions.monitor(play, t, mon, still, items)
+	elif scene == Track.CUTIN:
+		cutins.monitor(play, t, mon, still, items)
+	else:
+		secrets.monitor(play, t, mon, still, items)
 
-	# 2. 아래쪽: 음향감독 콘솔 책상 + VU 미터 + 대왕 빨간 버튼 + PD 손
+	frame(mon.grow(15), SCREEN_FRAME, 0.22, pingpong)
+	if not live:
+		return
+
+	# 2. 아래쪽: 콘솔 책상 + VU 미터 + 방마다 다른 도구 + PD 손
 	on.draw_rect(Rect2(0, line, size.x, 14), Color("c9a982"))
 	on.draw_line(Vector2(0, line), Vector2(size.x, line), INK, 3.0)
-	on.draw_rect(Rect2(0, line + 14, size.x, size.y - line - 14), CREAM)
+	draw_desk(on, size, line)
+	on.fling()
 
 	var center: Vector2 = plan.center
 
 	# 콘솔 판넬
 	var deck := Rect2(26, center.y - 118, 368, 224)
-	box(deck, GOLD if pingpong else PAPER, 28, 4)
-	box(deck.grow(-10), Color("e6d5b8"), 19, 2)
+	frame(deck, PANEL_FRAME, 0.27, pingpong)
 
 	# 양쪽 VU 오디오 레벨 미터 (박자에 맞춰 통통!)
 	var beat_lvl := 0.45 if still else (0.25 + 0.65 * pow(1.0 - fposmod(float(t), play.beat_ms) / play.beat_ms, 2.0))
 	if holding or p.age < 150:
-		beat_lvl = 0.96
-	for side in [-1, 1]:
+		beat_lvl = 0.96 if holding or p.exact else 0.68
+	for side in ([-1, 1] if scene != Track.CAPTION else []):   # 자막실의 판은 키보드라 미터를 뺀다.
 		var vx: float = center.x + side * 142.0 - 14.0
 		var vy := center.y - 76.0
 		box(Rect2(vx, vy, 28, 132), NIGHT, 9, 2)
@@ -131,48 +230,21 @@ func draw(play, t: int, live: bool, still: bool):
 			var col := (RED if seg >= 6 else (GOLD if seg >= 4 else MINT)) if seg < lit else Color("3b4060")
 			box(Rect2(vx + 5, sy, 18, 10), col, 4)
 
-	# 손끝과 버튼 윗면의 거리. 0보다 작으면 닿은 채 그만큼 눌린다. 버튼은 손가락이 닿은 뒤에만 내려간다.
-	var press: float = 1.0 if holding else 1.0 - (smoothstep(0.0, 60.0, p.age) if p.up else smoothstep(50.0, 120.0, p.age))
-	var reach: float = lerpf(18.0 + 54.0 * p.lift - 25.0 * p.contact, -10.0, press)
-	var press_depth: float = clampf(-reach / 0.56, 0.0, 18.0)
-
-	# 대왕 빨간 아케이드 버튼 (누르면 푹 들어감!)
-	var btn_r := 76.0
-	# 받침대 그림자 + 하우징
-	on.draw_set_transform(center + Vector2(0, 26), 0, Vector2(1.0, 0.56))
-	on.draw_circle(Vector2.ZERO, btn_r + 16.0, Color(INK, 0.22))
-	on.draw_circle(Vector2.ZERO, btn_r + 10.0, NIGHT)
-	on.draw_circle(Vector2.ZERO, btn_r + 10.0, INK, false, 4.0)
-	# 버튼 옆면 (깊이감)
-	var cap_y: float = -18.0 + press_depth
-	on.draw_circle(Vector2(0, 4), btn_r, Color("a83f2e"))
-	on.draw_circle(Vector2(0, 4), btn_r, INK, false, 4.0)
-	on.draw_rect(Rect2(-btn_r, cap_y, btn_r * 2.0, 4.0 - cap_y), Color("a83f2e"))
-	# 버튼 윗면
-	var top_col := GOLD if (holding and not still and int(t / 90.0) % 2 == 0) else RED
-	on.draw_circle(Vector2(0, cap_y), btn_r, top_col)
-	on.draw_circle(Vector2(0, cap_y), btn_r, INK, false, 4.0)
-	on.draw_circle(Vector2(-20, cap_y - 22), btn_r * 0.24, Color(PAPER, 0.35))
+	match scene:
+		Track.CAPTION: captions.desk(play, t, p, center, line, still, items)
+		Track.CUTIN: cutins.desk(p, center)
+		_: buzzer_desk(t, p, center, line, still, warn_hold)
 	on.draw_set_transform(Vector2.ZERO)
 
-	var face: float = center.y + 26.0 + 0.56 * cap_y
-	# 누르는 동안에는 말풍선이 삐— 소리를 알리므로 버튼 글자는 비운다.
-	if not holding:
-		var btn_label := "삐— 꾹!" if warn_hold else "쾅!"
-		on.draw_string_outline(FONT, Vector2(0, face + 15.0), btn_label, HORIZONTAL_ALIGNMENT_CENTER, size.x, 30, 6, INK)
-		on.draw_string(FONT, Vector2(0, face + 15.0), btn_label, HORIZONTAL_ALIGNMENT_CENTER, size.x, 30, PAPER)
-
-	# 위에서 내려온 장갑의 집게손가락 끝이 버튼 윗면에 닿고, 눌린 동안 함께 내려간다.
-	on.draw_set_transform(Vector2(center.x, face - 28.0 - maxf(reach, 0.0)), deg_to_rad(7.0 * p.lift * (1.0 - press)))
-	on.draw_colored_polygon(glove, PAPER)
-	var rim := glove.duplicate()
-	rim.append(glove[0])
-	rim.append(glove[1])
-	on.draw_polyline(rim, INK, 4.0, true)
-	for crease in CREASES:
-		on.draw_line(crease[0], crease[1], INK, 3.0, true)
-	box(Rect2(-2, -92, 42, 19), GOLD, 8, 3)
-	on.draw_set_transform(Vector2.ZERO)
+	# 자막실은 키 아래 불빛과 날아가는 글자로 대신한다. 별이 키캡 글자를 가리지 않게 한다.
+	if p.exact and p.age < 140 and scene != Track.CAPTION:
+		var u: float = p.age/140.0
+		var spot := center + Vector2(0, 54)
+		if scene == Track.CUTIN:
+			spot = center + Vector2(-24, 82) + (CutinDesk.DOWN.ball - CutinDesk.DOWN.foot) * CutinDesk.ZOOM
+		on.draw_set_transform(spot,0,Vector2(1.0,0.44))
+		on.draw_arc(Vector2.ZERO, (86 if scene == Track.BLEEP else 46)+24*u,0,TAU,48,Color(GOLD,1-u*u),8,true)
+		on.draw_set_transform(Vector2.ZERO)
 
 	# 2박 핑퐁 앙코르 배지. 예고하는 손을 가리지 않게 콘솔 아래 테두리에 붙인다.
 	if pingpong:
@@ -181,27 +253,120 @@ func draw(play, t: int, live: bool, still: bool):
 		on.draw_string(FONT, Vector2(badge.position.x, badge.position.y + 20), "2박 핑퐁 앙코르!", HORIZONTAL_ALIGNMENT_CENTER, badge.size.x, 15, PAPER)
 
 	# 성공 스파크
-	if not still and p.age < 290:
+	if not still and p.age < 290 and scene != Track.CAPTION:
 		var u: float = p.age / 290.0
 		for j in 6:
 			var a := j * PI / 3.0 + 0.25
-			Cast.star(on, center + Vector2(cos(a) * (105 + 34 * u), sin(a) * (72 + 28 * u)), sin(PI * u), u)
+			Cast.star(on, center + Vector2(cos(a) * (105 + 34 * u), sin(a) * (72 + 28 * u)), sin(PI * u))
 
-func box(rect: Rect2, color: Color, radius: int, border := 0, edge := INK):
-	var style := StyleBoxFlat.new()
+# 책상보는 푸딩 편과 같은 원화다. 색은 조명 셰이더가 바꾼다.
+static func draw_desk(canvas: Control, size: Vector2, line: float) -> void:
+	canvas.draw_texture_rect_region(preload("res://art/set.png"), Rect2(0, line + 14, size.x, size.y - line - 14), Rect2(0, 628, 941, 1044), Cast.FLOOR)
+
+# 손가락이 닿고 떨어진 때. 자막실의 키는 손을 뗄 때 올라온다. 마지막에 누른 손가락이 떨어지면 참.
+func touch(ms: int, id: int, up: bool) -> bool:
+	return captions.touch(ms, id, up)
+
+# 지금 어느 방인지. 제작실 리믹스는 구간마다 바뀐다.
+func scene_at(play, t: int) -> int:
+	return play.channel_of(t, on.channel) if play.is_remix or on.channel in [Track.CAPTION, Track.CUTIN] else Track.BLEEP
+
+# 누르는 중이면 1, 뗀 뒤나 친 뒤에는 0으로 돌아온다.
+static func press_of(p: Dictionary) -> float:
+	return 1.0 if p.stretch >= 0.0 else 1.0 - (smoothstep(0.0, 60.0, p.age) if p.up else smoothstep(50.0, 120.0, p.age))
+
+# 지금 화면에 보여 줄 시범 또는 응답의 동작들. 응답 칸은 차례 반 박 전에 미리 비워 보여 준다.
+static func beat_notes(play, t: int) -> Array:
+	return play.frame_at(t).phrase
+
+# 꾹을 어디까지 눌렀는지. 일찍 떼면 그 시각에서 멈춘다.
+func held_until(_play, up: Dictionary, t: int) -> int:
+	if up.get("release_miss","") == "early":
+		return mini(t, let_go.get_or_add(up.at, t))
+	let_go.erase(up.at)
+	return t
+
+# 방금 놓쳤는지. 말풍선에 1초쯤 알린다.
+static func just_lost(play, t: int) -> bool:
+	for i in range(play.window_start(t),play.notes.size()):
+		var n: Dictionary = play.notes[i]
+		if n.at >= t+1000:
+			break
+		if not n.demo and n.at > t-1000 and lost(play,n,t):
+			return true
+	return false
+
+# 판정 시간이 지났거나 일찍 떼어 놓친 동작
+static func lost(play, n: Dictionary, t: int) -> bool:
+	return n.hit < 0 and (t > n.at + play.WINDOW or n.has("release_miss"))
+
+# 손그림 테두리의 모서리는 그대로 두고 변만 늘린다.
+func frame(rect: Rect2, art: Rect2, zoom: float, gold: bool) -> void:
+	var style := panel_box
+	style.texture = console
+	style.region_rect = art
+	style.set_texture_margin_all(128)
+	style.modulate_color = GOLD.lightened(0.15) if gold else Color.WHITE
+	on.draw_set_transform(rect.position, 0, Vector2.ONE * zoom)
+	on.draw_style_box(style, Rect2(Vector2.ZERO, rect.size / zoom))
+	on.draw_set_transform(Vector2.ZERO)
+
+func buzzer_desk(t: int, p: Dictionary, center: Vector2, line: float, still: bool, warn_hold: bool) -> void:
+	var holding: bool = p.stretch >= 0.0
+	# 손끝과 버튼 윗면의 거리. 버튼은 손가락이 닿은 뒤에만 내려간다.
+	var press := press_of(p)
+	var reach: float = 0.0 if press > 0.0 else 18.0 + 54.0 * p.lift - 18.0 * p.contact
+
+	# 버튼: 반 넘게 눌리면 납작한 그림으로 바꾸고, 꾹 누르는 동안에는 속에서 불이 켜진다.
+	var foot := center + Vector2(0, 80)
+	var art: Dictionary = (LIT if holding else DOWN) if press > 0.5 else UP
+	# 두 그림 사이는 윗면 높이를 이어 튀는 느낌 없이 눌리게 한다.
+	var tall: float = lerpf(UP.at.y - UP.top, DOWN.at.y - DOWN.top, press)
+	var squash: float = clampf(tall / (art.at.y - art.top), 0.88, 1.1)
+	# 꾹 누르는 동안 살짝 떨려 힘이 들어간 것처럼 보인다.
+	var shake: float = 0.0 if still or not holding else 0.9 * sin(t * TAU / 70.0)
+	on.draw_set_transform(foot, 0, Vector2(1.0, 0.16))
+	on.draw_circle(Vector2(0, -14), 94.0, Color(INK, 0.14), true, -1.0, true)
+	stamp(art.at, foot, BUTTON_ZOOM, 0.0, squash)
+	on.draw_set_transform(Vector2.ZERO)
+	var face: float = foot.y - tall * BUTTON_ZOOM
+
+	# 누르는 동안에는 말풍선이 삐— 소리를 알리므로 버튼 글자는 비운다.
+	if press <= 0.5:
+		var btn_label := "삐— 꾹!" if warn_hold else "삐!"
+		on.draw_string_outline(FONT, Vector2(0, face + 58.0), btn_label, HORIZONTAL_ALIGNMENT_CENTER, on.size.x, 30, 6, INK)
+		on.draw_string(FONT, Vector2(0, face + 58.0), btn_label, HORIZONTAL_ALIGNMENT_CENTER, on.size.x, 30, PAPER)
+
+	# 손끝이 버튼 윗면 조금 안쪽에 닿고, 눌린 동안 함께 내려간다.
+	# 낮은 화면에서도 들어 올린 소매가 모니터 받침 선을 넘지 않게 한다.
+	var tip := Vector2(center.x + shake, maxf(face + 12.0 - reach, line + 146.0))
+	stamp(PUSH if press > 0.5 else READY, tip, HAND_ZOOM, 7.0 * p.lift * (1.0 - press))
+	on.draw_set_transform(Vector2.ZERO)
+
+# 원화 한 칸을 기준점에 맞춰 그린다. squash는 기준점을 둔 채 높이만 바꾼다.
+func stamp(at: Vector2, to: Vector2, zoom: float, angle := 0.0, squash := 1.0, sheet: Texture2D = buzzer) -> void:
+	var cell := (at / CELL).floor() * CELL
+	on.draw_set_transform(to, deg_to_rad(angle), Vector2(zoom, zoom * squash))
+	on.draw_texture_rect_region(sheet, Rect2(cell - at, Vector2(CELL, CELL)), Rect2(cell, Vector2(CELL, CELL)))
+
+func box(rect: Rect2, color: Color, radius: int, border := 0, edge := INK) -> void:
+	var style := flat_box
 	style.bg_color = color
 	style.set_corner_radius_all(radius)
 	style.set_border_width_all(border)
 	style.border_color = edge
 	on.draw_style_box(style, rect)
 
-func caption(mon: Rect2, text: String, px: int, color: Color, edge: Color):
+func caption(mon: Rect2, text: String, px: int, color: Color, edge: Color) -> void:
 	var at := Vector2(mon.end.x - 130.0, mon.end.y - 20.0)
 	on.draw_string_outline(FONT, at, text, HORIZONTAL_ALIGNMENT_CENTER, 124.0, px, 6, edge)
 	on.draw_string(FONT, at, text, HORIZONTAL_ALIGNMENT_CENTER, 124.0, px, color)
 
 func next_is_down(play, t: int) -> bool:
-	for n in play.notes:
-		if n.at >= t - 120 and n.at <= t + 260:
+	for i in range(play.window_start(t),play.notes.size()):
+		var n: Dictionary = play.notes[i]
+		if n.at > t+play.step_ms:
+			break
+		if n.at >= t - play.WINDOW and n.at <= t + play.step_ms:
 			return n.kind == "down"
 	return false
