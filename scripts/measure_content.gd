@@ -3,6 +3,7 @@ extends SceneTree
 # 내보내기 전 모바일 임포트 파일의 크기와 홈 탐색 중 캐시된 리소스 개수를 따로 잰다.
 # ./scripts/run-godot.command --headless --script "$PWD/scripts/measure_content.gd"
 const Catalog = preload("res://game/show_catalog.gd")
+const Content = preload("res://game/show_content.gd")
 const Records = preload("res://game/records.gd")
 var sizes := {}
 var excluded := []
@@ -61,27 +62,27 @@ func report() -> bool:
 		var label: String = "WAV 중 메뉴" if pattern == "sound/menu*.wav" else pattern
 		print("  %s  %d개  %.2f MiB" % [label,group.size(),total(group)/1048576.0])
 	# 부분 집합별 합계다. 제작실 모니터가 쓰는 정규 출연진은 제작실 전용 파일에서 뺀다.
-	var tools := ["art/poses/console.png","art/poses/buzzer.png","art/poses/keycaps.png","art/poses/lever.png"]
-	var studio := tools.duplicate()
-	var later := ["art/rabbit_cues.png"]
-	for name in ["office","props","rice","mochi","penguin","gimbap"]:
-		later.append("art/poses/%s.png" % name)
-	for id in range(1,Catalog.REGULAR):
-		later.append("art/sets/set%d.png" % id)
+	var regular := Content.images(Catalog.Track.REMIX)
+	var tools := Content.images(Catalog.Track.STUDIO_REMIX)
+	for path in regular:
+		tools.erase(path)
+	var studio := tools.keys()
 	var songs := []
 	for id in range(1,Catalog.CHANNELS+Catalog.DESKS):
-		var song := "sound/show%d.ogg" % id
+		var song := Content.song(id)
 		songs.append(song)
 		if id >= Catalog.CHANNELS:
 			studio.append(song)
-	for paths in [studio,later,songs]:
-		for path in paths:
-			if not sizes.has(path):
-				printerr("후보 파일 누락 ",path)
-				return false
-	var options := {"후속 음원만":songs,"제작실 전용":studio,"푸딩 외 무대와 음원":later+tools+songs}
+	var options := {"후속 음원만":songs,"제작실 전용":studio,"푸딩 외 무대와 음원":regular.keys()+tools.keys()+songs}
 	for option in options:
-		var move := total(options[option])
+		var files := []
+		for path in options[option]:
+			var source: String = path.trim_prefix("res://")
+			if not sizes.has(source):
+				printerr("후보 파일 누락 ",source)
+				return false
+			files.append(source)
+		var move := total(files)
 		print("%s  분리 %.2f MiB (%.1f%%)  잔여 %.2f MiB" % [option,move/1048576.0,100.0*move/all,(all-move)/1048576.0])
 	return true
 
@@ -89,7 +90,9 @@ func snapshot(label: String) -> void:
 	var cached := sizes.keys().filter(func(path): return ResourceLoader.has_cached("res://"+path))
 	var png := cached.filter(func(path): return path.ends_with(".png"))
 	var ogg := cached.filter(func(path): return path.ends_with(".ogg"))
-	print("%s  캐시 PNG %d장  OGG %d곡" % [label,png.size(),ogg.size()])
+	var memory := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)
+	var usage := "  텍스처 %.2f MiB" % (memory/1048576.0) if memory > 0 else ""
+	print("%s  캐시 PNG %d장  OGG %d곡%s" % [label,png.size(),ogg.size(),usage])
 
 func run() -> void:
 	if not report():
@@ -103,12 +106,15 @@ func run() -> void:
 	game.sponsor.path = temp+".sponsor"
 	root.add_child(game)
 	game.set_process(false)
+	game.motion_mode = 2
+	game.apply_motion()
 	for frame in 10:
 		await process_frame
 	snapshot("타이틀")
 	for id in Catalog.CHANNELS+Catalog.DESKS:
 		game.home(id)
-		await process_frame
+		for frame in 10:
+			await process_frame
 		snapshot("홈 %d" % id)
 	game.home(0)
 	for frame in 10:
