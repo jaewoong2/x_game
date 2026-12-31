@@ -1,3 +1,0 @@
-﻿module_id,kind,requires,default_enabled
-core,required,,true
-extra,optional,core,true

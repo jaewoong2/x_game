@@ -1,4 +1,0 @@
-﻿module_id,kind,requires,default_enabled
-core,required,,true
-alt_clock_dm,optional,core,true
-m_queue,optional,core,true
