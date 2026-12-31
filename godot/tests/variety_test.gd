@@ -121,7 +121,7 @@ func fair():
 		game.session.desk = maxi(0,id-6)
 		game.channel = id if id<5 else 0
 		game.launch(false)
-		var plain = Round.new(game.show_data(),false)
+		var plain = Round.new(game.show_data(),false,-1,false,id==0)
 		var k := 0
 		for n in answers():
 			k += 1

@@ -6,6 +6,7 @@ const Track = Catalog.Track
 const FONT = Palette.FONT
 const ROOM = preload("res://art/set.png")
 const CHEF = preload("res://art/chef.png")
+const CherryStage = preload("res://game/cherry_stage.gd")
 const Kitchen = preload("res://game/kitchen.gd")
 const Chef = Kitchen.Chef
 const PROPS = Kitchen.PROPS
@@ -37,6 +38,7 @@ var play: Round
 var t := 0
 var live := false
 var reduced := false
+var keep_chef := false
 var stats: Dictionary
 var mistake_ms := -10000
 var star_ms := -10000   # 방송 중에 별을 새로 딴 시각
@@ -61,11 +63,36 @@ var cherry_time := -1
 var cherry_rewind := -1
 
 func _init() -> void:
+	set_process(false)
 	for point in cherry_outline:
 		cherry_uv.append((point+Vector2(510,730))/PROPS.get_size())
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
-func setup(index: int, round_data: Round, on_air: bool) -> void:
+func prefetch(track: int) -> void:
+	if track == cast.content.next_preview:
+		return
+	cast.content.prefetch(track)
+	set_process(not cast.content.pending.is_empty())
+
+func _process(_delta: float) -> void:
+	cast.content.poll()
+	if cast.content.pending.is_empty():
+		set_process(false)
+
+func _exit_tree() -> void:
+	cast.content.poll(true)
+
+func release_art() -> void:
+	play = null
+	cast.prepare(Track.PUDDING,true,false)
+	studio_cast.prepare()
+
+func setup(index: int, round_data: Round, on_air: bool, rotating := false) -> void:
+	# 스레드 결과를 기다리는 동안 이전 화면의 그리기 요청이 처리될 수 있다.
+	# 다음 그림이 모두 준비된 뒤에만 채널과 박자표를 바꾼다.
+	var track := Track.REMIX if round_data.is_remix and not round_data.is_studio else index
+	cast.prepare(track,on_air,rotating)
+	studio_cast.prepare()
 	channel = index
 	play = round_data
 	cherry_rewind = -1
@@ -75,12 +102,7 @@ func setup(index: int, round_data: Round, on_air: bool) -> void:
 	material = lighting.material
 	finale = false
 	lighting.reset()
-	if play.is_studio:
-		studio_cast.prepare(index)
-	else:
-		if play.is_remix and live:
-			for ch in Catalog.REGULAR:
-				cast.prepare(ch)
+	if not play.is_studio:
 		cast.use(drawn_channel)
 	refresh(t, play.live_result(t))
 
@@ -118,7 +140,7 @@ func _draw() -> void:
 	elif finale:
 		if not reduced:
 			toys.party(t-play.ending_ms)
-			if pudding_end():
+			if closing():
 				toys.party(t-play.ending_ms-Kitchen.TADA*play.beat_ms)
 	elif not play.is_studio and normal_ending():
 		outro()
@@ -128,16 +150,19 @@ func normal_ending() -> bool:
 
 # 푸딩 편의 결말. 음악의 마지막 음에 맞춰 조명과 요리사도 함께 바뀐다.
 func pudding_end() -> bool:
-	return live and not play.is_studio and t>=play.ending_ms and active_channel()==Track.PUDDING
+	return closing() and not play.is_studio and active_channel()==Track.PUDDING
+
+# 마지막 응답 뒤, 음악이 끝날 때까지. 모든 방송의 음악이 같은 네 음(Kitchen.KNOCKS)으로 끝난다.
+func closing() -> bool:
+	return live and t>=play.ending_ms
 
 func end_beats() -> float:
 	return Kitchen.end_beats(play,t,reduced)
 
 # 시청률과 하단 판정판 사이에서 방송별 소품을 움직인다.
 func outro() -> void:
-	var seconds: float = 1.5 if reduced else (t-play.ending_ms)/1000.0
-	var grow := smoothstep(0,0.57,seconds)
-	var spin := smoothstep(0.28,0.86,seconds)
+	var beats := end_beats()
+	var tada := beats-Kitchen.TADA
 	var height := size.y*0.68-148
 	var center := Vector2(210,size.y*0.32+40+height/2)
 	var scale_by := minf(1,height/370)
@@ -146,7 +171,6 @@ func outro() -> void:
 			# 냄비가 터지자 푸딩이 떨어져 탑이 되고, 마지막 음에 체리가 꼭대기에 앉는다.
 			var table := size.y*0.32+43*minf(1,size.y*0.32/145)
 			var usable := size.y-table-98
-			var beats := end_beats()
 			var seat := Kitchen.tower(self,beats,reduced,Vector2(210,table+usable*0.64),minf(1,usable/390))
 			if beats>=Kitchen.KNOCKS[2]:
 				draw_set_transform_matrix(seat.translated_local(-Vector2(76,136)))
@@ -155,33 +179,87 @@ func outro() -> void:
 				if not reduced and beats>=Kitchen.TADA and beats<Kitchen.TADA+0.3:
 					Cast.glint(self,seat.origin,46*(1-(beats-Kitchen.TADA)/0.3))
 		Track.OFFICE:
-			for j in 10:
-				var drop := smoothstep(0,0.83,seconds-j*0.057)
-				var end_y := center.y+height*(0.24-j%3*0.18)
-				prop(Vector2(40+j*39,lerpf(-90,end_y,drop)),145,19*sin(5*seconds+j))
+			# 보고서 더미가 두 번 쏟아져 파묻히고, 마지막 음에 박차고 나온다.
+			if reduced or tada>1.6:
+				return
+			for j in 11:
+				var second := j>=6
+				var land: float = Kitchen.KNOCKS[2 if second else 1]
+				var u := clampf((beats-land+0.5)/0.5-0.05*(j%3),0,1)
+				if u<=0:
+					continue
+				var spot := Vector2(38+j*69,center.y+height*(0.27-0.12*(j%2))) if not second else Vector2(92+(j-6)*59,center.y+height*(0.05-0.13*(j%2)))
+				var tilt := 13.0*sin(j*2.3)
+				var at := Vector2(spot.x,lerpf(-110,spot.y,u*u))
+				# 쉬는 박에는 안에서 밀어내느라 점점 크게 들썩인다.
+				var push := smoothstep(1.2,2.0,beats)*float(tada<0)
+				at += Vector2(sin(beats*39+j),cos(beats*47+j*2))*3.4*push
+				tilt += 5*push*sin(beats*43+j)
+				if tada>=0:
+					var way := (spot-Vector2(210,center.y+height*0.32)).normalized()
+					at += Vector2(way.x*560+(j%3-1)*60,way.y*430-330)*tada+Vector2(0,470*tada*tada)
+					tilt += (240+50*(j%4))*tada*signf(way.x+0.01)
+				prop(at,145,tilt)
 		Track.MOCHI:
 			# 토끼들이 절구에서 차례로 튀어나와 주인공 앞에 한 줄로 선다.
 			var from := center+Vector2(106,60)*scale_by
 			# 멀리 가는 토끼일수록 낮게 뛰어 주인공의 얼굴을 가리지 않는다.
 			for j in 4:
-				var since := seconds-0.24*j
-				var u := clampf(since/0.5,0,1)
+				# 떡메로 칠 때마다 한 마리씩 나오고, 마지막 음부터는 다 같이 뛴다.
+				var u := clampf((beats-Kitchen.KNOCKS[j])/0.85,0,1)
 				if u <= 0:
 					continue
 				var to := Vector2(66+j*96,center.y+height*0.5-66) # 짧은 화면에서도 발이 점수판 위에 선다
-				var hop := 0.0 if reduced else 9*absf(sin(since*TAU))*float(u == 1)
+				var hop := 0.0 if reduced or tada<0 or u<1 else 34*absf(sin(PI*tada))*exp(-tada*0.35)
 				var high: float = [10,35,80,120][j]*scale_by
 				prop(from.lerp(to,u)-Vector2(0,high*sin(PI*u)+hop),112*lerpf(0.4,1,u),-360*(1-u))
 		Track.PENGUIN:
 			# 양옆에서 미끄러져 들어와 주인공 앞에 한 줄로 선다. 얼굴은 가리지 않는다.
-			for j in 5:
-				var slide := smoothstep(0,0.7,seconds-0.12*absf(j-2))
-				var x := lerpf(-90.0 if j<2 else (510.0 if j>2 else 210.0),50+j*80,slide)
-				var rise := (1-slide)*150 if j==2 else 0.0
-				var hop := 0.0 if reduced else 10*absf(sin((seconds+j*0.12)*TAU))*float(slide==1)
-				prop(Vector2(x,center.y+height*0.5-54+rise-hop),96,88+(0.0 if reduced else 6*sin(seconds*9+j)))
+			# 바깥 둘, 안쪽 둘이 음에 맞춰 도착하고 마지막 음에 가운데가 솟으며 다 함께 뛴다.
+			for j in [0,4,1,3,2]:
+				var land: float = [0.5,1.0,2.0,1.0,0.5][j]
+				var u := clampf((beats-land+0.5)/0.5,0,1)
+				if u<=0:
+					continue
+				var x := lerpf(-70.0 if j<2 else (490.0 if j>2 else 210.0),50+j*80,1-(1-u)*(1-u))
+				var ground: float = center.y+height*0.5-8+(1-u)*(170 if j==2 else 0)
+				var cell := 4
+				var hop := 0.0
+				var lean := 0.0 if j==2 else signf(j-2)*-12*(1-u)
+				if not reduced:
+					if tada<0:
+						# 쉬는 박에 다 같이 날개를 벌리고 웅크린다.
+						cell = 1 if beats>1.15 else (3 if u<1 else 0)
+					else:
+						hop = absf(sin(PI*tada))
+						cell = 2 if tada<0.12 else 3
+				var press := 0.0 if reduced else 0.12*smoothstep(1.3,1.9,beats)*float(tada<0)+0.13*exp(-tada*9)*float(tada>=0)
+				cast.pose("penguin",cell,Vector2(x,ground-(46+10*(j%2))*hop),82,lean,Vector2(1+press,1-press))
+			draw_set_transform(Vector2.ZERO)
 		Track.GIMBAP:
-			prop(center,350*grow*scale_by,360*spin)
+			# 세 번째 칼질에 튀어 오른 조각이 화면 밖에서 커져서 마지막 음에 쿵 떨어진다.
+			var ground := center.y+height*0.5-14
+			var wide := 330*scale_by
+			if tada<0:
+				var up := (beats-Kitchen.KNOCKS[2])/0.4
+				if up>=0 and up<1:
+					prop(Vector2(lerpf(170,210,up),lerpf(center.y,-120,up*(2-up))),lerpf(120,190,up)*scale_by,-300*up)
+				var near := smoothstep(1.25,2.0,beats)
+				if near>0:
+					draw_set_transform(Vector2(210,ground-8),0,Vector2(1,0.13))
+					draw_circle(Vector2.ZERO,wide*0.52*near,Color(Cast.LINE,0.4*near),true,-1,true)
+					draw_set_transform(Vector2.ZERO)
+			var fall := clampf((beats-1.72)/0.28,0,1)
+			if fall>0:
+				var press := (-0.05 if tada<0 else 0.0) if not reduced else 0.0
+				if tada>=0 and not reduced:
+					press = 0.15*cos(tada*TAU/0.62)*exp(-tada*3.2)
+				var roll := 0.0 if reduced else 1.5*Kitchen.sway(beats)
+				var box: Array = cast.poses["gimbap"].boxes[3]
+				var dim := Vector2(wide,wide*box[3]/box[2])
+				draw_set_transform(Vector2(210+roll*2,lerpf(-20,ground,fall*fall)),deg_to_rad(roll),Vector2(1+press,1-press))
+				draw_texture_rect_region(cast.poses["gimbap"].tex,Rect2(-dim.x/2,-dim.y,dim.x,dim.y),Rect2(box[0],box[1],box[2],box[3]))
+				draw_set_transform(Vector2.ZERO)
 
 func prop(at: Vector2, width: float, angle: float) -> void:
 	if width <= 0:
@@ -229,7 +307,7 @@ func kitchen() -> void:
 	var k := clampf((floor_y - 24) / 430,0.19,0.36)
 	var anchor := Vector2(108 + k * 100,floor_y)
 	var chef := chef_frame()
-	var mood := reaction(Cast.Cue.REST) if chef == Chef.WAIT else 0
+	var mood := reaction(Cast.Cue.REST) if chef == Chef.WAIT and not play.continuous else 0
 	var over := pudding_end()
 	if over and (finale or end_beats()>=Kitchen.TADA):
 		# 짠! 하고 손을 내민다. 특별 엔딩에서는 냄비가 터지지 않는다.
@@ -250,10 +328,26 @@ func kitchen() -> void:
 		var relief := 6*sin(PI*(t-stats.last)/300.0) if mood > 0 else 0.0
 		Kitchen.draw_chef(self,Vector2(94,floor_y-relief),420*k,chef)
 		anchor.x = 191
-		draw_texture_rect_region(CHEF,Rect2(anchor+Vector2(-84,-165)*k,Vector2(198,168)*k),Rect2(284,290,198,168))
+		var pulse := 0.0
+		if play.continuous and not reduced and not over:
+			pulse = 11*beat_pulse()
+			if not keep_chef:
+				var amount := Kitchen.cover(play,t)
+				if play.group_of(t)==14 and amount>0:
+					for j in 3:
+						var rect: Rect2 = CROWD[2][j]
+						var dim := rect.size*k*1.13
+						var feet := Vector2(96+(j-1)*58,floor_y)
+						draw_texture_rect_region(FANS,Rect2(feet-Vector2(dim.x*0.5,dim.y),dim),rect,Color(1,1,1,amount))
+				else:
+					Kitchen.steam(self,floor_y,k,amount)
+		draw_texture_rect_region(CHEF,Rect2(anchor+Vector2(-84,-165+pulse)*k,Vector2(198,168-pulse)*k),Rect2(284,290,198,168))
 	for j in (0 if reduced else 5):
 		var u := ((t + 247*j) % 1400) / 1400.0
 		draw_circle(anchor+Vector2(48+13*sin(u*6+j),-113-u*163)*k,(7+u*12)*k,Color(1,1,0.95,sin(u*PI)*0.7))
+	if play.cherry and not over:
+		CherryStage.draw(self,table)
+		return
 	fling()
 	var twins := twins_on()
 	var usable := size.y - table - (98 if live else 0)
@@ -268,6 +362,14 @@ func kitchen() -> void:
 
 # 단일 시계로 다시 계산해 일시정지와 연습에서도 체리가 튀던 자리에 그대로 온다.
 func cherry_at(y: float) -> Vector2:
+	if play.continuous:
+		# 놓쳐도 다음 숟가락과 같은 쪽으로 이동한다.
+		var next: int = play.note_times.bsearch(t,false)
+		if next == 0:
+			return Vector2(159,y-9)
+		var prev: Dictionary = play.notes[next-1]
+		var hop := 1.0 if reduced else clampf((t-prev.at)/210.0,0,1)
+		return Vector2(lerpf(159,261,hop if prev.side==0 else 1-hop),y-9-66*sin(PI*hop))
 	# 판정 창을 완전히 지난 노트만 누적한다. 아직 바뀔 수 있는 박은 매번 다시 읽는다.
 	if t < cherry_time or cherry_rewind != play.rewinds:
 		cherry_rewind = play.rewinds

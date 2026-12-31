@@ -5,6 +5,7 @@ const Palette = preload("res://game/palette.gd")
 # 제작실 1호 '음향실 삐— 처리!'. 출연자가 비밀을 털어놓으면 그 말이 나오는 박자에 삐로 가린다.
 # 짧은 말은 톡, 긴 말은 꾹. 놓치면 비밀이 그대로 방송된다.
 const Cutin = preload("res://game/cutin.gd")
+const Kitchen = preload("res://game/kitchen.gd")
 const FONT = Palette.FONT
 const INK := Palette.INK
 const NIGHT := Palette.NIGHT
@@ -14,6 +15,7 @@ const RED := Palette.RED
 const RULE := "말실수를 삐—로 가려요!"
 const LEAKED := "방송 나갔다!!"
 # 출연자(직장인, 펭귄, 토끼)마다 꺼내는 말과 비밀. 숫자는 톡의 개수, long은 꾹 눌러 가릴 말이다.
+const PRAISE := ["부장님","진짜","최고!"]   # 방송 끝에 가렸던 말. 알고 보니 칭찬이다.
 const OPENING := ["부장님은요…","저 사실은요…","떡 비법은요…"]
 const SECRETS := [
 	{1:[["몰래"]], 2:[["매일","지각해요"],["가발","이에요"],["탕비실","도둑"]], 3:[["회의","때","자요"],["저보다","게임","못해요"]],
@@ -67,6 +69,36 @@ func monitor(play, t: int, mon: Rect2, still: bool, list: Array) -> void:
 		var cell := Rect2(x, band.position.y, band.size.x * (1.4 + c.text.length()) / sum, tall)
 		x = cell.end.x
 		secret(play, t, cell, c, still)
+
+# 끝나는 세 음에 하나씩 가리고, 마지막 음에 삐가 모두 떨어져 나가 칭찬이 드러난다.
+func confess(mon: Rect2, end: float, still: bool) -> void:
+	var tall := maxf(42.0, mon.size.y * 0.26)
+	var band := Rect2(mon.position.x + 6, mon.end.y - tall - 3, mon.size.x - 12, tall)
+	on.draw_rect(band, Color(NIGHT, 0.85))
+	var tada := end - Kitchen.TADA
+	var x := band.position.x
+	for i in 3:
+		var cell := Rect2(x, band.position.y, band.size.x * [0.38, 0.29, 0.33][i], tall)
+		x = cell.end.x
+		var since: float = end - Kitchen.KNOCKS[i]
+		if tada >= 0:
+			var pop := 1.0 if still else 1.0 + 0.4 * exp(-tada * 5.0) * cos(tada * 11.0) + 0.1 * absf(sin(PI * tada))
+			word(cell, PRAISE[i], 29, GOLD, INK, pop)
+		elif since < 0:
+			word(cell, "???", 25, Color(PAPER, 0.5), INK)
+		else:
+			cover(cell.grow_individual(-4, -5, -4, -5).grow(5.0 * (1.0 - smoothstep(0.0, 0.18, since))), "삐!", RED, PAPER)
+
+# 떨어져 나가는 삐 딱지. 모니터 테두리보다 앞에 그린다.
+func peel(mon: Rect2, end: float) -> void:
+	var u := (end - Kitchen.TADA) / 0.9
+	if u < 0 or u >= 1:
+		return
+	for i in 3:
+		var from := Vector2(mon.position.x + mon.size.x * [0.2, 0.53, 0.83][i], mon.end.y - 28)
+		on.draw_set_transform(from + Vector2((i - 1) * 150.0 * u, -260.0 * u + 620.0 * u * u), (i - 1.4) * 3.0 * u)
+		cover(Rect2(-44, -17, 88, 34), "삐!", RED, PAPER)
+	on.draw_set_transform(Vector2.ZERO)
 
 func secret(play, t: int, cell: Rect2, c: Dictionary, still: bool) -> void:
 	var n: Dictionary = c.note

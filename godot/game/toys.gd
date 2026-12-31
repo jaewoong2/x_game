@@ -22,6 +22,9 @@ func fling() -> void:
 	var t: int = on.t
 	if on.reduced or not on.live or play.watch or play.practice>=0 or t>=play.ending_ms:
 		return
+	if play.continuous:
+		# 푸딩 조각이 숟가락의 낙하나 체리의 이동처럼 보이지 않게 한다.
+		return
 	drop()
 	if on.stats.combo<5:
 		return

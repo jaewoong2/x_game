@@ -56,8 +56,8 @@ func update(stage: Control) -> void:
 	var t: int = stage.t
 	var still: bool = stage.reduced
 	var level: int = 2 if stage.finale else stage.light_level()
-	var beats := -1.0   # 푸딩 편 결말의 박자
-	if not stage.finale and stage.pudding_end() and stage.normal_ending():
+	var beats := -1.0   # 방송이 끝나는 네 음의 박자
+	if not stage.finale and stage.closing() and stage.normal_ending():
 		# 피버였다면 조명을 이어 가고, 마지막 음에는 누구에게나 황금 조명을 켠다.
 		beats = stage.end_beats()
 		var held: int = 0 if play.watch or stage.stats.combo<15 else (2 if stage.stats.combo>=25 else 1)

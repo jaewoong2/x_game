@@ -252,11 +252,45 @@ func check_pudding_end(shows):
 	at.call(3.0)
 	check(stage.lighting.gold==1.0 and stage.lighting.turn==1.0,"황금 조명이 탑을 비춤")
 	var center := Vector2(210,500)
-	var drop: Transform2D = Kitchen.tower(stage,1.0,false,center,1.0)
-	check(drop.origin.distance_to(center+Vector2(141,-8))<1.0,"체리는 접시에서 출발")
-	var seat: Transform2D = Kitchen.tower(stage,4.0,true,center,1.0)
+	# tower는 실제로 그리므로 무대의 draw 신호 안에서만 호출한다.
+	var positions: Array[Transform2D] = []
+	stage.draw.connect(func():
+		positions.append(Kitchen.tower(stage,1.0,false,center,1.0))
+		positions.append(Kitchen.tower(stage,4.0,true,center,1.0)),CONNECT_ONE_SHOT)
+	stage.queue_redraw()
+	await process_frame
+	await process_frame
+	check(positions.size()==2 and positions[0].origin.distance_to(center+Vector2(141,-8))<1.0,"체리는 접시에서 출발")
+	var seat := positions[1] if positions.size()==2 else Transform2D.IDENTITY
 	check(absf(seat.origin.x-(center.x-16))<1.0 and seat.origin.y<center.y-250,"체리는 탑 꼭대기에 앉음")
 	check(Kitchen.TOWER[0]<242*0.65 and Kitchen.TOWER[1]<Kitchen.TOWER[0]*0.65,"푸딩은 아래 캐러멜 윗면보다 좁음")
+	stage.free()
+
+# 모든 방송이 마지막 네 음에 맞춰 끝난다.
+func check_closing(shows):
+	var Cast = preload("res://game/cast.gd")
+	var stage := Stage.new()
+	stage.size = Vector2(420,800)
+	root.add_child(stage)
+	for channel in shows.size():
+		var play = Round.new(shows[channel],true)
+		stage.setup(channel,play,true)
+		stage.refresh(play.ending_ms-1,play.result(play.ending_ms-1))
+		check(not stage.closing(),"%d번 방송의 마지막 응답은 결말이 아님"%channel)
+		var at := func(beats: float) -> Dictionary:
+			stage.refresh(play.ending_ms+ceili(beats*play.beat_ms),play.result(play.ending_ms))
+			stage.lighting.update(stage)
+			return Cast.closing(play,stage.end_beats(),false)
+		check(stage.closing()==false and at.call(0.0).age<=1 and stage.closing(),"%d번 방송의 첫 음에 동작"%channel)
+		for knock in Kitchen.KNOCKS:
+			check(at.call(knock).age<=1,"%d번 방송의 %.1f박에 동작"%[channel,knock])
+		var rest: Dictionary = at.call(1.7)
+		check(rest.cue==Cast.Cue.READY and rest.lift>0.3 and stage.lighting.material.get_shader_parameter("dip")>0.5,"%d번 방송은 짠! 앞에서 숨을 죽임"%channel)
+		at.call(2.6)
+		at.call(3.0)
+		check(stage.lighting.gold==1.0,"%d번 방송의 마지막은 황금 조명"%channel)
+	var still: Dictionary = Cast.closing(Round.new(shows[1],true),4.0,true)
+	check(still.lift==0.0 and still.contact==0.0 and not still.exact,"동작 줄이기는 다 끝난 모습")
 	stage.free()
 
 # 결과가 나타나는 순서. 다 끝난 모습은 연출이 없을 때와 같아야 한다.
@@ -336,7 +370,8 @@ func run():
 	check_twists(stage,shows)
 	check_impact(stage,shows)
 	check_lighting(stage,shows)
-	check_pudding_end(shows)
+	await check_pudding_end(shows)
+	check_closing(shows)
 	check_reveal()
 	for name in ["office","penguin","rice","props","gimbap","mochi"]:
 		var sheet = stage.cast.poses.get(name)

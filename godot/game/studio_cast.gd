@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Catalog = preload("res://game/show_catalog.gd")
+const Content = preload("res://game/show_content.gd")
 const Track = Catalog.Track
 
 const Palette = preload("res://game/palette.gd")
@@ -14,6 +15,7 @@ var console: Texture2D
 const SCREEN_FRAME := Rect2(56,37,1424,441)   # 가운데가 뚫린 모니터 테두리
 const PANEL_FRAME := Rect2(54,548,1428,442)   # 콘솔 판
 const Cast = preload("res://game/cast.gd")
+const Kitchen = preload("res://game/kitchen.gd")
 const FONT = Palette.FONT
 const INK := Palette.INK
 const NIGHT := Palette.NIGHT
@@ -24,12 +26,11 @@ const RED := Palette.RED
 const MINT := Palette.MINT
 
 # 모니터 속 출연진의 가장 큰 폭과, 폭에 대한 가장 큰 키의 비율(직장인, 펭귄, 토끼).
-const GUESTS := ["office", "penguin", "mochi"]
+const GUESTS := Content.GUESTS
 const GUEST_WIDE := [165.0, 132.0, 148.0]
 const GUEST_TALL := [1.04, 1.06, 1.12]
 
 # 버튼과 손 원화(3열 2행, 칸마다 512). 버튼은 받침 밑면의 가운데, 손은 집게손가락 끝이 기준점이다.
-const BUZZER := "res://art/poses/buzzer.png"
 const CELL := 512.0
 const UP := {"at": Vector2(260.5, 451), "top": 104.0}   # 튀어나온 버튼
 const DOWN := {"at": Vector2(766, 451), "top": 234.0}   # 끝까지 눌린 버튼
@@ -46,6 +47,7 @@ const GUEST_TALK := {
 	Track.CAPTION:["저 안 졸았어요","박자 맞았죠?","팔 안 아파요"],
 	Track.CUTIN:["","",""]}   # 컷인실은 CutinDesk.JOKES를 쓴다.
 const LEAKED := {Track.BLEEP:SecretDesk.LEAKED, Track.CAPTION:CaptionDesk.LEAKED, Track.CUTIN:CutinDesk.LEAKED}
+const LAST_TALK := {Track.BLEEP:"진심이에요!", Track.CAPTION:"먼저 갑니다!", Track.CUTIN:"푸하하하!"}   # 마지막 음의 한마디
 const BUTTON_ZOOM := 0.42
 const HAND_ZOOM := 0.30
 
@@ -72,22 +74,16 @@ func _init(canvas: Control, shared_cast: Cast) -> void:
 	cutins = CutinDesk.new(self)
 	secrets = SecretDesk.new(self)
 
-func prepare(track: int) -> void:
+func prepare() -> void:
 	let_go.clear()
 	last_phrase = []
 	items = []
-	if not console:
-		console = load("res://art/poses/console.png")
-		for guest in GUESTS:
-			var _texture: Texture2D = cast.poses[guest].tex
-	# PD의 손도 이 그림에 있어 자막실에서도 쓴다.
-	if track in [Track.BLEEP,Track.CAPTION,Track.STUDIO_REMIX] and not buzzer:
-		buzzer = load(BUZZER)
-	if track in [Track.CAPTION,Track.STUDIO_REMIX] and not captions.sheet:
-		captions.sheet = load("res://art/poses/keycaps.png")
-	if track in [Track.CUTIN,Track.STUDIO_REMIX]:
-		if not cutins.sheet:
-			cutins.sheet = load("res://art/poses/lever.png")
+	var textures := cast.content.textures
+	console = textures.get(Content.pose("console"))
+	panel_box.texture = console
+	buzzer = textures.get(Content.pose("buzzer"))
+	captions.sheet = textures.get(Content.pose("keycaps"))
+	cutins.sheet = textures.get(Content.pose("lever"))
 
 # 조명, 무대, 댓글과 양옆 확장이 같은 좌표를 읽는다. 크기나 안내 영역이 바뀔 때만 계산한다.
 var plan_size := Vector2.ZERO
@@ -124,13 +120,18 @@ func draw(play, t: int, live: bool, still: bool) -> void:
 	var size: Vector2 = on.size
 	var plan := layout(size, play, live)
 	var line: float = plan.line
-	var p := Cast.motion(play, t, still)
+	var end: float = on.end_beats() if on.closing() else -1.0
+	var tada: bool = end>=Kitchen.TADA
+	var p := Cast.motion(play, t, still) if end<0 else Cast.closing(play, end, still)
 	var group: int = maxi(0, play.group_of(t))
 	var pingpong: bool = play.is_pingpong(t)
 	var holding: bool = p.stretch >= 0.0
 	var scene := scene_at(play, t)
 	var notes := beat_notes(play, t)
-	if not is_same(notes, last_phrase):
+	if end>=0:
+		last_phrase = []
+		items = last_words(scene, play, end)
+	elif not is_same(notes, last_phrase):
 		last_phrase = notes
 		match scene:
 			Track.CAPTION: items = CaptionDesk.keys(group,notes)
@@ -145,15 +146,26 @@ func draw(play, t: int, live: bool, still: bool) -> void:
 	box(mon.grow(2), Color("4a2832") if holding and scene == Track.BLEEP else Color("3c4364"), 12)
 
 	# 모니터 속 시즌 1 출연진 (직장인 · 펭귄 · 토끼 순환 출연)
-	var guest := group % 3
+	var guest := group % 3 if end<0 else 0
 	var guest_pose := 3 if p.age < 180 else (5 if p.miss > 0.2 else (2 if p.due <= 90 else (1 if p.due <= 230 else 0)))
+	if end>=0:
+		# 끝나는 네 음: 세 번 움찔하고 마지막에 활짝 웃는다.
+		guest_pose = 3 if p.age < 120 and not still else 0
+		if tada:
+			guest_pose = 4
+		elif scene == Track.CUTIN and end >= Kitchen.KNOCKS[2]:
+			guest_pose = 1
 	var g_pos := Vector2(mon.position.x + mon.size.x * 0.34, mon.end.y - 8)
 	# 키가 가장 큰 자세도 모니터 위로 넘치지 않는 폭
 	var g_wide := minf(GUEST_WIDE[guest], (mon.size.y - 16.0) / GUEST_TALL[guest])
 	if guest == 2:
 		g_pos.x += 26
+	if tada and not still:
+		g_pos.y -= 9*absf(sin(PI*(end-Kitchen.TADA)))
 	# 흑백 정지 컷(0~1). 컷인실에서만 쓴다.
 	var grey: float = cutins.grey(notes, t, p) if scene == Track.CUTIN else 0.0
+	if end>=0 and scene == Track.CUTIN:
+		grey = float(end>=Kitchen.KNOCKS[2] and not tada)
 	cast.home()
 	if grey < 1.0:
 		cast.pose(GUESTS[guest], guest_pose, g_pos, g_wide)
@@ -182,15 +194,17 @@ func draw(play, t: int, live: bool, still: bool) -> void:
 				box(bar, PAPER, 2)
 		on.draw_string(FONT, Vector2(bb.position.x, bb.position.y + (26 if holding else 30)), b_txt, HORIZONTAL_ALIGNMENT_CENTER, bb.size.x, 21, INK if release_soon else PAPER)
 	else:
-		var leaked: bool = just_lost(play, t)
-		if scene == Track.CUTIN:
+		var leaked: bool = end<0 and just_lost(play, t)
+		if scene == Track.CUTIN and not tada:
 			bubble.size.y = 54
 		box(bubble, PAPER, 14, 2, RED if leaked else INK)
-		if scene == Track.CUTIN and not leaked:
-			var joke: Array = CutinDesk.JOKES[group % CutinDesk.JOKES.size()]
+		if scene == Track.CUTIN and not leaked and not tada:
+			var joke: Array = CutinDesk.JOKES[group % CutinDesk.JOKES.size()] if end<0 else CutinDesk.LAST_JOKE
 			for i in 2:
 				on.draw_string(FONT, bubble.position + Vector2(0, 22 + 23 * i), joke[i], HORIZONTAL_ALIGNMENT_CENTER, bubble.size.x, CutinDesk.Cutin.fit(joke[i], bubble.size.x - 14, [15, 21][i]), INK)
 		var line_txt: String = LEAKED[scene] if leaked else GUEST_TALK[scene][guest]
+		if tada:
+			line_txt = LAST_TALK[scene]
 		on.draw_string(FONT, Vector2(bubble.position.x, bubble.position.y + 30), line_txt, HORIZONTAL_ALIGNMENT_CENTER, bubble.size.x, CutinDesk.Cutin.fit(line_txt, bubble.size.x - 16, 19), RED if leaked else INK)
 
 	if scene == Track.CAPTION:
@@ -198,9 +212,14 @@ func draw(play, t: int, live: bool, still: bool) -> void:
 	elif scene == Track.CUTIN:
 		cutins.monitor(play, t, mon, still, items)
 	else:
-		secrets.monitor(play, t, mon, still, items)
+		if end>=0:
+			secrets.confess(mon, end, still)
+		else:
+			secrets.monitor(play, t, mon, still, items)
 
 	frame(mon.grow(15), SCREEN_FRAME, 0.22, pingpong)
+	if scene == Track.BLEEP and tada and not still:
+		secrets.peel(mon, end)
 	if not live:
 		return
 
@@ -220,6 +239,8 @@ func draw(play, t: int, live: bool, still: bool) -> void:
 	var beat_lvl := 0.45 if still else (0.25 + 0.65 * pow(1.0 - fposmod(float(t), play.beat_ms) / play.beat_ms, 2.0))
 	if holding or p.age < 150:
 		beat_lvl = 0.96 if holding or p.exact else 0.68
+	if tada:
+		beat_lvl = 1.0 if still else 1.0-0.35*fposmod(end,1.0)
 	for side in ([-1, 1] if scene != Track.CAPTION else []):   # 자막실의 판은 키보드라 미터를 뺀다.
 		var vx: float = center.x + side * 142.0 - 14.0
 		var vy := center.y - 76.0
@@ -258,6 +279,20 @@ func draw(play, t: int, live: bool, still: bool) -> void:
 		for j in 6:
 			var a := j * PI / 3.0 + 0.25
 			Cast.star(on, center + Vector2(cos(a) * (105 + 34 * u), sin(a) * (72 + 28 * u)), sin(PI * u))
+
+# 방송이 끝나는 네 음에 칠 것들. 이미 맞힌 동작처럼 만들어 방마다 쓰던 그림을 그대로 쓴다.
+func last_words(scene: int, play, end: float) -> Array:
+	if scene == Track.BLEEP:
+		return []
+	var out := []
+	for i in (4 if scene == Track.CAPTION else 3):
+		# 컷인실의 해골 셋은 마지막 음부터 박자마다 웃음소리와 함께 튄다.
+		var knock: float = floorf(end) if scene == Track.CUTIN and end>=Kitchen.TADA else Kitchen.KNOCKS[i]
+		var at: int = play.ending_ms+roundi(knock*play.beat_ms)
+		if on.reduced:
+			at = play.ending_ms
+		out.append({"note":{"at":at, "hit":at, "kind":"tap", "demo":true, "exact":true, "order":i}, "text":CaptionDesk.LAST[i]})
+	return out
 
 # 책상보는 푸딩 편과 같은 원화다. 색은 조명 셰이더가 바꾼다.
 static func draw_desk(canvas: Control, size: Vector2, line: float) -> void:
@@ -303,7 +338,6 @@ static func lost(play, n: Dictionary, t: int) -> bool:
 # 손그림 테두리의 모서리는 그대로 두고 변만 늘린다.
 func frame(rect: Rect2, art: Rect2, zoom: float, gold: bool) -> void:
 	var style := panel_box
-	style.texture = console
 	style.region_rect = art
 	style.set_texture_margin_all(128)
 	style.modulate_color = GOLD.lightened(0.15) if gold else Color.WHITE

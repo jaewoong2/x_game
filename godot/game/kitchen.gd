@@ -31,6 +31,8 @@ static func pose(play, t: int, reduced: bool, side := -1) -> Dictionary:
 			continue
 		if side >= 0 and n.side != side:
 			continue
+		if play.continuous and n.at - t >= -120:
+			due = n.at - t
 		if n.hit >= 0 and n.hit <= t:
 			age = t - n.hit
 			exact = not reduced and n.get("exact",false)
@@ -42,6 +44,16 @@ static func pose(play, t: int, reduced: bool, side := -1) -> Dictionary:
 
 # 실제 성공 시각은 푸딩 반동에만 쓴다. 놓치거나 일찍 쳐도 다음 예고는 같은 때에 온다.
 static func chef_frame(play, t: int, live: bool) -> int:
+	if play.continuous:
+		for i in range(play.window_start(t),play.notes.size()):
+			var left: int = play.note_times[i] - t
+			if left > roundi(play.beat_ms):
+				break
+			if left > 0:
+				return Chef.READY
+			if left > -play.beat_ms*0.16:
+				return Chef.NOD
+		return Chef.WAIT
 	var step: float = play.step_ms
 	match Cast.cue_at(play,t):
 		Cast.Cue.READY: return Chef.READY
@@ -53,6 +65,59 @@ static func chef_frame(play, t: int, live: bool) -> int:
 			if t >= turn-step*1.6 and t < turn+step:
 				return Chef.PASS
 	return Chef.WAIT
+
+# 앞 두 마디의 실수도 검사한다. 되감기와 일시정지 후에도 같은 시각이면 같은 양이다.
+static func cover(play, t: int) -> float:
+	if not play.continuous or play.practice >= 0:
+		return 0.0
+	var g: int = play.group_of(t)
+	if g not in [1,3,9,14]:
+		return 0.0
+	var beat: float = play.beat_ms
+	var local: float = (t-play.bar_times[g])/beat
+	var length: float = play.bar_spans[g]/beat
+	var rise := smoothstep(0,1.3,local)*0.25 + smoothstep(3.2,4,local)*0.75
+	if g == 9:
+		rise = smoothstep(3.2,4,local)
+	elif g == 14:
+		rise = smoothstep(0,0.8,local)
+	var amount := rise*(1.0-smoothstep(length-0.84,length-0.05,local))
+	var since := roundi(play.bar_times[g]-8*beat)
+	# 첫 실수부터 줄여야 뒤이은 실수로 김이 다시 생기지 않는다.
+	var mistake := t+1
+	var first: int = play.penalties.bsearch(since)
+	if first < play.penalties.size():
+		mistake = play.penalties[first]
+	for i in range(play.note_times.bsearch(since),play.notes.size()):
+		var n: Dictionary = play.notes[i]
+		if n.at+play.WINDOW >= t:
+			break
+		if n.hit<0:
+			mistake = mini(mistake,n.at+play.WINDOW)
+			break
+	if mistake > t:
+		return amount
+	return amount*(1.0-smoothstep(0,beat*0.5,t-mistake))
+
+# 냄비에서 요리사 쪽으로 부푸는 김. 조리대와 박자 점 사이에만 그린다.
+static func steam(canvas: Control, floor_y: float, k: float, amount: float) -> void:
+	if amount<=0:
+		return
+	var base := Vector2(175,floor_y-142*k)
+	var high := minf(floor_y-72.0,472*k)*pow(amount,0.78)
+	var width := minf(1.0,amount*1.8)
+	var cloud := Vector2(lerpf(175,94,smoothstep(0,0.42,amount)),floor_y-high*0.5)
+	var ink := Color(Palette.LIGHT,clampf(amount*5,0,1))
+	for j in 5:
+		var u := j/5.0
+		canvas.draw_circle(base.lerp(cloud,u)-Vector2(0,9*sin(PI*u)),(11+u*24)*width,ink,true,-1,true)
+	canvas.draw_set_transform(cloud,0,Vector2(width,high/160.0))
+	for shape in [Vector3(-42,19,49),Vector3(36,15,55),Vector3(0,22,57),Vector3(-42,-22,41),Vector3(8,-31,49),Vector3(48,-14,36)]:
+		canvas.draw_circle(Vector2(shape.x,shape.y),shape.z,ink,true,-1,true)
+	if amount>0.5:
+		canvas.draw_arc(Vector2(-14,-23),17,-2.8,1.4,24,Palette.SOFT,3,true)
+		canvas.draw_arc(Vector2(24,25),24,2.8,5.9,24,Palette.SOFT,3,true)
+	canvas.draw_set_transform(Vector2.ZERO)
 
 static func draw_chef(canvas: Control, at: Vector2, height: float, frame: int) -> void:
 	var region: Rect2 = CHEF_FRAMES[frame][0]
@@ -184,6 +249,9 @@ static func dessert(canvas: Control, play, t: int, reduced: bool, twins: bool, e
 			canvas.draw_texture_rect_region(PROPS,Rect2(-197,-92,394,167),Rect2(82,740,588,249))
 	canvas.draw_set_transform(center+Vector2(-16,30)*factor,deg_to_rad(-7*p.miss),Vector2.ONE*factor)
 	canvas.draw_texture_rect_region(PROPS,Rect2(-w/2,-h,w,h),PUDDING[frame])
+	if play.cherry and not ending:
+		canvas.draw_set_transform(Vector2.ZERO)
+		return
 	var gap := (40*(1-contact)+58*lift)*smoothstep(75,120,age)
 	var tip := Vector2(-26,30-h*0.88-gap-35*sin(PI*clampf((age-90)/150.0,0,1)))
 	# 결말에서는 푸딩 탑이 쌓일 자리를 비우고 오른쪽으로 빠진다.
@@ -191,6 +259,10 @@ static func dessert(canvas: Control, play, t: int, reduced: bool, twins: bool, e
 		tip.x += 420*(1.0 if reduced else smoothstep(0,0.35,(t-play.ending_ms)/1000.0))
 	# 타이틀에서는 손잡이가 TV 아래에 머물도록 숟가락 끝을 축으로 돌린다.
 	var angle := 6.0 if p.exact and p.age < Cast.HOLD_MS else contact*6-lift*10
+	if play.continuous and not ending:
+		angle = contact*6+lift*14
+		tip.x -= 16*lift
+		tip.y = 30-h*0.88-40*(1-contact)-55*lift
 	if title:
 		angle += (1.0-contact)*lerpf(24,8,clampf((canvas.size.y-760)/180.0,0,1))
 	canvas.draw_set_transform(center+tip*factor,deg_to_rad(angle),Vector2.ONE*factor)

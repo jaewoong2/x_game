@@ -1,13 +1,14 @@
 extends RefCounted
 
+const Content = preload("res://game/show_content.gd")
 const Track = preload("res://game/show_catalog.gd").Track
 
 # 직장인, 찹쌀떡, 펭귄, 김밥 편을 자세별 원화로 그린다. 좌표는 웹 시안의 420×468 화면을 따른다.
+const Kitchen = preload("res://game/kitchen.gd")
 const LINE := Color("4b2928")
 const SWEAT = preload("res://art/chef.png")
 var ears: Texture2D
-var sets := {}
-const SHEETS := [[], ["office","props"], ["rice","mochi"], ["penguin"], ["gimbap","props"]]
+var content := Content.new()
 
 class Sheet:
 	var path: String
@@ -20,7 +21,7 @@ class Sheet:
 			return tex
 
 	func _init(name: String, regions: Array, pivots: Array) -> void:
-		path = "res://art/poses/%s.png" % name
+		path = Content.pose(name)
 		boxes = regions
 		feet = pivots
 
@@ -49,18 +50,18 @@ func _init(canvas: Control) -> void:
 static func read(path: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
-func prepare(channel: int) -> void:
-	if channel == Track.PUDDING or sets.has(channel):
-		return
-	sets[channel] = load("res://art/sets/set%d.png" % channel)
-	if channel == Track.MOCHI:
-		ears = load("res://art/rabbit_cues.png")
-	for name in SHEETS[channel]:
-		var _texture: Texture2D = poses[name].tex
+func prepare(track: int, live: bool, rotating: bool) -> void:
+	content.prepare(track,live,rotating)
+	scenery = null
+	ears = content.textures.get(Content.EARS)
+	for sheet in poses.values():
+		sheet.tex = content.textures.get(sheet.path)
 
 func use(channel: int) -> void:
-	prepare(channel)
-	scenery = sets.get(channel)
+	var path := Content.room(channel)
+	if channel != Track.PUDDING and not content.textures.has(path):
+		prepare(channel,false,false)
+	scenery = content.textures.get(path)
 	marks = lines.get(str(channel),marks)
 
 func place(at: Vector2, angle := 0.0, zoom := Vector2.ONE) -> void:
@@ -210,8 +211,34 @@ static func motion(play, t: int, still := false) -> Dictionary:
 		# 반 박 뒤에 다음 동작이 이어지면 반동을 줄여 예고와 섞이지 않게 한다.
 		tight = index+1 < play.notes.size() and play.notes[index+1].at-play.notes[index].at <= 250
 		w = bounce(held)*(0.61 if tight else 1.0)
-	return {"age":age,"held":held,"exact":exact,"w":w,"lift":lift,"contact":contact,"miss":miss,"stretch":stretch,"release_in":release_in,"due":due,"tight":tight,
+	return {"age":age,"held":held,"exact":exact,"w":w,"lift":lift,"contact":contact,"miss":miss,"stretch":stretch,"release_in":release_in,"due":due,"tight":tight,"end":-1.0,
 		"up":index >= 0 and play.notes[index].kind == "up","pressed":age < 145}
+
+# 방송이 끝나는 네 음에 출연자가 치던 동작을 그대로 한 번씩 더 한다. 판정과는 관계가 없다.
+# 마지막 음은 한 박을 쉬는 동안 더 크게 준비한다. end는 끝나기 시작한 뒤의 박자다.
+static func closing(play, beats: float, still: bool) -> Dictionary:
+	var knocks: Array = Kitchen.KNOCKS
+	var last := 0
+	while last+1<knocks.size() and knocks[last+1]<=beats:
+		last += 1
+	var age := roundi((beats-knocks[last])*play.beat_ms)
+	var due := 999
+	var lift := 0.0
+	var contact := 0.0 if still else 1-ease_to(age/175.0)
+	var cue := Cue.BEAT if age<play.step_ms*0.44 else Cue.REST
+	if last+1<knocks.size():
+		due = roundi((knocks[last+1]-beats)*play.beat_ms)
+		var ready: float = play.step_ms*(1.6 if last==2 else 1.0)
+		if due<=ready:
+			var phase := 1-due/ready
+			lift = sin(PI*phase)
+			contact = maxf(contact,ease_to((phase-0.45)/0.55))
+			if cue==Cue.REST:
+				cue = Cue.READY
+	var exact := last==3 and not still
+	var held := pose_age(age,exact)
+	return {"age":age,"held":held,"exact":exact,"w":bounce(held),"lift":lift,"contact":contact,"miss":0.0,"stretch":-1.0,"release_in":9999,
+		"due":due,"tight":false,"up":false,"pressed":age<145,"end":beats,"cue":cue}
 
 # 2막 변주는 박자표의 쉼과 접촉만 읽는다. 시범과 내 차례 모두 같은 동작이다.
 static func twist(play, t: int, channel: int, still: bool) -> float:
@@ -258,6 +285,13 @@ func draw(channel: int, play, t: int, live: bool, still: bool) -> void:
 	var cheer := 0.0
 	if not still and group>=0 and until_end<play.step_ms and cue==Cue.REST:
 		cheer = 1-until_end/play.step_ms
+	if on.closing():
+		p = closing(play,on.end_beats(),still)
+		cue = p.cue
+		if p.end>=Kitchen.TADA:
+			# 뒤쪽 출연자도 박자마다 함께 뛴다.
+			cue = Cue.REST
+			cheer = 0.0 if still else fposmod(p.end-Kitchen.TADA,1.0)
 	var wave: bool = live and channel==Track.PENGUIN and not play.is_remix and not still and group>=4 and group<12
 	backdrop(channel,0.0 if still else t/1000.0,line,cue,cheer,on.reaction(cue),relay(play,t) if wave else [])
 	p.twist = twist(play,t,channel,still) if live else 0.0
@@ -424,6 +458,8 @@ func office(p: Dictionary, t: int) -> void:
 		i = 1
 	if p.twist>0 and p.cue==Cue.REST and p.miss==0:
 		i = 0
+	if p.end>=Kitchen.TADA:
+		i = 3 if p.end<Kitchen.TADA+0.7 else 4
 	# 책상 몸통은 상판 뒤에서 시작해 아래로 이어진다.
 	shadow(Vector2(210,551),Vector2(176,14),0.2)
 	sprite("props",0,Vector2(210,484),318)
@@ -467,10 +503,15 @@ func gym(p: Dictionary, t: int) -> void:
 		i = 2
 	elif p.cue==Cue.READY:
 		i = 1
+	var finish: float = p.end-Kitchen.TADA
+	if finish>=0:
+		i = 4 if t==0 else (2 if finish<0.12 else 3)
 	shadow(Vector2(210,452),Vector2(150,11),0.14)
 	sprite("props",1,Vector2(210,425),312)
 	var air: float = 165 if p.tight else 260
 	var hop: float = sin(PI*clampf((p.age-60)/air,0,1))
+	if finish>=0:
+		hop = 0.0 if t==0 else 1.9*absf(sin(PI*finish))*exp(-finish*0.4)
 	shadow(Vector2(210,415),Vector2(88-26*hop,11-3*hop),0.2)
 	var breath := 0.012*sin(t*TAU/1000)
 	var tall: float = 1+breath-0.07*p.lift+0.03*p.contact-0.1*maxf(0,p.w)*float(p.age < 110)+0.05*hop-0.04*p.miss
@@ -478,7 +519,7 @@ func gym(p: Dictionary, t: int) -> void:
 	if p.exact and p.age < HOLD_MS:
 		tall = 0.93
 	pose("penguin",i,Vector2(210,418-(49 if p.exact else 36)*hop),256,lean,Vector2(1+(1-tall)*0.7,tall))
-	if p.exact and p.age < 85:
+	if p.exact and p.age < 85 and p.end<0:
 		var u: float = p.age/85.0
 		# 양쪽 날개 접점 아래로 짝!
 		for a in [0.4,1.05,2.09,2.74]:
@@ -489,6 +530,10 @@ func gym(p: Dictionary, t: int) -> void:
 
 # 0 대기 1 들기 2 쿵 3 쭈욱 4 통통 5 실패. 탭에서는 바로 튀고, 꾹 누를 때만 떡이 붙어 늘어난다.
 static func mochi_frame(p: Dictionary) -> int:
+	if p.end>=Kitchen.TADA:
+		return 2 if p.age<115 else 4
+	if p.end>=0 and p.cue==Cue.READY and p.age>90:
+		return 1
 	if p.stretch >= 0:
 		return 2 if p.age < 100 else 3
 	if p.miss > 0.25 and p.age > 130:
@@ -506,7 +551,10 @@ func rice(p: Dictionary, t: int) -> void:
 	var tall: float = 1+0.008*sin(t*TAU/1000)
 	var shake := Vector2.ZERO
 	match i:
-		1: tall += 0.04*p.lift
+		1:
+			tall += 0.04*p.lift
+			if p.end>1:
+				shake.x = 2.2*sin(t*TAU/70.0)*p.contact if t else 0.0
 		3:
 			# 늘어날수록 키가 커지고 끝에는 힘이 들어가 떨린다.
 			tall = 0.93+0.12*p.stretch
@@ -549,6 +597,9 @@ func toss(p: Dictionary, squash: Vector2) -> void:
 		on.draw_texture_rect_region(poses["mochi"].tex,Rect2((r.position-Vector2(foot[0],foot[1]))*k,r.size*k),r)
 	var u := toss_at(p)
 	var up := (136 if p.up and p.exact else 88)*sin(PI*u)
+	if p.end>=Kitchen.TADA:
+		u = clampf((p.age-115)/520.0,0,1)
+		up = 330*sin(PI*u)
 	# 솟을 때는 길쭉해지고 내려앉으면 납작해진다.
 	var long := 1+0.14*sin(PI*u)-0.12*float(u == 1)
 	place(Vector2(316,440)+Vector2(858-foot[0],846-up-foot[1])*k,0,Vector2(2-long,long))
@@ -601,29 +652,39 @@ func factory(p: Dictionary, play, ms: int, still: bool) -> void:
 			break
 		if note.get("ch",4) != 4 or note.hit < 0 or note.hit > ms or ms-note.hit >= 800:
 			continue
-		var exact: bool = not still and note.get("exact",false)
-		var age := pose_age(ms-note.hit,exact)
-		if age < 25:
-			continue
-		var u: float = (age-25)/135.0
-		if u < 1:
-			# 칼이 지나간 자리에서 조금 벌어졌다가 앞으로 기운다.
-			var fall := u*u
-			pose("gimbap",3,foot-back+Vector2(-16*u-14*fall,4*u+30*fall),210,-30*fall,Vector2(1,1-0.3*fall))
-		else:
-			# 눕는 순간 살짝 눌렸다 펴지고, 0.4초 뒤부터 왼쪽 화면 밖으로 밀려난다.
-			var land := sin(PI*clampf((age-160)/130.0,0,1))
-			var slide := ease_to((age-400)/360.0)
-			var spot := Vector2(136-250*slide,384)
-			shadow(spot+Vector2(4,52),Vector2(80,12),0.16)
-			if exact:
-				spot.y -= 19*land
-			pose("gimbap",4+i%2,spot,166,0,Vector2(1+0.07*land,1-0.13*land))
+		cut(i,ms-note.hit,not still and note.get("exact",false))
+	if p.end>=0:
+		for i in 2:
+			var since: int = roundi((p.end-Kitchen.KNOCKS[i])*play.beat_ms)
+			if since>=0 and since<800:
+				cut(i,since,false)
 
-	if p.exact and p.age < 60:
+	if p.exact and p.age < 60 and p.end<0:
 		place(Vector2.ZERO)
 		var alpha := 1.0-smoothstep(30,60,p.age)
 		on.draw_colored_polygon([Vector2(16,372),Vector2(152,345),Vector2(337,337),Vector2(167,358)],Color(Color.WHITE,alpha))
+
+# 썰린 조각 하나. 앞으로 넘어져 도마에 눕고 왼쪽으로 밀려난다.
+func cut(i: int, since: int, exact: bool) -> void:
+	var foot := Vector2(186,362)
+	var back := Vector2(23,-5)
+	var age := pose_age(since,exact)
+	if age < 25:
+		return
+	var u: float = (age-25)/135.0
+	if u < 1:
+		# 칼이 지나간 자리에서 조금 벌어졌다가 앞으로 기운다.
+		var fall := u*u
+		pose("gimbap",3,foot-back+Vector2(-16*u-14*fall,4*u+30*fall),210,-30*fall,Vector2(1,1-0.3*fall))
+	else:
+		# 눕는 순간 살짝 눌렸다 펴지고, 0.4초 뒤부터 왼쪽 화면 밖으로 밀려난다.
+		var land := sin(PI*clampf((age-160)/130.0,0,1))
+		var slide := ease_to((age-400)/360.0)
+		var spot := Vector2(136-250*slide,384)
+		shadow(spot+Vector2(4,52),Vector2(80,12),0.16)
+		if exact:
+			spot.y -= 19*land
+		pose("gimbap",4+i%2,spot,166,0,Vector2(1+0.07*land,1-0.13*land))
 
 # 별은 주인공의 얼굴과 음식 뒤에서 위쪽으로 퍼진다.
 func sparks(u: float, exact: bool) -> void:
