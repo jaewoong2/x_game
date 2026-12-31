@@ -1,0 +1,61 @@
+{
+  "skills": {
+    "app-store-preflight-skills": {
+      "commit": "cfd9c73577300f9310ca892fefd38fbe1abd73cb",
+      "computedHash": "48a3dcbca27ad7b340f28c5ed77c8880ef322b25e00af6c3b24a95e9fb3df44d",
+      "skillPath": "SKILL.md",
+      "source": "truongduy2611/app-store-preflight-skills",
+      "sourceType": "github"
+    },
+    "auditing-game-screen-readability": {
+      "commit": "2c1ea34e58470b7da72bf515230f54b9b9824958",
+      "computedHash": "020b9cacd96ed9e29484f7657632a25441c6bb21995fd64cac5a0b613ef0d3ff",
+      "skillPath": ".agents/skills/auditing-game-screen-readability/SKILL.md",
+      "source": "abagames/agentic-gamedev-skills",
+      "sourceType": "github"
+    },
+    "godot-4-api-pitfalls": {
+      "commit": "f3199da6413bc40bfb8733bd0189761c237c64cf",
+      "computedHash": "b0ab0d6f89f423b40fdfa929aa3f8b94f30df1babb8f7e07e1caa68036ab6c5f",
+      "skillPath": "skills/godot-4-api-pitfalls/SKILL.md",
+      "source": "ziva-sh/godot-skills",
+      "sourceType": "github"
+    },
+    "godot-audio": {
+      "commit": "1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74",
+      "computedHash": "3ddf2dd3cc0972720001a37a279e0e3c4abaef9a7ea7a94182cd7e619a49a8a4",
+      "skillPath": "skills/godot/godot-audio/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "godot-control-layout": {
+      "commit": "f3199da6413bc40bfb8733bd0189761c237c64cf",
+      "computedHash": "963e6b7ad11401828dc08f8fe0499d533057af0e035d6b7b2e8b69de3b63c661",
+      "skillPath": "skills/godot-control-layout/SKILL.md",
+      "source": "ziva-sh/godot-skills",
+      "sourceType": "github"
+    },
+    "godot-verify": {
+      "commit": "f3199da6413bc40bfb8733bd0189761c237c64cf",
+      "computedHash": "a2797104b0466113ad0cd03f1dbb9d7b6aa82b27fea471b5352bc44a1ca631ee",
+      "skillPath": "skills/godot-verify/SKILL.md",
+      "source": "ziva-sh/godot-skills",
+      "sourceType": "github"
+    },
+    "maximizing-game-feel": {
+      "commit": "2c1ea34e58470b7da72bf515230f54b9b9824958",
+      "computedHash": "61e179e5daae9b4658a0f024b8aafa67d3719f9f78f892dc12827cb1f6428dac",
+      "skillPath": ".agents/skills/maximizing-game-feel/SKILL.md",
+      "source": "abagames/agentic-gamedev-skills",
+      "sourceType": "github"
+    },
+    "mobile-development": {
+      "commit": "c44b1fef14b518d203d1ac6fb47d3d6b0e97dd3b",
+      "computedHash": "dca639813ace55e34d3e737570632ec1a1e7a77b03ed89108342a1fcc7fe9fb2",
+      "skillPath": "skills/mobile-development/SKILL.md",
+      "source": "jame581/GodotPrompter",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
