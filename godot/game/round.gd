@@ -1,0 +1,398 @@
+extends RefCounted
+
+const EXACT := 55
+const WINDOW := 120
+const INTRO := 2000
+const GROUP := 4000
+const BEAT := 500
+const STEP := 250
+const ENDING := 58000   # 마지막 묶음이 끝나고 결말이 시작하는 시각
+var patterns := PackedStringArray()
+var kinds: Array[PackedStringArray] = []
+var bpm := 120
+var beat_ms := 500.0
+var step_ms := 250.0
+var group_ms := 4000.0
+var intro_ms := 2000
+var ending_ms := 58000
+var bar_channels := PackedInt32Array()
+var bar_starts := PackedFloat64Array()
+var bar_spans := PackedFloat64Array()
+var bar_steps := PackedInt32Array()   # 한 차례(시범 또는 응답)의 반 박 수: 기본 8(4박), 앙코르 핑퐁 4(2박)
+var is_remix := false
+var is_studio := false
+var practice := -1
+var start := 0
+var end := 60000
+var notes: Array[Dictionary] = []
+var penalties: Array[int] = []
+var watch: bool
+var active := -1
+var finger := -1
+var feedback := ""      # 마지막 입력의 판정: exact, fast, slow, extra, early, timeout
+var feedback_at := -1000
+var total := 0
+var next := 0           # 아직 결과를 알리지 않은 첫 동작
+
+func _init(show: Dictionary, automatic := false, rehearsal := -1):
+	watch = automatic
+	bpm = int(show.get("bpm", 120))
+	beat_ms = 60000.0 / bpm
+	step_ms = beat_ms / 2.0
+	group_ms = 16.0 * step_ms
+	intro_ms = roundi(4.0 * beat_ms)
+	if show.has("channels"):
+		is_remix = true
+		for ch in show.channels:
+			bar_channels.append(int(ch))
+	is_studio = bool(show.get("studio", false))
+	# 숫자는 반 박, 괄호 안의 두 숫자는 누르기와 떼기다. 앞의 '!'는 2박 핑퐁 앙코르 구간이다.
+	var cursor := float(intro_ms)
+	for raw_group in show.patterns.split(" "):
+		var pingpong: bool = raw_group.begins_with("!")
+		var group: String = raw_group.substr(1) if pingpong else raw_group
+		var half_steps := 4 if pingpong else 8
+		var span := 2.0 * half_steps * step_ms
+		bar_starts.append(cursor)
+		bar_spans.append(span)
+		bar_steps.append(half_steps)
+		cursor += span
+		var slots := ""
+		var actions := PackedStringArray()
+		var kind := "tap"
+		for token in group:
+			match token:
+				"(":
+					kind = "down"
+				")":
+					kind = "tap"
+				_:
+					slots += token
+					actions.append(kind)
+					if kind=="down":
+						kind = "up"
+		patterns.append(slots)
+		kinds.append(actions)
+	ending_ms = roundi(cursor)
+	end = roundi(ending_ms + 4.0 * beat_ms)
+	# 연습도 원곡과 같은 절대 시각을 쓴다. 다른 구간은 판정과 통계에서 제외한다.
+	if not watch and rehearsal >= 0 and rehearsal < patterns.size():
+		practice = rehearsal
+		start = roundi(bar_starts[practice])
+		end = roundi(bar_starts[practice] + bar_spans[practice])
+	var played := 0
+	for bar in patterns.size():
+		var first := played
+		played += patterns[bar].length()
+		if practice >= 0 and bar != practice:
+			continue
+		var bar_ch := bar_channels[bar] if is_remix and bar < bar_channels.size() else -1
+		var b_start: float = bar_starts[bar]
+		var b_span: float = bar_spans[bar]
+		for demo in [true, false]:
+			for j in patterns[bar].length():
+				var at: int = roundi(b_start + (0.0 if demo else b_span * 0.5) + int(patterns[bar][j]) * step_ms)
+				var kind := kinds[bar][j]
+				var note := {"at":at, "demo":demo, "kind":kind, "side":j % 2, "order":first+j,
+					"hit":at if demo or watch else -1}
+				if bar_ch >= 0:
+					note.ch = bar_ch
+				notes.append(note)
+				if not demo:
+					total += 1
+
+# 지금 몇 번째 묶음인지 구한다. 준비와 결말에서는 -1이다.
+static func group_at(ms: int) -> int:
+	return (ms-INTRO)/GROUP if ms>=INTRO and ms<ENDING else -1
+
+static func responding(ms: int) -> bool:
+	return group_at(ms)>=0 and (ms-INTRO)%GROUP>=GROUP/2
+
+# 멈췄다가 이어 할 때 돌아갈 시범의 시작이다.
+static func resume_point(ms: int) -> int:
+	return 0 if ms<INTRO else INTRO+(mini(ms,ENDING)-INTRO)/GROUP*GROUP
+
+# 가변 BPM·리믹스·2박 핑퐁 앙코르용 인스턴스 시계 도우미.
+func group_of(ms: int) -> int:
+	if ms < intro_ms or ms >= ending_ms:
+		return -1
+	for i in bar_starts.size():
+		if ms < bar_starts[i] + bar_spans[i]:
+			return i
+	return patterns.size() - 1
+
+func is_responding(ms: int) -> bool:
+	var g := group_of(ms)
+	return g >= 0 and (ms - bar_starts[g]) >= bar_spans[g] * 0.5
+
+func is_pingpong(ms: int) -> bool:
+	var g := group_of(ms)
+	return g >= 0 and bar_steps[g] == 4
+
+func local_ms(ms: int) -> float:
+	var g := group_of(ms)
+	if g < 0:
+		return 0.0
+	return fposmod(float(ms) - bar_starts[g], bar_spans[g] * 0.5)
+
+func channel_of(ms: int, fallback := 0) -> int:
+	if not is_remix or bar_channels.is_empty():
+		return fallback
+	var g := group_of(ms)
+	if g < 0:
+		return bar_channels[0] if ms < intro_ms else bar_channels[bar_channels.size() - 1]
+	return bar_channels[g]
+
+func resume_at(ms: int) -> int:
+	if ms < intro_ms:
+		return 0
+	var g := group_of(mini(ms, ending_ms - 1))
+	return roundi(bar_starts[maxi(0, g)])
+
+# ms부터 length 동안 시범도 내 박자도 없으면 참이다. 다음 박 앞의 여유와, 내 박자라면 늦게 칠 시간까지 비운다.
+func quiet(ms: int, length: int, skip_hits := false) -> bool:
+	if active>=0 or ms+length>ending_ms:
+		return false
+	for note in notes:
+		if skip_hits and not note.demo and note.hit>=0 and note.hit<=ms:
+			continue
+		if note.at>ms-(40 if note.demo else WINDOW) and note.at<ms+length+60:
+			return false
+	return true
+
+# 잃은 원점수가 큰 구간부터 연습한다. 동점이면 먼저 나온 구간을 고른다.
+func practice_target() -> int:
+	var lost := PackedInt32Array()
+	lost.resize(patterns.size())
+	for n in notes:
+		if not n.demo:
+			var g := clampi(group_of(n.at), 0, patterns.size() - 1)
+			lost[g] += 5 if n.hit < 0 else (2 if absi(n.hit-n.at)>EXACT else 0)
+	for ms in penalties:
+		var g := clampi(group_of(ms), 0, patterns.size() - 1)
+		lost[g] += 2
+	var target := -1
+	for i in lost.size():
+		if lost[i]>0 and (target<0 or lost[i]>lost[target]):
+			target = i
+	return target
+
+# 아래 세 함수는 이번 호출에서 새로 정해진 판정만 순서대로 돌려준다. 소리는 이 목록만 읽는다.
+# what은 hit, miss, extra, cancel이고 why는 그 이유다. note는 해당 동작이다.
+func event(what: String, why := "", note = null) -> Dictionary:
+	return {"what":what,"why":why,"note":note}
+
+func judge(code: String, t: int):
+	feedback = code
+	feedback_at = t
+
+# 판정 시간이 지난 동작을 정리한다. 같은 시각에 여러 번 불러도 한 번만 알린다.
+func advance(t: int) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	while next < notes.size() and t >= notes[next].at+(0 if watch else WINDOW+1):
+		var note = notes[next]
+		next += 1
+		if note.demo:
+			continue
+		if watch:
+			events.append(event("hit","exact",note))
+		elif active == next-2 and active >= 0:
+			note.release_miss = "late"
+			active = -1
+			judge("timeout",t)
+			events.append(event("miss","timeout",note))
+		elif note.hit < 0 and not note.has("release_miss") and not (note.kind == "up" and notes[next-2].hit < 0):
+			# 꾹을 처음부터 놓치면 떼는 박은 따로 알리지 않는다.
+			events.append(event("miss","none",note))
+	return events
+
+func tap(t: int, id: int, up := false) -> Array[Dictionary]:
+	if watch or t < start or t >= mini(end,ending_ms):
+		return []
+	var events := advance(t)
+	var index := -1
+	if up:
+		if active < 0 or finger != id:
+			return events
+		index = active + 1
+		active = -1
+	elif active < 0:
+		# 응답 첫 박은 시범이 끝나기 전에 눌러도 맞을 수 있어서 가까운 박부터 찾는다.
+		for i in notes.size():
+			var n = notes[i]
+			if not n.demo and n.kind != "up" and n.hit < 0 and absi(t - n.at) <= WINDOW:
+				index = i
+				break
+		if index < 0 and is_responding(t):
+			penalties.append(t)
+			judge("extra",t)
+			events.append(event("extra"))
+	if index < 0:
+		return events
+	var note = notes[index]
+	var offset: int = t - note.at
+	if absi(offset) > WINDOW:
+		note.release_miss = "early"
+		judge("early",t)
+		events.append(event("miss","early",note))
+		return events
+	note.hit = t
+	if note.kind == "down":
+		active = index
+		finger = id
+	judge("exact" if absi(offset) <= EXACT else ("fast" if offset < 0 else "slow"),t)
+	events.append(event("hit",feedback,note))
+	return events
+
+# 전화가 오는 등 기기가 터치를 끊으면 꾹 누르기를 놓는다.
+func cancel(t: int, id: int) -> Array[Dictionary]:
+	var events := advance(t)
+	if active >= 0 and finger == id:
+		active = -1
+		events.append(event("cancel"))
+	return events
+
+func rewind(start: int):
+	next = 0
+	while next < notes.size() and notes[next].at < start:
+		next += 1
+	if watch:
+		return
+	for note in notes:
+		if not note.demo and note.at >= start:
+			note.hit = -1
+			note.erase("release_miss")
+	while not penalties.is_empty() and penalties.back() >= start:
+		penalties.pop_back()
+	feedback_at = -1000
+	active = -1
+
+# 종료한 방송의 최종 판정만 읽는다. 놓친 박은 그래프에 자리를 남긴다.
+func timing_report() -> Dictionary:
+	if watch:
+		return {}
+	var offsets := []
+	var hits: Array[int] = []
+	var presses: Array[int] = []
+	var releases: Array[int] = []
+	var early := 0
+	var late := 0
+	for note in notes:
+		if note.demo:
+			continue
+		if note.hit < 0:
+			offsets.append(null)
+			continue
+		var delta: int = note.hit - note.at
+		offsets.append(delta)
+		hits.append(delta)
+		if note.kind == "up":
+			releases.append(delta)
+		else:
+			presses.append(delta)
+		if delta < -EXACT:
+			early += 1
+		elif delta > EXACT:
+			late += 1
+	return {"offsets":offsets, "median":median_ms(hits), "early":early, "late":late,
+		"press":median_ms(presses), "release":median_ms(releases), "extras":penalties.size()}
+
+func median_ms(values: Array[int]):
+	if values.is_empty():
+		return null
+	values.sort()
+	var mid := values.size() / 2
+	return (values[mid] + values[(values.size()-1) / 2]) / 2.0
+
+# 화면과 결과에서 같은 시각의 입력만 센다. 시범과 아직 오지 않은 자동 입력은 제외한다.
+func result(t := 60000) -> Dictionary:
+	var hits := 0
+	var exact := 0
+	var combo := 0
+	var longest := 0
+	var last := -10000
+	var cheer := -10000
+	var burst := -10000
+	var errors := 0
+	var broken := -10000
+	var released := false
+	for n in notes:
+		if n.demo:
+			continue
+		var landed: bool = n.hit >= 0 and n.hit <= t
+		var settled: int = n.hit if landed else n.at + WINDOW
+		if not landed and t <= settled:
+			continue
+		# 이 박이 정해지기 전에 헛친 것부터 센다.
+		while errors < penalties.size() and penalties[errors] < settled:
+			if combo>0:
+				broken = penalties[errors]
+			combo = 0
+			errors += 1
+		if not landed:
+			if combo>0:
+				broken = settled
+			combo = 0
+			continue
+		last = n.hit
+		released = n.kind=="up"
+		hits += 1
+		if absi(last - n.at) <= EXACT:
+			exact += 1
+		combo += 1
+		longest = maxi(longest, combo)
+		if combo % 5 == 0:
+			cheer = last
+		if combo % 10 == 0:
+			burst = last
+	while errors < penalties.size() and penalties[errors] <= t:
+		if combo>0:
+			broken = penalties[errors]
+		errors += 1
+		combo = 0
+	# 헛친 만큼 나눌 수가 늘어 마구 누르면 시청률이 낮아진다. 놓친 박 대신 한 번 헛친 것은 두 번 벌주지 않는다.
+	var tries := maxi(total,hits+errors)
+	return {"hits":hits, "exact":exact, "combo":combo, "longest":longest, "last":last,"released":released,
+		"cheer":cheer,"burst":burst,"broken":broken,"total":total,
+		"score":maxi(0, roundi((3 * hits + 2 * exact - 2 * errors) * 20.0 / total)),
+		"rating":roundi((750.0 * hits + 250.0 * longest) / tries) / 10.0}
+
+# 앞 구간에서 얻은 점수를 빼고 각 구간에서 실제로 맞힌 비율만 그린다.
+func bar_stats() -> Dictionary:
+	var pts: Array[float] = []
+	var peak_bar := -1
+	var peak_combo := 0
+	var combo := 0
+	var errors := 0
+	var hits := [0,0]
+	var counts := [0,0]
+	var landed := PackedInt32Array()
+	landed.resize(patterns.size())
+	for n in notes:
+		if n.demo:
+			continue
+		var g := group_of(n.at)
+		counts[g%2] += 1
+		if n.hit < 0:
+			combo = 0
+			continue
+		while errors < penalties.size() and penalties[errors] < n.hit:
+			errors += 1
+			combo = 0
+		hits[g%2] += 1
+		landed[g] += 1
+		combo += 1
+		# 구간 도중에 끊긴 최고 콤보도 기록한다.
+		if combo > peak_combo:
+			peak_combo = combo
+			peak_bar = g
+	for bar in patterns.size():
+		pts.append(100.0 * landed[bar] / maxi(1,patterns[bar].length()))
+	return {
+		"points": pts,
+		"peak_bar": peak_bar,
+		"worst_bar": practice_target(),
+		"p1_hits": hits[0],
+		"p1_total": counts[0],
+		"p2_hits": hits[1],
+		"p2_total": counts[1]}
