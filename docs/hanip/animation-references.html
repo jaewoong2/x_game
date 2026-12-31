@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>한입박자 | 캐릭터와 움직임 연구</title>
+<title>채널 쿵짝 | 캐릭터와 움직임 연구</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#173836;--mint:#bdf0d6;--red:#b43520;--line:#d4d8ca}
@@ -84,7 +84,7 @@ footer{font-size:14px;color:#416456;border-top:2px solid var(--ink);padding-top:
 </div>
 <aside><b>먼저 확인할 장면</b>　푸딩 중반에서 ‘준비’를 누르면 한쪽 숟가락만 들려요. ‘눌림’에서 성공과 놓침을 바꾸면 접시와 요리사는 그대로 있고, 성공했을 때만 푸딩이 납작해져요. 배경을 껐을 때 다음 순서가 더 쉽게 읽힌다면 요리사의 움직임을 줄여 보세요.</aside>
 <h2>GitHub에서 살펴본 여덟 가지 사례</h2>
-<p>각 사례에서 확인한 구현과 한입박자에 제안하는 변경을 구분했어요. 제목 아래 링크로 해당 코드와 도해를 볼 수 있어요.</p>
+<p>각 사례에서 확인한 구현과 채널 쿵짝에 제안하는 변경을 구분했어요. 제목 아래 링크로 해당 코드와 도해를 볼 수 있어요.</p>
 <div class="list">
 <article id="kawaii"><span class="tag">01　얼굴 위치와 표정</span><h3>React Kawaii</h3>
 <p>아이스크림 그림은 얼굴의 위치와 크기를 정해요. 공통 얼굴은 기분에 따라 입과 눈 모양을 고릅니다.</p>
@@ -125,11 +125,11 @@ footer{font-size:14px;color:#416456;border-top:2px solid var(--ink);padding-top:
 <div class="list">
 <article><span class="tag">모바일 01　설치형 시험판</span><h3>Phaser / Starshake Mobile</h3>
 <p>웹 게임의 빌드 결과가 있는 폴더를 Capacitor의 <code>webDir</code>로 지정합니다. 웹 게임을 기기에 설치하는 구조를 볼 수 있어요.</p>
-<p><b>한입박자</b>　시험판은 필요한 HTML, 그림과 소리만 앱에 넣고 비행기 모드에서 첫 실행부터 결과까지 확인해요. 게임 엔진을 Phaser로 바꿀 필요는 없어요.</p>
+<p><b>채널 쿵짝</b>　시험판은 필요한 HTML, 그림과 소리만 앱에 넣고 비행기 모드에서 첫 실행부터 결과까지 확인해요. 게임 엔진을 Phaser로 바꿀 필요는 없어요.</p>
 <div class="links"><a href="https://github.com/phaserjs/starshake-capacitor-tutorial">프로젝트 구성</a><a href="https://github.com/phaserjs/starshake-capacitor-tutorial/blob/main/capacitor.config.json">웹 파일 설정</a></div></article>
 <article><span class="tag">모바일 02　세로 화면</span><h3>Unity / Notch Safe Area</h3>
 <p>CanvasHelper는 화면에서 가려지지 않는 부분의 좌표를 비율로 바꿔 별도 패널에 적용해요. 화면 크기나 안전 영역이 달라지면 다시 계산해요.</p>
-<p><b>한입박자</b>　벽과 바닥은 끝까지 그리되 소리 버튼, 일시정지, 숟가락 끝과 떡의 잎은 잘리지 않도록 안쪽에 둬요. 화면이 짧으면 배경 여백을 먼저 줄입니다.</p>
+<p><b>채널 쿵짝</b>　벽과 바닥은 끝까지 그리되 소리 버튼, 일시정지, 숟가락 끝과 떡의 잎은 잘리지 않도록 안쪽에 둬요. 화면이 짧으면 배경 여백을 먼저 줄입니다.</p>
 <div class="links"><a href="https://github.com/Unity-Technologies/NotchSafeAreaSample/blob/master/Assets/Scripts/CanvasHelper.cs">여백 계산</a><a href="https://github.com/Unity-Technologies/NotchSafeAreaSample">기기별 예시</a><a href="https://developer.android.com/develop/ui/views/layout/edge-to-edge">Android 화면 가이드</a></div></article>
 <article><span class="tag">모바일 03　표정 연출</span><h3>Rive Unity / Cute Robot</h3>
 <p>캐릭터의 얼굴은 <code>Expression</code> 값으로 바뀌어요. 예제에서는 키보드로 이 값을 바꿔 표정이 어떻게 보이는지 확인합니다.</p>
@@ -137,7 +137,7 @@ footer{font-size:14px;color:#416456;border-top:2px solid var(--ink);padding-top:
 <div class="links"><a href="https://github.com/rive-app/rive-unity-examples/blob/main/demos/Assets/Demos/CuteRobot/Scripts/FaceExpression.cs">표정 선택</a><a href="https://github.com/rive-app/rive-unity-examples">다른 장면 보기</a></div></article>
 <article><span class="tag">모바일 04　입력과 음악</span><h3>Google / Oboe RhythmGame</h3>
 <p>Android 예제의 <code>Game::tap</code>은 손이 닿은 시각을 곡 안의 위치로 환산해 판정해요. Unity 예제 문서에서도 입력 발생과 처리 사이에 차이가 생기는 이유를 볼 수 있어요.</p>
-<p><b>한입박자</b>　내장 스피커와 블루투스를 구분하고, 푸딩 두 번 치기와 떡 놓기를 각각 측정해요. 음악과 그림의 차이, 손이 닿은 시각과 판정의 차이는 따로 기록하세요.</p>
+<p><b>채널 쿵짝</b>　내장 스피커와 블루투스를 구분하고, 푸딩 두 번 치기와 떡 놓기를 각각 측정해요. 음악과 그림의 차이, 손이 닿은 시각과 판정의 차이는 따로 기록하세요.</p>
 <div class="links"><a href="https://github.com/google/oboe/blob/main/samples/RhythmGame/src/main/cpp/Game.cpp">탭 판정</a><a href="https://github.com/Unity-Technologies/InputSystem/blob/develop/Packages/com.unity.inputsystem/Documentation~/timing-input-events-queue.md">Unity 입력 처리</a><a href="https://developer.apple.com/documentation/uikit/uitouch/timestamp">iOS 터치 시각</a></div></article>
 </div>
 <h3>작은 화면에서 발견한 문제</h3>
@@ -147,7 +147,7 @@ footer{font-size:14px;color:#416456;border-top:2px solid var(--ink);padding-top:
 <p>수정안은 위아래에서 각각 9px와 안전 영역 중 큰 값을 사용해요. 브라우저에서만 시험했어요. 실제 기기에서는 화면을 가리는 부분과 하단 제스처 영역을 확인하고, 찹쌀떡을 누른 상태에서 알림이 뜬 뒤 복귀하는 과정도 검사하세요.</p>
 <h3 style="margin-top:24px">출시 준비 때 다시 볼 공식 기준</h3>
 <p style="margin:10px 0 25px"><a href="https://developer.apple.com/app-store/review/guidelines/#minimum-functionality">Apple 심사 지침 4.2</a>는 웹사이트를 단순 포장한 수준을 넘어서는 콘텐츠, 기능과 화면 구성을 봐요. <a href="https://support.google.com/googleplay/android-developer/answer/9898783?hl=ko">Google Play의 기능과 사용자 경험 정책</a>은 앱의 안정성, 반응성과 콘텐츠를 다뤄요. 엔진 선택만으로 심사 결과를 예측할 수는 없어요.</p>
-<footer>위 비교 화면은 한입박자 체험판의 그림과 동작을 사용합니다. 배경은 80ms마다 갱신해요. 슬라이더는 첫 입력 시각을 0으로 표시합니다. 사례의 코드와 그림은 가져오지 않았어요. 링크는 각 저장소의 공개 브랜치를 가리킵니다.</footer>
+<footer>위 비교 화면은 채널 쿵짝 체험판의 그림과 동작을 사용합니다. 배경은 80ms마다 갱신해요. 슬라이더는 첫 입력 시각을 0으로 표시합니다. 사례의 코드와 그림은 가져오지 않았어요. 링크는 각 저장소의 공개 브랜치를 가리킵니다.</footer>
 </main>
 <script src="../../src/rhythm.js"></script>
 <script src="../../src/scenes.js"></script>

@@ -1,4 +1,4 @@
-# 한입박자 그림 제작 기록
+# 채널 쿵짝 그림 제작 기록
 
 ## 타이틀과 본방의 박자 신호
 
@@ -11,6 +11,46 @@
 | [토끼 세 자세](../../godot/art/rabbit_cues.png) | 귀를 모으기, 귀를 내리고 쉬기, 귀를 활짝 펴기 순서다. 떼기 직전에는 기존 토끼가 팔을 드는 자세를 쓴다. |
 | [보상 두 그림](../../godot/art/rewards.png) | 떡메를 든 토끼는 찹쌀떡 방송의 스티커다. 왕관은 모든 입력이 정확하고 시청률 100%인 판에 붙인다. |
 
+## 제목 로고
+
+[손글씨 원화](../../assets/poses/logo.png)는 [앞선 시안](../../assets/poses/studies/logo_flat.png)의 획과 자리를 참고해 내장 이미지 생성 도구로 그렸다. 앞선 두 시안은 획이 통통해 고무찰흙처럼 보였고, [갈색 선](../../assets/poses/studies/logo_ink.png)은 작은 "채널"을 탁하게 만들어 쓰지 않았다. `python3 scripts/logo_small.py`가 타이틀용 `logo.png`와 방송 선택용 `logo_small.png`를 `godot/art/tv/`에 만든다. 원화를 바꾸면 이 스크립트의 자르는 자리와 [title_logo.gd](../../godot/game/ui/title_logo.gd)의 `PARTS`를 다시 잰다.
+
+```text
+Use case: stylized-concept. Actual transparent PNG, landscape 1536x1024. Redraw the hand-lettered Korean title of the reference in THREE separate pieces: TOP CENTER "채널" in coral #e8735a, BOTTOM LEFT "쿵" in deep navy #2b2f4a, BOTTOM RIGHT "짝" in the same navy. At least 40px of empty transparent space between pieces and at the edges. Korean strokes perfectly correct.
+Make every piece WIDER AND SQUATTER than the reference: "채널" about 620 wide by 270 high, "쿵" about 660 wide by 540 high, "짝" about 620 wide by 520 high.
+FLAT gouache lettering: each stroke is one completely flat opaque color, NO shading, NO gradient, NO highlight, NO bevel, NO texture, NO outline. The charm comes only from the silhouette, as if written with a wide flat sign-painter's brush by hand: strokes have squarish softly rounded ends cut at slightly different angles, clear contrast between thick horizontals and slimmer verticals, small natural wobbles. NOT sausage-shaped, NOT tubular, NOT balloon, NOT clay, NOT a font. Keep the small gaps inside the letters generously open so they stay clear at 100px height.
+"쿵" is heavy: very wide, thick, slightly sagging horizontal strokes, sitting low. Its bottom consonant ㅇ is a wide thick navy ring with a large open transparent center, and inside it one chunky short coral #e8735a bar tilted to the right like the pointer of an old TV dial, filling most of the opening without touching the ring.
+"짝" is light: a little thinner strokes than "쿵", tilted about 8 degrees with its right side higher, the ends of the strokes flicking upward, as if bouncing up.
+No stars, sparkles, motion lines, shadows, glow, background or extra text.
+```
+
+## 방송 선택 아이콘
+
+[흰색 아이콘 여섯 개](../../assets/poses/icons.png)는 제목 로고를 참고해 내장 이미지 생성 도구로 그렸다. [게임용 파일](../../godot/art/tv/icons.png)은 원본과 같다. 색은 코드에서 입힌다. 스티커, 소리, 소리 끔, 톱니바퀴는 [air_button.gd](../../godot/game/air_button.gd)가, 별과 왕관은 [goals.gd](../../godot/game/goals.gd)가 쓴다. TV 그림의 글판 테두리는 둘레의 몸통색으로 메워 지웠다.
+
+```text
+Use case: stylized-concept. Actual transparent PNG, landscape 1536x1024, invisible grid of THREE equal columns by TWO equal rows, each cell 512x512, exactly SIX isolated icons, each centered in its cell and about 360px wide or tall, at least 60px transparent margin inside every cell.
+Every icon is a solid PURE WHITE #ffffff flat silhouette, one single color, painted by hand with the same wide flat sign-painter brush as the lettering in the reference: chunky, slightly uneven edges, softly squarish rounded corners. Any inner detail is a transparent cut-out, never a second color. No outline, no shading, no gradient, no shadow, no texture, no background, no text, no grid lines. NOT a geometric vector icon.
+TOP LEFT: a round-cornered square sticker whose bottom right corner is peeling up; the fold is shown by one curved transparent gap.
+TOP CENTER: a speaker with two sound waves to its right.
+TOP RIGHT: exactly the same speaker, same size and position, with a small x to its right instead of the waves.
+BOTTOM LEFT: a settings gear with eight chunky teeth and a round transparent hole.
+BOTTOM CENTER: a plump five-pointed star, point up, rounded tips.
+BOTTOM RIGHT: a simple three-pointed crown with a flat base, rounded tips.
+```
+
+[두 번째 아이콘 여섯 개](../../assets/poses/icons2.png)는 위 아이콘을 참고해 같은 도구로 그렸다. [게임용 파일](../../godot/art/tv/icons2.png)은 원본과 같다. 지금은 공유와 일시정지 그림을 쓴다.
+
+```text
+Use case: stylized-concept. Actual transparent PNG, landscape 1536x1024, invisible grid of THREE equal columns by TWO equal rows, each cell 512x512, exactly SIX isolated icons, each centered in its cell and about 360px wide or tall, at least 60px transparent margin inside every cell. Match the reference icon sheet exactly: solid PURE WHITE #ffffff flat silhouettes, painted by hand with a wide flat sign-painter brush, chunky, slightly uneven edges, softly squarish rounded corners, inner details only as transparent cut-outs. No outline, shading, gradient, shadow, texture, background, text or grid lines. NOT geometric vector icons.
+TOP LEFT: share symbol, a chunky arrow pointing up out of an open-topped box.
+TOP CENTER: pause symbol, two thick upright bars.
+TOP RIGHT: play symbol, one plump triangle pointing right.
+BOTTOM LEFT: a retro TV set with two short antennas and a transparent cut-out screen.
+BOTTOM CENTER: retry symbol, one thick circular arrow, clockwise.
+BOTTOM RIGHT: a plump heart.
+```
+
 ## 찹쌀떡 떡메치기
 
 [분홍 앞치마 토끼](../../assets/poses/rice.png)를 참고해 내장 이미지 생성 도구로 [원화 여섯 자세](../../assets/poses/mochi.png)를 그렸다. [게임용 파일](../../godot/art/poses/mochi.png)은 원본과 같다. 위쪽 행은 대기, 들어 올리기, 내려치기이고 아래쪽 행은 늘리기, 성공, 실수다. 절구 밑면의 중심을 각 칸의 기준점으로 삼았다.
@@ -20,6 +60,99 @@ Use case: stylized-concept. Make an actual transparent PNG game sprite sheet 153
 Top left: idle smile with mallet resting over shoulder, one glossy ivory mound in mortar. Top center: ready to swing! lifts mallet high above head, eyes determined, rice still round. Top right: WHAM, swings low to the right with eyes squeezed tight, handle now horizontal, flat bottom of the hammer head buried in the center of the rice, squash the white rice out wide over both sides of rim.
 Bottom left: sticky pull. Straining rabbit lifting the mallet upwards, a LONG stretchy column of white glutinous rice connects the mound in the mortar to the underside of raised hammer. Bottom center: success! arms lift mallet in celebration, happy wide smile, a single plump white ball of rice popped into the air just above rim with a clear gap to the mallet. Bottom right: oops! rabbit surprised, arms up, glob of sticky white rice clinging to its cheek, mallet dropped lying down across its feet in front of the mortar. No face on the food.
 Match the reference's simple beautiful thick hand inked dark chocolate brown contours, warm cream white rabbit, long pink inner ears, rosy oval blush, simple dark expressive eyes, pink apron with front pocket and little bow. Few big clean color shapes, one soft cel shadow per shape, no tiny details, no wood texture. No lettering, no captions, no sparkles, no impact lines, no decorations, no background, no floor, no cast shadows, no halos or outlines around stickers. Transparent alpha.
+```
+
+## 제작실 버튼과 손
+
+코드로 그린 버튼과 장갑이 다른 원화 옆에서 튀어, [요리사](../../godot/art/chef.png)와 [푸딩 소품](../../godot/art/props.png)을 참고해 내장 이미지 생성 도구로 [다섯 그림](../../assets/poses/buzzer.png)을 그렸다. [게임용 파일](../../godot/art/poses/buzzer.png)은 원본과 같다. 윗줄은 올라온 버튼, 눌린 버튼, 꾹 누르는 동안 불이 켜진 버튼이고 아랫줄은 내려오는 손과 힘주어 누르는 손이다. 첫 결과에서 두 손의 소매 높이가 달라 한 번 더 맞췄다. 그림을 바꾸면 [studio_cast.gd](../../godot/game/studio_cast.gd)의 `UP`, `DOWN`, `LIT`, `READY`, `PUSH` 좌표를 다시 잰다.
+
+```text
+Use case: stylized-concept. Actual transparent PNG game sprite sheet, landscape 1536x1024, invisible grid of THREE equal columns by TWO equal rows, each cell 512x512, exactly FIVE isolated sprites, at least 28px transparent margin inside every cell, nothing touching. Match the reference art exactly: thick-and-thin warm dark chocolate brown hand-inked contours, big clean color shapes, ONE soft cel shadow per shape, a couple of crisp milky glints at upper left. It must look drawn by the same artist as the pudding and the chef. Not vector icons, not clay, not 3D render, no texture, no tiny details.
+
+TOP ROW: one chunky studio buzzer push button, same camera (seen from the front and slightly above), same size, same center and IDENTICAL base in all three cells. Base: a low wide round ivory cream pedestal (#efdfc3) with a dusty navy (#3f4467) collar ring around the cap, width about 430px, bottom of the base at y=440 in the cell. Cap: a big plump glossy rounded coral red dome (#e8735a), like a soft bun, blank with no letters or symbols.
+TOP LEFT: at rest. The cap stands tall and proud, about 170px above the collar.
+TOP MIDDLE: pushed all the way down. The cap is squashed low and wide into the collar, only about 60px showing, its soft edge bulging slightly over the collar, with a shallow dent at the top center.
+TOP RIGHT: exactly the same squashed shape as TOP MIDDLE, but lit up from inside: warm peach-coral glow in the cap, brighter center. Still clearly coral, not yellow. No rays, no halo outside the outline.
+
+BOTTOM ROW: the hand of the show's producer, a right hand coming straight down from above, bare peach skin like the chef's hands, short rounded chubby fingers, ending at a short rolled navy (#3f4467) sleeve cuff cut off cleanly at the top. Same scale and same wrist position in both cells.
+BOTTOM LEFT: ready. Index finger pointing straight down, other fingers loosely curled, relaxed wrist. The fingertip is the lowest point, at the horizontal center of the cell, y=470.
+BOTTOM MIDDLE: pressing hard. The whole hand leaning its weight down, index finger firmly planted straight down and a bit shortened and squashed at the tip, other fingers clenched tight, knuckles pushed forward. Fingertip at the horizontal center of the cell, y=470.
+BOTTOM RIGHT: completely empty and transparent.
+
+No faces, text, numbers, speed lines, sparkles, floor, cast shadows, sticker rims, halos, panels or grid lines.
+```
+
+## 예능 컷인과 제작실 도구
+
+Codex가 요리사, 푸딩 소품, 스티커, 제작실 버튼을 참고 이미지로 넣고 내장 이미지 생성 도구로 그렸다. 게임용 파일은 `godot/art/poses/`에 같은 이름으로 있다. `cutins.png`는 해골·영혼·까마귀·번개, `stamp.png`는 자막 도장과 리본, `lever.png`는 컷인 레버, `console.png`는 모니터와 콘솔의 틀이다.
+
+### [cutins.png](../../assets/poses/cutins.png)
+
+```text
+Match the reference art exactly: thick-and-thin warm dark chocolate brown (#492828) hand-inked contours, big clean color shapes, ONE soft cel shadow per shape, a couple of crisp milky glints. It must look drawn by the same artist as the pudding and the chef. Not vector icons, not clay, not 3D, no texture, no tiny details. No text, letters, numbers, speed lines, sparkles, floor, cast shadows, sticker rims, halos, glow, panels or grid lines. Actual transparent alpha.
+The four supplied reference images are style guides only: 1 chef for character linework, 2 pudding for color and highlights, 3 stickers for proportions (omit white borders), 4 buzzer for the navy cuff, hand design and studio prop palette. Design original sprites, distinct from all existing television and game characters. Keep a clean hard alpha edge, zero opacity beyond the brown outline.
+Square 1024x1024 transparent PNG game sprite sheet, invisible 2 by 2 grid, four separate cut-in illustrations, one centered per 512x512 square at (256,256), (768,256), (256,768), (768,768). Leave 40 pixels or more clear alpha padding inside each cell. Each silhouette should fit within a 420x420 area.
+- TOP LEFT: a chubby round cartoon skull, big head almost a circle like a steamed bun, warm cream #f7ecd8, two large round eye sockets each with a simple dizzy swirl, tiny upside-down heart nose, small wobbly open mouth with three blunt teeth, little crack on the forehead. Funny and dazed, not scary. Front view, no neck, no crossbones, no tears.
+- TOP RIGHT: a soul leaving the body: one plump ivory wisp-ghost puff floating up, tail curling to lower left, sleepy blank dot eyes and a tiny open mouth. Opaque, no transparency gradient.
+- BOTTOM LEFT: a plump dusty-navy (#3f4467 with #2b2f4a shadow) crow walking to the left in side view, blank half-lidded stare, short golden beak slightly open, thin legs.
+- BOTTOM RIGHT: a small grumpy round dusty-navy storm cloud with ONE fat golden yellow (#f3c77b) lightning bolt coming out of its bottom. No face.
+```
+
+### [stamp.png](../../assets/poses/stamp.png)
+
+```text
+Match the reference art exactly: thick-and-thin warm dark chocolate brown (#492828) hand-inked contours, big clean color shapes, ONE soft cel shadow per shape, a couple of crisp milky glints. It must look drawn by the same artist as the pudding and the chef. Not vector icons, not clay, not 3D, no texture, no tiny details. No text, letters, numbers, speed lines, sparkles, floor, cast shadows, sticker rims, halos, glow, panels or grid lines. Actual transparent alpha.
+The four supplied reference images are style guides only: 1 chef for character linework, 2 pudding for color and highlights, 3 stickers for proportions (omit white borders), 4 buzzer for the navy cuff, hand design and studio prop palette. Design original sprites, distinct from all existing television and game characters. Keep a clean hard alpha edge, zero opacity beyond the brown outline.
+Landscape 1536x1024 transparent PNG game sprite sheet, invisible 3 columns by 2 rows, each cell 512x512. Exactly 5 isolated illustrations. Preserve at least 30px transparent margins inside each region, cuffs fully visible inside canvas with upper edge drawn. Three separate top poses centered at x=256,768,1280. The bottom row has ONE long ribbon occupying the first two thirds of the width and ONE ink pad at x=1280, with a wide transparent gap between them.
+A giant wooden-handled rubber stamp for slamming TV captions, held by the producer's right hand: the SAME bare peach hand with short chubby fingers and rolled navy (#3f4467) sleeve cuff as in buzzer.png, coming from the top. Stamp: honey wood knob handle, wide low coral red (#e2674e) rubber block about 300px wide, seen from the front and slightly above. Same stamp size, same horizontal center in all cells.
+- TOP LEFT: ready, hand grips the knob from above, stamp level, bottom edge of the rubber block at y=440.
+- TOP MIDDLE: slammed down hard, rubber block squashed a little lower and wider, hand clenched and leaning in, bottom edge at y=470.
+- TOP RIGHT: pressed and held with effort, same squash as TOP MIDDLE, wrist bent to the right as if dragging the stamp to the right, bottom edge at y=470.
+- BOTTOM LEFT + BOTTOM MIDDLE (one sprite spanning both cells, 1024x512): a long horizontal blank paper caption ribbon, cream #fff8ea, slightly wavy hand cut edges, brown ink outline, folded swallow-tail ends, flat empty middle, about 940 x 230, centered.
+- BOTTOM RIGHT: a round ink pad tin seen from slightly above, ivory tin, coral red pad.
+CRITICAL layout correction: Make the top illustrations SMALLER than usual, with generous clear space around every stamp! Fit the complete hand including navy cuff AND stamp in just the top 44% of the canvas, max 395px tall and 300px wide total per hand-stamp. Stubby short knob, minimal exposed wrist. Ready silhouette bbox (106,45)-(406,440), impact silhouette (605,82)-(931,470), dragging silhouette (1117,82)-(1443,470). Lower row ribbon and pad must both be centered at 75% height. Keep the horizontal band between 46% and 60% of the canvas ENTIRELY EMPTY of any art. Neither row may encroach on the other. No external light.
+```
+
+### [lever.png](../../assets/poses/lever.png)
+
+```text
+Match the reference art exactly: thick-and-thin warm dark chocolate brown (#492828) hand-inked contours, big clean color shapes, ONE soft cel shadow per shape, a couple of crisp milky glints. It must look drawn by the same artist as the pudding and the chef. Not vector icons, not clay, not 3D, no texture, no tiny details. No text, letters, numbers, speed lines, sparkles, floor, cast shadows, sticker rims, halos, glow, panels or grid lines. Actual transparent alpha.
+The four supplied reference images are style guides only: 1 chef for character linework, 2 pudding for color and highlights, 3 stickers for proportions (omit white borders), 4 buzzer for the navy cuff, hand design and studio prop palette. Design original sprites, distinct from all existing television and game characters. Keep a clean hard alpha edge, zero opacity beyond the brown outline.
+Landscape 1536x1024 transparent PNG game sprite sheet, invisible 3 columns by 2 rows of 512x512 cells. Exactly 5 separate sprites. Leave at least 32px clear padding on all sides inside every cell, absolutely nothing crossing any cell boundary. The three bases centered at x=256,768,1280 should be compact enough (about 270px wide) to fit the lever even when horizontal. Keep the handle short so the rightmost red ball is inside the frame. Two hands below at x=256 and 768 ONLY, including whole cuffs within their individual cells. Leave the last cell transparent.
+A chunky studio lever on a round ivory pedestal (#efdfc3) with dusty navy collar, like the base in buzzer.png. The lever is a thick short dusty-navy bar with a big coral red ball on the end. IDENTICAL base, base bottom at y=460 and horizontal center in the top three cells.
+- TOP LEFT: lever standing straight up, no hand.
+- TOP MIDDLE: lever halfway, leaning 45 degrees to the right, no hand.
+- TOP RIGHT: lever slammed all the way down to the right, ball low beside the base, base slightly squashed, no hand.
+- BOTTOM LEFT: the producer's hand alone (same hand and cuff as buzzer.png) coming from the upper right, gripping an invisible ball: fingers curled around empty space, palm toward the lower left.
+- BOTTOM MIDDLE: the same hand open, waving off, fingers spread, coming from the upper right.
+- BOTTOM RIGHT: completely empty.
+```
+
+### [console.png](../../assets/poses/console.png)
+
+```text
+Match the reference art exactly: thick-and-thin warm dark chocolate brown (#492828) hand-inked contours, big clean color shapes, ONE soft cel shadow per shape, a couple of crisp milky glints. It must look drawn by the same artist as the pudding and the chef. Not vector icons, not clay, not 3D, no texture, no tiny details. No text, letters, numbers, speed lines, sparkles, floor, cast shadows, sticker rims, halos, glow, panels or grid lines. Actual transparent alpha.
+The four supplied reference images are style guides only: 1 chef for character linework, 2 pudding for color and highlights, 3 stickers for proportions (omit white borders), 4 buzzer for the navy cuff, hand design and studio prop palette. Design original sprites, distinct from all existing television and game characters. Keep a clean hard alpha edge, zero opacity beyond the brown outline.
+Landscape 1536x1024 transparent PNG game UI sheet, two separate horizontal assets stacked vertically in two 1536x512 rows. Draw only the two requested plain rounded rectangular UI parts, designed to stretch at the centers, no decorative motifs or extra elements. Outer bounds x=68 to 1468 in both rows, y=36 to 476 above, y=548 to 988 below. Preserve a wide gap of transparent pixels at the horizontal midline. Top part is a hollow ring with completely transparent hole, bottom part has solid opaque flat fill. Both have the same straight front-on orthographic view.
+- TOP HALF: one retro studio monitor frame, a wide rounded rectangle 1400 x 440, centered at (768, 256), ivory plastic casing (#efdfc3) about 46px thick on every side with hand-inked brown contour inside and outside, evenly thick, straight sides, rounded corners. The SCREEN AREA INSIDE MUST BE FULLY TRANSPARENT. No knobs, legs, antenna or speaker holes.
+- BOTTOM HALF: one mixing desk panel seen from the front, a wide rounded rectangle 1400 x 440 centered at (768, 768), ivory rim #fff8ea about 40px thick, flat tan inside #e6d5b8, hand-inked brown contour, straight sides, completely empty: no buttons, sliders or meters.
+```
+
+### [keycaps.png](../../assets/poses/keycaps.png)
+
+자막실의 도장을 대신하는 키캡이다. `stamp.png`는 이제 리본만 쓴다.
+
+```text
+Match the reference art exactly: thick-and-thin warm dark chocolate brown (#492828) hand-inked contours, big clean color shapes, ONE soft cel shadow per shape, one or two crisp milky glints. It must look drawn by the same artist as the pudding and the red buzzer button. Not vector icons, not clay, not 3D, no texture, no tiny details. Absolutely no text, letters, numbers or symbols on the keys. No speed lines, sparkles, floor, cast shadows, sticker rims, halos, glow, panels or grid lines. Actual transparent alpha, hard clean edge.
+Landscape 1536x1024 transparent PNG game sprite sheet of chunky toy keyboard keycaps, seen from the front and slightly above, exactly the same camera as the red buzzer. Exactly FIVE isolated sprites, at least 30px clear transparent margin around each.
+TOP ROW, three equal 512x512 cells, one square key centered in each, about 360px wide. Every key sits in the same low dusty navy (#3f4467) rounded socket; the socket is IDENTICAL in size and position in all three cells, bottom edge at y=440.
+- TOP LEFT: key at rest. A tall chunky ivory cream (#f7ecd8) keycap, wide base and slightly smaller top, big flat EMPTY rounded-square top face, visible front side wall about 90px tall. Top of the cap at about y=95.
+- TOP MIDDLE: the same key pushed all the way down into the socket, front wall almost gone (about 20px showing), top face same size, top of the cap at about y=170.
+- TOP RIGHT: same pushed-down shape as TOP MIDDLE but the cap is warm golden yellow (#f3c77b).
+BOTTOM ROW, two equal 768x512 cells, one LONG space-bar style key centered in each, about 660px wide and the same height and same socket style as the square keys, bottom edge of the socket at y=950.
+- BOTTOM LEFT: long key at rest, tall, coral red (#e2674e) cap, big flat EMPTY top face.
+- BOTTOM RIGHT: the same long coral key pushed all the way down into its socket.
+Use image 1 as a reference for the ink, cel shadows and glints, image 2 for the viewpoint and the contrasting pressed and raised states, image 3 for the softened square corners. Draw only the five blank keyboard keys on their own sockets. All keys face straight forward, no rotation. Each navy socket is a short rounded rectangular plinth. Keep all bases stationary within each row. The three upper sockets share a baseline and have center x=256, 768, 1280. The two lower sockets share a baseline and have center x=384 and 1152. Keep a full band of completely transparent space between the two rows. The top faces stay the same depth when pressed; only the front side wall collapses. No hands or other illustrations. No connecting keyboard body.
 ```
 
 ## 자세별 원화
@@ -224,3 +357,25 @@ Use case: stylized-concept. Original portrait mobile rhythm game environment pai
 ```text
 Use case: style-transfer. Edit the supplied original game sprite atlas into polished hand-painted transparent 2D mobile game sprites. This is a STRICT LAYOUT EDIT. Preserve the same landscape 1536 by 1024 canvas, positions, relative scale, silhouette, angles, colors, simple kawaii proportions and every empty cell. The layout is a grid of THREE columns, TWO rows, each cell 512x512 pixels. Keep each piece centered in its original cell with a transparent margin around it, no touching, no overlap. Keep all areas outside the sprites actual transparent alpha, no glow, no background, no grid or text. Each sprite is a separate cutout. Retain warm dark cocoa brown ink outlines with rounded ends, controlled delicate hand drawn ink, softly shaded cel animation colors, subtle matte highlights and soft lighting, tiny paper grain and subtle watercolor edge shading INSIDE each object. The finish of a beautifully printed Korean picture book. No sticker halo or external drop shadows. No extra decorations, letters or words. Do not redesign these original characters or compose a scene. Exactly 6 separate isolated sprites. TOP LEFT a long thin horizontal steel teal conveyor belt casing, NO wheels. TOP MIDDLE perfectly CIRCULAR warm ivory wheel with a vertical slot exactly centered. TOP RIGHT a horizontal rounded rectangular dark deep teal seaweed-wrapped roll body seen from side without any slice or open end. BOTTOM LEFT perfectly CIRCULAR end view of a Korean gimbap roll with warm ivory rice, dark seaweed ring and four colorful rounded rectangular fillings. BOTTOM MIDDLE horizontal kitchen knife blade facing left and coral handle on the right, same exact silhouette. BOTTOM RIGHT orange and gray overhead machine grabber arm. The two circles must be mathematically round, matte, and have fully uniform lighting since they will spin. NO sharp reflective glints or directional shading on the wheel or the gimbap. No faces or anthropomorphic features on any object. No additional objects.
 ```
+
+## 푸딩 앱 아이콘과 특집 엔딩
+
+참고 원화는 props.png, stickers.png와 특집의 endings.png, chef.png.
+
+One square full-bleed app icon, unrounded corners. Bold simple close-up of one glossy golden caramel pudding topped by a red cherry, with the iconic red spoon with yellow star handle propped diagonally at right, on a small ivory plate, against solid warm teal. No face on food. Strong instantly readable round silhouette, filling 85% of square, crisply outlined as in the reference stickers. No sticker rim. Match the original Korean rhythm game illustrations in the provided reference sheets, bold warm dark brown slightly uneven hand-inked outlines, chunky flat shapes, one gentle cel shadow per area. No text, no logos, no extraneous decorations, no gradients or 3D.
+
+Create a TWO PANEL horizontal 2:1 full bleed game ending illustration sheet, two equally sized SQUARE pictures touching at the exact center, no gutters. LEFT SQUARE: the little black-haired chef in chef hat and the headband penguin from reference together riding a flying gold retro television above a sunset city, holding a golden remote up triumphantly. RIGHT SQUARE: the white rabbit with pink apron as a TV sound engineer in headphones at a desk pressing an enormous red button, a teal control room, small monitors, a delighted chick watching. Characters very large, expressive, dynamic, joyous like the reference ending paintings. Match the original Korean rhythm game illustrations in the provided reference sheets, bold warm dark brown slightly uneven hand-inked outlines, chunky flat shapes, one gentle cel shadow per area. No text, no logos, no extraneous decorations, no gradients or 3D.
+
+## 채널 쿵짝 앱 아이콘 · 2027-01-01
+
+[특집 엔딩](../../godot/art/special.png) 오른쪽의 음향 담당 토끼와 [스티커](../../godot/art/stickers.png)의 토끼를 참고했다. 내장 image_gen으로 두 번 그린 뒤 sips로 배포 크기에 맞췄다. [기존 푸딩](../../assets/icons/pudding.png)은 보관했다.
+
+### [기본 및 iOS](../../godot/art/icon.png) 1024px · [Google Play](../../assets/icons/google-play.png) 512px
+
+Create one finished square full-bleed mobile rhythm game app icon, a fresh close-up redraw based on my game's original art. Image 1 RIGHT panel is the identity and action reference, image 2 top-right bunny is the drawing style reference. Show ONLY that delighted ivory rabbit sound engineer wearing chunky golden yellow headphones, slamming one paw down on a big bright cherry-red arcade buzzer in time with the music. Make this an extremely punchy close-up, not a little full-body character. The round ivory face fills most of the square, tilted diagonally with the ears swept to the upper left and ear tips cropped off the top. Keep the rabbit's two happy closed arc eyes, broad open laughing mouth with coral tongue, no nose, two pink blush ovals. Very clear headphone cup on the left. One big foreshortened ivory mitten paw, pressing the red dome, in the lower center foreground, with two small chunky yellow impact wedges just right of the paw. Red button fills most of the bottom third, bottom base cropped by bottom edge. A hint of pink apron. Keep facial expression and paw contact near center, readable even under circular masking at 40 pixels. Bold saturated deep periwinkle blue flat backdrop, empty from edge to edge. Exactly match the charming hand drawn Korean cartoon style of the references with very thick, confident subtly irregular espresso brown ink, huge flat simple color shapes, one warm peach cel shadow, minimal highlights. Energetic and funny, premium graphic simplicity. No text, no logo, no border, no rounded corners, no white sticker rim, no tiny details, no extra animals, no studio or console, no confetti or notes, no gradients or 3D. One single opaque 1:1 square image.
+
+### [Android 적응형 아이콘 전경](../../godot/art/icon_android.png) 432px
+
+첫 번째 결과를 참고 이미지로 넣었다. 파란 바탕을 포함한 불투명 전경이다. [크기별 비교](godot/app-icon-compare.png)의 원형은 가운데 288px을 잘라 축소했다.
+
+Outpaint this exact image for Android adaptive launcher icon overscan, square canvas. Zoom OUT so the attached original square takes up exactly the middle 64 percent of the new square's width and height, centered. Add equal extra artwork on all four sides. Leave every detail of the original including colors, proportions and linework untouched within that middle square. This should show the FULL rabbit ears, the FULL red button with a simple thin dark navy base, the full pink apron bow, on the exact same flat periwinkle blue. Leave plenty of empty blue breathing space above the ears, on the left and right, below the button. No more characters, no writing, no marks, no scene, no table, no icons, no border or frame. One continuous solid blue background extending to all edges with no seams. Final art will be cropped to a circle of diameter 66.67 percent of the canvas width, centered. Do not draw a circle. Keep the face, yellow headphone, the contact between paw and red button clearly within this central area.
