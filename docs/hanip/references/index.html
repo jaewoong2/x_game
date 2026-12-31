@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한입박자 | 리듬게임 화면 모음</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf7ee;color:#21232b;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:1340px;margin:auto;padding:34px 4vw}
+header,.row,nav,.info,.buttons,.meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row,.meta{justify-content:space-between}
+header{border-bottom:2px solid;padding-bottom:14px;font-size:14px;font-weight:700}
+.brand{font-size:21px;font-weight:950;color:#c23820;letter-spacing:-.06em}
+h1{letter-spacing:-.055em;line-height:1.13;font-size:clamp(31px,4vw,54px);margin:30px 0 10px}
+p{margin:0;color:#54525b}
+nav{gap:7px;margin:24px 0 18px}
+button,select,a{font:inherit;color:inherit}
+button,select{cursor:pointer;background:transparent;border:1px solid #c6bfae;border-radius:10px;padding:8px 13px;font-size:14px;font-weight:650}
+button:hover,select:hover{background:#f5e8d6}
+button[aria-pressed=true]{background:#243733;color:white;border-color:#243733}
+:focus-visible{outline:3px solid #0274d3;outline-offset:3px}
+select{max-width:100%;background:#fffdf7}
+.row{margin-bottom:16px}
+#summary{font-size:15px}
+#chosen{font-size:14px;font-weight:700;color:#ac2e16;overflow-wrap:anywhere}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 20px}
+article{display:flex;flex-direction:column;min-width:0}
+.shot{overflow:hidden;width:100%;padding:0;display:block;border:1px solid #21232b30;border-radius:12px;background:#eee9de}
+.shot img{width:100%;height:100%;aspect-ratio:16/9;object-fit:contain;display:block}
+.tall img{aspect-ratio:1/1;max-height:420px}
+.meta{margin:10px 0 4px;flex-wrap:nowrap;gap:8px}
+strong{font-weight:750;letter-spacing:-.02em;font-size:15px}
+.meta strong{flex:1;line-height:1.3}
+code{font:bold 14px ui-monospace,monospace;letter-spacing:.04em;color:#a32a17;background:#ffdfc6;border-radius:5px;padding:3px 6px}
+article p{font-size:14px;line-height:1.55}
+.star{padding:2px 9px;font-size:21px;line-height:1.42;border:0;color:#685d4b}
+.star[aria-pressed=true]{color:#9f2c17;background:#ffdd8f}
+aside{margin-top:36px;border-top:1px solid #c6bfae;padding-top:20px;font-size:14px;color:#55525a}
+aside b{color:#243733}
+dialog{padding:16px;border:0;border-radius:14px;background:#faf7ee;width:min(1000px,95vw);max-height:95dvh}
+dialog::backdrop{background:#0c1421db}
+#big{display:block;background:#1b1c23;width:100%;height:min(62dvh,610px);object-fit:contain;border-radius:8px}
+dialog .row{margin:10px 0}
+dialog p{margin-bottom:12px}
+dialog a{font-size:14px;font-weight:600;text-underline-offset:4px}
+#count{font-size:13px}
+#empty{padding:40px 0}
+@media(max-width:960px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:630px){
+ main{padding:18px 16px}header{font-size:12px}.brand{font-size:18px}nav{gap:6px;margin:20px 0 14px}
+ button,select{font-size:13px;padding:8px 10px}#grid{grid-template-columns:1fr;gap:20px}
+ h1{margin:20px 0 10px}#big{height:48dvh}.star{min-width:42px;min-height:40px}dialog{padding:12px}
+ .row{gap:8px}p{font-size:15px}
+}
+</style>
+<main>
+<header><span class="brand">한입박자</span><span>그림 자료실　/　게임 18개　화면 60장</span></header>
+<h1>리듬게임 화면 모음</h1>
+<p>그림을 누르면 크게 볼 수 있어요. 별표로 마음에 드는 장면을 모아 번호로 알려 주세요.</p>
+<nav aria-label="분류"></nav>
+<div class="row">
+<p id="summary" aria-live="polite"></p>
+<select id="games" aria-label="게임별로 보기"><option value="">모든 게임</option></select>
+</div>
+<div id="chosen"></div>
+<div id="grid"></div>
+<p id="empty" hidden>아직 고른 화면이 없어요. 추천 화면에서 별표를 눌러 보세요.</p>
+<aside>
+<b><a href="../pudding-screen.html">푸딩 편 세로 화면 시안 보기</a></b>
+<p>B01처럼 윤곽선을 또렷하게 그리고 A10처럼 부드러운 질감을 더했어요. C01처럼 앞뒤를 색으로 나눠서 푸딩은 노란색으로, 요리사가 있는 주방은 민트색으로 그렸어요.</p>
+<br>
+<b>자료 출처와 용도</b>
+<p>닌텐도 공식 사이트와 Steam, App Store에서 공개한 게임 화면과 메뉴 예시예요. 크게 열면 게임 소개와 원본 이미지 주소를 확인할 수 있어요. 각 작품의 그림은 구도와 움직임을 연구할 때만 보고 한입박자에는 직접 만든 그림을 써요.</p>
+</aside>
+</main>
+<dialog id="viewer" aria-labelledby="title">
+<div class="row"><div class="info"><code id="code"></code><strong id="title"></strong></div><button id="close" autofocus>닫기 ✕</button></div>
+<img id="big" alt="">
+<div class="row"><div class="buttons"><button id="prev" aria-label="이전 화면">←</button><span id="count"></span><button id="next" aria-label="다음 화면">→</button><button id="mark">☆ 고르기</button></div>
+<div class="info"><a id="source" target="_blank" rel="noopener">게임 소개 ↗</a><a id="original" target="_blank" rel="noopener">원본 출처 ↗</a><a id="file" target="_blank" rel="noopener">로컬 파일 ↗</a></div></div>
+<p id="note"></p>
+</dialog>
+<script src="sources.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const {groups,items}=collection;
+const filters=[['pick','추천 9장'],['all','전체'],...groups.map(g=>[g.id,g.name]),['tall','세로만'],['saved','★ 모아 보기']];
+const saved=new Set(),key='hanip-art-picks-v1';
+try{for(const id of JSON.parse(localStorage.getItem(key)||'[]'))if(items.some(i=>i.id===id))saved.add(id)}catch{}
+let filter='pick',visible=[],slide=0;
+const viewer=el('viewer'),games=el('games');
+for(const name of [...new Set(items.map(x=>x.game))].sort())games.add(new Option(name,name));
+for(const [id,name] of filters){
+ const b=document.createElement('button');
+ b.textContent=name;b.dataset.id=id;
+ b.onclick=()=>{filter=id;games.value='';render()};
+ document.querySelector('nav').append(b);
+}
+games.onchange=()=>{filter='all';render()};
+function toggle(id){
+ if(saved.has(id))saved.delete(id);else saved.add(id);
+ try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{}
+ update();
+}
+function update(){
+ for(const b of document.querySelectorAll('.star')){
+  const active=saved.has(b.dataset.id);
+  b.textContent=active?'★':'☆';b.setAttribute('aria-pressed',active);
+ }
+ el('chosen').textContent=saved.size?'고른 화면　'+[...saved].join('　'):'';
+ el('chosen').style.marginBottom=saved.size?'14px':'0';
+ if(viewer.open)el('mark').textContent=saved.has(visible[slide].id)?'★ 빼기':'☆ 고르기';
+}
+function render(){
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',filter===b.dataset.id);
+ visible=items.filter(i=>games.value?i.game===games.value:filter==='all'||(filter==='tall'?i.height>i.width:filter==='pick'?i.pick:filter==='saved'?saved.has(i.id):i.id[0]===filter));
+ if(filter==='pick')visible.sort((a,b)=>a.pick-b.pick);
+ el('summary').textContent=visible.length+'장　'+(groups.find(g=>g.id===filter)?.intro||({pick:'주방의 색부터 보고, 마지막 세 장에서 휴대폰 화면의 여백을 비교해요.',tall:'세로로 긴 화면에서 입력할 자리와 글자가 겹치는지 살펴봐요.',saved:'별표를 누르면 모음에서 빠져요.'}[filter]||games.value||'동작부터 수집 화면까지 여섯 주제로 나눴어요.'));
+ el('empty').hidden=visible.length>0;
+ const grid=el('grid');grid.replaceChildren();
+ visible.forEach((i,n)=>{
+  const a=document.createElement('article');
+  a.innerHTML='<button class="shot"><img loading="lazy" alt=""></button><div class="meta"><code></code><strong></strong><button class="star"></button></div><p></p>';
+  const shot=a.querySelector('.shot'),img=shot.firstChild,b=a.querySelector('.star');
+  if(i.height>i.width)shot.classList.add('tall');
+  img.src=i.file;img.alt=i.id+' '+i.game+' 크게 보기';shot.onclick=()=>show(n);
+  a.querySelector('strong').textContent=i.game;a.querySelector('code').textContent=i.id;a.querySelector('p').textContent=i.note;
+  b.dataset.id=i.id;b.setAttribute('aria-label',i.id+' 고르기');
+  b.onclick=()=>{toggle(i.id);if(filter==='saved')render()};
+  grid.append(a);
+ });
+ update();
+}
+function show(n){
+ slide=(n+visible.length)%visible.length;
+ const i=visible[slide];
+ el('big').src=i.file;el('big').alt=i.game+' '+i.id;
+ el('title').textContent=i.game;el('code').textContent=i.id;el('note').textContent=i.note;
+ el('count').textContent=(slide+1)+' / '+visible.length;
+ for(const field of ['file','source','original'])el(field).href=i[field];
+ if(!viewer.open)viewer.showModal();
+ update();
+}
+el('mark').onclick=()=>toggle(visible[slide].id);
+el('close').onclick=()=>viewer.close();
+viewer.onclose=()=>{if(filter==='saved')render()};
+el('prev').onclick=()=>show(slide-1);el('next').onclick=()=>show(slide+1);
+viewer.onkeydown=e=>{if(e.key==='ArrowRight')show(slide+1);if(e.key==='ArrowLeft')show(slide-1)};
+render();
+</script>
+</html>

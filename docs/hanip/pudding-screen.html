@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한입박자 | 푸딩 편 화면 비교</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff8e9;color:#492828;font:600 16px/1.55 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+main{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;gap:clamp(30px,6vw,90px);padding:24px}
+section{width:min(340px,40vw)}
+small{color:#007664;font-size:15px;font-weight:800}
+h1{margin:.3em 0;font-size:36px;line-height:1.2;letter-spacing:-.06em}
+p{font-size:15px;font-weight:500;margin:14px 0;color:#705049}
+nav{display:grid;gap:10px;margin:24px 0}
+button{cursor:pointer;font:inherit;color:inherit;text-align:left;border:2px solid #492828;border-radius:14px;background:#fffef7;padding:11px 16px;box-shadow:0 3px #492828}
+button[aria-pressed=true]{background:#94efd2}
+button:focus-visible{outline:3px solid #1457ba;outline-offset:3px}
+a{color:inherit;text-underline-offset:4px;font-size:14px}
+figure{position:relative;container-type:inline-size;width:min(44vw,46dvh,470px);margin:0;overflow:hidden;border-radius:26px;box-shadow:0 0 0 3px #492828,0 7px #492828,0 12px 32px #73351c26}
+img{display:block;width:100%;height:auto}
+header,footer{position:absolute;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;line-height:1}
+header{top:4.4%;font-size:3.3cqw}
+header span{display:flex;align-items:center;gap:1.4cqw;background:#fffdf1;border:.5cqw solid;border-radius:4cqw;padding:1.7cqw 2.4cqw}
+header span:before{content:"";width:2cqw;height:2cqw;border-radius:50%;background:#f04124}
+.pause{width:8.4cqw;aspect-ratio:1;background:#fffdf1;border:.5cqw solid;border-radius:50%;display:grid;place-items:center}
+.pause:after{content:"";border-inline:1cqw solid;width:1cqw;height:3cqw}
+strong{position:absolute;left:50%;top:5%;transform:translate(-50%,-50%) rotate(-3deg);font-size:5.2cqw;letter-spacing:-.055em;border:.65cqw solid;box-shadow:0 .6cqw #492828;border-radius:10cqw;background:#fffdf1;padding:1.1cqw 4.4cqw;white-space:nowrap}
+footer{bottom:5%;gap:3cqw;font-size:3.5cqw}
+footer i{height:2.6cqw;flex:1;border:.5cqw solid;border-radius:2cqw;background:linear-gradient(to right,#ea4a35 20%,#fffdf2 20%)}
+figure[data-mode=light] header span,figure[data-mode=light] footer,figure[data-mode=art] div{display:none}
+figure[data-mode=light] header{justify-content:flex-end}
+figure[data-mode=full] strong{top:7%}
+@media(max-width:720px){
+ main{padding:14px 8px 20px;flex-direction:column;gap:16px}
+ section{width:min(96vw,440px);text-align:center}
+ figure{width:min(93vw,42dvh)}
+ small,h1{display:none}
+ nav{display:flex;justify-content:center;gap:6px;margin:0}
+ button{font-size:14px;padding:8px 10px;white-space:nowrap}
+ p{margin:10px auto 4px;font-size:13px}
+ a{font-size:13px}
+}
+@media(max-width:720px) and (max-height:760px){
+ section p:first-of-type{display:none}
+ figure{width:min(93vw,max(205px,calc((100dvh - 164px)*.5625)))}
+}
+</style>
+<main>
+<figure data-mode="light">
+<img src="pudding-kitchen.png" width="941" height="1672" alt="푸딩 위에 숟가락이 떠 있고 뒤에서는 요리사가 끓어 넘치는 냄비를 붙들고 있어요.">
+<div>
+<header><span>생방송</span><i class="pause" aria-label="일시정지 표시"></i></header>
+<strong>내 차례!</strong>
+<footer><b>성공 6회</b><i></i><b>48초</b></footer>
+</div>
+</figure>
+<section>
+<small>한입박자　/　채널 01</small>
+<h1>푸딩 탄력 검사</h1>
+<p>숟가락이 닿기 직전이에요. 같은 그림에 안내를 얼마나 띄울지 비교해 보세요.</p>
+<nav aria-label="화면에 표시할 정보">
+<button aria-pressed="true" data-mode="light">A　차례만</button>
+<button aria-pressed="false" data-mode="full">B　기록까지</button>
+<button aria-pressed="false" data-mode="art">그림만</button>
+</nav>
+<p>정지 화면 시안이에요. 게임은 <a href="hanip-play.html">체험판</a>에서 해 볼 수 있어요.</p>
+<a href="references/index.html">다른 게임 화면 보기</a>
+</section>
+</main>
+<script>
+const buttons=document.querySelectorAll('button');
+for(const button of buttons)button.onclick=()=>{
+ document.querySelector('figure').dataset.mode=button.dataset.mode;
+ for(const b of buttons)b.setAttribute('aria-pressed',b===button);
+};
+</script>
+</html>

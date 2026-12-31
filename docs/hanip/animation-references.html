@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한입박자 | 캐릭터와 움직임 연구</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#173836;--mint:#bdf0d6;--red:#b43520;--line:#d4d8ca}
+body{margin:0;background:#f8f6ed;color:var(--ink);font:500 16px/1.65 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1100px;margin:auto;padding:0 32px 70px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.22;letter-spacing:-.05em}
+h1{font-size:clamp(29px,4.6vw,48px);margin:32px 0 12px}
+h2{font-size:clamp(23px,3.3vw,32px);margin:42px 0 12px}
+h3{font-size:21px}
+a{color:#066656;text-underline-offset:4px;text-decoration-thickness:1px}
+header,.row,.modes,nav,.links,.stops{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{padding:19px 0;border-bottom:2px solid}
+table{border-collapse:collapse;width:100%;margin:15px 0}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{background:#ddeadd}header strong{font-weight:1000;font-size:23px;letter-spacing:-.07em}
+em{color:var(--red);font-style:normal}
+small,.tag,.notes{font-weight:700;font-size:14px}
+.tag{color:var(--red);display:block;margin-bottom:6px}
+nav{margin:24px 0 14px;gap:6px}
+button,select{font:inherit;font-weight:750;font-size:15px;background:transparent;border:1.5px solid #8b9d94;color:inherit;border-radius:12px;padding:9px 15px;cursor:pointer;min-height:42px}
+button:hover,select:hover{border-color:var(--ink)}
+[aria-pressed=true],#play{background:var(--ink);color:white;border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #cc5932;outline-offset:3px}
+nav button{display:flex;align-items:center;gap:7px;justify-content:center;flex:1;white-space:nowrap}
+nav svg{width:36px;height:32px}
+.lab{background:#fffef9;border:2px solid var(--ink);display:grid;grid-template-columns:43% 1fr;border-radius:23px;overflow:hidden;box-shadow:0 5px var(--ink)}
+.frame{position:relative;overflow:hidden;display:grid;align-items:center}
+#stage{width:100%;display:block;overflow:visible;max-height:535px}
+#channel{position:absolute;left:14px;top:14px;background:#492826;color:#fff;padding:4px 9px;border-radius:8px;font:bold 13px monospace}
+.panel{padding:clamp(18px,3vw,35px);align-self:center}
+.panel p{margin:9px 0 18px;min-height:3.3em}
+.panel h3{font-size:25px}
+.modes{gap:7px;margin:12px 0}
+input{accent-color:#057661}
+input[type=range]{width:100%;display:block;margin:0;height:34px}
+input[type=checkbox]{width:17px;height:17px;vertical-align:middle;margin:0 5px 2px 0}
+output{font:700 16px monospace}
+label{font-size:15px;cursor:pointer}
+.stops{gap:6px;margin-bottom:14px}
+.stops button{flex:1;padding:6px 4px;font-size:14px}
+.notes{border-top:1px solid var(--line);padding-top:12px;color:#43645a}
+aside{margin:23px 0 0;background:#d4eddd;border-radius:15px;padding:18px 24px}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;margin-top:22px}
+article{border-top:1px solid #99aca0;padding:20px 0 26px}
+article p{margin-top:9px}
+article b{color:#076653}
+.links{margin-top:15px;gap:6px 16px;font-size:14px;font-weight:700}
+footer{font-size:14px;color:#416456;border-top:2px solid var(--ink);padding-top:18px}
+@media(max-width:760px){
+ main{padding:0 15px 40px}body{font-size:15px}header strong{font-size:20px}header a{font-size:14px}
+ .lab,.list{grid-template-columns:1fr}#stage{height:min(40vh,380px)}nav button{padding:5px 1px;flex-direction:column;font-size:13px;gap:0}
+ nav svg{height:26px}h1{margin-top:22px}.panel p{min-height:0}.modes{gap:9px}
+ .panel h3{font-size:21px}button,select{padding:7px 11px;font-size:14px}aside{padding:15px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><strong><em>한입</em>박자　<small>연출 노트 01</small></strong><div class="links" style="margin:0"><a href="#mobile">모바일 출시 준비 ↓</a><a href="hanip-play.html">체험판 열기 ↗</a></div></header>
+<h1>무엇이 다음 박을 알려 줄까?</h1>
+<p>같은 순간에 성공과 놓침을 번갈아 보세요. 입력 전에 박자를 알려 주는 동작과 맞힌 뒤의 반응을 구분해 보세요.</p>
+<nav aria-label="장면 선택" id="channels"></nav>
+<div class="lab">
+<div class="frame">
+<svg id="stage" viewBox="0 0 420 468" stroke="#4b2928" fill="#4b2928" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" role="img" aria-label="선택한 방송에서 첫 입력 전후의 자세"></svg>
+<span id="channel"></span>
+</div>
+<div class="panel">
+<div class="row"><h3 id="title"></h3><select id="part" aria-label="구간 선택"><option value="0">초반</option><option value="4">중반</option><option value="11">후반</option></select></div>
+<p id="focus"></p>
+<div class="modes"><button id="hit" aria-pressed="true">성공</button><button id="miss" aria-pressed="false">놓침</button>
+<label><input type="checkbox" id="scene" checked>배경</label><label><input type="checkbox" id="actor" checked>주인공</label></div>
+<div class="row"><button id="play">▶ 천천히 보기</button><output id="time" for="seek"></output></div>
+<input id="seek" type="range" min="-250" max="400" step="1" value="70" aria-label="첫 입력 기준 시각">
+<div id="stops" class="stops"></div>
+<div class="notes" id="idea"></div>
+</div>
+</div>
+<aside><b>먼저 확인할 장면</b>　푸딩 중반에서 ‘준비’를 누르면 한쪽 숟가락만 들려요. ‘눌림’에서 성공과 놓침을 바꾸면 접시와 요리사는 그대로 있고, 성공했을 때만 푸딩이 납작해져요. 배경을 껐을 때 다음 순서가 더 쉽게 읽힌다면 요리사의 움직임을 줄여 보세요.</aside>
+<h2>GitHub에서 살펴본 여덟 가지 사례</h2>
+<p>각 사례에서 확인한 구현과 한입박자에 제안하는 변경을 구분했어요. 제목 아래 링크로 해당 코드와 도해를 볼 수 있어요.</p>
+<div class="list">
+<article id="kawaii"><span class="tag">01　얼굴 위치와 표정</span><h3>React Kawaii</h3>
+<p>아이스크림 그림은 얼굴의 위치와 크기를 정해요. 공통 얼굴은 기분에 따라 입과 눈 모양을 고릅니다.</p>
+<p><b>요리사와 펭귄</b>　눈과 입이 움직일 자리를 먼저 정해요. 요리사는 냄비가 끓어 넘칠 때 입을 벌리고, 펭귄은 날개를 모을 때 눈을 질끈 감아요.</p>
+<div class="links"><a href="https://github.com/elizabetdev/react-kawaii/blob/main/packages/react-kawaii/src/components/IceCream.tsx">얼굴 배치</a><a href="https://github.com/elizabetdev/react-kawaii/blob/main/packages/react-kawaii/src/components/common/Face.tsx">눈과 입 교체</a><a href="https://react-kawaii.vercel.app/">캐릭터 보기</a></div></article>
+<article><span class="tag">02　시선과 반동</span><h3>Blob Faces</h3>
+<p>눈, 눈썹, 입을 별도 부품으로 그려요. 얼굴 안의 시선 이동과 몸 전체의 기울기, 눌림을 서로 다른 SVG 그룹에서 처리합니다.</p>
+<p><b>직장인</b>　고개는 정박에 떨어지게 두고, 눈꺼풀은 한발 먼저 감기게 해 보세요. 성공하면 눈이 먼저 번쩍 뜨이고 안경이 조금 늦게 내려오도록 만듭니다.</p>
+<div class="links"><a href="https://github.com/Jiarui05/blob-faces/blob/main/src/core/render.ts">얼굴 조립</a><a href="https://github.com/Jiarui05/blob-faces/blob/main/src/playground/motion.ts">시선과 눈 깜박임</a><a href="https://github.com/Jiarui05/blob-faces">미리보기 안내</a></div></article>
+<article><span class="tag">03　두 주인공과 박자</span><h3>Google Santa Tracker / Wrap Battle</h3>
+<p>왼쪽과 오른쪽 캐릭터가 동작 목록과 다음 동작을 시작할 박을 각각 기억해요. 캐릭터 그림을 앞뒤로 나눠 그리는 코드도 볼 수 있어요.</p>
+<p><b>쌍둥이 푸딩</b>　현재처럼 두 푸딩의 반동을 따로 계산하세요. 왼쪽이 아직 출렁이더라도 오른쪽 숟가락은 제때 올라와야 해요. 250ms 간격의 연타에서 확인하세요.</p>
+<div class="links"><a href="https://github.com/google/santa-tracker-web/blob/main/static/scenes/wrapbattle/js/animation_player.js">박자와 동작 순서</a><a href="https://github.com/google/santa-tracker-web/blob/main/static/scenes/wrapbattle/js/character.js">앞뒤 레이어</a><a href="https://github.com/google/santa-tracker-web/tree/main/static/scenes/wrapbattle/img/steps">동작별 이미지 구성</a></div></article>
+<article><span class="tag">04　배경 출연진</span><h3>Funkin / Bopper</h3>
+<p>무대 소품에 위치, 화면에 그리는 순서, 몇 박에 한 번 움직일지를 적어요. Bopper는 곡의 진행 위치를 보고 좌우 동작을 번갈아 재생할 수 있어요.</p>
+<p><b>펭귄 국민체조</b>　뒤쪽 펭귄은 두 박마다 몸만 기울이고, 앞쪽 펭귄만 날개를 모아 보세요. 양쪽을 동시에 봐도 어느 동작을 따라야 할지 분명해집니다.</p>
+<div class="links"><a href="https://github.com/FunkinCrew/Funkin/blob/main/source/funkin/data/stage/StageData.hx">무대 설정</a><a href="https://github.com/FunkinCrew/Funkin/blob/main/source/funkin/play/stage/Bopper.hx">박자별 동작</a></div></article>
+<article><span class="tag">05　화면 배치와 전환</span><h3>PixiJS / Puzzling Potions</h3>
+<p>게임 화면에서 점수, 캐릭터, 판의 위치를 따로 계산합니다. 마스코트는 대기와 거품 동작을 전환해요. 화면 전환에는 솥 모양의 마스크를 씁니다.</p>
+<p><b>채널 전환</b>　방송이 끝난 뒤 TV 화면을 가느다란 가로선으로 접고 다음 방송에서 펼쳐 보세요. 첫 시범 전에 끝내서 다음 박을 가리지 않게 해요.</p>
+<div class="links"><a href="https://github.com/pixijs/open-games/blob/main/puzzling-potions/src/screens/GameScreen.ts">화면 배치</a><a href="https://github.com/pixijs/open-games/blob/main/puzzling-potions/src/ui/Dragon.ts">캐릭터 동작</a><a href="https://github.com/pixijs/open-games/blob/main/puzzling-potions/src/ui/MaskTransition.ts">화면 전환</a><a href="https://pixijs.io/open-games/puzzling-potions/">게임 보기</a></div></article>
+<article><span class="tag">06　관절과 회전 중심</span><h3>Pose Animator</h3>
+<p>SVG에 관절을 표시한 그룹과 실제 그림 그룹을 따로 둡니다. 관절이 바뀌면 곡선 위 점과 방향을 정하는 제어점의 위치도 갱신해요.</p>
+<p><b>펭귄과 김밥</b>　그림을 그릴 때 날개가 몸에 붙는 점과 칼 손잡이를 잡는 점을 표시하세요. 지금은 이 두 점을 축으로 각각 돌리면 충분해요. 카메라 추적 기능은 쓰지 않아도 돼요.</p>
+<div class="links"><a href="https://github.com/yemount/pose-animator/blob/master/README.md">동작 예시와 제작 순서</a><a href="https://github.com/yemount/pose-animator/blob/master/resources/samples/skeleton.svg">관절 도해</a><a href="https://github.com/yemount/pose-animator/blob/master/illustrationGen/illustration.js">곡선 변형</a></div></article>
+<article><span class="tag">07　자세를 편집하는 방법</span><h3>Splinely</h3>
+<p>그림이나 관절을 고르고 특정 시각의 속성 값을 기록한 뒤 다른 시각에서 값을 바꾸는 제작 과정을 설명해요. 같은 시각의 값을 수정해도 움직임의 가속과 감속 설정은 유지합니다.</p>
+<p><b>찹쌀떡</b>　원래 폭, 눌린 폭, 잎에 닿은 폭을 먼저 그려 보세요. 늦게 눌러도 정해진 박에 잎에 닿도록 그 사이의 시간만 조정하세요.</p>
+<div class="links"><a href="https://github.com/Muffin-loci/splinely/blob/main/docs/animation-workflow.md">키프레임 작업 순서</a><a href="https://github.com/Muffin-loci/splinely">프로젝트와 예제</a></div></article>
+<article><span class="tag">08　자세 비교와 작화 검토</span><h3>Aseprite Docs</h3>
+<p>연속된 그림에 동작별 이름을 붙이고, 앞뒤 그림을 현재 그림에 겹쳐 움직임이 튀는 곳을 찾는 방법을 설명해요.</p>
+<p><b>김밥 공장</b>　칼을 든 자세, 내려오는 자세, 썰린 뒤 자세를 겹쳐 보세요. 칼이 멈춰 있는 동안에도 김밥이 잘린 것처럼 보인다면 잘린 조각의 첫 등장 시각부터 확인하세요.</p>
+<div class="links"><a href="https://github.com/aseprite/docs/blob/main/animation.md">동작별 프레임 관리</a><a href="https://github.com/aseprite/docs/blob/main/onion-skinning.md">앞뒤 자세 겹쳐 보기</a></div></article>
+</div>
+<h2 id="mobile">iPhone과 Android에서 먼저 확인할 것</h2>
+<p>출시 목표는 iOS App Store와 Google Play예요. 우선 같은 푸딩과 찹쌀떡으로 양쪽 기기의 화면, 박자, 중단 후 복귀를 비교해요. 아직 앱 빌드와 실기기 검사는 진행하지 않았어요.</p>
+<aside><b>첫 선택</b>　기존 웹 체험판으로 휴대폰에서 조작을 확인하고, 설치형 시험판 후보로 <a href="https://capacitorjs.com/docs">Capacitor</a>를 살펴보세요. 원래 기획한 Unity 2D도 후보로 남겨 둬요. 두 환경에서 비교할 때는 같은 입력 기록과 판정 폭을 유지합니다. 기기별 지연을 줄이기 어렵거나 작화 도구로 직접 동작을 편집해야 할 때 Unity 시안을 비교할 이유가 생겨요.</aside>
+<div class="list">
+<article><span class="tag">모바일 01　설치형 시험판</span><h3>Phaser / Starshake Mobile</h3>
+<p>웹 게임의 빌드 결과가 있는 폴더를 Capacitor의 <code>webDir</code>로 지정합니다. 웹 게임을 기기에 설치하는 구조를 볼 수 있어요.</p>
+<p><b>한입박자</b>　시험판은 필요한 HTML, 그림과 소리만 앱에 넣고 비행기 모드에서 첫 실행부터 결과까지 확인해요. 게임 엔진을 Phaser로 바꿀 필요는 없어요.</p>
+<div class="links"><a href="https://github.com/phaserjs/starshake-capacitor-tutorial">프로젝트 구성</a><a href="https://github.com/phaserjs/starshake-capacitor-tutorial/blob/main/capacitor.config.json">웹 파일 설정</a></div></article>
+<article><span class="tag">모바일 02　세로 화면</span><h3>Unity / Notch Safe Area</h3>
+<p>CanvasHelper는 화면에서 가려지지 않는 부분의 좌표를 비율로 바꿔 별도 패널에 적용해요. 화면 크기나 안전 영역이 달라지면 다시 계산해요.</p>
+<p><b>한입박자</b>　벽과 바닥은 끝까지 그리되 소리 버튼, 일시정지, 숟가락 끝과 떡의 잎은 잘리지 않도록 안쪽에 둬요. 화면이 짧으면 배경 여백을 먼저 줄입니다.</p>
+<div class="links"><a href="https://github.com/Unity-Technologies/NotchSafeAreaSample/blob/master/Assets/Scripts/CanvasHelper.cs">여백 계산</a><a href="https://github.com/Unity-Technologies/NotchSafeAreaSample">기기별 예시</a><a href="https://developer.android.com/develop/ui/views/layout/edge-to-edge">Android 화면 가이드</a></div></article>
+<article><span class="tag">모바일 03　표정 연출</span><h3>Rive Unity / Cute Robot</h3>
+<p>캐릭터의 얼굴은 <code>Expression</code> 값으로 바뀌어요. 예제에서는 키보드로 이 값을 바꿔 표정이 어떻게 보이는지 확인합니다.</p>
+<p><b>직장인</b>　졸릴 때와 잠에서 깼을 때 눈꺼풀이 얼마나 열리는지 정해요. 고개를 드는 동작과 따로 조절할 수 있어요.</p>
+<div class="links"><a href="https://github.com/rive-app/rive-unity-examples/blob/main/demos/Assets/Demos/CuteRobot/Scripts/FaceExpression.cs">표정 선택</a><a href="https://github.com/rive-app/rive-unity-examples">다른 장면 보기</a></div></article>
+<article><span class="tag">모바일 04　입력과 음악</span><h3>Google / Oboe RhythmGame</h3>
+<p>Android 예제의 <code>Game::tap</code>은 손이 닿은 시각을 곡 안의 위치로 환산해 판정해요. Unity 예제 문서에서도 입력 발생과 처리 사이에 차이가 생기는 이유를 볼 수 있어요.</p>
+<p><b>한입박자</b>　내장 스피커와 블루투스를 구분하고, 푸딩 두 번 치기와 떡 놓기를 각각 측정해요. 음악과 그림의 차이, 손이 닿은 시각과 판정의 차이는 따로 기록하세요.</p>
+<div class="links"><a href="https://github.com/google/oboe/blob/main/samples/RhythmGame/src/main/cpp/Game.cpp">탭 판정</a><a href="https://github.com/Unity-Technologies/InputSystem/blob/develop/Packages/com.unity.inputsystem/Documentation~/timing-input-events-queue.md">Unity 입력 처리</a><a href="https://developer.apple.com/documentation/uikit/uitouch/timestamp">iOS 터치 시각</a></div></article>
+</div>
+<h3>작은 화면에서 발견한 문제</h3>
+<p>브라우저에서 안전 영역을 위 36px, 아래 24px로 가정해 체험판에 대입했어요. <code>style.css</code>의 높이 710px 이하 규칙이 위아래 여백을 덮어써요. 아래는 기기 측정값이 아닌 CSS 모의 검사 결과예요.</p>
+<div class="table"><table><thead><tr><th>화면 크기</th><th>현재 위 / 아래</th><th>수정안 위 / 아래</th></tr></thead>
+<tbody><tr><td>360 × 711</td><td>36 / 24 px</td><td>36 / 24 px</td></tr><tr><td>360 × 710</td><td>9 / 9 px</td><td>36 / 24 px</td></tr></tbody></table></div>
+<p>수정안은 위아래에서 각각 9px와 안전 영역 중 큰 값을 사용해요. 브라우저에서만 시험했어요. 실제 기기에서는 화면을 가리는 부분과 하단 제스처 영역을 확인하고, 찹쌀떡을 누른 상태에서 알림이 뜬 뒤 복귀하는 과정도 검사하세요.</p>
+<h3 style="margin-top:24px">출시 준비 때 다시 볼 공식 기준</h3>
+<p style="margin:10px 0 25px"><a href="https://developer.apple.com/app-store/review/guidelines/#minimum-functionality">Apple 심사 지침 4.2</a>는 웹사이트를 단순 포장한 수준을 넘어서는 콘텐츠, 기능과 화면 구성을 봐요. <a href="https://support.google.com/googleplay/android-developer/answer/9898783?hl=ko">Google Play의 기능과 사용자 경험 정책</a>은 앱의 안정성, 반응성과 콘텐츠를 다뤄요. 엔진 선택만으로 심사 결과를 예측할 수는 없어요.</p>
+<footer>위 비교 화면은 한입박자 체험판의 그림과 동작을 사용합니다. 배경은 80ms마다 갱신해요. 슬라이더는 첫 입력 시각을 0으로 표시합니다. 사례의 코드와 그림은 가져오지 않았어요. 링크는 각 저장소의 공개 브랜치를 가리킵니다.</footer>
+</main>
+<script src="../../src/rhythm.js"></script>
+<script src="../../src/scenes.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const tips=[
+ ['숟가락 끝과 캐러멜 사이의 틈을 보세요. 맞히면 푸딩이 눌린 뒤 위로 튀어 올라요.','제안　푸딩이 튀어 오른 뒤 캐러멜이 얼마나 늦게 따라오는지 보세요.'],
+ ['고개가 떨어질 때 손을 대지 않으면 안경 쓴 얼굴이 그대로 기울어져요.','제안　머리와 안경을 따로 그리면 고개를 드는 순간 안경만 살짝 미끄러지게 할 수 있어요.'],
+ ['처음 누른 순간이 0ms예요. 놓기 직전에 멈춰서 떡 양쪽 끝과 잎 사이의 틈을 보세요. 놓침은 처음부터 손을 대지 않은 경우예요.','제안　아래쪽을 고정하고 옆면과 윗면을 따로 조절하면 떡이 접시에 붙은 채로 늘어나요.'],
+ ['앞쪽 펭귄의 두 날개가 모이는 순간과 뒤에서 줄지어 움직이는 펭귄을 비교해 보세요.','제안　뒤쪽 펭귄이 팔을 올리는 동작은 쉬는 구간에만 넣어 보세요.'],
+ ['칼이 내려오는 시점과 김밥 한 조각이 떨어지는 시점을 비교해 보세요.','제안　칼과 조각을 따로 그리면 한 조각이 날아가는 중에도 다음 칼을 들 수 있어요.']
+];
+let selected=0,success=true,round,first,handle=0;
+const seek=$('seek');
+function stop(){
+  cancelAnimationFrame(handle);
+  handle=0;
+  $('play').textContent='▶ 천천히 보기';
+}
+function paint(){
+  const dt=Number(seek.value);
+  $('time').textContent=(dt>0?'+':'')+dt+' ms';
+  drawScene(selected,first+dt,round);
+  for(const id of ['foreground','burst'])$(id).style.display=$('actor').checked?'':'none';
+  $('backdrop').style.display=$('scene').checked?'':'none';
+  for(const b of $('stops').children)b.setAttribute('aria-pressed',Number(b.value)===dt);
+}
+function choose(i){
+  stop();
+  selected=i;
+  const show=shows[i],bar=Number($('part').value);
+  setupScene(i);
+  round=new Round(show,success);
+  const ns=round.notes.filter(n=>!n.demo&&n.at>=4000+bar*4000);
+  first=ns[0].at;
+  const span=ns[1].at-first;
+  const markers=show.hold?[[-125,'준비'],[0,'누름'],[span-10,'놓기 직전'],[span+70,'반동']]:
+    [[-125,'준비'],[0,'정박'],[70,i===0?'눌림':'반응'],[160,'반동']];
+  seek.max=show.hold?span+390:Math.min(390,span-10);
+  seek.value=markers[2][0];
+  $('stops').replaceChildren();
+  for(const [dt,name] of markers){
+    const button=document.createElement('button');
+    button.value=dt;
+    button.textContent=name;
+    button.onclick=()=>{stop();seek.value=dt;paint()};
+    $('stops').append(button);
+  }
+  $('channel').textContent='CH. 0'+(i+1);
+  $('title').textContent=show.title;
+  $('focus').textContent=tips[i][0];
+  $('idea').textContent=tips[i][1];
+  document.querySelector('.frame').style.background=show.base;
+  [...$('channels').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  paint();
+}
+for(const [i,show] of shows.entries()){
+  const b=document.createElement('button');
+  b.innerHTML=logo(i)+show.short;
+  b.onclick=()=>choose(i);
+  $('channels').append(b);
+}
+$('part').onchange=()=>choose(selected);
+$('hit').onclick=$('miss').onclick=e=>{
+  success=e.currentTarget.id==='hit';
+  $('hit').setAttribute('aria-pressed',success);
+  $('miss').setAttribute('aria-pressed',!success);
+  round=new Round(shows[selected],success);
+  paint();
+};
+for(const key of ['scene','actor'])$(key).onchange=()=>{
+  if(!$('scene').checked&&!$('actor').checked)$(key==='scene'?'actor':'scene').checked=true;
+  paint();
+};
+seek.oninput=()=>{stop();paint()};
+$('play').onclick=()=>{
+  if(handle){stop();return}
+  $('play').textContent='Ⅱ 멈추기';
+  const start=performance.now();
+  function step(now){
+    const ms=(now-start)*.38+Number(seek.min);
+    seek.value=Math.min(Number(seek.max),ms);
+    paint();
+    if(ms<Number(seek.max))handle=requestAnimationFrame(step);
+    else stop();
+  }
+  handle=requestAnimationFrame(step);
+};
+window.addEventListener('resize',paint);
+choose(0);
+</script>
+</body>
+</html>
