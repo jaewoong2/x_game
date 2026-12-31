@@ -3,24 +3,27 @@ extends SceneTree
 # 맞힘, 놓침, 헛침, 꾹 누르기가 알맞은 소리를 한 번씩만 내는지 확인한다.
 const Round = preload("res://game/round.gd")
 const Sound = preload("res://game/sound.gd")
-var shows = JSON.parse_string(FileAccess.get_file_as_string("res://game/shows.json"))
-var sound
+const Catalog = preload("res://game/show_catalog.gd")
+# 고정 120 BPM. 첫 두 탭, 6번째 묶음의 꾹, 10번째 묶음의 탭과 꾹을 함께 검사한다.
+const PATTERN := {"bpm":120,"patterns":"04 04 02 024 02 (04) 02 02 02 2(46)"}
+const ENCORE := {"bpm":128,"patterns":"!0123 !0123"}
+var sound: Sound
 var checks := 0
 var failed := 0
 
-func _initialize():
+func _initialize() -> void:
 	run.call_deferred()
 
-func check(ok: bool, title: String):
+func check(ok: bool, title: String) -> void:
 	checks += 1
 	if not ok:
 		failed += 1
 		printerr("실패  ",title)
 
-var playing
+var playing: Round
 
-func fresh(channel: int, watch := false, practice := -1, from := -1):
-	playing = Round.new(shows[channel],watch,practice)
+func fresh(channel: int, show: Dictionary, watch := false, practice := -1, from := -1) -> Round:
+	playing = Round.new(show,watch,practice)
 	var start: int = playing.start if from<0 else from
 	playing.rewind(start)
 	sound.setup(channel)
@@ -28,7 +31,15 @@ func fresh(channel: int, watch := false, practice := -1, from := -1):
 	sound.last = ""
 	return playing
 
-func press(play, ms: int, up := false):
+func synthetic(watch := false, practice := -1, from := -1) -> Round:
+	var play := fresh(Catalog.Track.MOCHI,PATTERN,watch,practice,from)
+	# 채보 길이가 바뀌어도 고정 패턴의 모든 응답에 음이 있다.
+	sound.tune = []
+	sound.tune.resize(play.notes.back().order+1)
+	sound.tune.fill(0)
+	return play
+
+func press(play: Round, ms: int, up := false) -> void:
 	sound.hear(play.tap(ms,1,up))
 
 func heard(ms: int) -> String:
@@ -36,49 +47,98 @@ func heard(ms: int) -> String:
 	sound.hear(playing.advance(ms))
 	return sound.last
 
-func run():
-	sound = Sound.new()
-	root.add_child(sound)
-	for i in 5:
-		var play = fresh(i)
+# 실제 채보는 이 검사에서만 읽는다. 입력과 소리 순서 검사는 아래의 합성 채보를 쓴다.
+func check_tracks() -> void:
+	var shows: Array = JSON.parse_string(FileAccess.get_file_as_string("res://game/shows.json"))
+	check(shows.size()==Catalog.REGULAR,"정규 방송 수")
+	var tracks: Array = shows.duplicate()
+	for name in ["remix"]+Catalog.DESK_FILES:
+		tracks.append(JSON.parse_string(FileAccess.get_file_as_string("res://game/%s.json"%name)))
+	for i in tracks.size():
+		var play := fresh(i,tracks[i])
+		check(sound.music.stream is AudioStreamOggVorbis and not sound.music.stream.loop,"%d번 Vorbis 본방"%i)
+		check(absf(sound.music.stream.get_length()*1000-play.end)<2.0,"%d번 채보와 재생 길이"%i)
+		check(play.total>0 and play.notes.size()==2*play.total and sound.tune.size()==play.total,"%d번 시범·응답·음높이 수"%i)
+		var order := 0
+		var valid := true
+		for note in play.notes:
+			if not note.demo:
+				valid = valid and note.order==order and note.order<sound.tune.size()
+				order += 1
+		check(valid and order==play.total,"%d번 응답 순서와 음높이 인덱스"%i)
+		if i>=Catalog.REGULAR:
+			continue
 		check(sound.tunes[i].size()==play.total and sound.tune==sound.tunes[i],"%d번 방송의 멜로디 음 수"%(i+1))
 		check(sound.tunes[i].all(func(n): return absf(n)<=12),"멜로디가 한 옥타브 안에 있다")
-		check(absf(sound.music.stream.get_length()-60)<0.1 and sound.hit_sound.get_length()<0.35,"%d번 음악과 타격음 길이"%(i+1))
+		check(absf(sound.music.stream.get_length()-play.end/1000.0)<0.06 and sound.hit_sound.get_length()<0.35,"%d번 음악과 타격음 길이"%(i+1))
+
+func run() -> void:
+	sound = Sound.new()
+	root.add_child(sound)
+	check_tracks()
+	check(sound.music.bus==&"BGM" and sound.lobby.bus==&"BGM" and sound.jingle.bus==&"BGM","배경음 버스")
+	check(sound.fx.bus==&"SFX" and sound.tap.bus==&"SFX" and sound.fx.stream.polyphony==32,"효과음 버스와 동시 발음")
+	check(sound.cue_fx.bus==&"Voice","음성 버스")
+	var master := AudioServer.get_bus_index(&"Master")
+	check(AudioServer.get_bus_effect(master,0) is AudioEffectHardLimiter and AudioServer.is_bus_effect_enabled(master,0),"마스터 리미터")
 	# 연습은 전체 멜로디에서 그 구간의 음을 가져온다.
-	var full = fresh(4)
+	var full = synthetic()
 	var skip := 0
 	for bar in 5:
 		skip += full.patterns[bar].length()
-	check(fresh(4,false,5).notes[-1].order==skip+full.patterns[5].length()-1 and playing.notes[0].order==skip,"연습 구간의 멜로디")
-	# 떡메치기 첫 응답은 4초와 5초, 꾹 누르기는 24~25초다.
-	var play = fresh(2)
+	check(synthetic(false,5).notes[-1].order==skip+full.patterns[5].length()-1 and playing.notes[0].order==skip,"연습 구간의 멜로디")
+	# 합성 패턴의 첫 응답은 4초와 5초, 꾹 누르기는 24~25초다.
+	var play = synthetic()
 	press(play,4010)
 	check(sound.last=="shine" or sound.last=="hit","맞히면 타격음")
 	check(heard(4125)=="","맞힌 박에는 실패음이 없다")
 	press(play,4500)
 	check(sound.last=="oops","쉬는 박에 누르면 헛친 소리")
 	check(heard(5120)=="" and heard(5121)=="miss" and heard(5140)=="","놓친 박은 판정이 끝난 뒤 한 번만")
-	play = fresh(2,false,-1,22000)
+	# 같은 입력으로 헛침과 놓침이 모두 생기더라도 첫 소리만 남긴다.
+	play = synthetic()
+	press(play,4000)
+	press(play,4850)
+	check(sound.last=="oops" and heard(5121)=="","150ms 빠른 탭을 실패음으로 다시 알리지 않는다")
+	play = synthetic()
+	press(play,4150)
+	check(sound.last=="miss","150ms 늦은 탭은 놓침 뒤에 헛침을 겹치지 않는다")
+	play = synthetic()
+	check(heard(4121)=="miss","시간 초과를 화면에서 먼저 알린다")
+	sound.last = ""
+	press(play,4150)
+	check(sound.last=="","화면 다음 입력에서도 같은 실수는 한 번만 울린다")
+	# 합성 앙코르의 연속 네 타. 시범과 응답은 각각 강·약·강·약으로 끝난다.
+	play = fresh(Catalog.Track.GIMBAP,ENCORE,false,0)
+	check(play.notes.map(sound.accent_db)==[0.0,-2.5,0.0,-2.5,0.0,-2.5,0.0,-2.5],"시범과 응답의 엇박 강약")
+	check(play.notes.filter(func(n): return n.phrase_end)==[play.notes[3],play.notes[7]],"각 차례의 마지막 타만 강조")
+	check(not sound.audience_on(play.notes[-1],14) and sound.audience_on(play.notes[-1],15),"피버가 시작되면 관객이 끝박을 받는다")
+	check(not sound.audience_on(play.notes[-2],25) and sound.FX.audience.get_length()<0.17,"슈퍼 피버에서도 연타 중간은 비운다")
+	check(sound.FX.miss.get_length()<0.11 and sound.FX.shine.get_length()<0.13,"실패와 반짝임은 짧게")
+	play = fresh(Catalog.Track.GIMBAP,ENCORE,false,1)
+	check(play.notes[-1].finish and sound.FX.finish.get_length()<0.46,"피니시 폭죽은 마지막 응답 한 박 안에 끝난다")
+	check(not sound.audience_on(play.notes[-1],25),"피니시에 관객 박수를 겹치지 않는다")
+	play = synthetic(false,-1,22000)
 	press(play,24000)
 	check(sound.pull>=0,"누르는 동안 늘어나는 소리")
 	press(play,25000,true)
 	check(sound.last=="pop" and sound.pull<0,"제때 떼면 톡")
-	play = fresh(2,false,-1,22000)
+	play = synthetic(false,-1,22000)
 	press(play,24000)
 	press(play,24500,true)
 	check(sound.last=="miss" and sound.pull<0,"일찍 떼면 실패음")
 	check(heard(25130)=="","일찍 뗀 뒤 다시 울리지 않는다")
-	play = fresh(2,false,-1,22000)
+	play = synthetic(false,-1,22000)
 	press(play,24000)
 	check(heard(25121)=="miss" and sound.pull<0,"너무 오래 누르면 실패음")
 	# 늦게 뗀 터치와 화면 갱신이 겹쳐도 한 번만 울린다.
-	play = fresh(2,false,-1,22000)
+	play = synthetic(false,-1,22000)
 	press(play,24000)
 	check(heard(25119)=="","판정이 끝나기 전에는 조용하다")
 	press(play,25121,true)
 	check(sound.last=="miss" and heard(25125)=="" and heard(25140)=="","늦게 떼도 실패음은 한 번만")
 	# 누르는 중에 다른 손가락이 닿아도 이어진다.
-	play = fresh(2,false,-1,22000)
+	play = synthetic(false,-1,22000)
 	press(play,24000)
 	sound.last = ""
 	sound.hear(play.tap(24600,2))
@@ -87,34 +147,39 @@ func run():
 	press(play,25000,true)
 	check(sound.last=="pop","처음 누른 손으로 떼면 성공")
 	# 화면이 밀려도 앞서 놓친 탭이 새로 시작한 꾹을 끊지 않는다. 입력과 화면 갱신의 순서가 바뀌어도 같다.
+	var hold_at := 0
 	for screen_first in [true,false]:
-		play = fresh(2,false,9)
-		check(heard(40620)=="","탭 판정이 끝나기 직전")
+		play = synthetic(false,9)
+		var response: Array = play.notes.filter(func(n): return not n.demo)
+		var first: Dictionary = response.front()
+		hold_at = response[1].at
+		check(response[1].kind=="down" and hold_at>first.at+Round.WINDOW,"합성 패턴에서 탭 판정 뒤 꾹 시작")
+		check(first.kind=="tap" and heard(first.at+Round.WINDOW)=="","탭 판정이 끝나기 직전")
 		if screen_first:
-			check(heard(41000)=="miss","밀린 실패음")
-		press(play,41000)
+			check(heard(hold_at)=="miss","밀린 실패음")
+		press(play,hold_at)
 		check(sound.last=="hit" and play.active>=0 and sound.pull>=0,"앞 박을 놓쳐도 꾹 소리가 이어진다")
-		check(heard(41000)=="" and sound.pull>=0,"같은 시각에 다시 불러도 조용하다")
-	sound.hear(play.cancel(41050,2))
+		check(heard(hold_at)=="" and sound.pull>=0,"같은 시각에 다시 불러도 조용하다")
+	sound.hear(play.cancel(hold_at+50,2))
 	check(sound.pull>=0,"다른 손가락의 취소는 무시한다")
-	sound.hear(play.cancel(41100,1))
+	sound.hear(play.cancel(hold_at+100,1))
 	check(sound.pull<0 and play.active<0,"터치가 취소되면 꾹 소리도 멈춘다")
 	# 시간 초과와 기기의 취소가 겹쳐도 순서와 상관없이 시간 초과다.
 	for late in [false,true]:
-		play = fresh(2,false,5)
+		play = synthetic(false,5)
 		press(play,24000)
 		sound.hear(play.cancel(25121 if late else 25120,1))
 		check(sound.pull<0 and play.notes[-1].get("release_miss","")==("late" if late else ""),"취소와 시간 초과 구분")
-	play = fresh(2,true)
+	play = synthetic(true)
 	check(play.advance(12000).size()>2 and heard(12001)=="","자동 보기도 지난 소리를 다시 내지 않는다")
 	play.rewind(6000)
 	check(heard(7999)=="" and heard(8000)=="hit","되감으면 그 자리부터 다시 들린다")
 	sound.ending("win")
-	fresh(1)
+	fresh(Catalog.Track.OFFICE,PATTERN)
 	check(not sound.jingle.playing,"새 방송을 열면 결과 음악이 멈춘다")
-	play = fresh(2,false,-1,22000)
+	play = synthetic(false,-1,22000)
 	check(heard(24121)=="miss" and heard(25121)=="","꾹을 통째로 놓치면 한 번만")
-	fresh(2,true)
+	synthetic(true)
 	check(heard(3999)=="" and heard(4000)=="hit","자동 보기는 제시각에 소리")
 	sound.stop()
 	check(not sound.music.playing and not sound.fx.playing and sound.pull<0,"멈추면 모두 조용해진다")
@@ -128,7 +193,7 @@ func run():
 	quit(1 if failed else 0)
 
 # 메뉴 음악은 방송을 바꿔도 끊기지 않고, 방송을 열거나 멈추면 함께 멈춘다.
-func menu_test():
+func menu_test() -> void:
 	sound.ending("win")
 	sound.menu(0)
 	check(sound.lobby.playing and not sound.jingle.playing,"메뉴에 오면 결과 음악 대신 메뉴 음악")

@@ -90,17 +90,18 @@ func run():
 			if not state.begins_with("play"):
 				await wait(0.45)   # 등장 효과가 끝난 뒤
 			var want: String = MODES.get(state.split(":")[0],game.mode)
+			await process_frame   # 여기부터 그릴 때까지 기다리는 곳이 없어야 그사이 멈추지 않는다.
 			for again in 3:
 				if game.mode==want:
 					break
 				await open(state)
 				if want!="play":
 					await wait(0.45)
+				await process_frame
 			if game.mode!=want:
 				printerr("일시정지돼서 찍지 못함: ",state)
 				failed += 1
 				continue
-			await process_frame
 			RenderingServer.force_draw(false)   # 창이 가려지면 맥이 그리기를 멈추므로 직접 그린다.
 			var file: String = args[0].path_join("%s-%s.png"%[size,state.replace(":","-")])
 			if root.get_texture().get_image().save_png(file)!=OK:

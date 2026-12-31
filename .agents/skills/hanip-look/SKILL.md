@@ -1,9 +1,9 @@
 ---
 name: hanip-look
-description: 한입박자의 그림, 배색, 메뉴, 버튼, 글자, 애니메이션을 만들거나 고치고 눈으로 확인하는 방법. 새 원화나 이미지 생성 프롬프트, 화면 배치, 연출을 다루거나 "그림이 이상해", "AI 티 나", "간격", "글자 잘려", "화면 확인해" 같은 요청을 받으면 사용한다. Use for art direction, UI layout and visual checks in this game; captures real screens at several phone sizes.
+description: 채널 쿵짝의 그림, 배색, 메뉴, 버튼, 글자, 애니메이션을 만들거나 고치고 눈으로 확인하는 방법. 새 원화나 이미지 생성 프롬프트, 화면 배치, 연출을 다루거나 "그림이 이상해", "AI 티 나", "간격", "글자 잘려", "화면 확인해" 같은 요청을 받으면 사용한다. Use for art direction, UI layout and visual checks in this game; captures real screens at several phone sizes.
 ---
 
-# 한입박자 그림과 화면
+# 채널 쿵짝 그림과 화면
 
 ## 그림체
 

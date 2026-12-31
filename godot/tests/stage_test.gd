@@ -3,6 +3,7 @@ extends SceneTree
 # 무대 연출만 검사한다. 판정과 화면 전환은 test.gd에서 확인한다.
 const Round = preload("res://game/round.gd")
 const Stage = preload("res://game/stage.gd")
+const Kitchen = preload("res://game/kitchen.gd")
 const Cast = preload("res://game/cast.gd")
 const Title = preload("res://game/title_stage.gd")
 const Stars = preload("res://game/stars.gd")
@@ -32,7 +33,20 @@ func check_cues(stage, shows):
 	title.refresh(1500)
 	check(title.chef_frame()==Stage.Chef.WAIT and title.t==Round.INTRO,"동작 줄이기 타이틀 정지")
 	title.free()
-	var manual := Round.new(shows[0])
+	var pudding := Round.new(shows[0])
+	stage.setup(0,pudding,true)
+	for i in pudding.patterns.size():
+		var start := roundi(pudding.bar_starts[i])
+		var end := roundi(pudding.bar_starts[i]+pudding.bar_spans[i])
+		for at in [start,end-1]:
+			stage.refresh(at,pudding.result(at))
+			check(pudding.group_of(at)==i and stage.twins_on()==(i>=4 and i<10),"114 BPM %d구간 접시 경계 %dms"%[i+1,at])
+		if i>=12:
+			var handoff := roundi(pudding.bar_starts[i]+2*pudding.beat_ms)
+			stage.refresh(handoff-340,pudding.result(handoff-340))
+			check(stage.chef_frame()==Stage.Chef.PASS and pudding.is_responding(handoff) and not pudding.is_responding(handoff-1),"%d구간 2박 손짓과 차례"%[i+1])
+	# 시각을 읽기 쉽게 120 BPM으로 본다. 방송마다 다른 빠르기는 아래에서 모든 박을 훑는다.
+	var manual := Round.new(shows[0].merged({"bpm":120},true))
 	stage.setup(0,manual,true)
 	for ms in [4000,4250,4500,5000,5250,5500]:
 		stage.refresh(ms,manual.result(ms))
@@ -51,11 +65,246 @@ func check_cues(stage, shows):
 				matched = matched and Cast.cue_at(play,n.at-100)=={"up":Cast.Cue.RELEASE_READY,"down":Cast.Cue.HOLD_READY,"tap":Cast.Cue.READY}[n.kind]
 		check(matched,show.title+" 시범과 응답의 준비·접촉·떼기")
 		var rests := true
-		for slot in range(play.patterns.size()*16):
+		for slot in range(roundi((play.ending_ms-play.intro_ms)/play.step_ms)):
 			var ms := roundi(play.intro_ms+slot*play.step_ms)
 			if not targets.has(ms):
 				rests = rests and Cast.cue_at(play,ms) not in [Cast.Cue.BEAT,Cast.Cue.RELEASE]
 		check(rests,show.title+" 쉼에서 가짜 접촉 없음")
+
+func check_twists(stage, shows):
+	var pudding := Round.new(shows[0],false,4)
+	stage.setup(0,pudding,true)
+	var hit: int = pudding.notes[2].at
+	stage.t = hit
+	var start: Vector2 = stage.cherry_at(400)
+	pudding.tap(hit,1)
+	stage.t += 105
+	check(stage.cherry_at(400).y<start.y-60,"쌍둥이 푸딩을 치면 체리가 뜬다")
+	stage.t += 105
+	check(absf(stage.cherry_at(400).x-start.x)>100,"반 박 안에 건너편에 착지")
+	pudding.rewind(pudding.start)
+	check(stage.cherry_at(400).is_equal_approx(start),"되감기 후 놓친 박은 체리 이동 없음")
+	var office := Round.new(shows[1])
+	var fake := office.turn_at(4)+roundi(2*office.step_ms)
+	check(Cast.twist(office,fake,1,false)==1 and Cast.cue_at(office,fake)==Cast.Cue.REST and Cast.twist(office,fake,1,true)==0,"눈만 감는 박은 쉼, 동작 줄이기에서는 생략")
+	var penguins := Round.new(shows[3])
+	var at := penguins.turn_at(4)
+	for i in 5:
+		var when := at+roundi((i-2)*penguins.step_ms*0.32)
+		check(Cast.relay(penguins,when)[i]==1 and (i!=2 or Cast.cue_at(penguins,when)==Cast.Cue.BEAT),"펭귄 %d번째 박수 순서"%(i+1))
+	var knife := Round.new(shows[4])
+	var rest := knife.turn_at(5)+roundi(4*knife.step_ms)
+	check(Cast.twist(knife,rest,4,false)==1 and Cast.cue_at(knife,rest)==Cast.Cue.REST and Cast.twist(knife,rest+235,4,false)==0,"김밥은 연타 뒤 쉼표에서만 칼을 눕힌다")
+
+func check_impact(stage, shows):
+	var regular: Array = shows + [JSON.parse_string(FileAccess.get_file_as_string("res://game/remix.json"))]
+	for show in regular:
+		var play := Round.new(show)
+		var last: Dictionary = play.notes.back()
+		check(play.bar_steps.size()==16 and play.bar_steps.slice(0,12).count(8)==12
+			and play.bar_steps.slice(12).count(4)==4 and absf(play.end-120*play.beat_ms)<2,
+			show.short+" 4박 열두 구간과 2박 네 구간, 총 120박")
+		check(play.finish_ms==last.at and last.kind=="tap" and not last.demo
+			and last.at-play.notes[-2].at>300 and not play.quiet(last.at-290,30),
+			show.short+" 피니시 300ms 안에 다른 박과 대사 없음")
+		var part := Round.new(show,false,15)
+		check(part.finish_ms==last.at and part.notes.back().order==last.order
+			and Round.new(show,false,14).finish_ms<0,show.short+" 피니시는 마지막 구간 연습에만 유지")
+
+	var play := Round.new({"patterns":"02"})
+	stage.setup(0,play,true)
+	var note: Dictionary = play.notes[2]
+	var at: int = note.at
+	for delay in [-56,-55,0,55,56]:
+		play.rewind(0)
+		var hit: int = at+delay
+		var exact := absi(delay)<=55
+		play.tap(hit,1)
+		var p := Cast.motion(play,hit+20)
+		stage.refresh(hit+20,play.result(hit+20))
+		check(p.exact==exact and stage.pose().exact==exact and p.age==20 and p.held==(60 if exact else 20)
+			and play.result(hit+20).exact==int(exact),"칼박 경계 %dms와 두 무대의 실제 반동 시각"%delay)
+		check(not Cast.motion(play,hit+20,true).exact and Cast.motion(play,hit+20,true).held==20,
+			"동작 줄이기에서 자세 유지와 섬광 끄기 %dms"%delay)
+	check(Cast.pose_age(0,true)==60 and Cast.pose_age(41,true)==60 and Cast.pose_age(65,true)>60
+		and Cast.pose_age(110,true)==110,"칼박은 정점 42ms 유지 후 110ms에 실제 시각으로 복귀")
+	play.rewind(0)
+	check(not note.has("exact") and not Cast.motion(play,at).exact and not Cast.motion(play,2000).exact
+		and not Cast.motion(Round.new({"patterns":"02"},true),at).exact,"되감기, 시범, 자동 보기에는 칼박 효과 없음")
+	stage.mistake_ms = at+121
+	stage.refresh(at+140,play.result(at+140))
+	check(stage.reaction(Cast.Cue.REST)==-1 and stage.reaction(Cast.Cue.READY)==0,"쉬는 때만 당황하고 다음 예고는 보존")
+	play.tap(at+500,1)
+	stage.refresh(at+640,play.result(at+640))
+	check(stage.reaction(Cast.Cue.REST)==1,"실수 다음 박 성공 시 안도")
+	stage.refresh(at+801,play.result(at+801))
+	check(stage.reaction(Cast.Cue.REST)==0,"복귀 후 300ms에 평소 모습으로")
+	stage.mistake_ms = -10000
+	for count in [0,10,14,15,24,25,35,0]:
+		var r := play.result(at)
+		r.combo = count
+		stage.refresh(at,r)
+		check(stage.light_level()==(2 if count>=25 else (1 if count>=15 else 0)),"조명 전환과 초기화 %d콤보"%count)
+	var full := Round.new(shows[0])
+	var recent := -10000
+	for n in full.notes:
+		if n.demo:
+			continue
+		full.tap(n.at,1)
+		if n.order+1 in [15,25]:
+			recent = n.at
+		if n.order+1 in [14,15,16,24,25,26]:
+			check(full.result(n.at).fever==recent,"피버 진입 시각 %d콤보"%(n.order+1))
+	var fever := play.result(at)
+	fever.combo = 35
+	stage.refresh(at,fever)
+	check(stage.beat_pulse()==1.0,"조명은 정박에서 가장 밝음")
+	stage.refresh(at+375,fever)
+	check(stage.beat_pulse()==0.0,"조명은 다음 정박 전 가라앉음")
+	stage.refresh(play.ending_ms,fever)
+	check(stage.light_level()==0,"결말에서는 조명 종료")
+
+# 조명은 결과를 읽기만 하고, 피버에서 켜지고 끊기면 돌아온다. 동작 줄이기에서는 색만 바꾼다.
+func check_lighting(stage, shows):
+	var play := Round.new(shows[0])
+	for n in play.notes:
+		if not n.demo:
+			play.tap(n.at,1,n.kind=="up")
+	stage.setup(0,play,true)
+	check(stage.material==stage.lighting.material,"정규 방송은 조명 셰이더 사용")
+	var before := JSON.stringify(play.result())
+	var at: int = play.result().fever-2000
+	var calm := play.result(at)
+	calm.combo = 0
+	var hot := calm.duplicate()
+	hot.combo = 15
+	hot.fever = at+100
+	var value := func(name): return stage.lighting.material.get_shader_parameter(name)
+	stage.refresh(at,calm)
+	stage.lighting.update(stage)
+	check(value.call("night")==0.0 and value.call("gold")==0.0,"평소에는 밝은 무대")
+	stage.refresh(at+100,hot)
+	stage.lighting.update(stage)
+	check(value.call("night")==1.0 and value.call("spread")==0.0 and not stage.lighting.dark(),"15콤보에 주인공부터 밤이 퍼짐")
+	stage.refresh(at+400,hot)
+	stage.lighting.update(stage)
+	check(value.call("spread")>400 and stage.lighting.dark(),"0.3초 뒤 글자를 밝게 전환")
+	hot.combo = 25
+	for step in range(500,900,100):
+		stage.refresh(at+step,hot)
+		stage.lighting.update(stage)
+	check(value.call("gold")==1.0,"25콤보에 황금시간대")
+	for step in range(900,1300,100):
+		stage.refresh(at+step,calm)
+		stage.lighting.update(stage)
+	check(value.call("night")==0.0 and value.call("gold")==0.0,"끊기면 0.3초 안에 평소 무대")
+	stage.reduced = true
+	stage.refresh(at+1300,hot)
+	stage.lighting.update(stage)
+	check(value.call("bounce")==0.0 and value.call("beat")==0.0 and value.call("pulse")==0.0 and value.call("ripple").w==0.0
+		and value.call("spread")==stage.lighting.FAR and value.call("ring")==stage.lighting.FAR,"동작 줄이기에서는 흔들림, 점멸, 출렁임 없음")
+	stage.reduced = false
+	stage.refresh(at-3000,calm)
+	stage.lighting.update(stage)
+	check(value.call("night")==0.0,"되감으면 조명도 바로 되돌림")
+	check(JSON.stringify(play.result())==before,"조명은 판정과 점수를 바꾸지 않음")
+	stage.refresh(at,hot)
+	stage.lighting.update(stage)
+	stage.refresh(at+50,calm)
+	stage.lighting.update(stage)
+	check(stage.lighting.broke_at==at+50 and stage.lighting.broke_many==8 and value.call("dip")==1.0,"콤보가 끊기면 조명이 나가고 소품이 떨어짐")
+	stage.refresh(at+350,calm)
+	stage.lighting.update(stage)
+	check(value.call("dip")==0.0,"나간 조명은 0.3초 안에 돌아옴")
+	stage.refresh(at-3000,calm)
+	stage.lighting.update(stage)
+	check(stage.lighting.broke_at<0,"되감으면 떨어지던 소품도 지움")
+	var desk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/caption_show.json"))
+	var fresh := Stage.new()
+	fresh.size = Vector2(420,800)
+	root.add_child(fresh)
+	fresh.setup(Stage.StudioCast.Track.CAPTION,Round.new(desk),true)
+	check(fresh.studio_cast.buzzer!=null and fresh.material==fresh.lighting.material,"자막실에 바로 들어가도 손 그림과 조명 준비")
+	fresh.free()
+	stage.setup(0,Round.new(shows[0],true),true)
+	stage.refresh(20000,stage.play.result(20000))
+	stage.lighting.update(stage)
+	check(value.call("show")==0.0 and value.call("night")==0.0,"자동 보기에는 차례 조명과 피버 없음")
+
+# 푸딩 편의 결말은 음악의 마지막 네 음에 맞춘다.
+func check_pudding_end(shows):
+	var stage := Stage.new()
+	stage.size = Vector2(420,800)
+	root.add_child(stage)
+	var play = Round.new(shows[0],true)
+	stage.setup(0,play,true)
+	var at := func(beats: float):
+		stage.refresh(play.ending_ms+roundi(beats*play.beat_ms),play.result(play.ending_ms))
+		stage.lighting.update(stage)
+	var value := func(key): return stage.lighting.material.get_shader_parameter(key)
+	stage.refresh(play.ending_ms-1,play.result(play.ending_ms-1))
+	check(not stage.pudding_end(),"마지막 응답까지는 결말이 아님")
+	at.call(1.7)
+	check(value.call("dip")>0.5 and stage.lighting.gold==0.0,"짠! 앞의 한 박은 어두움")
+	at.call(2.05)
+	check(value.call("dip")==0.0 and value.call("ring")<200.0,"짠! 하고 조명이 퍼짐")
+	at.call(2.6)
+	at.call(3.0)
+	check(stage.lighting.gold==1.0 and stage.lighting.turn==1.0,"황금 조명이 탑을 비춤")
+	var center := Vector2(210,500)
+	var drop: Transform2D = Kitchen.tower(stage,1.0,false,center,1.0)
+	check(drop.origin.distance_to(center+Vector2(141,-8))<1.0,"체리는 접시에서 출발")
+	var seat: Transform2D = Kitchen.tower(stage,4.0,true,center,1.0)
+	check(absf(seat.origin.x-(center.x-16))<1.0 and seat.origin.y<center.y-250,"체리는 탑 꼭대기에 앉음")
+	check(Kitchen.TOWER[0]<242*0.65 and Kitchen.TOWER[1]<Kitchen.TOWER[0]*0.65,"푸딩은 아래 캐러멜 윗면보다 좁음")
+	stage.free()
+
+# 결과가 나타나는 순서. 다 끝난 모습은 연출이 없을 때와 같아야 한다.
+func check_reveal():
+	var file := "user://reveal-test-%d.cfg"%Time.get_ticks_usec()
+	var game = preload("res://main.tscn").instantiate()
+	game.records = preload("res://game/records.gd").new(file)
+	game.motion_file = file+".motion"
+	root.add_child(game)
+	game.set_process(false)
+	game.motion_mode = 2
+	game.apply_motion()
+	var play := func(share: float):
+		game.home(0)
+		game.begin(false)
+		var mine: Array = game.play.notes.filter(func(n): return not n.demo)
+		for n in mine.slice(0,floori(mine.size()*share)):
+			game.play.tap(n.at,1,n.kind=="up")
+		game.finish()
+	play.call(1.0)
+	var show = game.hud.reveal
+	show.set_process(false)
+	check(game.hud.score.text=="0" and game.hud.stars.stars==3 and game.hud.line.visible_ratio==0.0,"숫자는 0부터, 별과 한 줄은 나중에")
+	show.age = 600.0
+	show.show_at()
+	check(int(game.hud.score.text)>=70 and game.hud.stars.ages[1]>=0 and game.hud.stars.ages[2]<0,"70%를 지나면 별 두 개까지")
+	var tap := InputEventScreenTouch.new()
+	tap.pressed = true
+	show._input(tap)
+	check(show.landed and game.hud.score.text=="100" and game.hud.stars.ages[3]>=0,"누르면 끝 숫자와 왕관으로 넘어감")
+	show.age = 9000.0
+	show.show_at()
+	check(game.hud.score.scale.is_equal_approx(Vector2.ONE) and game.hud.line.visible_ratio==1.0 and game.hud.prize.modulate==Color.WHITE,"끝나면 모두 제 모습")
+	game.result_view.toggle_details()
+	game.result_view.toggle_details()
+	check(not game.hud.has("reveal") and game.hud.score.text=="100" and game.hud.stars.ages[0]>700,"기록 보기에서 돌아오면 다시 재생하지 않음")
+	play.call(0.3)
+	game.hud.reveal.age = 100.0
+	game.hud.reveal._input(tap)
+	check(not game.hud.reveal.landed,"치던 손가락이 바로 넘기지 않음")
+	game.motion_mode = 1
+	game.apply_motion()
+	play.call(1.0)
+	check(not game.hud.has("reveal") and game.hud.score.text=="100","동작 줄이기는 바로 결과")
+	game.queue_free()
+	for path in [file,file+".motion"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 func check_rewards(shows):
 	var stars := Stars.new()
@@ -84,6 +333,11 @@ func run():
 	root.add_child(stage)
 	check_cues(stage,shows)
 	check_rewards(shows)
+	check_twists(stage,shows)
+	check_impact(stage,shows)
+	check_lighting(stage,shows)
+	check_pudding_end(shows)
+	check_reveal()
 	for name in ["office","penguin","rice","props","gimbap","mochi"]:
 		var sheet = stage.cast.poses.get(name)
 		check(sheet != null and sheet.tex != null and sheet.boxes.size() == 6 and sheet.feet.size() == 6,"원화 여섯 칸 "+name)
@@ -95,10 +349,10 @@ func run():
 			var m: Array = stage.cast.marks
 			var tall := tex.get_height()*420.0/tex.get_width()
 			check(tall > 700 and m[0] > tex.get_height()*0.25 and m[0] < m[1] and m[1] < tex.get_height()*0.45,"%d번 배경의 비율과 가로선"%(channel+1))
-		# 자동 보기의 60초를 4ms 간격으로 훑어 자세가 한 번에 튀지 않는지 본다.
+		# 자동 보기 전체를 4ms 간격으로 훑어 자세가 한 번에 튀지 않는지 본다.
 		var before := Cast.motion(play,0)
 		var worst := 0.0
-		for t in range(4,60000,4):
+		for t in range(4,play.end,4):
 			var now := Cast.motion(play,t)
 			for key in ["lift","contact","w","miss"]:
 				worst = maxf(worst,absf(now[key]-before[key]))
@@ -111,7 +365,7 @@ func run():
 		check(hits == play.notes.size(),"%d번 방송의 접점이 모든 박과 맞는다"%(channel+1))
 		for still in [false,true]:
 			stage.reduced = still
-			for t in [0,4500,40500,55000,59000]:
+			for t in [0,4500,40500,play.ending_ms-1500,play.ending_ms+500]:
 				stage.refresh(t,play.result(t))
 				await process_frame
 	# 배경 소품에 쓴 위치가 남으면 바닥이 엉뚱한 곳에 그려진다. 그리기 중에만 부를 수 있어 신호로 확인한다.
@@ -129,12 +383,12 @@ func run():
 	await process_frame
 	check(left.size() >= 4 and not left.has(false),"배경을 그린 뒤 바닥 위치로 돌아온다")
 	probe.free()
-	var manual = Round.new(shows[1])
+	var manual = Round.new(shows[1].merged({"bpm":120},true))
 	check(Cast.motion(manual,5240).miss > 0.9 and Cast.motion(manual,5000).miss == 0,"놓친 뒤에만 실패 자세")
 	check(is_equal_approx(Cast.motion(manual,4875).lift,1),"반 박 전부터 예고")
 	manual.tap(4920,1)
 	check(Cast.motion(manual,4920).contact > 0.99 and Cast.motion(manual,5000).miss == 0,"일찍 맞혀도 누른 순간 반응")
-	var pudding = Round.new(shows[0])
+	var pudding = Round.new(shows[0].merged({"bpm":120},true))
 	stage.setup(0,pudding,true)
 	stage.refresh(4730,pudding.result(4730))
 	check(stage.pose().miss > 0.9,"푸딩도 놓치면 반응한다")

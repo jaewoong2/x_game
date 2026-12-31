@@ -32,9 +32,21 @@ func run():
 	check(Schedule.slot(16).id == "normal" and Schedule.slot(16).badge == "","오후 4시 정규 편성")
 	game.slot_hour = 23
 	game.home(0)
-	check(game.hud.has("slot_badge") and game.hud.slot_badge.text.contains("심야"),"홈 TV 화면에 심야 편성 뱃지 표시")
 	game.begin(false)
 	check(game.effects.slot_tint.a > 0.1 and not game.effects.slot_chats.is_empty(),"심야 생방송 시 배경 톤과 심야 댓글 활성화")
+	game.update_play(0)
+	var icons := [game.hud.pause]
+	check(icons.all(func(b):return b.size.x>=56 and b.size.y>=56 and b.get_theme_stylebox("normal") is StyleBoxEmpty and b.accessibility_name!=""),"방송 아이콘의 배경은 투명하고 누를 영역과 읽어 줄 이름이 있다")
+	check(not game.hud.combo.visible and game.hud.meter.size.x==0 and game.hud.track.size.y<=4,"시작 전에는 콤보 없이 얇은 진행선만 표시")
+	check(game.ui.get_children().all(func(n):return not n is Panel) and game.hud.turn.mouse_filter==Control.MOUSE_FILTER_IGNORE,"차례 이름표는 탭을 막지 않는다")
+	var muted: bool = game.muted
+	game.hud.pause.pressed.emit()
+	var label: String = game.hud.sound.accessibility_name
+	game.hud.sound.pressed.emit()
+	check(game.muted!=muted and game.mode=="pause" and game.hud.sound.accessibility_name!=label,"일시정지 카드에서 음소거 전환")
+	game.hud.sound.pressed.emit()
+	check(game.mode=="pause" and game.muted==muted,"일시정지 아이콘과 소리 복구")
+	game.resume()
 
 	# 2. 결과 구간 성공률 그래프 + 추천 구간 점프
 	# 1~12구간 전부 맞히고 13구간(index 12)만 놓침
@@ -45,10 +57,10 @@ func run():
 	check(game.mode=="result" and game.hud.has("details") and not game.hud.has("graph"),"결과 요약은 기록 보기로 연결")
 	game.hud.details.pressed.emit()
 	check(game.mode == "result" and game.hud.has("graph"),"결과 화면에 구간 성공률 그래프 표시")
-	check(game.hud.graph.points.size() == 14,"14개 구간 성공률 기록")
+	check(game.hud.graph.points.size() == 16,"푸딩의 16개 구간 성공률 기록")
 	check(game.hud.graph.worst_bar == 12,"가장 감점이 큰 13구간을 추천 지점으로 표시")
 	check(game.hud.graph.peak_bar == 11,"최고 콤보 구간 기록")
-	check(game.hud.graph.points.slice(11)==[100.0,0.0,100.0],"한 구간을 놓친 뒤 다음 구간에서 회복")
+	check(game.hud.graph.points.slice(11)==[100.0,0.0,100.0,100.0,100.0],"한 구간을 놓친 뒤 다음 구간에서 회복")
 	# 그래프에서 추천 구간 점프 시그널 발생 -> 해당 구간 연습으로 이동
 	game.hud.graph.jump_practice.emit(game.hud.graph.worst_bar)
 	check(game.mode == "countdown" and game.play.practice == 12,"그래프 클릭으로 추천 구간 연습 바로 진입")
@@ -67,13 +79,13 @@ func run():
 	check(game.coop_mode and game.hud.coop.text == "2인 교대","2인 교대 모드 켜기")
 	var saved_best: float = game.records.best(0)
 	game.begin(false)
-	game.update_play(2050)
+	game.update_play(roundi(1*4*game.play.beat_ms)+50)
 	check(game.hud.turn.text=="1P 준비!","1P 시범 때 교대 예고")
-	game.update_play(4050)
+	game.update_play(roundi(2*4*game.play.beat_ms)+50)
 	check(game.hud.turn.text == "1P 차례!","1구간은 1P 차례 안내")
-	game.update_play(6050)
+	game.update_play(roundi(3*4*game.play.beat_ms)+50)
 	check(game.hud.turn.text=="2P 준비!","2P 시범 때 교대 예고")
-	game.update_play(8050)
+	game.update_play(roundi(4*4*game.play.beat_ms)+50)
 	check(game.hud.turn.text == "2P 차례!","2구간은 2P 차례 안내")
 	# 1P(짝수 구간)만 전부 맞히고 2P(홀수 구간)는 놓침
 	game.begin(false)
@@ -84,8 +96,54 @@ func run():
 	var bs: Dictionary = game.scores[0].bar_stats
 	check(bs.p1_hits == bs.p1_total and bs.p2_hits == 0 and bs.p2_total > 0,"2인 교대 1P/2P 개별 성공 집계")
 	check(game.news.contains("1P") and game.news.contains("2P"),"2인 생방송 결과 헤드라인 표시")
+	var board = game.hud.board
+	check(not board.duo.is_empty() and game.hud.line.text.contains("앞섰어요") or game.hud.line.text.contains("막상막하"),"2인 결과는 성공률로 견준다")
+	check(board.rate({"p1_hits":21,"p1_total":24,"p2_hits":20,"p2_total":21},1)==87 and board.rate({"p1_hits":0,"p1_total":0},1)==0,"박 수가 달라도 비율로 센다")
 	check(game.records.best(0) == saved_best,"2인 교대 플레이는 1인 최고 기록을 덮어쓰지 않는다")
 
+	game.hud.details.pressed.emit()
+	check(game.hud.graph.relay,"2인 그래프 플레이어 색 구분")
+	game.go_back()
+	game.hud.share.pressed.emit()
+	check(game.mode=="news" and game.hud.preview.texture.get_size()==Vector2(1080,1350),"공유용 속보 그림 크기")
+	var page = game.hud.preview.get_child(0).get_child(0)
+	check(page.points==bs.points and page.points.size()==16 and "2P" in page.headline and "1P" in page.sub,"속보 그래프와 교대 성적")
+	var card = preload("res://game/news_card.gd")
+	check("1P" in card.duo_line({"p1_hits":21,"p1_total":24,"p2_hits":20,"p2_total":21}),"교대 속보는 성공 횟수보다 비율을 본다")
+	check("공동" in card.duo_line({"p1_hits":6,"p1_total":12,"p2_hits":7,"p2_total":14}),"교대 동률은 누구도 지목하지 않는다")
+	check("환상" in card.duo_line({"p1_hits":12,"p1_total":12,"p2_hits":14,"p2_total":14}),"교대 둘 다 성공한 날의 속보")
+	game.go_back()
+	check(game.mode=="result","속보 닫기 후 결과로")
+	game.slot_hour = 8
+	game.home(1)
+	for ch in [2,3,4,6]:
+		game.effects.reset(game.stage,ch)
+		game.effects.reduced = false
+		game.effects.sync(30000,12,ch)
+		check(game.effects.chats.size()==1 and game.effects.chats[0].text in game.effects.CHAT_SHOW[ch],"후반 방송 %d 고유 댓글"%ch)
+		game.effects.chats.clear()
+		game.effects.reduced = true
+		game.effects.sync(40000,25,ch)
+		check(game.effects.chats.is_empty(),"동작 줄이기에서 %d번 댓글 생략"%ch)
+	game.home(0)
+	game.begin(false)
+	game.update_play(0)
+	var cheers := []
+	for n in game.play.notes:
+		if not n.demo:
+			game.play.tap(n.at,1)
+			game.update_play(n.at)
+			if game.stage.star_ms==n.at:
+				cheers.append(game.stage.star_count)
+			var rating: float = game.play.result(n.at).rating
+			var earned := int(rating>=50)+int(rating>=70)+int(rating>=90)
+			check(game.hud.live_stars.stars==earned and not game.hud.has("rating"),"생방송 별 %dms"%n.at)
+	check(cheers==[1,2,3],"관객은 별을 딴 순간에만 온다 %s"%str(cheers))
+	game.stage.star_ms = -10000
+	game.refresh_ui()
+	game.update_play(game.play.notes.back().at+10)
+	check(game.hud.live_stars.stars==3 and game.stage.star_ms<0,"화면을 다시 그려도 받은 별을 또 축하하지 않는다")
+	check(game.hud.combo_label.text=="피버","연속 성공 피버 표시")
 	game.sound.stop()
 	game.free()
 	await create_timer(0.5).timeout

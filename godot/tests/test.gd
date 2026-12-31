@@ -43,6 +43,61 @@ func dial_touch(kind: String, degrees := 0.0, reach := 0.8, id := 1):
 	event.position = dial.get_global_transform()*(dial.center()+Vector2.from_angle(deg_to_rad(degrees-90))*dial.size.x/2*reach)
 	game._input(event)
 
+func band_checks():
+	var old = game.records
+	game.records = Records.new("user://band-%d.cfg"%OS.get_process_id())
+	game.home(3)
+	game.hud.bands[1].pressed.emit()
+	check(game.studio_mode and game.picked()==6 and game.dial.slots==4 and game.play.is_studio,"제작실 첫 방의 시범과 네 칸 다이얼")
+	check(game.hud.go.text=="푸딩 편 하러 가기" and game.hud.tip.get_minimum_size().x<=190 and "직장인" in game.hud.tip.text,"첫 방송부터 열어야 하는 제작실")
+	game.begin(false)
+	check(game.mode=="home","잠긴 방 본방 차단")
+	game.begin(true)
+	game.finish()
+	game.next_channel()
+	check(game.mode=="home" and game.picked()==0,"제작실 시범 뒤 갈 수 있는 방송으로 복귀")
+	game.records.data.set_value("0","rating",95.0)
+	game.records.data.set_value("0","crown",true)
+	game.home(1)
+	check(game.dial.marks[0]==game.GOLD and game.dial.crowns[0] and game.dial.marks[2].a<game.dial.marks[1].a,"다이얼의 엔딩·왕관·잠금")
+	game.hud.bands[1].pressed.emit()
+	game.hud.go.pressed.emit()
+	check(game.picked()==1,"푸딩을 마치면 직장인 편 안내")
+	game.records.data.set_value("1","rating",50.0)
+	game.hud.bands[1].pressed.emit()
+	check(game.hud.has("practice") and game.hud.bands[1].disabled,"직장인 50%에 음향실 해금")
+	var slots := []
+	dial_touch("down",0)
+	for i in 36:
+		dial_touch("drag",(i+1)*10.0)
+		if slots.is_empty() or slots[-1]!=game.picked():
+			slots.append(game.picked())
+	dial_touch("up",360)
+	check(slots==[6,7,8,9,6],"제작실 드래그 한 바퀴")
+	for i in 4:
+		game.home(6+i)
+		check(game.picked()==6+i and game.session.record_id(game.channel)==7+i and game.dial.value==i,"제작실 %d번 화면과 저장 번호"%i)
+		check(game.hud.name.get_minimum_size().x<=190 and game.hud.bands.all(func(b): return b.size.y>=48 and b.get_rect().end.y<game.hud.screen.position.y),"제작실 %d번 제목·밴드 크기"%i)
+		if i>0:
+			check(game.hud.tip.get_minimum_size().x<=190,"제작실 잠금 안내가 손잡이 왼쪽에 들어간다")
+			game.hud.go.pressed.emit()
+			check(game.picked()==i+5,"잠긴 방에서 직전 방으로 이동")
+			game.records.data.set_value(str(i+6),"rating",50.0)
+			game.home(6+i)
+		game.hud.options.pressed.emit()
+		game.go_back()
+		check(game.picked()==i+6 and game.hud.has("practice"),"제작실 방송 방식에서 선택 유지")
+		game.begin(false)
+		check(game.stage.channel==6+i and game.sound.scene==6+i and not game.remaining,"제작실 바로 시작과 음원 번호")
+		game.sound.stop()
+	game.home(9)
+	game.hud.bands[0].pressed.emit()
+	check(game.picked()==1 and game.dial.slots==6,"정규 방송 마지막 칸 복원")
+	game.hud.bands[1].pressed.emit()
+	check(game.picked()==9 and game.dial.value==3,"제작실 마지막 칸 복원")
+	game.records = old
+	game.home(0)
+
 func dial_checks():
 	var seen := []
 	var note := func(i): seen.append(i)
@@ -58,7 +113,7 @@ func dial_checks():
 		dial_touch("drag",-(i+1)*10.0)
 	dial_touch("up",-80)
 	check(seen==[5] and game.remix_mode and game.picked()==5,"왼쪽으로 돌리면 특집 채널")
-	check(game.ui.get_children().any(func(n): return n is Button and n.text=="방송 시작" and not n.disabled),"특집은 잠기지 않는다")
+	check(game.ui.get_children().any(func(n): return n is Button and n.text=="미리 보기" and not n.disabled) and not game.hud.has("practice") and game.hud.go.text=="푸딩 편 하러 가기","특집 잠금 중에는 할 수 있는 방송으로 보낸다")
 	var shown := {}
 	for i in 8:
 		game.preview(i*4000+100)
@@ -156,9 +211,21 @@ func dial_checks():
 	var kept = game.records.data.get_value("0","rating") if game.records.data.has_section_key("0","rating") else null
 	game.records.data.set_value("0","rating",92.0)
 	game.home(0)
-	var tip: Label = game.hud.tip
-	await process_frame
-	check(tip.size.x<=game.marks.panel[2]*420.0/game.marks.tv[0]+1 and tip.get_line_count()==2 and tip.get_minimum_size().y<=42,"가장 긴 목표도 두 줄로 글판에 들어간다")
+	check(game.hud.goals.stars==3 and not game.hud.goals.crowned and not game.hud.has("tip"),"별 셋을 모으면 빈 왕관이 보인다")
+	game.records.data.set_value("0","crown",true)
+	game.home(0)
+	check(game.hud.goals.crowned,"왕관을 받으면 채워진다")
+	game.records.data.set_value("0","crown",null)
+	game.records.data.set_value("0","rating",70.0)
+	game.home(0)
+	check(game.hud.goals.stars==2,"70%는 별 둘")
+	for i in 6:
+		game.home(i)
+		await process_frame
+		var line: Label = game.hud.get("tip",game.hud.name)
+		check(game.hud.name.get_minimum_size().x<=190 and line.get_minimum_size().x<=190 and game.hud.name.get_rect().end.x<=game.dial.position.x+1,"%d번 제목이 다이얼과 겹치지 않는다"%(i+1))
+		check(game.ui.get_children().all(func(n): return not n is Button or rect.encloses(n.get_rect()) and n.size.y>=48),"%d번 화면의 단추가 화면 안에 있고 누르기 충분하다"%(i+1))
+	game.records.data.set_value("0","exact",null)
 	game.records.data.set_value("0","rating",kept)
 	game.home(0)
 	check(game.stage.get_global_rect().size.x<game.board.size.x*game.board.scale.x,"방송은 TV 화면 안에서만 나온다")
@@ -178,6 +245,7 @@ func menu_checks():
 	check(game.mode=="title","방송 선택에서 뒤로 가면 타이틀")
 	game.open_tv()
 	await dial_checks()
+	band_checks()
 	track = lobby.get_stream_playback()   # 앱을 벗어났다 돌아오는 검사에서 음악이 새로 시작된다
 	game.motion_mode = 2
 	game.apply_motion()
@@ -217,7 +285,7 @@ func menu_checks():
 	check(not lobby.playing and game.sound.music.playing and game.mode=="play","셔터와 동시에 본방 시작")
 	game.finish()
 	await create_timer(0.3).timeout
-	check(game.ui.get_child(0) is Studio and not game.ui.get_child(0).is_processing(),"전환이 끝나도 결과의 무늬가 남는다")
+	check(game.mode=="result" and game.wall.visible and game.stage.visible and game.stage.scale.x<1,"시범이 끝나면 무대가 TV 안에 남는다")
 	game.album(-1)
 	game._notification(game.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	game._notification(game.NOTIFICATION_APPLICATION_FOCUS_IN)
@@ -233,6 +301,71 @@ func menu_checks():
 	game.apply_motion()
 	game.home(0)
 
+# 120 BPM으로 적은 시각을 지금 방송의 빠르기로 옮긴다.
+func beat(ms: float) -> int:
+	return roundi(ms*game.play.beat_ms/500.0)
+
+# 판정 규칙만 볼 때는 시각을 읽기 쉽게 120 BPM으로 만든다.
+func steady(show: Dictionary) -> Dictionary:
+	return show.merged({"bpm":120},true)
+
+# 같은 실수는 어디서 해도 같은 값을 잃는다.
+func fair_checks():
+	for info in game.shows:
+		var seen := {}
+		var last := Round.new(info)
+		var due: Array = last.notes.filter(func(n): return not n.demo)
+		for skip in due.size():
+			if due[skip].kind!="tap":
+				continue
+			var play := Round.new(info)
+			for n in play.notes:
+				if not n.demo and n.order!=skip:
+					play.tap(n.at,1,n.kind=="up")
+			play.advance(play.end)
+			seen[play.result().rating] = true
+		check(seen.size()==1 and seen.keys()[0]>=Records.ENDING,info.short+" 편은 어느 박을 한 번 놓쳐도 특별 엔딩이 열린다")
+		# 60초보다 긴 방송도 마지막 박까지 센다.
+		perfect(last)
+		check(last.result().hits==last.total and last.end>due.back().at+Round.WINDOW,info.short+" 편의 마지막 박까지 결과에 들어간다")
+		check(game.sample(game.shows.find(info)).bpm==120,"미리보기는 메뉴 음악의 빠르기를 따른다")
+	# 살짝 빗나간 탭은 헛침과 놓침을 함께 알리지만 한 번의 실수로 센다.
+	for off in [-130,130]:
+		var play := Round.new({"patterns":"26"})
+		var events := play.tap(4500+off,1)
+		events.append_array(play.advance(5000))
+		check(events.size()==2 and events.filter(func(e): return e.has("same")).size()==1 and play.result(5000).rating==0,"빗나간 탭 하나는 목숨 하나 %dms"%off)
+		play.tap(5500,1)
+		check(play.result().rating==50.0,"빗나간 탭을 시청률에서 두 번 빼지 않는다")
+	var stray := Round.new({"patterns":"26"})
+	stray.tap(4500,1)
+	stray.tap(5000,1)
+	stray.tap(5500,1)
+	check(stray.result().rating==66.7,"쉬는 박에 헛친 것은 시청률이 깎인다")
+	# 계속 늦게 치는 사람도 빠른 연타에서 박을 건너뛰지 않는다.
+	var rush := Round.new({"patterns":"0123456","bpm":156})
+	for n in rush.notes:
+		if not n.demo:
+			rush.tap(n.at+100,1)
+	check(rush.result().hits==7 and rush.penalties.is_empty(),"156 BPM 연타를 100ms씩 늦게 쳐도 모두 맞는다")
+	# 왕관은 모두 정확할 때만 받고, 다음에 못해도 남는다.
+	var crown = Records.new("user://crown-%d.cfg"%Time.get_ticks_usec())
+	for late in [100,0,100]:
+		var play := Round.new(game.shows[0])
+		perfect(play,late)
+		crown.record(0,play)
+		check(bool(crown.best(0,"crown"))==(late==0 or crown.best(0,"exact")==play.total),"왕관 기록")
+	check(crown.best(0,"crown") and crown.best(0,"exact")==47,"왕관과 딱 맞춘 수가 남는다")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(crown.path))
+	# 연습의 시범 중에 누르면 감점 없이 한 번 알려 준다.
+	game.home(0)
+	game.practice(0)
+	game.resume()
+	game.press(beat(2600),1,false)
+	game.update_play(beat(2700))
+	check(game.hud.judge.text=="먼저 보고 따라 해요" and game.play.penalties.is_empty(),"성급한 탭은 감점 없이 안내한다")
+	game.home(0)
+
 func practice_checks(file: String):
 	var shows = game.shows
 	for i in shows.size():
@@ -244,7 +377,7 @@ func practice_checks(file: String):
 				schedule.append(note.duplicate())
 			perfect(part)
 			check(part.result().score==100 and part.total==full.patterns[group].length()
-				and part.start==2000+4000*group and part.end==part.start+4000,
+				and part.start==roundi(full.bar_starts[group]) and part.end==roundi(full.bar_starts[group]+full.bar_spans[group]),
 				"%d번 방송 %d구간만 채점"%[i+1,group+1])
 		check(schedule==full.notes,"연습 구간을 이으면 본방과 같은 시각과 동작")
 		perfect(full)
@@ -252,15 +385,15 @@ func practice_checks(file: String):
 		game.home(i)
 		game.guide = false
 		game.begin(true)
-		game.update_play(4000)
+		game.update_play(beat(4000)+2)
 		check(not game.hud.beats.visible and game.hud.turn.text=="자동 시범","자동 시범은 직접 입력을 요구하지 않는다")
-		check(not game.hud.has("rating") and not game.hud.combo.visible,"자동 시범은 시청률과 콤보를 감춘다")
+		check(not game.hud.has("live_stars") and not game.hud.combo.visible,"자동 시범은 별과 콤보를 감춘다")
 		game.home(i)
 		game.guide = true
 		game.begin(true)
-		game.update_play(4000)
+		game.update_play(beat(4000)+2)
 		check(game.hud.turn.text=="자동 시범" and game.hud.beats.pattern==full.patterns[0],"자동 시범 중 첫 쉼은 박자 점으로 확인")
-		game.update_play(4000+int(full.patterns[0][0])*250)
+		game.update_play(beat(4000+int(full.patterns[0][0])*250))
 		check(game.hud.turn.text=="자동 시범" and game.hud.beats.pattern==full.patterns[0],"첫 박에도 시범 표시 유지")
 		check(game.hud.beats.visible and game.hud.beats.get_rect().end.y<game.board.size.y*0.12,"%d번 방송 박자 점이 무대를 가리지 않는다"%(i+1))
 	game.guide = false
@@ -268,10 +401,12 @@ func practice_checks(file: String):
 	game.practice(0)
 	check(game.mode=="home" and not game.hud.has("practice"),"잠긴 방송 연습 차단")
 	var sees := func(text): return game.ui.get_children().filter(func(n): return n is Button and n.text==text)
-	check(sees.call("미리 보기").size()==1 and sees.call("방송 시작").is_empty(),"잠긴 방송에서 할 일은 미리 보기 하나")
+	check(sees.call("미리 보기").size()==1 and sees.call("방송 시작").is_empty() and game.hud.tip.text=="푸딩 편 별 하나면 열려요","잠긴 방송은 여는 방법을 알려 준다")
+	game.hud.go.pressed.emit()
+	check(game.mode=="home" and game.picked()==0,"큰 단추가 지금 할 수 있는 방송으로 다이얼을 돌린다")
 	game.home(0)
 	var large: Button = sees.call("방송 시작")[0]
-	check(large.position.x>sees.call("연습")[0].position.x and large.size.x>2*sees.call("연습")[0].size.x and sees.call("자동 보기").is_empty(),"열린 방송은 방송 시작이 가장 크다")
+	check(large.get_rect().end.y<=sees.call("연습")[0].position.y+4 and large.size.x>2*sees.call("연습")[0].size.x and sees.call("자동 보기").is_empty(),"열린 방송은 방송 시작이 가장 크다")
 	game.hud.practice.pressed.emit()
 	check(game.play.practice==0,"홈에서 연습 시작")
 	touch(4500,true)
@@ -288,19 +423,19 @@ func practice_checks(file: String):
 	check(game.hud.countdown.text=="2" and game.sound.last=="","화면 크기가 바뀌어도 같은 준비 박자 유지")
 	game.count_until = 0
 	game._process(0)
-	check(game.mode=="play" and game.start_ms==2000,"연습의 시범부터 재생")
-	touch(4400,true)
-	game.update_play(4410)
+	check(game.mode=="play" and game.start_ms==game.play.intro_ms,"연습의 시범부터 재생")
+	touch(beat(4500)-100,true)
+	game.update_play(beat(4500)-90)
 	check(game.hud.turn.text=="내 차례!" and game.hud.judge.text=="살짝 빨라요","일찍 성공한 입력 뒤 쉼 해제")
 	game._notification(game.NOTIFICATION_APPLICATION_FOCUS_OUT)
-	check(game.mode=="pause" and game.play.result().hits==0 and game.start_ms==2000,"연습 중 앱 중단")
+	check(game.mode=="pause" and game.play.result().hits==0 and game.start_ms==game.play.intro_ms,"연습 중 앱 중단")
 	game._notification(game.NOTIFICATION_APPLICATION_FOCUS_IN)
 	game.go_back()
 	game.count_until = 0
 	game._process(0)
 	perfect(game.play)
 	game.records.record(0,game.play)
-	game.start_us = Time.get_ticks_usec()-4000000
+	game.start_us = Time.get_ticks_usec()-beat(4000)*1000-5000
 	game._process(0)
 	check(game.mode=="review" and game.scores.is_empty() and not FileAccess.file_exists(file)
 		and not game.records.unlocked(1),"연습 만점은 기록과 보상 제외")
@@ -310,55 +445,55 @@ func practice_checks(file: String):
 	game.finish()
 	game.hud.retry.pressed.emit()
 	check(game.play.practice==1 and game.play.result().hits==0,"같은 구간 연습 초기화")
-	game.practice(13)
-	check(game.play.start==54000 and game.play.end==58000,"마지막 연습은 결말 전에 끝난다")
+	game.practice(15)
+	check(game.play.end==game.play.ending_ms and game.play.end-game.play.start==beat(2000),"마지막 연습은 결말 전에 끝난다")
 	game.resume()
 	game.finish()
 	game.hud.next.pressed.emit()
-	check(game.play.practice==0,"14구간 뒤 첫 구간으로 순환")
+	check(game.play.practice==0,"마지막 구간 뒤 첫 구간으로 순환")
 	game.resume()
 	game.finish()
 	game.go_back()
 	check(game.mode=="home","홈에서 시작한 연습 종료")
 	game.begin(false)
-	game.press(4500,1,false)
-	game.update_play(5650)
+	game.press(beat(4500),1,false)
+	game.update_play(beat(5500)+150)
 	check(game.hud.judge.text=="콤보 끊김" and game.hud.combo.text=="0","놓침 직후 콤보 초기화")
 	game.stage.reduced = true
-	game.update_play(5660)
-	check(game.hud.combo.position.x==15 and game.hud.combo.scale==Vector2.ONE,"동작 줄이기에서 정지한 콤보")
+	game.update_play(beat(5500)+160)
+	check(game.hud.combo.position.x==game.EDGE and game.hud.combo.scale==Vector2.ONE,"동작 줄이기에서 정지한 콤보")
 	game.apply_motion()
 
 func practice_return(file: String):
 	game.home(2)
 	game.begin(false)
 	for n in game.play.notes:
-		if not n.demo and n.at<54000:
+		if not n.demo and game.play.group_of(n.at)!=14:
 			game.play.tap(n.at,3,n.kind=="up")
 	game.finish()
 	var saved := FileAccess.get_file_as_bytes(file)
 	var original = game.play
 	var scores: Array = game.scores.duplicate(true)
-	check(original.practice_target()==13,"가장 많이 감점된 구간 추천")
+	check(original.practice_target()==14,"가장 많이 감점된 구간 추천")
 	game.hud.details.pressed.emit()
-	check(game.hud.graph.worst_bar==13,"기록에서 마지막 연습 추천")
-	game.hud.graph.jump_practice.emit(13)
+	check(game.hud.graph.worst_bar==14,"기록에서 놓친 홀드 연습 추천")
+	game.hud.graph.jump_practice.emit(14)
 	game.resume()
-	touch(56000,true)
-	game.update_play(56500)
+	touch(55000,true)
+	game.update_play(55100)
 	check(game.play.active>=0 and game.hud.judge.text=="꾹… 빈 원에서 떼요!","연습에서 누른 손 유지")
-	game.update_play(57450)
+	game.update_play(55450)
 	check(game.hud.judge.text=="지금 떼요!","마지막 빈 원에서 떼기 안내")
-	touch(57500,false)
-	game.update_play(57550)
+	touch(55500,false)
+	game.update_play(55550)
 	check(game.hud.judge.text=="톡! 딱 맞아요!","제때 떼었을 때 튕김 표시")
 	game.finish()
-	check(game.mode=="review" and game.play.result().hits==2,"마지막 연습의 떼기까지 판정")
+	check(game.mode=="review" and game.play.result().hits==2,"핑퐁 연습의 떼기까지 판정")
 	game.go_back()
 	check(game.mode=="result" and game.play==original and game.scores==scores
 		and FileAccess.get_file_as_bytes(file)==saved,"연습 후 본방 결과와 저장 파일 유지")
 	game.hud.report.pressed.emit()
-	check(game.scores[0].timing.offsets.back()==null,"본방 리포트에 연습 기록 미포함")
+	check(game.scores[0].timing.offsets[-2]==null and game.scores[0].timing.offsets.back()==0,"본방 리포트에 연습 기록 미포함")
 	game.go_back()
 
 func mochi_checks(show: Dictionary):
@@ -376,8 +511,8 @@ func mochi_checks(show: Dictionary):
 	# 박자를 듣지 않고 반 박마다 누르면 어느 방송도 다음 편을 열 수 없다.
 	for info in game.shows:
 		var mash = Round.new(info)
-		for ms in range(4000,Round.ENDING,250):
-			if Round.responding(ms):
+		for ms in range(mash.intro_ms,mash.ending_ms,roundi(mash.step_ms)):
+			if mash.is_responding(ms):
 				mash.tap(ms,1)
 				mash.tap(ms+100,1,true)
 		check(mash.result().rating<Records.NEXT,"연타로는 다음 방송이 열리지 않는다")
@@ -397,11 +532,11 @@ func mochi_checks(show: Dictionary):
 			ratings.append([play.result().rating,play.penalties.size()])
 		check(ratings[0][0]==ratings[1][0] and ratings[1][1]==1,"한 번 빗나간 박을 두 번 벌주지 않는다")
 	# 콤보가 끊긴 시각은 처음 끊긴 때 하나다. 이미 0인 콤보가 다시 끊기지 않는다.
-	var slip = Round.new(game.shows[0])
+	var slip = Round.new(steady(game.shows[0]))
 	slip.tap(4500,1)
 	slip.tap(4700,1)
 	check(slip.result(5620).broken==4700 and slip.result(5621).broken==4700,"헛친 뒤 놓쳐도 콤보는 한 번만 끊긴다")
-	slip = Round.new(game.shows[0])
+	slip = Round.new(steady(game.shows[0]))
 	slip.tap(4500,1)
 	slip.tap(5700,1)
 	check(slip.result(5621).broken==5620 and slip.result(5700).broken==5620,"놓친 뒤 헛쳐도 콤보는 한 번만 끊긴다")
@@ -529,7 +664,7 @@ func tuner_checks():
 	extra.load(game.motion_file)
 	extra.set_value("other","keep",7)
 	extra.save(game.motion_file)
-	game.cycle_motion()
+	game.set_motion(1)
 	extra.load(game.motion_file)
 	check(extra.get_value("other","keep",0)==7,"모르는 설정을 지우지 않는다")
 	game.shift = 0
@@ -557,6 +692,7 @@ func tuner_checks():
 				game.play.tap(n.at+item[0],1)
 		game.finish()
 		check(game.news.contains("소리에 맞춰")==item[2] and game.offbeat==item[2],"결과의 보정 안내 %s"%str(item))
+		check(game.hud.has("tune")==item[2] and game.hud.has("line")!=item[2],"보정 안내는 한 줄 자리에서 바로 누른다")
 		if item[2]:
 			# 결과에서 연 박자 맞추기는 저장해도 닫아도 그 결과로 돌아온다.
 			for keep in [true,false]:
@@ -575,10 +711,11 @@ func tuner_checks():
 	game.home(0)
 	game.begin(false)
 	var heard: int = game.start_us-game.shift*1000
-	var tap_ms: int = roundi((heard+(4500+180)*1000-game.start_us)/1000.0)
-	game.update_play(4400)
+	var first: int = beat(4500)
+	var tap_ms: int = roundi((heard+(first+180)*1000-game.start_us)/1000.0)
+	game.update_play(first-100)
 	game.press(tap_ms,1,false)
-	check(tap_ms==4500 and game.play.result(4500).exact==1,"보정한 만큼 본편 판정이 맞는다")
+	check(tap_ms==first and game.play.result(first).exact==1,"보정한 만큼 본편 판정이 맞는다")
 	var free: int = Time.get_ticks_usec()
 	game.run_clock(0,180)
 	var late: int = game.start_us-free
@@ -639,21 +776,22 @@ func run():
 	await menu_checks()
 	game.hud.settings.pressed.emit()
 	check(game.mode=="settings" and game.shift==0,"설정 화면과 박자 보정 기본값")
-	game.hud.motion.pressed.emit()
+	check(game.hud.motion.note=="자동 · 지금 "+("켜짐" if game.stage.reduced else "꺼짐"),"자동일 때 지금 상태를 알린다")
+	game.hud.motion_choices[1].pressed.emit()
 	check(game.stage.reduced and game.motion_mode==1,"동작 줄이기 켬")
 	game.motion_mode = 0
 	game.load_motion()
 	check(game.motion_mode==1 and game.stage.reduced,"동작 설정 복원")
-	game.hud.motion.pressed.emit()
+	game.hud.motion_choices[2].pressed.emit()
 	check(not game.stage.reduced and game.motion_mode==2,"동작 줄이기 끔")
-	game.hud.motion.pressed.emit()
+	game.hud.motion_choices[0].pressed.emit()
 	check(game.motion_mode==0 and not FileAccess.file_exists(file),"자동 복귀와 기록 파일 분리")
 	tuner_checks()
 	var shows = game.shows
 	practice_checks(file)
 	for i in 5:
 		var play = Round.new(shows[i])
-		check(play.total==[47,40,34,50,47][i],"방송별 동작 수")
+		check(play.total==[47,41,34,50,49][i],"방송별 동작 수")
 		perfect(play)
 		var r = play.result()
 		check(r.score==100 and r.rating==100 and r.longest==play.total,"모든 동작을 맞힌 결과")
@@ -661,21 +799,22 @@ func run():
 		perfect(play,100)
 		check(play.result().score==60 and play.result().rating==100,"타이밍과 시청률 구분")
 		var track = load("res://sound/show%d.mp3"%i)
-		check(absf(track.get_length()-60)<0.1,"음원 길이")
+		# MP3는 끝에 0.05초까지 빈 구간이 붙는다. 음원을 다시 만들고 가져오지 않으면 여기서 걸린다.
+		check(absf(track.get_length()-Round.new(shows[i]).end/1000.0)<0.06,"%d번 음원과 판정의 길이가 같다"%(i+1))
 	for error in [-121,-120,-56,-55,55,56,120,121]:
-		var play = Round.new(shows[0])
+		var play = Round.new(steady(shows[0]))
 		play.tap(4500+error,1)
 		check(play.result().hits==int(absi(error)<=120) and play.result().exact==int(absi(error)<=55),"판정 경계 %d"%error)
 		var data = play.timing_report()
 		check(data.median==(error if absi(error)<=120 else null) and data.early==int(error>=-120 and error< -55) and data.late==int(error>55 and error<=120),"리포트 경계 %d"%error)
-	var sample = Round.new(shows[0])
+	var sample = Round.new(steady(shows[0]))
 	for ms in [4501,5500,8400,9560]:
 		sample.tap(ms,1)
 	var report = sample.timing_report()
 	check(report.median==0.5 and report.offsets.size()==47 and report.offsets.slice(0,5)==[1,0,-100,60,null],"짝수 중앙값과 입력 순서, 놓침")
 	sample.rewind(6000)
 	check(sample.timing_report().offsets[2]==null and sample.timing_report().late==0,"되돌린 입력 제외")
-	var roll = Round.new(shows[0])
+	var roll = Round.new(steady(shows[0]))
 	for t in [4500,5500,8500,8800,9500]:
 		roll.tap(t,1)
 	check(roll.result(9500).combo==1 and roll.result().longest==3,"중복 입력이 콤보를 끊는다")
@@ -683,6 +822,7 @@ func run():
 	roll.rewind(6000)
 	check(roll.result(6000).combo==2 and roll.penalties.is_empty(),"이어하기가 현재 묶음만 되돌린다")
 	mochi_checks(shows[2])
+	fair_checks()
 	for rate in [49.9,50.0,69.9,70.0,89.9,90.0]:
 		var temp = Records.new(file)
 		temp.data.set_value("0","rating",rate)
@@ -699,24 +839,24 @@ func run():
 	game.next_channel()
 	check(game.channel==0 and game.mode=="home","자동 보기 뒤 열린 채널로 복귀")
 	game.begin(false)
-	touch(4500,true)
-	touch(4520,false)
-	game.update_play(4600)
+	touch(beat(4500),true)
+	touch(beat(4500)+20,false)
+	game.update_play(beat(4600))
 	check(game.play.result().hits==1,"터치 입력")
-	game.start_us=Time.get_ticks_usec()-8800000
+	game.start_us=Time.get_ticks_usec()-beat(8800)*1000
 	game.pause()
-	check(game.mode=="pause" and game.start_ms==6000 and game.play.result().hits==1,"앱 중단")
+	check(game.mode=="pause" and game.start_ms==beat(6000) and game.play.result().hits==1,"앱 중단")
 	game.resume()
-	check(game.mode=="play" and game.elapsed()>=6000,"앱 복귀")
-	game.update_play(57999)
+	check(game.mode=="play" and game.elapsed()>=beat(6000),"앱 복귀")
+	game.update_play(game.play.ending_ms-1)
 	check(not game.stage.normal_ending(),"마지막 응답까지 결말 숨김")
-	game.update_play(58000)
-	check(game.stage.normal_ending() and not game.hud.has("special"),"58초부터 일반 결말")
+	game.update_play(game.play.ending_ms)
+	check(game.stage.normal_ending() and not game.hud.has("special"),"마지막 응답이 끝나면 일반 결말")
 	game.home(0)
 	for i in 5:
 		game.begin(false)
 		perfect(game.play)
-		game.update_play(59000)
+		game.update_play(game.play.ending_ms+500)
 		check(game.hud.has("special") and not game.stage.normal_ending(),"특별 엔딩에서 일반 결말 제외")
 		game.finish()
 		check(game.mode=="result" and game.records.count()==i+1,"스티커 획득")
