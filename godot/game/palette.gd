@@ -1,0 +1,17 @@
+extends RefCounted
+
+const FONT = preload("res://art/Jua-Regular.ttf")
+const INK := Color("492828")
+const PAPER := Color("f7ecd8")
+const GOLD := Color("f3c77b")
+const RED := Color("e2674e")
+const NIGHT := Color("2b2f4a")
+const DUSK := Color("3f4467")
+const SOFT := Color("e9dbc1")
+const LIGHT := Color("fff8ea")
+const MIST := Color("d5d4df")
+const MINT := Color("70f2cf")
+const BEAT_GOLD := Color("ffda66")
+const NEWS_NIGHT := Color("252945")
+const NEWS_GOLD := Color("ffda78")
+const NEWS_RED := Color("c93838")

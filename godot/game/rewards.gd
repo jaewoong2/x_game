@@ -1,10 +1,8 @@
 extends RefCounted
 
-const SHEET = preload("res://art/rewards.png")
-
 static func cut(rect: Rect2) -> AtlasTexture:
 	var art := AtlasTexture.new()
-	art.atlas = SHEET
+	art.atlas = load("res://art/rewards.png")
 	art.region = rect
 	art.filter_clip = true
 	return art

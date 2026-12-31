@@ -1,31 +1,55 @@
 extends Node
 
+const Catalog = preload("res://game/show_catalog.gd")
+const Track = Catalog.Track
+
 # 음악과 모든 효과음을 맡는다. 응답 멜로디는 음악에서 비어 있고, 맞힌 순간에 그 음을 채운다.
 const FX := {
 	"pop":preload("res://sound/pop.wav"), "stretch":preload("res://sound/stretch.wav"),
 	"bleep":preload("res://sound/bleep.wav"),
 	"shine":preload("res://sound/shine.wav"), "miss":preload("res://sound/miss.wav"),
+	"finish":preload("res://sound/finish.wav"),
+	"audience":preload("res://sound/audience.wav"),
 	"oops":preload("res://sound/oops.wav"), "count":preload("res://sound/count.wav"),
 	"cheer":preload("res://sound/cheer.wav"),
-	"dial":preload("res://sound/dial.wav"), "static":preload("res://sound/static.wav")}
+	"dial":preload("res://sound/dial.wav"), "static":preload("res://sound/static.wav"),
+	"relay":preload("res://sound/relay.wav"), "typing":preload("res://sound/typing.wav"), "soul":preload("res://sound/soul.wav"),
+	"flat":preload("res://sound/fail_flat.wav"), "crow":preload("res://sound/fail_crow.wav")}
+# 본방 컷인. 다음 예고까지 빈 때에만 낸다.
+const CUTINS := {"thud":preload("res://sound/cutin_thud.wav"), "crow":preload("res://sound/cutin_crow.wav")}
+# 제작실 방마다 누르는 동안과 떼는 순간의 소리. note는 멜로디 음높이로 울리고, sing이면 누르는 소리도 그 음을 따라간다.
+const DESKS := {
+	Track.BLEEP:{"hit":preload("res://sound/hit6.wav"), "hold":"bleep", "lift":preload("res://sound/relay.wav"), "fail":"flat", "note":preload("res://sound/blip.wav"), "sing":true},
+	# 키보드는 누를 때 '도'(more), 뗄 때 '각'(ups)을 따로 낸다. 키 소리가 또렷하게 반짝임은 빼고 멜로디는 낮춘다(dry).
+	Track.CAPTION:{"hit":preload("res://sound/key_big.wav"), "dry":-8.0,
+		"more":[preload("res://sound/key_d0.wav"),preload("res://sound/key_d1.wav"),preload("res://sound/key_d2.wav"),preload("res://sound/key_d3.wav"),preload("res://sound/key_d4.wav"),preload("res://sound/key_d5.wav")],
+		"ups":[preload("res://sound/key_u0.wav"),preload("res://sound/key_u1.wav"),preload("res://sound/key_u2.wav"),preload("res://sound/key_u3.wav"),preload("res://sound/key_u4.wav"),preload("res://sound/key_u5.wav")],
+		"hold":"typing", "lift":preload("res://sound/enter.wav"), "fail":"flat", "note":preload("res://sound/key_note.wav")},
+	Track.CUTIN:{"hit":preload("res://sound/hit8.wav"), "hold":"soul", "lift":preload("res://sound/hit8.wav"), "fail":"crow", "note":preload("res://sound/skull_note.wav")}}
+const KEY_GAP := 0.09   # ups 앞에 비워 둔 시간(초)
+const DESK_TUNES := Catalog.DESK_TUNES
 const VOICE := {
 	"go":preload("res://sound/vo_go.wav"), "fever":preload("res://sound/vo_fever.wav"),
 	"super":preload("res://sound/vo_super.wav"), "oops":preload("res://sound/vo_oops.wav"),
 	"zap":preload("res://sound/zap.wav")}
-const JINGLES := {"perfect":preload("res://sound/perfect.wav"), "win":preload("res://sound/win.wav"), "fine":preload("res://sound/fine.wav"), "lose":preload("res://sound/lose.wav")}
+const JINGLES := {"perfect":preload("res://sound/perfect.wav"), "win":preload("res://sound/win.wav"), "fine":preload("res://sound/fine.wav"), "lose":preload("res://sound/lose.wav"), "doom":preload("res://sound/doom.wav")}
 const LOOP := 32000   # 메뉴 음악 한 바퀴(ms)
+# shine은 C의 배음으로 만들었다. tune WAV의 기준음(scripts/sound.py의 base)에 맞춘다.
+const BASE := [72,70,74,74,76]
 var music := AudioStreamPlayer.new()
 var lobby := AudioStreamPlayer.new()   # 메뉴 음악. 반주 하나와 방송별 멜로디 다섯을 함께 재생한다.
 var lead := 0         # 지금 들리는 멜로디의 방송 번호
 var lobby_ms := 0
 var opening := false  # 첫 소리가 귀에 닿기 전이면 참
 var fx := AudioStreamPlayer.new()
-var cue_fx := AudioStreamPlayer.new()  # 보이스 큐와 채널 전환음. 판정 효과음(fx/last)과 분리한다.
+var cue_fx := AudioStreamPlayer.new()  # 보이스 큐. 판정 효과음(fx/last)과 분리한다.
 var jingle := AudioStreamPlayer.new()
 var tap := AudioStreamPlayer.new()
-var tunes = JSON.parse_string(FileAccess.get_file_as_string("res://sound/tune.json"))
-var remix_tune = JSON.parse_string(FileAccess.get_file_as_string("res://sound/tune_remix.json"))
-var studio_tune = JSON.parse_string(FileAccess.get_file_as_string("res://sound/tune_studio.json"))
+var tunes: Array = JSON.parse_string(FileAccess.get_file_as_string("res://sound/tune.json"))
+var remix_tune: Array = JSON.parse_string(FileAccess.get_file_as_string("res://sound/tune_remix.json"))
+var studio_tunes: Array = DESK_TUNES.map(func(file): return JSON.parse_string(FileAccess.get_file_as_string("res://sound/%s.json"%file)))
+var studio_tune = studio_tunes[0]
+var scene := 0      # 이번 방송의 번호. 리믹스에서는 음마다 적힌 번호를 먼저 쓴다.
 var all_hits: Array[AudioStream] = []
 var all_notes: Array[AudioStream] = []
 var hit_sound: AudioStream
@@ -33,60 +57,71 @@ var note_sound: AudioStream
 var hold_sound: AudioStream = FX.stretch
 var tune := []      # 이번 방송의 응답마다 채울 멜로디 높이
 var pull := -1      # 재생 중인 꾹 소리
+var key_up: AudioStream   # 눌린 채 아직 올라오지 않은 키의 '각'
+var key_at := 0      # 그 키를 누른 때. 소리에만 쓰고 판정에는 쓰지 않는다.
+var auto_lift := false   # 자동 보기처럼 손을 떼는 입력이 없으면 참
 var spoken := ""    # 마지막 대사. 검사에서 읽는다.
 var last := ""      # 마지막 효과음 이름. 검사에서 읽는다.
 
-func _init():
+func _init() -> void:
+	music.bus = &"BGM"
+	lobby.bus = &"BGM"
+	jingle.bus = &"BGM"
+	fx.bus = &"SFX"
+	tap.bus = &"SFX"
+	cue_fx.bus = &"Voice"
 	for node in [music,lobby,fx,cue_fx,jingle,tap]:
 		add_child(node)
 	fx.stream = AudioStreamPolyphonic.new()
-	fx.stream.polyphony = 16
+	fx.stream.polyphony = 32
 	cue_fx.stream = AudioStreamPolyphonic.new()
 	cue_fx.stream.polyphony = 8
-	for i in 5:
+	for i in Catalog.REGULAR:
 		all_hits.append(load("res://sound/hit%d.wav"%i))
 		all_notes.append(load("res://sound/tune%d.wav"%i))
 	tap.stream = preload("res://sound/button.wav")
 
-func _ready():
-	# 음악과 타격음이 겹치는 순간에도 소리가 찢어지지 않게 한다.
-	if AudioServer.get_bus_effect_count(0)==0:
-		var guard := AudioEffectHardLimiter.new()
-		guard.ceiling_db = -1.0
-		AudioServer.add_bus_effect(0,guard)
+func _exit_tree() -> void:
+	stop()
+	tap.stop()
 
-func setup(channel: int):
+func set_muted(muted: bool) -> void:
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"),muted)
+
+func setup(channel: int) -> void:
 	stop()
 	music.pitch_scale = 1.0
 	hold_sound = FX.stretch
-	if channel == 6:
-		tune = studio_tune
-		music.stream = load("res://sound/show6.mp3")
-		hit_sound = load("res://sound/hit6.wav")
-		note_sound = all_notes[4]
-		hold_sound = FX.bleep
-	elif channel == 5:
+	scene = channel
+	music.stream = load("res://sound/show%d.ogg"%channel)
+	if channel >= Catalog.CHANNELS:
+		var desk: Dictionary = DESKS[Track.BLEEP if channel==Track.STUDIO_REMIX else channel]
+		tune = studio_tunes[Catalog.desk_index(channel)]
+		hit_sound = desk.hit
+		note_sound = all_notes[Track.GIMBAP]
+		hold_sound = FX[desk.hold]
+	elif channel == Track.REMIX:
 		tune = remix_tune
-		music.stream = load("res://sound/show5.mp3")
-		hit_sound = all_hits[0]
-		note_sound = all_notes[0]
+		hit_sound = all_hits[Track.PUDDING]
+		note_sound = all_notes[Track.PUDDING]
 	else:
 		tune = tunes[channel]
-		music.stream = load("res://sound/show%d.mp3"%channel)
 		hit_sound = all_hits[channel]
 		note_sound = all_notes[channel]
 
-func set_speed(rate: float):
+func set_speed(rate: float) -> void:
 	music.pitch_scale = rate
 
-func start(ms: int):
+func start(ms: int) -> void:
 	pull = -1
+	key_up = null
 	fx.play()
 	music.play(ms/1000.0)
 
 # 박자 맞추기에서 쓰는 1초 간격 소리다. 본편과 지연이 같도록 음악과 같은 플레이어로 낸다.
-func metronome():
+func metronome() -> void:
 	stop()
+	set_speed(1.0)
 	var beat: AudioStreamWAV = load("res://sound/beat.wav")
 	beat.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	beat.loop_begin = beat.mix_rate
@@ -94,37 +129,38 @@ func metronome():
 	music.stream = beat
 	start(0)
 
-func stop():
+func stop() -> void:
 	hush()
 	lobby.stop()
 
-func hush():
+func hush() -> void:
 	pull = -1
 	for node in [music,fx,cue_fx,jingle]:
 		node.stop()
 
-func cue(name: String, db := 0.0):
+func cue(name: String, db := 0.0) -> void:
 	if not VOICE.has(name):
 		return
 	spoken = name
-	if not cue_fx.playing:
-		cue_fx.play()
-	cue_fx.get_stream_playback().play_stream(VOICE[name],0,db)
+	var player := fx if name=="zap" else cue_fx
+	if not player.playing:
+		player.play()
+	player.get_stream_playback().play_stream(VOICE[name],0,db)
 
-# 반주 위에 낼 소리의 칸. 0~4는 방송별 멜로디, 5는 타이틀의 숟가락이다.
+# 반주 위에 낼 소리의 칸. 0~4는 방송별 멜로디, 5는 타이틀의 숟가락, 제작실은 반주만 쓴다.
 func part_on() -> int:
-	return 5 if lead<0 else lead
+	return Catalog.REGULAR if lead<0 else lead
 
 # 메뉴 음악을 켠다. 이미 나오고 있으면 끊지 않고 멜로디 악기만 그 방송 것으로 바꾼다. -1이면 타이틀이다.
-func menu(channel: int):
+func menu(channel: int) -> void:
 	hush()
 	lead = channel
 	if lobby.playing:
 		return
 	if not lobby.stream:
 		lobby.stream = AudioStreamSynchronized.new()
-		lobby.stream.stream_count = 7
-		for i in 6:
+		lobby.stream.stream_count = Catalog.CHANNELS+1
+		for i in Catalog.CHANNELS:
 			var part: AudioStreamWAV = load("res://sound/menu%s.wav"%(str(i-1) if i else ""))
 			part.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			part.loop_begin = 0
@@ -135,20 +171,20 @@ func menu(channel: int):
 		spoon.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		spoon.loop_begin = 0
 		spoon.loop_end = roundi(spoon.mix_rate*2.0)
-		lobby.stream.set_sync_stream(6,spoon)
-	for i in 6:
+		lobby.stream.set_sync_stream(Catalog.CHANNELS,spoon)
+	for i in Catalog.CHANNELS:
 		lobby.stream.set_sync_stream_volume(i+1,0.0 if i==part_on() else -60.0)
 	lobby_ms = 0
 	opening = true
 	lobby.play()
 
-func _process(delta):
+func _process(delta) -> void:
 	if not lobby.playing:
 		return
 	if lobby.get_playback_position()>1:
 		opening = false
 	# 멜로디를 0.2초에 걸쳐 바꿔 끼워 튀는 소리를 막는다.
-	for i in 6:
+	for i in Catalog.CHANNELS:
 		var now: float = db_to_linear(lobby.stream.get_sync_stream_volume(i+1))
 		var goal := 1.0 if i==part_on() else 0.001
 		if not is_equal_approx(now,goal):
@@ -175,46 +211,106 @@ func effect(name: String, db := 0.0) -> int:
 		fx.play()
 	return fx.get_stream_playback().play_stream(FX[name],0,db)
 
-func release():
+func release() -> void:
 	if pull >= 0 and fx.playing:
 		fx.get_stream_playback().stop_stream(pull)
 	pull = -1
 
-# 정확하면 반짝임까지, 살짝 어긋나면 멜로디만 조금 작게 낸다. 타격음은 늘 같다.
-func strike(note: Dictionary, exact: bool):
+func note_pitch(order: int) -> float:
+	return music.pitch_scale * pow(2.0, tune[order]/12.0)
+
+# 시범과 같은 강약. 제작실은 방마다 정해 둔 키와 버튼의 크기를 유지한다.
+func accent_db(note: Dictionary) -> float:
+	return -2.5 if scene < Catalog.CHANNELS and note.offbeat else 0.0
+
+# 피버와 슈퍼 피버의 정확한 끝박. 연타 중간, 피니시, 제작실은 비운다.
+func audience_on(note: Dictionary, combo: int) -> bool:
+	return scene < Catalog.CHANNELS and combo >= 15 and note.phrase_end and not note.get("finish",false)
+
+func strike(note: Dictionary, exact: bool, combo: int) -> void:
 	release()
 	if not fx.playing:
 		fx.play()
 	var voice = fx.get_stream_playback()
 	var ch: int = note.get("ch", -1)
-	var h_snd: AudioStream = all_hits[ch] if ch >= 0 else hit_sound
-	var n_snd: AudioStream = all_notes[ch] if ch >= 0 else note_sound
-	if note.kind=="up":
-		effect("pop")
+	var accent := accent_db(note)
+	var finish: bool = note.get("finish",false)
+	var pitch := note_pitch(note.order)
+	var desk: Dictionary = DESKS.get(ch if ch>=0 else scene,{})
+	var h_snd: AudioStream = all_hits[ch] if ch >= 0 and ch < Catalog.REGULAR else hit_sound
+	var n_snd: AudioStream = all_notes[ch] if ch >= 0 and ch < Catalog.REGULAR else note_sound
+	if not desk.is_empty():
+		h_snd = desk.more[note.order%desk.more.size()] if desk.has("more") and note.kind=="tap" else desk.hit
+		n_snd = desk.get("note",n_snd)
+	if note.kind=="up" and not desk.is_empty():
+		last = "pop"
+		voice.play_stream(desk.lift)
+	elif note.kind=="up":
+		effect("pop",accent)
 	else:
 		last = "hit"
-		voice.play_stream(h_snd)
-	voice.play_stream(n_snd,0,0.0 if exact else -4.0,pow(2,tune[note.order]/12.0))
-	if exact:
-		voice.play_stream(FX.shine)
+		voice.play_stream(h_snd,0,accent+(3.0 if finish else 0.0))
+	key_up = desk.ups[note.order%desk.ups.size()] if desk.has("ups") and note.kind=="tap" else null
+	key_at = Time.get_ticks_msec()
+	if auto_lift:
+		lift_key()
+	# 긴 삐는 첫소리부터 이어지므로 짧은 삐를 겹치지 않는다.
+	if note.kind!="down" or not desk.has("sing"):
+		voice.play_stream(n_snd,0,accent+(0.0 if exact else -4.0)+desk.get("dry",0.0),pitch)
+	if exact and not desk.has("dry"):
+		var base: int = BASE[ch if ch >= 0 else scene] if desk.is_empty() else 74
+		var sparkle := pitch * pow(2.0,(base-72)/12.0)
+		voice.play_stream(FX.shine,0,accent+(0.0 if note.phrase_end else -5.0),sparkle)
+	if finish:
+		voice.play_stream(FX.finish)
+	elif exact and audience_on(note,combo):
+		voice.play_stream(FX.audience,0,0.0 if combo>=25 else -5.0)
 	if note.kind=="down":
-		pull = voice.play_stream(hold_sound)
+		if desk.is_empty():
+			pull = voice.play_stream(hold_sound,0,0.0,music.pitch_scale*note.bpm/120.0)
+		else:
+			pull = voice.play_stream(FX[desk.hold],0,0.0,pitch if desk.has("sing") else 1.0)
+
+# 손을 떼면 키가 올라오며 '각' 한다. 너무 빨리 떼어도 '도'와 뭉개지지 않게 KEY_GAP은 띄운다.
+func lift_key() -> void:
+	if key_up and fx.playing:
+		fx.get_stream_playback().play_stream(key_up,clampf((Time.get_ticks_msec()-key_at)/1000.0,0.0,KEY_GAP))
+	key_up = null
 
 # 새로 정해진 판정을 들려준다. 화면이 밀려 같은 판정이 몰리면 마지막 하나만 낸다.
-func hear(events: Array[Dictionary]):
+func hear(events: Array[Dictionary], combo := 0) -> void:
 	for i in events.size():
 		var event := events[i]
 		# 앞선 탭을 놓쳤다는 판정이 새로 시작한 꾹 소리를 끊지 않게, 떼는 박에서만 멈춘다.
 		if event.what=="cancel" or event.what=="miss" and event.note.kind=="up":
 			release()
-		if i+1<events.size() and events[i+1].what==event.what:
+		# 같은 실수의 두 번째 판정은 소리를 내지 않는다. 꾹 해제는 위에서 먼저 처리한다.
+		if event.get("same",false):
+			continue
+		if i+1<events.size() and events[i+1].what==event.what and not events[i+1].get("same",false):
 			continue
 		match event.what:
-			"hit": strike(event.note,event.why=="exact")
-			"miss": effect("miss")
+			"hit": strike(event.note,event.why=="exact",combo)
+			"miss": fail(event)
 			"extra": effect("oops")
 
-func ending(name: String):
+# 제작실에서는 방에 맞는 소리로 놓친 것을 알린다. 모두 miss처럼 0.2초 안에 끝난다.
+func fail(event: Dictionary) -> void:
+	var desk: Dictionary = DESKS.get(event.note.get("ch",scene),{})
+	if desk.is_empty():
+		effect("miss")
+		return
+	effect(desk.fail)
+	last = "miss"
+
+# 컷인 소리를 내고 그 길이(ms)를 돌려준다.
+func cutin(name: String) -> int:
+	if not fx.playing:
+		fx.play()
+	fx.get_stream_playback().play_stream(CUTINS[name],0,-3.0)
+	return roundi(CUTINS[name].get_length()*1000)
+
+func ending(name: String) -> void:
 	last = name
 	jingle.stream = JINGLES[name]
 	jingle.play()

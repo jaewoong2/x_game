@@ -2,70 +2,77 @@ extends RefCounted
 
 # 박자 맞추기 화면이다. 소리만 듣고 눌러 어긋난 정도를 재고, 푸딩으로 확인한 뒤 저장한다.
 const Tempo = preload("res://game/tempo.gd")
+const AirButton = preload("res://game/air_button.gd")
 const Round = preload("res://game/round.gd")
-var game              # 화면을 만드는 main.gd
+var game: BroadcastGame # 화면을 만드는 main.gd
 var step := "guide"   # guide 안내, tap 재기, check 확인
-var tempo = Tempo.new()
+var tempo := Tempo.new()
 var value := 0
 var note := ""
 var said := ""
 var said_at := 0
 var locked_until := 0 # 다 잰 뒤에도 이어서 누른 탭이 다음 화면의 단추를 누르지 않게 한다.
-var demo
+var demo: Round
+const LIT := Color(1.04,0.91,0.64)   # 보통 단추색에 곱하면 켜진 노란색이 된다.
 
-func _init(owner):
+func _init(owner: BroadcastGame) -> void:
 	game = owner
 	# 확인 화면의 푸딩은 본편과 같은 그림이 1초마다 소리에 맞춰 움직인다.
 	demo = Round.new({"patterns":"0"},true)
 	demo.notes.clear()
+	demo.note_times.clear()
+	var spec := Round.Note.new()
+	spec.demo = true
 	for i in 600:
 		var at := Tempo.FIRST+i*Tempo.GAP
-		demo.notes.append({"at":at,"demo":true,"kind":"tap","side":0,"order":0,"hit":at})
+		demo.note_times.append(at)
+		spec.at = at
+		demo.notes.append(spec.snapshot(true,demo.bpm))
 
-func open():
+func open() -> void:
 	guide()
 
-func show(next: String):
+func show(next: String) -> void:
 	step = next
 	game.refresh_ui()
 
-func guide(message := ""):
+func guide(message := "") -> void:
 	game.sound.stop()
 	value = game.shift
 	note = message
 	show("guide")
 
-func measure():
+func measure() -> void:
 	tempo = Tempo.new()
 	show("tap")
 	# 이미 저장한 값을 빼고 잰다. 그래야 다시 재도 같은 값이 나온다.
 	listen(0)
 
-func listen(amount: int):
+func listen(amount: int) -> void:
 	if game.muted:
 		game.mute()
 	game.run_clock(0,amount)
 	game.sound.metronome()
 
-func check(amount: int):
+func check(amount: int) -> void:
 	value = amount
 	said = ""
 	game.stage.setup(0,demo,false)
 	show("check")
 	listen(value)
 
-func nudge(amount: int):
+func nudge(amount: int) -> void:
 	var next := clampi(amount,Tempo.LOW,Tempo.HIGH)
-	game.start_us += (next-value)*1000
+	game.clock.adjust(next-value)
 	value = next
 	game.hud.value.text = label(value)
 
-func save():
+func save() -> void:
 	game.sound.stop()
 	game.set_shift(value)
 	game.tuned()
 
-func close():
+func close() -> void:
 	if step=="guide":
 		game.tuned()
 	else:
@@ -74,11 +81,11 @@ func close():
 static func label(amount: int) -> String:
 	return "%s%d ms"%["+" if amount>0 else "",amount]
 
-func tap(ms: int):
+func tap(ms: int) -> void:
 	if step=="tap":
 		tempo.add(ms)
 		game.hud.count.text = progress()
-		game.hud.pad.modulate = Color(1,1,1,0.75)
+		game.hud.pad.modulate = LIT
 		said_at = ms
 		if tempo.ready():
 			judge()
@@ -88,7 +95,7 @@ func tap(ms: int):
 		said = "딱 맞아요!" if absi(error)<=Round.EXACT else ("살짝 " if absi(error)<=Round.WINDOW else "많이 ")+side
 		said_at = ms
 
-func judge():
+func judge() -> void:
 	locked_until = Time.get_ticks_msec()+1500
 	if not tempo.ready():
 		guide("소리가 날 때마다 한 번씩 눌러 주세요.")
@@ -99,12 +106,12 @@ func judge():
 	else:
 		check(tempo.offset())
 
-func lock(buttons: Array):
+func lock(buttons: Array) -> void:
 	game.hud.locks = buttons
 	for button in buttons:
 		button.disabled = Time.get_ticks_msec()<locked_until
 
-func update(ms: int):
+func update(ms: int) -> void:
 	if game.hud.has("locks") and game.hud.locks[0].disabled:
 		lock(game.hud.locks)
 	if step=="tap":
@@ -119,32 +126,33 @@ func update(ms: int):
 func progress() -> String:
 	return "%d / %d"%[tempo.count(),Tempo.NEED] if tempo.last>=Tempo.WARM-1 else "먼저 두 번은 연습"
 
-func draw_ui():
+func draw_ui() -> void:
 	if step=="check":
 		check_ui()
 		return
-	var size: Vector2 = game.board.size
-	game.panel(Rect2(Vector2.ZERO,size),game.NIGHT,0,0)
-	var card = game.panel(Rect2(18,0,384,10),game.PAPER,26,3)
-	game.words("박자 맞추기",game.PAD+4,40,29,game.INK,42,180)
-	game.button("그만두기" if step=="tap" else "닫기",Rect2(286,game.PAD,92,48),close,game.SOFT,17)
+	# 제목과 닫기는 설정 카드와 같은 자리다.
+	var card = game.panel(Rect2(18,0,384,10),game.PAPER,26,0)
+	var heading = game.words("박자 맞추기",game.PAD,48,27,game.INK,42,200)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var wide := 92 if step=="tap" else 72
+	game.button("그만두기" if step=="tap" else "닫기",Rect2(378-wide,game.PAD,wide,48),close,game.SOFT,18)
 	if step=="tap":
 		hud_pad()
 		game.settle(card,96+300)
 		return
 	game.words("쓰려는 이어폰이나 스피커로 들으면서\n‘똑’ 소리가 날 때마다 화면을 눌러 주세요.\n처음 두 번은 연습, 다음 여덟 번은 측정이에요.",92,78,18)
 	game.words(note if note else "지금 보정  "+label(game.shift),182,26,17,game.RED if note else game.NIGHT)
-	game.hud.start = game.button("소리 켜고 시작" if game.muted else "시작하기",Rect2(42,220,336,58),measure,game.RED,23)
+	game.hud.start = game.kit.button_icon(game.button("소리 켜고 시작" if game.muted else "시작하기",Rect2(42,220,336,58),measure,game.RED,23),AirButton.Icon.PLAY)
 	game.hud.manual = game.button("소리 켜고 직접 조절" if game.muted else "직접 조절",Rect2(42,290,336,52),check.bind(game.shift),game.SOFT,18)
 	lock([game.hud.start,game.hud.manual])
 	game.settle(card,342)
 
-func hud_pad():
-	game.hud.pad = game.panel(Rect2(42,96,336,300),game.GOLD,24,2)
+func hud_pad() -> void:
+	game.hud.pad = game.panel(Rect2(42,96,336,300),game.SOFT,24,0)
 	game.words("소리가 나면 톡!",176,50,34)
 	game.hud.count = game.words(progress(),240,34,22,game.NIGHT)
 
-func check_ui():
+func check_ui() -> void:
 	var y: float = game.board.size.y-300
 	game.stage.position.y = 0
 	game.stage.size.y = y
@@ -156,6 +164,6 @@ func check_ui():
 	var more = game.button("+10",Rect2(298,y+52,80,56),func(): nudge(value+10),game.SOFT,21)
 	game.words("그림이 소리보다 먼저면 +, 늦으면 −",y+116,24,16)
 	var zero = game.button("0으로",Rect2(42,y+152,162,52),func(): nudge(0),game.SOFT,18)
-	var again = game.button("다시 재기",Rect2(216,y+152,162,52),measure,game.SOFT,18)
+	var again = game.kit.button_icon(game.button("다시 재기",Rect2(216,y+152,162,52),measure,game.SOFT,18),AirButton.Icon.RETRY)
 	game.hud.save = game.button("이대로 저장",Rect2(42,y+216,336,58),save,game.RED,23)
 	lock([less,more,zero,again,game.hud.save])

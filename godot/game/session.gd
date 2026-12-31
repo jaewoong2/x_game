@@ -1,0 +1,21 @@
+extends RefCounted
+
+const Catalog = preload("res://game/show_catalog.gd")
+
+# 앙코르는 리믹스 음원을 쓴다. 제작실은 다이얼과 음원 6~9, 기록 7~10이다.
+enum Mode { HOME, TITLE, OPTIONS, DESKS, SETTINGS, PLAY, PAUSE, COUNTDOWN, REVIEW, RESULT, TIMING, NEWS, ALBUM, TEMPO, BREAK, OFFER, SHOP }
+const MODE_NAMES := ["home", "title", "options", "desks", "settings", "play", "pause", "countdown", "review", "result", "timing", "news", "album", "tempo", "break", "offer", "shop"]
+const Kind = Catalog.Kind
+var kind := Kind.STANDARD
+var relay := false
+var series := false
+var desk := 0   # 제작실에서 고른 방송: 0 음향실, 1 자막실, 2 컷인실, 3 제작실 리믹스
+
+func track(channel: int) -> int:
+	return Catalog.track(kind,channel,desk)
+
+func record_id(channel: int) -> int:
+	return Catalog.ENCORE if kind == Kind.ENCORE else Catalog.record(track(channel))
+
+func coop() -> bool:
+	return relay and kind != Kind.ENCORE
