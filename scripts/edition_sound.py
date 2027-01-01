@@ -24,7 +24,7 @@ def render(track, name, show):
     elif track == 5:
         remix_sound.build_remix(S.limit(remix_sound.fx_zap()), show, name)
     else:
-        studio_sound.build(track, show, name)
+        studio_sound.build(track, show, name, continuous="answers" not in show)
     print(name, show["bpm"], "BPM", flush=True)
 
 

@@ -70,9 +70,16 @@ GROOVES = {
 STYLES = ('bossa','swing','moon','ska','disco')
 
 
-def groove(m, style, at, step, bar, root, chord, span=8, level=1, reply=False):
-    """각 마디 첫 박을 기준으로 배치한다. 시범과 응답의 저음은 이어지고, 화음은 교대한다."""
+def groove(m, style, at, step, bar, root, chord, span=8, level=1, reply=False, steady=False, straight=False):
+    """각 마디 첫 박을 기준으로 배치한다. 시범과 응답의 저음은 이어지고, 화음은 교대한다.
+
+    steady는 직접 치는 곡이다. 킥이 빈 정박을 채우고 엇박의 북은 줄여 정박이 늘 더 크게 들린다.
+    straight는 내 음이 반 박에 오는 마디다. 셔플의 뒷박을 반 박으로 당겨 내 음과 겹치게 한다.
+    """
     kicks, line, stabs = GROOVES[style]
+    if straight:
+        kicks, stabs = (tuple(int(k) if round(k % 1, 2) == .33 else k for k in part) for part in (kicks, stabs))
+    late = 1.32 if style == 'swing' and not straight else 1
     quiet = bar in (15,16)
     big = level >= 2 and not quiet
     # 실제로 치는 시각과 분리해 스네어와 기타만 살짝 뒤에 놓는다.
@@ -91,12 +98,17 @@ def groove(m, style, at, step, bar, root, chord, span=8, level=1, reply=False):
 
     if not quiet:
         for k in kicks:
-            drum('kick', k, .48 if k % 2 == 0 else .32)
+            drum('kick', k, .48 if k % 2 == 0 else .13 if steady else .32)
+        if steady:
+            for k in {0, 2, 4, 6}-set(kicks):
+                drum('kick', k, .36)
         if bar in (1,9,17,25) and not (reply and span < 8):
             drum('splash', 0, .11 if bar==1 else .17, .33)
         backbeat = {'sneak':(4,), 'moon':(3,6)}.get(style, (2,6))
         for k in backbeat:
             strength = {'swing':.25, 'march':.21, 'moon':.20, 'bossa':.22, 'lobby':.26}.get(style,.39)
+            if steady and k % 2:
+                strength *= .55
             drum('snare', k, strength, -.09, .009 if style=='swing' else .004)
         if big:
             drum('ghost', 3.5 if reply else 5.5, .095, -.24, .008)
@@ -104,7 +116,10 @@ def groove(m, style, at, step, bar, root, chord, span=8, level=1, reply=False):
                 for k,inst in [(6.5,'ghost'),(7,'snare'),(7.5,'tom')]:
                     drum(inst,k,.20+.12*(k-6.5),.45*(k-7))
     else:
-        drum('kick',0,.27)
+        drum('kick',0,.36 if steady else .27)
+        if steady:
+            for k in (2,4,6):
+                drum('kick',k,.17)
         drum('ghost',2,.15,-.2)
         if bar==16:
             for j in range(4):
@@ -114,7 +129,7 @@ def groove(m, style, at, step, bar, root, chord, span=8, level=1, reply=False):
         drum('hat',2*beat,.085 if not quiet else .06,.32)
         if not quiet:
             opened = (big or style=='disco') and beat%2==1
-            drum('open' if opened else 'hat',2*beat+(1.32 if style=='swing' else 1),
+            drum('open' if opened else 'hat',2*beat+late,
                  .103 if opened else .14,.43,.004)
             if big and style in ('funk','disco','lobby'):
                 drum('hat',2*beat+1.5,.067,-.37)

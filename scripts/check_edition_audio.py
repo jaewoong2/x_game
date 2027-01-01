@@ -5,10 +5,10 @@ import soundfile as sf
 from edition_sound import S, read, remix_sound, studio_sound
 
 
-def check(name, chart, track):
+def check(name, chart, track, tune=None):
     path = S.ROOT / "godot/sound"
     samples, rate = sf.read(path / f"show{name}.ogg")
-    table = json.loads((path / f"tune{name}.json").read_text())
+    table = json.loads((path / f"tune{tune or name}.json").read_text())
     assert rate == S.R and samples.shape[1] == 2
     assert np.isfinite(samples).all() and abs(samples).max() > .1
     step = rate * 30 / chart["bpm"]
@@ -27,7 +27,7 @@ def check(name, chart, track):
         for slot, kind in S.parse(raw.lstrip("!")):
             assert last < slot < half, (name, i, raw)
             last = slot
-            count += 2 if track < 5 else 1
+            count += 2 if track < 5 or (track >= 6 and "answers" not in chart) else 1
             if track == 5:
                 ref = np.diff((pop if kind == "up" else hits[chart["channels"][i]])[:2300])
                 t = round((offset+slot)*step)
@@ -38,7 +38,7 @@ def check(name, chart, track):
     t = round((offset-half+last)*step)
     assert abs(samples[t-round(rate*.29):t-round(rate*.01)]).max() < 10**(-70/20), name
     assert max(lags, default=0) <= 1, (name, max(lags, default=0))
-    print(name, count, "타", len(samples), "프레임", f"시범 {len(lags)}개 최대 {max(lags)}샘플" if lags else "")
+    print(tune or name, count, "타", len(samples), "프레임", f"시범 {len(lags)}개 최대 {max(lags)}샘플" if lags else "")
 
 
 if __name__ == "__main__":
@@ -46,6 +46,8 @@ if __name__ == "__main__":
     originals = read("shows") + [read("remix")] + [read(studio_sound.TRACKS[i]["show"]) for i in range(6,10)]
     for i, original in enumerate(originals):
         check(f"_hard{i}", original | data["hard"][i], i)
+    for i in range(6, 10):
+        check(f"_hard{i}", originals[i], i, f"{i}_solo")
     for show in data["specials"]:
         check("_"+show["id"], show, show["track"])
         check("_"+show["id"]+"_hard", show | {"patterns":show["hard"]}, show["track"])

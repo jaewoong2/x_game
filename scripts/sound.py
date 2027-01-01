@@ -280,10 +280,10 @@ def logo(m, ch, at, gain=1.):
         m.put(at+k*STEP, marimba(n-12 if n >= 74 else n+12,.28), .095*gain, .28, .18)
 
 
-def backing(m, ch, bar, name, lvl, reply):
+def backing(m, ch, bar, name, lvl, reply, steady=False, straight=False):
     o = bar*BAR
     notes = voice(name, 55)
-    house_band.groove(m, house_band.STYLES[ch], o, STEP, bar, root(name, 34), notes, level=lvl, reply=reply)
+    house_band.groove(m, house_band.STYLES[ch], o, STEP, bar, root(name, 34), notes, level=lvl, reply=reply, steady=steady, straight=straight)
     if bar in (15,16):
         return
     # 각 채널의 빈 박을 채우는 악기. 시범과 응답의 접점은 arrange에서 비운다.
@@ -295,12 +295,12 @@ def backing(m, ch, bar, name, lvl, reply):
     elif ch == 1:
         for k in (0,2,4,6):
             m.put(o+k*STEP, block(1450 if not k%4 else 1100), .052, .53)
-        for k in (2,5+1/3,6):
+        for k in (2,5 if straight else 5+1/3,6):
             m.put(o+k*STEP, brush(), .22, -.43)
     elif ch == 2:
         for k in ((0,3,4,6) if reply else (0,2.5,3,5,6)):
             low = k in (0,4,5)
-            m.put(o+k*STEP, janggu(low), .30 if low else .17, -.22 if low else .33)
+            m.put(o+k*STEP, janggu(low), (.15 if steady and k%2 else .30) if low else .17, -.22 if low else .33)
         for j,k in enumerate((0,2,4,6)):
             m.put(o+k*STEP, pluck(notes[(j+1)%len(notes)], .46, .54, .018), .14, -.36, .26)
     elif ch == 3:
@@ -323,19 +323,23 @@ def backing(m, ch, bar, name, lvl, reply):
 
 def arrange(m, ch, bar, a, b, lvl, quick, last, acts, switch=False, continuous=False):
     """정규·특집 공통. 교대 신호와 북 채움은 실제로 비는 반 박에만 둔다."""
-    backing(m, ch, bar, a, lvl, quick)
+    # 내 음이 반 박에 오는 구간은 셔플을 풀어 함께 떨어지게 한다.
+    straight = any(slot % 2 for slot, _ in acts)
+    backing(m, ch, bar, a, lvl, quick, continuous, straight)
     if not quick:
-        backing(m, ch, bar+1, b, lvl, True)
+        backing(m, ch, bar+1, b, lvl, True, continuous, straight)
     span = 4 if quick else 8
     start = bar*BAR
     if continuous:
         # 접점 반 박 전의 짧은 마찰음. 반 박 연타 중에는 첫 동작만 예고한다. 마지막 한 타는 정적보다 앞에 둔다.
+        # 셔플에서는 뒷박 자리에 맞춰 당긴다.
+        ahead = STEP*(.68 if house_band.STYLES[ch] == 'swing' and not straight else 1)
         for part in (0, span):
             for j, (slot, _) in enumerate(acts):
                 if j and acts[j-1][0]+1 == slot:
                     continue
                 at = start + (part+slot)*STEP
-                lead = .52*R if last and part and slot == acts[-1][0] else STEP
+                lead = .52*R if last and part and slot == acts[-1][0] else ahead
                 m.put(at-lead, brush(), .23, 0, 0)
     elif acts[-1][0] < span-1:
         cue = start+(span-1)*STEP

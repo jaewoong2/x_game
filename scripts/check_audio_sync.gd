@@ -12,8 +12,8 @@ var seeks := 0
 func _initialize() -> void:
 	for i in Catalog.CHANNELS+Catalog.DESKS:
 		check_track(i)
-	for i in Catalog.REGULAR:
-		check_track(i,true)
+		if i!=Catalog.Track.REMIX:
+			check_track(i,true)
 	check_track(0,false,true)
 	check_clock()
 	print("Ogg 시크 %d개와 시계 보정 검사, 실패 %d개"%[seeks,errors])

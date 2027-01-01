@@ -59,7 +59,7 @@ def count_in(m, at=0):
 
 
 def groove(m, style, bar, name, level, reply=False, form=None):
-    band.groove(m, style, bar*S.BAR, S.STEP, form or bar, S.root(name, 34), S.voice(name, 55), level=level, reply=reply)
+    band.groove(m, style, bar*S.BAR, S.STEP, form or bar, S.root(name, 34), S.voice(name, 55), level=level, reply=reply, steady=True)
 
 
 # ---------- 왁뿌볼 ----------

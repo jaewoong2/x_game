@@ -4,7 +4,7 @@
   python3 scripts/studio_sound.py [출력 폴더]    기본값은 godot/sound
 
 제작실 (박자표는 godot/game의 studio_show, caption_show, cutin_show, studio_remix.json)
-  show6~9.ogg, hit6~8.wav, tune_studio/caption/cutin/studio_remix.json
+  show6~9.ogg(교대), tune6~9_solo.json(연속, 반주는 edition_sound.py의 show_hard6~9.ogg 공유), hit6~8.wav, tune_studio/caption/cutin/studio_remix.json
 효과음
   blip, bleep, relay       음향실의 짧은 삐, 긴 삐—, 떼는 '딱'. 삐는 멜로디 음높이로 옮겨 낸다.
   key_d0~5, key_u0~5       키가 눌리는 '도'와 올라오는 '각'. u는 앞에 0.09초를 비워 두고, 손을 뗀 때에 맞춰 중간부터 낸다.
@@ -221,7 +221,7 @@ OPENINGS = {
 BASE = 74
 
 
-def build(track, show=None, output=None):
+def build(track, show=None, output=None, *, continuous=False):
     spec = TRACKS[track]
     show = show or json.loads((ROOT / f"godot/game/{spec['show']}.json").read_text())
     S.rng = np.random.default_rng(60 + track)   # 편마다 따로 만들어도 결과가 같다.
@@ -232,10 +232,12 @@ def build(track, show=None, output=None):
     S.tempo(show["bpm"])
     assert S.LONG == round(2 * bar4 + sum(spans))
     m = S.Mix()
-    hits = {k: f() for k, f in HITS.items()} | {"relay": fx_relay(), "enter": fx_key(0, True, big=True), "press": fx_key(0, big=True), "keys": [fx_dogak(k) for k in range(6)]}
-    holds = {k: f() for k, f in HOLDS.items()}
+    if not continuous:
+        hits = {k: f() for k, f in HITS.items()} | {"relay": fx_relay(), "enter": fx_key(0, True, big=True), "press": fx_key(0, big=True), "keys": [fx_dogak(k) for k in range(6)]}
+        holds = {k: f() for k, f in HOLDS.items()}
     chords = spec["chords"].split()
     table = []
+    solo_table = []
     for k in range(4):   # 준비 네 박
         at = round(2 * k * step)
         m.put(at, S.block(1080 if k < 3 else 1480), 0.24, 0, 0.2)
@@ -254,6 +256,7 @@ def build(track, show=None, output=None):
         pair = chords[2 * g % len(chords)], chords[(2 * g + 1) % len(chords)]
         ask = S.melody(THEMES[scene],pair[0],len(acts),2*g,True,BASE)
         answer = S.melody(THEMES[scene],pair[1],len(acts),2*g+1,True,BASE)
+        solo_table += [n-BASE for n in ask + answer]
         table += [n-BASE for n in answer]
         for part, name in enumerate(pair):
             at = cursor + part*half*step
@@ -262,6 +265,9 @@ def build(track, show=None, output=None):
                                 S.voice(name,55),half,S.LEVEL[min(g,13)],bool(part))
             if not quick and bar%4==1:
                 m.put(at,S.pad(S.voice(name,56),bar4/R),.095,-.25,.25)
+        if continuous:
+            cursor += 2 * half * step
+            continue  # 두 마디 모두 플레이어가 직접 타격음과 멜로디를 낸다.
         # 시범의 마지막 반 박: 이제 네 차례
         m.put(cursor + (half - 1) * step, S.whistle(0.12) if quick else S.bell(BASE + 12, 0.24), 0.12, 0, 0.18)
         for j, (slot, kind) in enumerate(acts):
@@ -289,6 +295,10 @@ def build(track, show=None, output=None):
     x = S.finish_break(m.done(), groups[-1], bar4)
     x = S.limit(x * 10 ** ((S.TARGET - S.loudness(x)) / 20.0))
     S.save_track(output or track, x)
+    if continuous:
+        table = solo_table
+    elif output is None:
+        (S.OUT / f"tune{track}_solo.json").write_text(json.dumps(solo_table))
     tune = f"tune{output}" if output else spec["tune"]
     (S.OUT / f"{tune}.json").write_text(json.dumps(table))
     print(f"{track} {show['title']}: {len(table)}개 동작, {len(x) / R:.2f}초 ({show['bpm']} BPM)")
