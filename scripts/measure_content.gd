@@ -57,23 +57,25 @@ func report() -> bool:
 		return false
 	var all := total(sizes.keys())
 	print("모바일 임포트 합계 %d개 %d bytes (%.2f MiB)" % [sizes.size(),all,all/1048576.0])
-	for pattern in ["art/*.png","art/*.svg","art/*.ttf","sound/*.wav","sound/show*.ogg","sound/menu*.wav"]:
+	for pattern in ["art/*.png","art/*.svg","art/*.ttf","sound/*.wav","sound/show*.ogg","sound/arcade/*.ogg","sound/menu*.wav"]:
 		var group := sizes.keys().filter(func(path): return path.match(pattern))
 		var label: String = "WAV 중 메뉴" if pattern == "sound/menu*.wav" else pattern
 		print("  %s  %d개  %.2f MiB" % [label,group.size(),total(group)/1048576.0])
-	# 부분 집합별 합계다. 제작실 모니터가 쓰는 정규 출연진은 제작실 전용 파일에서 뺀다.
+	# 오락실에서도 필요한 그림은 내장한다. 같은 원화는 한 번만 센다.
 	var regular := Content.images(Catalog.Track.REMIX)
-	var tools := Content.images(Catalog.Track.STUDIO_REMIX)
-	for path in regular:
-		tools.erase(path)
-	var studio := tools.keys()
+	regular.erase(Content.pose("penguin"))
+	var studio := {}
 	var songs := []
 	for id in range(1,Catalog.CHANNELS+Catalog.DESKS):
-		var song := Content.song(id)
-		songs.append(song)
-		if id >= Catalog.CHANNELS:
-			studio.append(song)
-	var options := {"후속 음원만":songs,"제작실 전용":studio,"푸딩 외 무대와 음원":regular.keys()+tools.keys()+songs}
+		songs.append(Content.song(id))
+		if id < Catalog.REGULAR:
+			songs.append(Content.song(id,true))
+		elif id >= Catalog.CHANNELS:
+			studio.merge(Content.studio_files(id))
+	var later := regular.duplicate()
+	for path in studio.values()+songs:
+		later[path] = true
+	var options := {"후속 음원만":songs,"제작실 전용":studio.values(),"푸딩 외 무대와 음원":later.keys()}
 	for option in options:
 		var files := []
 		for path in options[option]:

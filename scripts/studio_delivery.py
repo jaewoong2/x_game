@@ -1,4 +1,4 @@
-"""음향실용 정적 파일을 만들고 임시 루프백 서버로 Godot 배포 경로를 검사한다."""
+"""제작실 네 방의 정적 파일을 만들고 임시 루프백 서버로 Godot 배포 경로를 검사한다."""
 import argparse
 from contextlib import contextmanager
 from functools import partial
@@ -35,29 +35,72 @@ def manifest(folder, spec):
     return publish(folder, ".json", json.dumps(spec, sort_keys=True, separators=(",", ":")).encode())
 
 
-def build(folder, platform):
+# 순서는 ShowCatalog의 제작실 트랙 6~9에 맞춘다. 오락실 공용 키캡은 앱에 남긴다.
+ROOMS = [
+    ("studio-bleep", "studio_show", "tune_studio", ("console", "buzzer")),
+    ("studio-caption", "caption_show", "tune_caption", ("console", "buzzer")),
+    ("studio-cutin", "cutin_show", "tune_cutin", ("console", "lever")),
+    ("studio-remix", "studio_remix", "tune_studio_remix", ("console", "buzzer", "lever")),
+]
+
+
+# 분리 사본에만 적용한다. 제작실 손님, 키캡, 푸딩·체리 음원은 계속 내장한다.
+STUDIO_ART = ["poses/" + name for name in ("console", "buzzer", "lever")]
+LITE_ART = [f"sets/set{i}" for i in range(1, 5)] + ["poses/rice", "poses/props", "poses/gimbap", "rabbit_cues"]
+ARCADE = ([f"art/arcade/{name}.png" for name in ("desk", "squish1", "squish2", "diner", "burger")]
+          + [f"sound/arcade/{name}.ogg" for name in ("wax", "toy", "burger", "remix")])
+LITE_REQUESTS = 44 + len(ARCADE)
+LITE_SONGS = ([str(i) for i in range(1, 6)] + ["1_solo", "2_solo", "3_solo", "4_solo_94"]
+              + [f"_hard{i}" for i in range(10)]
+              + [f"_{name}{suffix}" for name in ("wake", "dub", "boss") for suffix in ("", "_hard")])
+
+
+def assets(lite):
+    images = STUDIO_ART + (LITE_ART if lite else [])
+    songs = [str(i) for i in range(6, 10)] + (LITE_SONGS if lite else [])
+    return ([f"art/{name}.png" for name in images] + [f"sound/show{name}.ogg" for name in songs]
+            + (ARCADE if lite else []))
+
+
+def build(folder, platform, lite=False):
     folder = folder.resolve()
     if folder == PROJECT or PROJECT in folder.parents:
         raise ValueError("내보내기 대상과 겹치지 않게 godot/ 밖에 저장하세요.")
     folder.mkdir(parents=True, exist_ok=True)
-    spec = dict(schema=1, show_id="studio-bleep", format=platform, files={},
-                chart=digest((PROJECT / "game/studio_show.json").read_bytes()),
-                tune=digest((PROJECT / "sound/tune_studio.json").read_bytes()))
-    sources = {"show6.ogg": PROJECT / "sound/show6.ogg"}
-    for name in ("console", "buzzer"):
-        source = PROJECT / f"art/poses/{name}.png"
+    objects = {}
+    for source_name in assets(lite):
+        source = PROJECT / source_name
+        if source.suffix == ".ogg":
+            objects[source.name] = source
+            continue
         meta = source.with_suffix(".png.import").read_text()
-        match = re.search(rf'^path\.{platform}="res://(\.godot/imported/[^/"]+\.ctex)"', meta, re.M)
+        # 오락실은 두 플랫폼에서 공용 무손실 텍스처를 쓴다.
+        key = "path" if source_name in ARCADE else rf"path\.{platform}"
+        match = re.search(rf'^{key}="res://(\.godot/imported/[^/"]+\.ctex)"', meta, re.M)
         if not match:
-            raise ValueError(f"{name}의 {platform} 임포트 파일이 없습니다.")
-        sources[name + ".ctex"] = PROJECT / match[1]
-    for name, source in sources.items():
+            raise ValueError(f"{source}의 {platform} 임포트 파일이 없습니다.")
+        objects[source.stem + ".ctex"] = PROJECT / match[1]
+    if len(objects) != len(assets(lite)):
+        raise ValueError("배포 파일 이름 중복")
+    entries = {}
+    for name, source in objects.items():
         data = source.read_bytes()
-        spec["files"][name] = dict(bytes=len(data), sha256=publish(folder, source.suffix, data))
-    pin = manifest(folder, spec)
-    size = sum(x["bytes"] for x in spec["files"].values())
-    print(f"{platform}  본문 {size:,} bytes  목록 {pin}.json", flush=True)
-    return pin, spec
+        entries[name] = dict(bytes=len(data), sha256=publish(folder, source.suffix, data))
+
+    catalog = {}
+    for track, (key, chart, tune, poses) in enumerate(ROOMS, 6):
+        names = [name + ".ctex" for name in poses] + [f"show{track}.ogg"]
+        spec = dict(schema=1, show_id=key, format=platform,
+                    files={name: entries[name] for name in names},
+                    chart=digest((PROJECT / f"game/{chart}.json").read_bytes()),
+                    tune=digest((PROJECT / f"sound/{tune}.json").read_bytes()))
+        catalog[key] = dict(pin=manifest(folder, spec), files=spec["files"])
+    if lite:
+        catalog["lite"] = dict(format=platform, files=entries)
+    index = manifest(folder, catalog)
+    size = sum(x["bytes"] for x in entries.values())
+    print(f"{platform}  공용 파일 포함 {size:,} bytes  내장용 목록 {index}.json", flush=True)
+    return folder / (index + ".json")
 
 
 @contextmanager
@@ -76,19 +119,23 @@ def serve(folder):
             thread.join()
 
 
-def run(mode, origin, cache, pin, expected=None, project=None, previous=None):
+def run(mode, origin, cache, pin, expected=None, project=None, previous=None, pack=None):
     cmd = [str(ROOT / "scripts/run-godot.command")]
     if project:
         cmd += ["--path", str(project)]
-    if mode != "preview":
+    if pack:
+        cmd += ["--main-pack", str(pack)]
+    if mode not in ("preview", "screens"):
         cmd += ["--headless"]
-    cmd += ["--script", str(SCRIPT), "--", mode, origin, str(cache), pin]
+    if mode == "screens":
+        cmd += ["--audio-driver", "Dummy", "--position", "4000,4000"]
+    cmd += ["--script", str(SCRIPT), "--", mode, origin, str(cache), str(pin)]
     if previous:
         cmd.append(previous)
     if mode == "preview":
         subprocess.run(cmd, check=True)
         return
-    result = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=40)
+    result = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=150 if mode=="lite" else 45)
     output = result.stdout
     print(mode, output.partition("\n")[2].strip(), flush=True)
     if (result.returncode or "ERROR:" in output or "WARNING:" in output or
@@ -96,16 +143,50 @@ def run(mode, origin, cache, pin, expected=None, project=None, previous=None):
         raise RuntimeError(f"{mode} 검사 실패")
 
 
-def stripped_copy(destination):
-    # 원본과 임포트 캐시를 모두 제외한다. 사용자 프로젝트에는 쓰지 않는다.
-    skipped = shutil.ignore_patterns("build", ".git", "editor", "exported",
-                                     "buzzer.png*", "console.png*", "show6.ogg*", "show6.mp3*")
-    shutil.copytree(PROJECT, destination, ignore=skipped)
+def stripped_copy(destination, lite=False):
+    # art/props.png와 art/poses/props.png는 이름이 같아 임포트 경로까지 비교한다.
+    excluded = set()
+    imports = set()
+    # 김밥 혼자 하기는 94 BPM 파일을 쓴다. 이전 원본은 사본에 넣지 않는다.
+    for name in assets(lite) + (["sound/show4_solo.ogg"] if lite else []):
+        source = PROJECT / name
+        if not source.exists() and name == "sound/show4_solo.ogg":
+            continue
+        meta = Path(str(source) + ".import")
+        excluded.update([source, meta])
+        if source.suffix == ".ogg":
+            excluded.update([source.with_suffix(".mp3"), source.with_suffix(".mp3.import")])
+        for path in re.findall(r'res://\.godot/imported/([^"]+)', meta.read_text()):
+            imports.add(".".join(path.split(".")[:2]))
+
+    def skip(directory, names):
+        root = Path(directory)
+        ignored = {"build", ".git", "editor", "exported"}
+        for name in names:
+            if root / name in excluded or (root == PROJECT / ".godot/imported" and
+                                           ".".join(name.split(".")[:2]) in imports):
+                ignored.add(name)
+        return ignored
+
+    shutil.copytree(PROJECT, destination, ignore=skip)
 
 
-def test(work, public, cache, pin, spec):
+def configure(destination, origin, index):
+    # 네트워크 권한은 분리 사본의 Android 프리셋에만 넣는다.
+    presets = destination / "export_presets.cfg"
+    text = presets.read_text()
+    if "permissions/internet=true" not in text:
+        text = text.replace("[preset.0.options]", "[preset.0.options]\npermissions/internet=true", 1)
+        presets.write_text(text)
+    config = dict(origin=origin, rooms=json.loads(index.read_text()))
+    (destination / "studio_delivery.json").write_text(json.dumps(config, separators=(",", ":")))
+
+
+def test(work, public, cache, index, lite=False):
+    pin = json.loads(index.read_text())["studio-bleep"]["pin"]
+    spec = json.loads((public / (pin + ".json")).read_text())
     isolated = work / "stripped"
-    stripped_copy(isolated)
+    stripped_copy(isolated, lite)
     fresh = work / "fresh"
     with serve(public) as base:
         run("compare", base, cache, pin, 4)
@@ -138,32 +219,89 @@ def test(work, public, cache, pin, spec):
         if list(cache.glob("*.part")):
             raise RuntimeError("다운로드 임시 파일이 남았습니다.")
         run("stripped", base, fresh, pin, 4, isolated)
+        configure(isolated, base, index)
+        run("rooms", base, work / "rooms", index, 11, isolated)
+        run("remix", base, work / "remix", index, 5, isolated)
+        run("cancel", base, work / "cancel", index, 2, isolated)
+        run("retry", base, work / "retry", index, 5, isolated)
+        if lite:
+            run("arcade", base, work / "arcade", index, 8, isolated)
+            run("lite", base, work / "lite", index, LITE_REQUESTS, isolated)
+            run("series", base, work / "series", index, 16, isolated)
+            run("extras", base, work / "extras", index, 5, isolated)
+    (isolated / "studio_delivery.json").unlink()
     run("stripped", "offline", fresh, pin, 0, isolated)
-    print("서버 종료 및 원본 3개 제외 후 오프라인 재생 통과")
+    configure(isolated, "", index)
+    run("rooms", "offline", work / "rooms", index, 0, isolated)
+    if lite:
+        run("lite", "offline", work / "lite", index, 0, isolated)
+        run("series", "offline", work / "series", index, 0, isolated)
+    print(f"서버 종료 및 원본 {len(assets(lite))}개 제외 후 오프라인 재생 통과")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("build", "test", "preview"))
+    parser.add_argument("action", choices=("build", "stage", "test", "preview", "screens"))
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--format", choices=("s3tc", "etc2"), default="s3tc")
+    parser.add_argument("--lite", action="store_true", help="정규 무대와 하드·특집, 오락실까지 선택 설치")
+    parser.add_argument("--pack", type=Path, help="test에서 경량 PCK로 오락실 CDN 설치와 오프라인 재생 검사")
+    parser.add_argument("--format", choices=("s3tc", "etc2"))
+    parser.add_argument("--origin", help="분리 사본에 넣을 정적 파일의 HTTPS 주소")
     args = parser.parse_args()
+    if args.pack:
+        if (args.action!="test" or args.lite or args.out or args.format or args.origin
+                or args.pack.suffix!=".pck" or not args.pack.is_file()):
+            parser.error("test --pack에 경량 PCK 파일만 지정하세요.")
+        # 개발 프로젝트의 원본 리소스가 섞이지 않도록 빈 경로에서 같은 캐시로 두 번 실행한다.
+        with tempfile.TemporaryDirectory(prefix="arcade-pck-") as folder:
+            work = Path(folder).resolve()
+            empty = work / "empty"
+            empty.mkdir()
+            for origin, expected in [("online", len(ARCADE)), ("offline", 0)]:
+                run("arcade-pack", origin, work / "cache", "embedded", expected, empty, pack=args.pack.resolve())
+        return
+    args.format = args.format or ("etc2" if args.action == "stage" else "s3tc")
+    if args.action == "stage":
+        if not args.out or not args.origin or not args.origin.startswith("https://"):
+            parser.error("stage에는 새 --out 폴더와 HTTPS --origin을 지정하세요.")
+        folder = args.out.resolve()
+        if folder.exists() or PROJECT in folder.parents:
+            parser.error("godot/ 바깥에 새 폴더를 지정하세요.")
+        index = build(folder / "public", args.format, args.lite)
+        stripped_copy(folder / "app", args.lite)
+        configure(folder / "app", args.origin.rstrip("/"), index)
+        return
+    if args.origin:
+        parser.error("--origin은 stage에서 사용합니다.")
     if args.action == "build":
         if not args.out:
             parser.error("build에는 --out 경로를 지정하세요.")
-        build(args.out, args.format)
+        build(args.out, args.format, args.lite)
+        return
+    if args.action == "screens":
+        if not args.out or args.out.exists() or args.format != "s3tc":
+            parser.error("screens는 새 --out 폴더와 데스크톱 형식을 사용합니다.")
+        with tempfile.TemporaryDirectory(prefix="studio-screens-") as scratch:
+            isolated = Path(scratch) / "app"
+            stripped_copy(isolated, args.lite)
+            index = build(Path(scratch) / "public", "s3tc", args.lite)
+            configure(isolated, "", index)
+            run("screens", "offline", args.out.resolve(), index, 0, isolated)
         return
     if args.out or args.format != "s3tc":
         parser.error("test와 preview는 임시 폴더와 데스크톱 형식을 사용합니다.")
     with tempfile.TemporaryDirectory(prefix="studio-delivery-") as folder:
         work = Path(folder).resolve()
         public, cache = work / "public", work / "cache"
-        pin, spec = build(public, "s3tc")
+        index = build(public, "s3tc", args.lite)
         if args.action == "preview":
+            isolated = work / "stripped"
+            stripped_copy(isolated, args.lite)
             with serve(public) as base:
-                run("preview", base, cache, pin)
+                configure(isolated, base, index)
+                run("preview", base, cache, index, project=isolated)
         else:
-            test(work, public, cache, pin, spec)
+            test(work, public, cache, index, args.lite)
 
 
 if __name__ == "__main__":

@@ -4,12 +4,14 @@ extends RefCounted
 const Catalog = preload("res://game/show_catalog.gd")
 const Track = Catalog.Track
 const GUESTS := ["office", "penguin", "mochi"]
-const POSES := [[], ["office","props"], ["rice","mochi"], ["penguin"], ["gimbap","props"]]
+const POSES := [[], ["office","props"], ["rice","mochi"], ["penguin","props"], ["gimbap","props"]]
 const EARS := "res://art/rabbit_cues.png"
 
-static func song(track: int, continuous := false) -> String:
+static func song(track: int, continuous := false, cherry := false) -> String:
+	if cherry:
+		return "res://sound/show0_cherry.ogg"
 	if continuous and track < Catalog.REGULAR:
-		return "res://sound/show%d_solo.ogg" % track
+		return "res://sound/show4_solo_94.ogg" if track == Track.GIMBAP else "res://sound/show%d_solo.ogg" % track
 	return "res://sound/show%d.ogg" % track
 
 static func chart(track: int) -> String:
@@ -19,7 +21,9 @@ static func chart(track: int) -> String:
 		return "res://game/remix.json"
 	return "res://game/%s.json" % Catalog.DESK_FILES[Catalog.desk_index(track)]
 
-static func tune(track: int, continuous := false) -> String:
+static func tune(track: int, continuous := false, cherry := false) -> String:
+	if cherry:
+		return "res://sound/tune0_cherry.json"
 	if continuous and track < Catalog.REGULAR:
 		return "res://sound/tune%d_solo.json" % track
 	if track < Catalog.REGULAR:
@@ -59,6 +63,55 @@ static func images(track: int) -> Dictionary:
 			files[EARS] = true
 	return files
 
+# 오락실이 키캡과 펭귄을 쓰므로 별도 설치 대상에서 제외한다.
+static func studio_files(track: int) -> Dictionary:
+	var paths := {}
+	if track < Catalog.CHANNELS or track > Track.STUDIO_REMIX:
+		return paths
+	var art := images(track)
+	for name in ["console","buzzer","lever"]:
+		if art.has(pose(name)):
+			paths[name+".ctex"] = pose(name)
+	paths[song(track).get_file()] = song(track)
+	return paths
+
+# 키캡 콘서트는 내장한다. 리믹스는 세 무대의 그림과 전용 음원 한 곡만 쓴다.
+const DESK_ART := ["desk","squish1","squish2"]
+const BURGER_ART := ["diner","burger"]
+
+static func arcade_files(id: String) -> Dictionary:
+	var paths := {}
+	if id not in ["wax","toy","burger","remix"]:
+		return paths
+	if id in ["wax","toy","remix"]:
+		for name in DESK_ART:
+			paths[name+".ctex"] = "res://art/arcade/%s.png"%name
+	if id in ["burger","remix"]:
+		for name in BURGER_ART:
+			paths[name+".ctex"] = "res://art/arcade/%s.png"%name
+	paths[id+".ogg"] = "res://sound/arcade/%s.ogg"%id
+	return paths
+
+# 경량판에서도 제작실 손님과 키캡은 내장한다.
+static func lite_files(track: int, edition: String, series: bool) -> Dictionary:
+	var paths := {}
+	if series:
+		for id in range(1,Catalog.REGULAR):
+			paths.merge(lite_files(id,"",false))
+		return paths
+	for path in images(track):
+		if path==pose("keycaps") or path.get_file().get_basename() in GUESTS:
+			continue
+		paths[path.get_file().get_basename()+".ctex"] = path
+	if edition:
+		var file := "show%s.ogg"%edition
+		paths[file] = "res://sound/"+file
+	elif track>Track.PUDDING:
+		paths[song(track).get_file()] = song(track)
+		if track<Catalog.REGULAR:
+			paths[song(track,true).get_file()] = song(track,true)
+	return paths
+
 # 홈은 같은 밴드의 직전 한 편까지 유지한다. 본방·밴드 전환 때 이전 묶음을 놓는다.
 var current := -1
 var previous := -1
@@ -66,8 +119,10 @@ var textures := {}
 var installed := {}  # 검증한 내장 경로 → 캐시 경로. 일반 실행에서는 비어 있다.
 var pending := {}
 var next_preview := -1
+var hinted: Array[String] = []
 
 func prepare(track: int, live: bool, rotating: bool) -> void:
+	hinted.clear()  # 아래에서 실제 선택에 필요한 것만 남긴다.
 	next_preview = -1
 	var needed := images(track)
 	if rotating:
@@ -96,13 +151,26 @@ func prepare(track: int, live: bool, rotating: bool) -> void:
 			textures.erase(path)
 
 # 특집 TV의 다음 출연 순서는 정해져 있다. 선택이 바뀌면 늦게 온 결과는 버린다.
-func prefetch(track: int) -> void:
+func prefetch(track: int, tentative := false) -> void:
 	next_preview = track
 	for path in images(track):
 		if textures.has(path):
 			continue
 		if pending.has(path) or ResourceLoader.load_threaded_request(installed.get(path,path)) == OK:
 			pending[path] = true
+			if tentative:
+				hinted.append(path)
+
+# 탭이 취소된 경우 이번에 추가한 그림만 놓는다. 진행 중인 요청은 poll에서 회수한다.
+func cancel_hint() -> void:
+	if hinted.is_empty():
+		return
+	for path in hinted:
+		if pending.has(path):
+			pending[path] = false
+		textures.erase(path)
+	hinted.clear()
+	next_preview = -1
 
 func collect(path: String, keep: bool) -> void:
 	var texture := ResourceLoader.load_threaded_get(installed.get(path,path))
