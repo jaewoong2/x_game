@@ -18,6 +18,7 @@ def make():
     for side in [-1, 1]:
         hum = S.tone(120 + side*.16, len(t)) + .24*S.tone(240, len(t))
         mix.put(0, S.fade(hum*(.65 + .35*np.sin(t*2.1)), .2, .4), .023, side, 0)
+    breaths = []
     for bar in range(BARS):
         start = (bar+1)*S.BAR
         root = [38, 38, 34, 33, 38, 41, 36, 33][bar % 8]
@@ -25,7 +26,12 @@ def make():
         mix.put(start, S.pad(chord, 2.5), .085, -.23, .42)
         for beat in range(4):
             at = start + beat*2*S.STEP
-            # 발을 내디딜 네 박은 마지막 마디까지 비우지 않는다.
+            # 네 마디 끝에서 한 발 가볍게. 이동은 여전히 가능하고 다음 첫 박을 반 박 전에 예고한다.
+            if beat == 3 and bar in (3, 7, 11, 15):
+                breaths.append(arcade.ms(8*(bar+1)+6))
+                mix.put(at, S.block(510), .065)
+                mix.put(at+S.STEP, S.block(945), .135)
+                continue
             mix.put(at, S.kick(), .54, 0, .05)
             mix.put(at, S.block(510 if beat else 765), .22, 0, .36)
             if beat % 2:
@@ -41,12 +47,19 @@ def make():
         for slot, offset in motif:
             mix.put(start+slot*S.STEP, S.bell(root+offset), .10, .4 if slot%2 else -.4, .8)
         if bar >= BARS-4:
+            # 잔향만 촘촘하게 만든다. 네 걸음의 위치와 마지막 경고음은 유지한다.
+            pulse = S.bass(root+12, .15)
+            slots = (1, 5) if bar < BARS-2 else (1, 3, 5, 7)
+            for k in slots:
+                mix.put(start+k*S.STEP, pulse, .17, -.2, .24)
+                if bar == BARS-1:
+                    mix.put(start+(k+.5)*S.STEP, pulse, .10, .2, .24)
             mix.put(start, S.rim(), .34)
             mix.put(start+4*S.STEP, S.rim(), .34)
     mix.put((BARS+1)*S.BAR, S.bass(38, .8), .29)
     arcade.OUT.mkdir(exist_ok=True, parents=True)
     end = arcade.master("backrooms", mix)
-    chart = dict(bpm=BPM, start=arcade.ms(8), ending=arcade.ms(8*(BARS+1)), end=end)
+    chart = dict(bpm=BPM, start=arcade.ms(8), ending=arcade.ms(8*(BARS+1)), end=end, breaths=breaths)
     (arcade.OUT/"backrooms.json").write_text(json.dumps(chart)+"\n")
     print(chart)
 

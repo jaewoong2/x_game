@@ -2,7 +2,7 @@
 """특집 리믹스(128 BPM) 음원과 채널 전환 효과음, 한국어 방송 보이스 큐를 만든다.
 
 기존 5편 음원(show0~4.ogg)과 tune.json은 건드리지 않고 새 파일만 생성한다:
-  - godot/sound/show5.ogg
+  - godot/sound/show5.ogg, show5_solo.ogg, tune5_solo.json
   - godot/sound/tune_remix.json
   - godot/sound/zap.wav
   - godot/sound/vo_go.wav
@@ -50,16 +50,17 @@ def save_voice(name, gain_db):
         out.writeframes(np.round(x * 10 ** (gain_db / 20)).astype("<i2").tobytes())
 
 
-def build_remix(zap_wave, show=REMIX, output=None):
+def build_remix(zap_wave, show=REMIX, output=None, continuous=False):
     patterns = show["patterns"].split()
     channels = show["channels"]
     answers = [show.get("answers", {}).get(str(i), ch) for i, ch in enumerate(channels)]
     S.tempo(show["bpm"])
     bars = 2 + sum(1 if g.startswith("!") else 2 for g in patterns)
     S.LONG = round(bars * S.BAR)
-    hits = [fn() for fn in S.HITS]
-    pop = S.fx_pop()
-    pull = S.fx_stretch(show["bpm"])
+    if not continuous:
+        hits = [fn() for fn in S.HITS]
+        pop = S.fx_pop()
+        pull = S.fx_stretch(show["bpm"])
     m = S.Mix()
     table = []
     # 인트로 4박: 신나는 방송 시작 카운트 + 상승 화음
@@ -81,9 +82,12 @@ def build_remix(zap_wave, show=REMIX, output=None):
         ask = S.melody(ch, a, len(acts), 2*g, True)
         reply = S.SONGS[answers[g]]
         answer = S.melody(answers[g], b, len(acts), 2*g+1, True)
+        if continuous:
+            table += [int(n - S.SONGS[ch]["base"]) for n in ask]
         table += [int(n - reply["base"]) for n in answer]
         lvl = min(3, S.LEVEL[min((bar - 1) // 2, len(S.LEVEL)-1)] + (1 if g >= 6 else 0))
-        S.arrange(m, ch, bar, a, b, lvl, quick, g == len(patterns)-1, acts, answers[g] != ch)
+        S.arrange(m, ch, bar, a, b, lvl, quick, g == len(patterns)-1, acts, answers[g] != ch,
+                  continuous=continuous, phase=S.arrangement.phase(patterns, g))
         # 채널이 바뀌는 마디의 시작 직전에 리모컨 전환음 삽입
         # 교대 반 박 전에 화면과 함께 바꾼다. 첫 응답과 피니시 정적은 비운다.
         if answers[g] != ch:
@@ -95,7 +99,8 @@ def build_remix(zap_wave, show=REMIX, output=None):
         if g > 0 and ch != answers[g - 1]:
             zap_at = round(bar * S.BAR - 0.11 * R)
             m.put(max(0, zap_at), zap_wave, 0.42, 0.0, 0.05)
-        S.demo(m, ch, bar, acts, ask, hits[ch], pop, pull)
+        if not continuous:
+            S.demo(m, ch, bar, acts, ask, hits[ch], pop, pull)
         bar += 1 if quick else 2
     assert bar == bars - 1
     # 엔딩 4박: 전 채널 피날레 팡파레
@@ -114,6 +119,7 @@ def build_remix(zap_wave, show=REMIX, output=None):
     m.put(fin, S.fx_cheer(1.4), 0.32, 0, 0.1)
 
     wave = S.finish_break(m.done(), patterns[-1], S.BAR)
+    S.beat_cues(wave, patterns, continuous)
     gain = 10 ** ((S.TARGET - S.loudness(wave)) / 20.0)
     wave = S.limit(wave * gain)
     S.save_track(output or 5, wave)
@@ -128,6 +134,7 @@ def main():
     for name, gain_db in VOICES.items():
         save_voice(name, gain_db)
     notes, secs = build_remix(zap)
+    build_remix(zap, output="5_solo", continuous=True)
     print(f"리믹스 생성 완료: {notes}개 동작, {secs:.2f}초 ({BPM} BPM)")
 
 

@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
-"""예능 제작실 네 편의 음원과 효과음, 본방 컷인 효과음을 만든다. numpy, soundfile 0.13 이상과 ffmpeg가 필요하다.
+"""예능 제작실 여섯 편의 음원과 효과음, 본방 컷인 효과음을 만든다. numpy, soundfile 0.13 이상과 ffmpeg가 필요하다.
 
   python3 scripts/studio_sound.py [출력 폴더]    기본값은 godot/sound
 
-제작실 (박자표는 godot/game의 studio_show, caption_show, cutin_show, studio_remix.json)
-  show6~9.ogg(교대), tune6~9_solo.json(연속, 반주는 edition_sound.py의 show_hard6~9.ogg 공유), hit6~8.wav, tune_studio/caption/cutin/studio_remix.json
+제작실 (박자표는 godot/game의 studio_show, caption_show, cutin_show, studio_remix, edit_show, camera_show.json)
+  show6~11.ogg(교대), show6~11_solo.ogg와 tune6~11_solo.json(연속), hit6~8.wav, tune_studio/caption/cutin/studio_remix/edit/camera.json
 효과음
   blip, bleep, relay       음향실의 짧은 삐, 긴 삐—, 떼는 '딱'. 삐는 멜로디 음높이로 옮겨 낸다.
   key_d0~5, key_u0~5       키가 눌리는 '도'와 올라오는 '각'. u는 앞에 0.09초를 비워 두고, 손을 뗀 때에 맞춰 중간부터 낸다.
   key_big, enter           긴 키의 묵직한 '도'와 '각'
+  snip0~3, reel, splice    가위질, 길게 써는 소리, 통편집을 마치는 큰 가위질
+  shutter0~3, servo, boom  셔터 '찰칵', 필름 감는 소리, 마지막 큰 셔터
   typing, soul             글자가 이어서 쳐지는 소리, 영혼이 떠오르는 소리
   key_note, skull_note     자막실과 컷인실에서 맞힌 멜로디 음
   fail_*                   제작실에서 놓쳤을 때. 다음 박을 가리지 않게 모두 0.2초 안에 끝난다.
   cutin_thud, cutin_crow   본방 컷인. 빈 구간(약 0.47초) 안에 끝난다.
   doom                     앙코르 강제 종영
-같은 입력은 매번 같은 소리를 만든다. 실제 방송이나 영상에서 가져온 소리는 없다. 키보드 소리만 CC0 녹음(assets/keys)으로 만든다.
+같은 입력은 매번 같은 소리를 만든다. 실제 방송이나 영상에서 가져온 소리는 없다. 키보드(assets/keys), 가위와 카메라(assets/foley/studio)는 CC0 녹음으로 만든다.
 """
-import json, subprocess, sys
+import json, subprocess, sys, wave
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -121,6 +123,67 @@ def fx_skull():
     return level(fade(out, 0.001, 0.04), 0.5)
 
 
+# 편집실과 카메라실은 실제 녹음(assets/foley/studio, CC0)을 짧게 붙여 만든다. 계산한 울림이나 음은 넣지 않는다.
+@lru_cache(None)
+def room_file(n):
+    x = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(ROOT / f"assets/foley/studio/{n}.ogg"), "-f", "f32le", "-ac", "1", "-ar", str(R), "-"],
+                       capture_output=True, check=True).stdout
+    return S.band(np.frombuffer(x, np.float32).astype(float), 90, 16000)
+
+
+def take(n, at, sec, lead=0.0006):
+    """at 가까이에서 가장 큰 접점을 찾아 바로 앞부터 sec만큼 자른다."""
+    x = room_file(n)
+    i = int((at - 0.012) * R)
+    i += int(np.abs(x[i:i + int(0.024 * R)]).argmax()) - int(lead * R)
+    return x[i:i + int(sec * R)]
+
+
+@lru_cache(None)
+def desk_thud():
+    """직장인 편에서 쓰던 책상 두드림 녹음의 낮은 쪽. 작은 스피커에서도 손맛이 나게 받친다."""
+    with wave.open(str(ROOT / "assets/foley/stamp.wav")) as src:
+        x = np.frombuffer(src.readframes(src.getnframes()), "<i2") / 32768.0
+    return level(fade(S.band(x, 90, 900), 0.0005, 0.03), 1)
+
+
+SNIPS = [0.44, 1.09, 0.66, 1.54]   # 436768에서 날이 닫히는 순간
+
+
+def fx_snip(big=False, k=0):
+    """가위의 '싹둑'. 종이가 썰리는 '싹'이 접점에 바로 나고 0.02초 뒤에 날이 '둑' 닫힌다. big은 두 번 자르고 뭉치를 떨군다."""
+    rate = 0.86 if big else [1.0, 1.05, 0.96, 1.02][k]
+    rasp = slower(room_file(397608)[int((0.062 + 0.004 * k) * R):int(0.108 * R)], rate)
+    shut = slower(take(436768, SNIPS[k], 0.085), rate)
+    out = np.zeros(int((0.36 if big else 0.16) * R))
+    for at, loud in ([(0.0, 0.7), (0.105, 1.0)] if big else [(0.0, 1.0)]):
+        put(out, at, level(fade(rasp, 0.0006, 0.012), 1), 0.50 * loud)
+        put(out, at + 0.020, level(fade(shut, 0.0003, 0.03), 1), 0.95 * loud)
+        put(out, at + 0.020, desk_thud(), (0.5 if big else 0.34) * loud)
+    if big:
+        put(out, 0.20, level(fade(slower(room_file(397608)[int(0.03 * R):int(0.11 * R)], 0.7), 0.01, 0.04), 1), 0.22)
+    return level(fade(np.tanh(1.6 * level(out, 1)), 0.0003, 0.03), 0.66 if big else 0.58)
+
+
+SHUTTERS = [(338220, 338220), (338219, 338220), (338220, 338219), (338219, 338219)]
+CURTAINS = {338219: (0.036, 0.400), 338220: (0.037, 0.402)}   # 첫 막과 둘째 막이 움직이는 순간
+
+
+def fx_slam(big=False, k=0):
+    """필름 카메라의 '찰칵!'. 느린 셔터 녹음에서 두 막의 소리를 잘라 가까이 붙인다. big은 더 묵직하고 꼬리가 길다."""
+    one, two = SHUTTERS[k]
+    rate = 0.86 if big else 1.0
+    first = slower(take(one, CURTAINS[one][0], 0.050), rate)
+    second = slower(take(two, CURTAINS[two][1], 0.150 if big else 0.090), rate)
+    out = np.zeros(int((0.30 if big else 0.17) * R))
+    gap = 0.068 if big else 0.052
+    put(out, 0, level(fade(first, 0.0003, 0.015), 1), 0.95)
+    put(out, 0, desk_thud(), 0.30)
+    put(out, gap, level(fade(second, 0.0006, 0.04), 1), 0.85)
+    put(out, gap, desk_thud(), 0.55 if big else 0.25)
+    return level(fade(np.tanh(1.6 * level(out, 1)), 0.0003, 0.04), 0.66 if big else 0.58)
+
+
 # ---------- 누르는 동안 ----------
 def beep(midi, sec):
     """부드러운 '삐'. 순음에 낮은 배음만 조금 섞고 천천히 시작한다. midi를 멜로디에 맞춰 음악과 부딪히지 않게 한다."""
@@ -157,6 +220,29 @@ def fx_soul(sec=2.2):
     t = T(sec)
     f = 392 * 2 ** (0.5 * t) * (1 + 0.018 * np.sin(2 * np.pi * 6 * t))
     return fade(0.15 * tone(f, len(t)) + 0.03 * tone(2 * f, len(t)) + 0.03 * level(noise(sec, 500, 2500), 1), 0.04, 0.06)
+
+
+def steady(x, sec, peak):
+    """녹음을 겹쳐 이어 sec만큼 늘이고, 튀는 소리를 눌러 박자로 들리지 않게 한다."""
+    n, k = int(sec * R), int(0.04 * R)
+    while len(x) < n:
+        seam = x[-k:] * np.linspace(1, 0, k) + x[:k] * np.linspace(0, 1, k)
+        x = np.concatenate([x[:-k], seam, x[k:]])
+    x = x[:n]
+    h = np.hanning(int(0.03 * R))
+    loud = np.sqrt(np.convolve(x ** 2, h / h.sum(), "same"))
+    x = np.tanh(0.5 * x / (loud + 0.15 * loud.mean()))
+    return fade(level(x, peak), 0.006, 0.04)
+
+
+def fx_reel(sec=2.2):
+    """가위가 긴 종이를 써는 '사사사삭'."""
+    return steady(S.band(room_file(437633)[int(8.45 * R):int(10.55 * R)], 500, 9000), sec, 0.12)
+
+
+def fx_servo(sec=2.2):
+    """필름을 감는 '드르르륵'."""
+    return steady(S.band(room_file(170139)[int(9.98 * R):int(10.54 * R)], 250, 9000), sec, 0.12)
 
 
 # ---------- 실패 ----------
@@ -197,26 +283,33 @@ def fx_doom(lose):
 
 
 # ---------- 음악 ----------
-HITS = {6: fx_button, 7: fx_dogak, 8: fx_skull}
-HOLDS = {6: fx_bleep, 7: fx_typing, 8: fx_soul}
-LIFTS = {6: "relay", 7: "enter", 8: 8}   # 떼는 순간. 자막은 묵직한 엔터, 컷인은 마지막 해골 소리다.
-HOLD_GAIN = {6: 0.75, 7: 0.75, 8: 0.7}
+HITS = {6: fx_button, 7: fx_dogak, 8: fx_skull, 10: fx_snip, 11: fx_slam}
+HOLDS = {6: fx_bleep, 7: fx_typing, 8: fx_soul, 10: fx_reel, 11: fx_servo}
+LIFTS = {6: "relay", 7: "enter", 8: 8, 10: "splice", 11: "boom"}   # 떼는 순간. 자막은 묵직한 엔터, 컷인은 마지막 해골 소리다.
+HIT_GAIN = {6: 0.58, 7: 1.0, 8: 0.8, 10: 0.85, 11: 0.8}
+HOLD_GAIN = {6: 0.75, 7: 0.75, 8: 0.7, 10: 0.8, 11: 0.75}
 FUNK = "Dm7 G7 CM7 A7 Dm7 G7 Em7 A7 Dm7 G7 CM7 FM7 Bm7 E7 Am7 A7 Dm7 G7 CM7 A7 Dm7 G7 Em7 A7 F6 G7 Em7 A7 Dm7 G7 CM7 C6"
 MARCH = "C6 F6 C6 G7 Am7 Dm7 G7 C6 F6 C6 D7 G7 Em7 A7 Dm7 G7 C6 F6 C6 G7 Am7 Dm7 G7 C6 F6 G7 Em7 Am7 Dm7 G7 C6 C6"
 SNEAK = "Am7 Dm7 Am7 E7 Am7 F6 Dm7 E7 CM7 G7 Dm7 E7 F6 Dm7 E7 Am7 Am7 Dm7 Am7 E7 CM7 FM7 Dm7 E7 F6 G7 CM7 Am7 Dm7 E7 F6 Am7"
+BOOGIE = "C6 A7 Dm7 G7 C6 A7 D7 G7 C6 C7 F6 Fm6 C6 A7 Dm7 G7 C6 A7 Dm7 G7 Em7 A7 Dm7 G7 F6 Fm6 Em7 A7 Dm7 G7 C6 C6"
+TANGO = "Am7 E7 Am7 E7 Am7 Dm7 E7 Am7 Dm7 G7 CM7 FM7 Dm7 E7 Am7 E7 Am7 E7 Am7 A7 Dm7 G7 CM7 E7 FM7 E7 Am7 A7 Dm7 E7 Am7 Am7"
 TRACKS = {
     6: dict(show="studio_show", tune="tune_studio", chords=FUNK, end="C6", feel="funk", lead=lambda m: S.horn(m, 0.20, 0.62), gain=0.22),
     7: dict(show="caption_show", tune="tune_caption", chords=MARCH, end="C6", feel="march", lead=lambda m: S.add(.8 * S.marimba(m, .4), .3 * S.horn(m, .16, .6)), gain=0.24),
     8: dict(show="cutin_show", tune="tune_cutin", chords=SNEAK, end="Am7", feel="sneak", lead=lambda m: S.pluck(m, .4, .62), gain=0.27),
     9: dict(show="studio_remix", tune="tune_studio_remix", chords=FUNK, end="C6", feel="funk", lead=lambda m: S.horn(m, 0.20, 0.62), gain=0.22),
+    10: dict(show="edit_show", tune="tune_edit", chords=BOOGIE, end="C6", feel="boogie", lead=lambda m: S.add(.75 * S.pluck(m, .35, .8), .3 * S.marimba(m + 12, .25)), gain=0.25),
+    11: dict(show="camera_show", tune="tune_camera", chords=TANGO, end="Am7", feel="tango", lead=lambda m: S.add(.8 * S.epiano(m, .45), .25 * S.horn(m, .18, .6)), gain=0.25),
 }
 # 방별로 다른 주제를 변주한다. 제작실 리믹스에서는 도구와 함께 밴드도 교대한다.
-THEMES = {6:4, 7:3, 8:1}
+THEMES = {6:4, 7:3, 8:S.house_band.CUTIN_THEME, 10:S.house_band.EDIT_THEME, 11:S.house_band.CAMERA_THEME}
 OPENINGS = {
     6: ("guitar", [(0,60),(1.5,64),(3,67),(4,69),(4.5,67),(6,64)]),
     7: ("horn", [(0,72),(1,72),(2,76),(3,79),(5,76),(6,72)]),
     8: ("piano", [(0,69),(3,72),(4,71),(5.5,67),(7,64)]),
     9: ("horn", [(0,64),(1.5,67),(2,69),(3,67),(4.5,72),(6,76)]),
+    10: ("muted", [(0,60),(1,64),(2,67),(3,69),(4,72),(6,67)]),
+    11: ("piano", [(0,69),(1,69),(2,69),(4,76),(6,72)]),
 }
 BASE = 74
 
@@ -233,7 +326,7 @@ def build(track, show=None, output=None, *, continuous=False):
     assert S.LONG == round(2 * bar4 + sum(spans))
     m = S.Mix()
     if not continuous:
-        hits = {k: f() for k, f in HITS.items()} | {"relay": fx_relay(), "enter": fx_key(0, True, big=True), "press": fx_key(0, big=True), "keys": [fx_dogak(k) for k in range(6)]}
+        hits = {k: f() for k, f in HITS.items()} | {"relay": fx_relay(), "enter": fx_key(0, True, big=True), "press": fx_key(0, big=True), "splice": fx_snip(True), "boom": fx_slam(True), "keys": [fx_dogak(k) for k in range(6)]}
         holds = {k: f() for k, f in HOLDS.items()}
     chords = spec["chords"].split()
     table = []
@@ -262,9 +355,13 @@ def build(track, show=None, output=None, *, continuous=False):
             at = cursor + part*half*step
             bar = round(cursor/bar4) if quick else round(at/bar4)
             S.house_band.groove(m,room["feel"],at,step,bar,S.root(name,34),
-                                S.voice(name,55),half,S.LEVEL[min(g,13)],bool(part))
+                                S.voice(name,55),half,S.LEVEL[min(g,13)],bool(part),steady=continuous)
             if not quick and bar%4==1:
                 m.put(at,S.pad(S.voice(name,56),bar4/R),.095,-.25,.25)
+        # 두 박씩 교대할 때에는 앞뒤 화음이 다르다.
+        harmony = pair if quick else (pair[1], pair[1])
+        S.arrangement.play(m, cursor if quick else cursor+bar4, step, room["feel"],
+                           [S.voice(name, 55) for name in harmony], S.arrangement.phase(groups, g))
         if continuous:
             cursor += 2 * half * step
             continue  # 두 마디 모두 플레이어가 직접 타격음과 멜로디를 낸다.
@@ -272,8 +369,10 @@ def build(track, show=None, output=None, *, continuous=False):
         m.put(cursor + (half - 1) * step, S.whistle(0.12) if quick else S.bell(BASE + 12, 0.24), 0.12, 0, 0.18)
         for j, (slot, kind) in enumerate(acts):
             at = round(cursor + slot * step)
-            m.put(at, hits[LIFTS[scene]] if kind == "up" else hits["press"] if scene == 7 and kind == "down" else hits["keys"][(len(table) - len(acts) + j) % 6] if scene == 7 else hits[scene], {6: 0.58, 7: 1.0, 8: 0.8}[scene], 0, 0.03 if scene == 7 else 0.05)
-            if scene != 6:
+            m.put(at, hits[LIFTS[scene]] if kind == "up" else hits["press"] if scene == 7 and kind == "down" else hits["keys"][(len(table) - len(acts) + j) % 6] if scene == 7 else hits[scene], HIT_GAIN[scene], 0, 0.03 if scene == 7 else 0.05)
+            if scene in (10, 11):
+                pass   # 가위와 셔터만 들리게 멜로디를 얹지 않는다.
+            elif scene != 6:
                 m.put(at, room["lead"](ask[j]), room["gain"] * (0.6 if scene == 7 else 1.0), 0, 0.14)   # 키 소리를 덮지 않게 멜로디를 낮춘다.
             elif kind != "down":
                 m.put(at, fx_blip(ask[j]), HOLD_GAIN[6], 0, 0.05)
@@ -293,15 +392,26 @@ def build(track, show=None, output=None, *, continuous=False):
     m.put(fin, S.bass(S.root(spec["end"], 36) + 12, 0.8, 1.0), 0.34)
     m.put(fin, S.fx_cheer(1.4), 0.36, 0, 0.1)
     x = S.finish_break(m.done(), groups[-1], bar4)
+    S.beat_cues(x, groups, continuous)
     x = S.limit(x * 10 ** ((S.TARGET - S.loudness(x)) / 20.0))
     S.save_track(output or track, x)
     if continuous:
         table = solo_table
     elif output is None:
-        (S.OUT / f"tune{track}_solo.json").write_text(json.dumps(solo_table))
+        build(track, show, f"{track}_solo", continuous=True)
     tune = f"tune{output}" if output else spec["tune"]
     (S.OUT / f"{tune}.json").write_text(json.dumps(table))
     print(f"{track} {show['title']}: {len(table)}개 동작, {len(x) / R:.2f}초 ({show['bpm']} BPM)")
+
+
+def save_rooms():
+    """편집실과 카메라실의 효과음. 먼저 만들던 소리의 난수 순서를 바꾸지 않게 따로 둔다."""
+    shared, S.rng = S.rng, np.random.default_rng(41)
+    for name, make in ({"splice": lambda: fx_snip(True), "reel": fx_reel, "boom": lambda: fx_slam(True), "servo": fx_servo}
+                       | {f"snip{k}": lambda k=k: fx_snip(k=k) for k in range(4)}
+                       | {f"shutter{k}": lambda k=k: fx_slam(k=k) for k in range(4)}).items():
+        S.save(f"{name}.wav", S.limit(make()))
+    S.rng = shared
 
 
 def main():
@@ -311,6 +421,7 @@ def main():
                        "key_note": lambda: 0.3 * S.marimba(BASE, 0.35), "skull_note": lambda: 0.3 * S.pluck(BASE, 0.35, 0.5),
                        "relay": fx_relay, "blip": fx_blip, "bleep": fx_bleep, "typing": fx_typing, "soul": fx_soul}.items():
         S.save(f"{name}.wav", S.limit(make()))
+    save_rooms()
     for k in range(6):
         S.save(f"key_d{k}.wav", fx_key(k))
         S.save(f"key_u{k}.wav", np.concatenate([np.zeros(round(KEY_GAP * R)), fx_key(k, True)]))
