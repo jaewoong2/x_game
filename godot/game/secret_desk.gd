@@ -1,5 +1,6 @@
 extends RefCounted
 
+const I18n = preload("res://game/i18n.gd")
 const Palette = preload("res://game/palette.gd")
 
 # 제작실 1호 '음향실 삐— 처리!'. 출연자가 비밀을 털어놓으면 그 말이 나오는 박자에 삐로 가린다.
@@ -12,18 +13,16 @@ const NIGHT := Palette.NIGHT
 const PAPER := Palette.LIGHT
 const GOLD := Palette.GOLD
 const RED := Palette.RED
-const RULE := "말실수를 삐—로 가려요!"
-const LEAKED := "방송 나갔다!!"
-# 출연자(직장인, 펭귄, 토끼)마다 꺼내는 말과 비밀. 숫자는 톡의 개수, long은 꾹 눌러 가릴 말이다.
-const PRAISE := ["부장님","진짜","최고!"]   # 방송 끝에 가렸던 말. 알고 보니 칭찬이다.
-const OPENING := ["부장님은요…","저 사실은요…","떡 비법은요…"]
+const RULE := "SECRET_RULE"
+const LEAKED := "SECRET_LEAKED"
+# 출연자(타자, 펭귄, 토끼)마다 꺼내는 말과 비밀. 숫자는 톡의 개수, long은 꾹 눌러 가릴 말이다.
+const PRAISE := "SECRET_PRAISE"   # 방송 끝에 가렸던 말. 알고 보니 칭찬이다.
+const OPENING := ["SECRET_OPEN_BATTER","SECRET_OPEN_PENGUIN","SECRET_OPEN_RABBIT"]
+# 번역에는 톡의 개수만큼 |로 나눠 적는다.
 const SECRETS := [
-	{1:[["몰래"]], 2:[["매일","지각해요"],["가발","이에요"],["탕비실","도둑"]], 3:[["회의","때","자요"],["저보다","게임","못해요"]],
-		4:[["도시락","두 개","혼자","먹어요"]], "long":["코를 골면서 자요","제 과자를 먹어요"]},
-	{1:[["진짜"]], 2:[["수영","못해요"],["추위","타요"],["운동","싫어요"]], 3:[["춤도","다","틀려요"],["물이","좀","무서워요"]],
-		4:[["아직","엄마랑","같이","자요"]], "long":["빙판이 무서워요","집에서 난로 켜요"]},
-	{1:[["그냥"]], 2:[["마트","떡이에요"],["전자","레인지"],["사 온","거예요"]], 3:[["옆집","떡을","샀어요"],["안","쳐도","똑같아요"]],
-		4:[["사실","빵을","더","좋아해요"]], "long":["할머니가 다 했어요","방망이는 소품이에요"]}]
+	{1:["SECRET_BATTER_1A"], 2:["SECRET_BATTER_2A","SECRET_BATTER_2B","SECRET_BATTER_2C"], 3:["SECRET_BATTER_3A","SECRET_BATTER_3B"], 4:["SECRET_BATTER_4A"], "long":["SECRET_BATTER_LONG_A","SECRET_BATTER_LONG_B"]},
+	{1:["SECRET_PENGUIN_1A"], 2:["SECRET_PENGUIN_2A","SECRET_PENGUIN_2B","SECRET_PENGUIN_2C"], 3:["SECRET_PENGUIN_3A","SECRET_PENGUIN_3B"], 4:["SECRET_PENGUIN_4A"], "long":["SECRET_PENGUIN_LONG_A","SECRET_PENGUIN_LONG_B"]},
+	{1:["SECRET_RABBIT_1A"], 2:["SECRET_RABBIT_2A","SECRET_RABBIT_2B","SECRET_RABBIT_2C"], 3:["SECRET_RABBIT_3A","SECRET_RABBIT_3B"], 4:["SECRET_RABBIT_4A"], "long":["SECRET_RABBIT_LONG_A","SECRET_RABBIT_LONG_B"]}]
 
 var owner_ref: WeakRef
 var studio:
@@ -39,7 +38,7 @@ static func cells(group: int, notes: Array) -> Array:
 	var book: Dictionary = SECRETS[group % 3]
 	var turn := floori(group / 3.0)
 	var taps := notes.filter(func(n): return n.kind == "tap").size()
-	var words: Array = book[taps][turn % book[taps].size()] if taps else []
+	var words := I18n.chunks(book[taps][turn % book[taps].size()], taps) if taps else PackedStringArray()
 	var out := []
 	var k := 0
 	for i in notes.size():
@@ -48,7 +47,7 @@ static func cells(group: int, notes: Array) -> Array:
 			out.append({"note":n, "text":words[k]})
 			k += 1
 		elif n.kind == "down":
-			out.append({"note":n, "up":notes[i + 1], "text":book.long[turn % 2]})
+			out.append({"note":n, "up":notes[i + 1], "text":I18n.t(book.long[turn % 2])})
 	return out
 
 func monitor(play, t: int, mon: Rect2, still: bool, list: Array) -> void:
@@ -56,17 +55,17 @@ func monitor(play, t: int, mon: Rect2, still: bool, list: Array) -> void:
 	var band := Rect2(mon.position.x + 6, mon.end.y - tall - 3, mon.size.x - 12, tall)
 	if t < play.intro_ms:
 		on.draw_rect(band, Color(NIGHT, 0.85))
-		word(band, RULE, 24, PAPER, INK)
+		word(band, tr(RULE), 24, PAPER, INK)
 		return
 	if list.is_empty():
 		return
 	on.draw_rect(band, Color(NIGHT, 0.85))
 	var sum := 0.0
 	for c in list:
-		sum += 1.4 + c.text.length()
+		sum += 1.4 + Cutin.span(c.text)
 	var x := band.position.x
 	for c in list:
-		var cell := Rect2(x, band.position.y, band.size.x * (1.4 + c.text.length()) / sum, tall)
+		var cell := Rect2(x, band.position.y, band.size.x * (1.4 + Cutin.span(c.text)) / sum, tall)
 		x = cell.end.x
 		secret(play, t, cell, c, still)
 
@@ -83,11 +82,11 @@ func confess(mon: Rect2, end: float, still: bool) -> void:
 		var since: float = end - Kitchen.KNOCKS[i]
 		if tada >= 0:
 			var pop := 1.0 if still else 1.0 + 0.4 * exp(-tada * 5.0) * cos(tada * 11.0) + 0.1 * absf(sin(PI * tada))
-			word(cell, PRAISE[i], 29, GOLD, INK, pop)
+			word(cell, I18n.chunks(PRAISE, 3)[i], 29, GOLD, INK, pop)
 		elif since < 0:
 			word(cell, "???", 25, Color(PAPER, 0.5), INK)
 		else:
-			cover(cell.grow_individual(-4, -5, -4, -5).grow(5.0 * (1.0 - smoothstep(0.0, 0.18, since))), "삐!", RED, PAPER)
+			cover(cell.grow_individual(-4, -5, -4, -5).grow(5.0 * (1.0 - smoothstep(0.0, 0.18, since))), tr("SECRET_BLEEP"), RED, PAPER)
 
 # 떨어져 나가는 삐 딱지. 모니터 테두리보다 앞에 그린다.
 func peel(mon: Rect2, end: float) -> void:
@@ -97,7 +96,7 @@ func peel(mon: Rect2, end: float) -> void:
 	for i in 3:
 		var from := Vector2(mon.position.x + mon.size.x * [0.2, 0.53, 0.83][i], mon.end.y - 28)
 		on.draw_set_transform(from + Vector2((i - 1) * 150.0 * u, -260.0 * u + 620.0 * u * u), (i - 1.4) * 3.0 * u)
-		cover(Rect2(-44, -17, 88, 34), "삐!", RED, PAPER)
+		cover(Rect2(-44, -17, 88, 34), tr("SECRET_BLEEP"), RED, PAPER)
 	on.draw_set_transform(Vector2.ZERO)
 
 func secret(play, t: int, cell: Rect2, c: Dictionary, still: bool) -> void:
@@ -132,16 +131,19 @@ func secret(play, t: int, cell: Rect2, c: Dictionary, still: bool) -> void:
 	if not n.get("exact", true):
 		bar = bar.grow_individual(-bar.size.x * 0.42 if off > 0 else 0.0, 0, 0.0 if off > 0 else -bar.size.x * 0.42, 0)
 	var pop := 0.0 if still else 5.0 * (1.0 - smoothstep(0.0, 90.0, t - n.hit))
-	cover(bar.grow(pop), "삐!", RED, PAPER)
+	cover(bar.grow(pop), tr("SECRET_BLEEP"), RED, PAPER)
 
 # '삐' 뒤로 이어지는 한 줄
 func long_beep(bar: Rect2, ink: Color) -> void:
 	var y := bar.get_center().y
 	if bar.size.x < 34.0:
 		return
-	on.draw_string(FONT, Vector2(bar.position.x + 8, y + 8.6), "삐", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, ink)
-	if bar.size.x > 58.0:
-		on.draw_line(Vector2(bar.position.x + 36, y), Vector2(bar.end.x - 10, y), ink, 4.0, true)
+	var text := tr("SECRET_BLEEP_LONG")
+	var px := Cutin.fit(text, bar.size.x - 12, 24)
+	on.draw_string(FONT, Vector2(bar.position.x + 8, y + px * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
+	var from := 16.0 + Cutin.span(text) * px * 0.83
+	if bar.size.x > from + 22.0:
+		on.draw_line(Vector2(bar.position.x + from, y), Vector2(bar.end.x - 10, y), ink, 4.0, true)
 
 func cover(bar: Rect2, text: String, color: Color, ink: Color) -> void:
 	studio.box(bar, color, 8, 2, INK)

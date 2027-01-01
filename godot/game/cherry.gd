@@ -1,10 +1,10 @@
 extends RefCounted
 
 # 푸딩 편 음원의 각 음에 동작 하나씩. 반 박 연타에는 짧은 탭을 쓴다.
-const MOVES := ["LR","FF","SSF","LRSF","RL","SLR","LRLF","TTTSF",
-	"SF","RLF","SLSF","TTTRL","F","LR","TTF","SF"]
+const MOVES := ["LR","FF","SSF","LRF","RL","SLR","LRLF","TTTF",
+	"SF","RLF","SLF","TTTRL","F","LR","TTF","SF"]
 const KIND := {"L":"left","R":"right","F":"flick","S":"shake","T":"tap"}
-const LABEL := {"left":"왼쪽","right":"오른쪽","flick":"위로 휙","shake":"흔들기","tap":"톡"}
+const LABEL := {"left":"CHERRY_LEFT","right":"CHERRY_RIGHT","flick":"CHERRY_FLICK","shake":"CHERRY_SHAKE","tap":"CHERRY_TAP"}
 const KEYS := {KEY_LEFT:"left",KEY_RIGHT:"right",KEY_UP:"flick",KEY_DOWN:"shake",KEY_SPACE:"tap"}
 const DISTANCE := 56.0
 const SWING := 34.0

@@ -29,7 +29,7 @@ func _draw() -> void:
 			draw_rect(Rect2(size.x/2*i,0,size.x/2,size.y),HALVES[i])
 			line("%dP"%(i+1),Vector2(x,size.y*0.27),24,FADED,HORIZONTAL_ALIGNMENT_CENTER)
 			line("%d%%"%rate(duo,i+1),Vector2(x,size.y*0.52),42,INK,HORIZONTAL_ALIGNMENT_CENTER)
-			line("%d번 중 %d번"%[duo["p%d_total"%(i+1)],duo["p%d_hits"%(i+1)]],Vector2(x,size.y*0.72),16,FADED,HORIZONTAL_ALIGNMENT_CENTER)
+			line(tr("BOARD_DUO").format({"total":int(duo["p%d_total"%(i+1)]), "hits":int(duo["p%d_hits"%(i+1)])}),Vector2(x,size.y*0.72),16,FADED,HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	var step := (size.y-28)/rows.size()
 	for i in rows.size():

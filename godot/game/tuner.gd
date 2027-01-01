@@ -57,6 +57,7 @@ func listen(amount: int) -> void:
 func check(amount: int) -> void:
 	value = amount
 	said = ""
+	said_at = -1000
 	game.stage.setup(0,demo,false)
 	show("check")
 	listen(value)
@@ -91,18 +92,22 @@ func tap(ms: int) -> void:
 			judge()
 	elif step=="check" and ms>=Tempo.FIRST-Tempo.GAP/2:
 		var error := posmod(ms-Tempo.FIRST+Tempo.GAP/2,Tempo.GAP)-Tempo.GAP/2
-		var side := "빨라요" if error<0 else "늦어요"
-		said = "딱 맞아요!" if absi(error)<=Round.EXACT else ("살짝 " if absi(error)<=Round.WINDOW else "많이 ")+side
+		if absi(error)<=Round.EXACT:
+			said = tr("JUDGE_EXACT")
+		elif absi(error)<=Round.WINDOW:
+			said = tr("TUNER_BIT_FAST") if error<0 else tr("TUNER_BIT_SLOW")
+		else:
+			said = tr("TUNER_TOO_FAST") if error<0 else tr("TUNER_TOO_SLOW")
 		said_at = ms
 
 func judge() -> void:
 	locked_until = Time.get_ticks_msec()+1500
 	if not tempo.ready():
-		guide("소리가 날 때마다 한 번씩 눌러 주세요.")
+		guide(tr("TUNER_TAP"))
 	elif not tempo.steady():
-		guide("박자가 조금 흔들렸어요. 한 번 더 해 볼까요?")
+		guide(tr("TUNER_SHAKY"))
 	elif not tempo.fits():
-		guide("소리가 너무 어긋나요. 다시 재거나 직접 조절해 주세요.")
+		guide(tr("TUNER_OFF"))
 	else:
 		check(tempo.offset())
 
@@ -121,10 +126,10 @@ func update(ms: int) -> void:
 			judge()
 	elif step=="check":
 		game.stage.refresh(ms,demo.result(ms))
-		game.hud.said.text = said if ms-said_at<900 else "숟가락이 닿을 때 눌러 보세요"
+		game.hud.said.text = said if ms-said_at<900 else tr("TUNER_TRY")
 
 func progress() -> String:
-	return "%d / %d"%[tempo.count(),Tempo.NEED] if tempo.last>=Tempo.WARM-1 else "먼저 두 번은 연습"
+	return "%d / %d"%[tempo.count(),Tempo.NEED] if tempo.last>=Tempo.WARM-1 else tr("TUNER_WARM")
 
 func draw_ui() -> void:
 	if step=="check":
@@ -132,24 +137,24 @@ func draw_ui() -> void:
 		return
 	# 제목과 닫기는 설정 카드와 같은 자리다.
 	var card = game.panel(Rect2(18,0,384,10),game.PAPER,26,0)
-	var heading = game.words("박자 맞추기",game.PAD,48,27,game.INK,42,200)
+	var heading = game.words(tr("TUNER_TITLE"),game.PAD,48,27,game.INK,42,200)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var wide := 92 if step=="tap" else 72
-	game.button("그만두기" if step=="tap" else "닫기",Rect2(378-wide,game.PAD,wide,48),close,game.SOFT,18)
+	game.button(tr("UI_QUIT") if step=="tap" else tr("UI_CLOSE"),Rect2(378-wide,game.PAD,wide,48),close,game.SOFT,18)
 	if step=="tap":
 		hud_pad()
 		game.settle(card,96+300)
 		return
-	game.words("쓰려는 이어폰이나 스피커로 들으면서\n‘똑’ 소리가 날 때마다 화면을 눌러 주세요.\n처음 두 번은 연습, 다음 여덟 번은 측정이에요.",92,78,18)
-	game.words(note if note else "지금 보정  "+label(game.shift),182,26,17,game.RED if note else game.NIGHT)
-	game.hud.start = game.kit.button_icon(game.button("소리 켜고 시작" if game.muted else "시작하기",Rect2(42,220,336,58),measure,game.RED,23),AirButton.Icon.PLAY)
-	game.hud.manual = game.button("소리 켜고 직접 조절" if game.muted else "직접 조절",Rect2(42,290,336,52),check.bind(game.shift),game.SOFT,18)
+	game.words(tr("TUNER_GUIDE"),92,78,18)
+	game.words(note if note else tr("TUNER_NOW").format({"shift":label(game.shift)}),182,26,17,game.RED if note else game.NIGHT)
+	game.hud.start = game.kit.button_icon(game.button(tr("UI_START_UNMUTE") if game.muted else tr("UI_START"),Rect2(42,220,336,58),measure,game.RED,23),AirButton.Icon.PLAY)
+	game.hud.manual = game.button(tr("TUNER_MANUAL_UNMUTE") if game.muted else tr("TUNER_MANUAL"),Rect2(42,290,336,52),check.bind(game.shift),game.SOFT,18)
 	lock([game.hud.start,game.hud.manual])
 	game.settle(card,342)
 
 func hud_pad() -> void:
 	game.hud.pad = game.panel(Rect2(42,96,336,300),game.SOFT,24,0)
-	game.words("소리가 나면 톡!",176,50,34)
+	game.words(tr("TUNER_LISTEN"),176,50,34)
 	game.hud.count = game.words(progress(),240,34,22,game.NIGHT)
 
 func check_ui() -> void:
@@ -157,13 +162,13 @@ func check_ui() -> void:
 	game.stage.position.y = 0
 	game.stage.size.y = y
 	game.panel(Rect2(-2,y,424,304),game.PAPER,0)
-	game.button("그만두기",Rect2(314,8,92,48),close,game.SOFT,17)
-	game.hud.said = game.words("",y+12,30,21,game.NIGHT)
+	game.button(tr("UI_QUIT"),Rect2(314,8,92,48),close,game.SOFT,17)
+	game.hud.said = game.words(tr("TUNER_TRY"),y+12,30,20,game.NIGHT)
 	var less = game.button("−10",Rect2(42,y+52,80,56),func(): nudge(value-10),game.SOFT,21)
 	game.hud.value = game.words(label(value),y+52,56,33)
 	var more = game.button("+10",Rect2(298,y+52,80,56),func(): nudge(value+10),game.SOFT,21)
-	game.words("그림이 소리보다 먼저면 +, 늦으면 −",y+116,24,16)
-	var zero = game.button("0으로",Rect2(42,y+152,162,52),func(): nudge(0),game.SOFT,18)
-	var again = game.kit.button_icon(game.button("다시 재기",Rect2(216,y+152,162,52),measure,game.SOFT,18),AirButton.Icon.RETRY)
-	game.hud.save = game.button("이대로 저장",Rect2(42,y+216,336,58),save,game.RED,23)
+	game.words(tr("TUNER_HINT"),y+116,24,15)
+	var zero = game.button(tr("TUNER_ZERO"),Rect2(42,y+152,162,52),func(): nudge(0),game.SOFT,18)
+	var again = game.kit.button_icon(game.button(tr("TUNER_AGAIN"),Rect2(216,y+152,162,52),measure,game.SOFT,18),AirButton.Icon.RETRY)
+	game.hud.save = game.button(tr("TUNER_SAVE"),Rect2(42,y+216,336,58),save,game.RED,23)
 	lock([less,more,zero,again,game.hud.save])

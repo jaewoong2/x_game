@@ -232,6 +232,10 @@ static func dessert(canvas: Control, play, t: int, reduced: bool, twins: bool, e
 		angle = contact*6+lift*14
 		tip.x -= 16*lift
 		tip.y = 30-h*0.88-40*(1-contact)-55*lift
+	# 헛치면 숟가락만 옆으로 빗겨 내려오고 푸딩은 눌리지 않는다.
+	var swing: float = p.get("swing", 0.0)
+	tip = tip.lerp(Vector2(-78, 20 - h), swing)
+	angle = lerpf(angle, 16, swing)
 	if title:
 		angle += (1.0-contact)*lerpf(24,8,clampf((canvas.size.y-760)/180.0,0,1))
 	canvas.draw_set_transform(center+tip*factor,deg_to_rad(angle),Vector2.ONE*factor)

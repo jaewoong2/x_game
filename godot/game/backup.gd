@@ -1,12 +1,14 @@
 extends RefCounted
 
+const Photos = preload("res://game/achievement_book.gd")
+const Book = preload("res://game/shorts_book.gd")
 const Catalog = preload("res://game/show_catalog.gd")
 
 # 이동용 기록에는 기기별 음향 지연과 설정을 담지 않는다.
 const FIELDS := ["score","longest","rating","exact","crown","solo_score","solo_longest","solo_exact"]
 const PRO_FIELDS := ["pro_rating","pro_exact","pro_crown"]
 const LIMIT := 16384
-const ROWS := Catalog.ROWS   # 본편 5, 리믹스, 앙코르, 제작실 4. 제작실이 하나이던 때의 8줄 파일도 읽는다.
+const ROWS := Catalog.ROWS   # 본편 5, 리믹스, 앙코르, 제작실 6. 제작실이 한 칸이던 8줄, 네 칸이던 11줄 파일도 읽는다.
 
 # 정규 저장 번호는 그대로 둔다. 도전은 원래 트랙 번호 또는 특집 이름으로 구별한다.
 static func edition_fields(id: String) -> Array:
@@ -56,6 +58,12 @@ static func encode(records) -> String:
 			editions[id] = values
 	if not editions.is_empty():
 		doc.editions = editions
+	var shorts := Book.pack(records)
+	if not shorts.is_empty():
+		doc.shorts = shorts
+	var photos := Photos.pack(records)
+	if not photos.is_empty():
+		doc.achievements = photos
 	return JSON.stringify(doc)
 
 static func valid_row(row: Variant, fields: Array) -> bool:
@@ -80,9 +88,13 @@ static func merge(records, text: String) -> bool:
 	if text.length()>LIMIT:
 		return false
 	var doc = JSON.parse_string(text)
-	if not doc is Dictionary or doc.get("hanip")!=1 or not doc.get("records") is Array or doc.records.size() not in [8,ROWS]:
+	if not doc is Dictionary or doc.get("hanip")!=1 or not doc.get("records") is Array or doc.records.size() not in [8,11,ROWS]:
 		return false
 	if doc.has("pro") and (not doc.pro is Array or doc.pro.size()!=doc.records.size()):
+		return false
+	if doc.has("shorts") and not Book.valid(doc.shorts):
+		return false
+	if not Photos.valid(doc.get("achievements",{})):
 		return false
 	var editions = doc.get("editions",{})
 	if not editions is Dictionary:
@@ -116,6 +128,10 @@ static func merge(records, text: String) -> bool:
 		if strict.get("pro_crown",false) and (strict.get("pro_rating",0)!=100 or not strict.get("pro_exact",0) or not row.get("crown",false)):
 			return false
 		row.merge(strict)
+	Photos.merge(records,doc.get("achievements",{}))
+	if doc.has("shorts"):
+		for key in doc.shorts.size():
+			Book.keep(records,key,int(doc.shorts[key]))
 	for id in editions:
 		for field in editions[id]:
 			if editions[id][field]>records.edition_best(id,field):

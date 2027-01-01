@@ -1,0 +1,14 @@
+{
+  "title": "SHOW_EDIT_TITLE",
+  "short": "SHOW_EDIT_SHORT",
+  "color": "#e2674e",
+  "base": "#f7ecd8",
+  "floor": "#2b2f4a",
+  "help": "SHOW_EDIT_HELP",
+  "cue": "SHOW_EDIT_CUE",
+  "ending": "SHOW_EDIT_ENDING",
+  "bpm": 118,
+  "studio": true,
+  "touch": "SHOW_EDIT_TOUCH",
+  "patterns": "04 04 026 024 046 0(46) 024 (04)6 026 0246 02(46) 0126 !02 !012 !02 !2"
+}

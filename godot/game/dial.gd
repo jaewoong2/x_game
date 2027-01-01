@@ -4,7 +4,7 @@ const Catalog = preload("res://game/show_catalog.gd")
 
 const Palette = preload("res://game/palette.gd")
 
-# 정규 방송은 60도, 제작실은 90도마다 걸린다. 마지막 칸은 각 밴드의 리믹스다.
+# 각 밴드의 칸 수에 따라 눈금 간격을 나눈다. 마지막 칸은 각 밴드의 리믹스다.
 signal turned(channel: int)
 signal tap_hint(slot: int)
 const CHANNELS := Catalog.CHANNELS
@@ -13,6 +13,7 @@ var slots := CHANNELS
 var step := TAU/CHANNELS
 var marks: Array[Color] = []
 var crowns: Array[bool] = []
+var locks: Array[bool] = []
 var star := true       # 마지막 칸이 리믹스인 밴드에만 별을 그린다.
 const INK := Palette.INK
 const RED := Palette.RED
@@ -44,9 +45,11 @@ func band(studio: bool, records) -> void:
 	star = true
 	marks.clear()
 	crowns.clear()
+	locks.clear()
 	for i in slots:
 		var id := Catalog.record(Catalog.desk_track(i)) if studio else i
 		var open: bool = records.unlocked(id)
+		locks.append(not open)
 		var gold: bool = records.best(id)>=records.ENDING
 		marks.append(Palette.GOLD if gold else Color(INK,0.65 if open else 0.22))
 		crowns.append(bool(records.best(id,"crown")))
@@ -58,6 +61,7 @@ func custom(colors: Array[Color], crowned: Array[bool], remix := false) -> void:
 	star = remix
 	slots = colors.size()
 	step = TAU/slots
+	locks.clear()
 	marks = colors
 	crowns = crowned
 
@@ -140,9 +144,15 @@ func _draw() -> void:
 	for i in marks.size():
 		var point := Vector2.UP.rotated(i*step)*74
 		var tint := marks[i]
+		var locked := i<locks.size() and locks[i]
 		if i==value:
-			draw_circle(point,9,RED,false,2.3,true)
-		if star and i==slots-1:
+			draw_circle(point,12 if locked else 10,RED,false,2.5,true)
+		if locked:
+			var muted := Color(INK,0.58)
+			draw_arc(point+Vector2(0,-2),4.2,PI,TAU,10,muted,2.6,true)
+			draw_rect(Rect2(point-Vector2(6,2),Vector2(12,9)),muted)
+			draw_circle(point+Vector2(0,2),1.5,Palette.PAPER,true,-1,true)
+		elif star and i==slots-1:
 			draw_texture_rect_region(Goals.ART,Rect2(point-Vector2.ONE*9,Vector2.ONE*18),Goals.STAR,tint)
 		else:
 			if tint.a==1:

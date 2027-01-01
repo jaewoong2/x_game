@@ -1,5 +1,6 @@
 extends RefCounted
 
+const I18n = preload("res://game/i18n.gd")
 const Palette = preload("res://game/palette.gd")
 const Kitchen = preload("res://game/kitchen.gd")
 const Round = preload("res://game/round.gd")
@@ -77,6 +78,16 @@ static func draw(on, table: float) -> void:
 					tilt = 0.6*sin(u*TAU*2)
 			"tap":
 				wide += 0.17*sin(PI*u)
+	var swing: float = on.swing_depth()
+	if swing > 0:
+		match on.swing_move:
+			"left", "right":
+				var dir := -1 if on.swing_move == "left" else 1
+				point.x = clampf(point.x + dir * 44 * swing, 52, 368)
+				tilt = dir * 0.4 * swing
+			"flick": point.y -= 50 * swing
+			"shake": tilt = 0.5 * swing
+			_: wide -= 0.15 * swing
 	fruit(on,point,wide,tilt)
 	sequence(on,play,ms,table)
 
@@ -110,7 +121,7 @@ static func sequence(on: Control, play: Round, ms: int, table: float) -> void:
 		var n: Dictionary = notes[i]
 		var at := Vector2(210+(i-(notes.size()-1)*0.5)*width,table-22)
 		var hit: bool = n.hit>=0 and n.hit<=ms
-		var missed: bool = not hit and ms>n.at+n.window_ms
+		var missed: bool = not hit and ms>=n.get("miss_at",n.at+n.window_ms+1)
 		var focus := not hit and not missed and not current
 		current = current or focus
 		var ink := INK if hit or focus else PAPER
@@ -128,4 +139,6 @@ static func sequence(on: Control, play: Round, ms: int, table: float) -> void:
 			on.draw_rect(Rect2(at-Vector2(bar,r),Vector2(bar*2,r*2)),fill)
 			for side in [-1,1]:
 				on.draw_circle(at+Vector2(side*bar,0),r,fill,true,-1,true)
-		on.draw_string(Palette.FONT,at+Vector2(-width/2,6),Cherry.LABEL[n.kind],HORIZONTAL_ALIGNMENT_CENTER,width,18,ink)
+		var label := I18n.t(Cherry.LABEL[n.kind])
+		var px := preload("res://game/cutin.gd").fit(label,width-20,18)
+		on.draw_string(Palette.FONT,at+Vector2(-width/2,px/3.0),label,HORIZONTAL_ALIGNMENT_CENTER,width,px,ink)

@@ -3,7 +3,7 @@ extends RefCounted
 const Content = preload("res://game/show_content.gd")
 const Track = preload("res://game/show_catalog.gd").Track
 
-# 직장인, 찹쌀떡, 펭귄, 김밥 편을 자세별 원화로 그린다. 좌표는 웹 시안의 420×468 화면을 따른다.
+# 야구, 찹쌀떡, 펭귄, 김밥 편을 자세별 원화로 그린다. 좌표는 웹 시안의 420×468 화면을 따른다.
 const Kitchen = preload("res://game/kitchen.gd")
 const LINE := Color("4b2928")
 const SWEAT = preload("res://art/chef.png")
@@ -303,7 +303,7 @@ func draw(channel: int, play, t: int, live: bool, still: bool) -> void:
 	var back_cue := cue_at(play,t,true,demo) if guiding else cue
 	var pulse: float = on.beat_pulse() if guiding and not still else 0.0
 	backdrop(channel,0.0 if still else t/1000.0,line,back_cue,0.0 if guiding else cheer,
-		0 if guiding else on.reaction(cue),relay(play,t) if wave else [],guiding,pulse)
+		0 if guiding else on.reaction(cue),relay(play,t) if wave else [],guiding,pulse,t/1000.0)
 	if guiding:
 		var amount: float = on.guide_cover()
 		if amount>0:
@@ -316,25 +316,22 @@ func draw(channel: int, play, t: int, live: bool, still: bool) -> void:
 	on.fling()
 	frame = stage_frame(size,channel,live)
 	p.cue = cue
+	p.swing_age = on.swing_age()
 	if not still and p.age < 340:
 		sparks(p.age/340.0,p.exact)
 	match channel:
-		Track.OFFICE: office(p,0 if still else t)
+		Track.OFFICE: baseball(p,play,t,still)
 		Track.MOCHI: rice(p,0 if still else t)
 		Track.PENGUIN: gym(p,0 if still else t)
 		Track.GIMBAP: factory(p,play,t,still)
 	home()
 
 # 앞쪽 주인공이 서는 자리. 조명과 출렁임도 같은 자리를 쓴다.
-static func stage_frame(size: Vector2, channel: int, live: bool) -> Transform2D:
+static func stage_frame(size: Vector2, _channel: int, live: bool) -> Transform2D:
 	var line := size.y*0.32
 	var room := size.y-line-(90 if live else 14)
 	var k := minf(468,room*1.25)/468
 	var middle := 468*0.57
-	if channel==Track.OFFICE and live:
-		# 책상 그림자까지 포함한 직장인의 범위는 약 80~565다. 자막 위에서 끝낸다.
-		k = minf(1,room/490)
-		middle = 322
 	return Transform2D(0,Vector2(k,k),0,Vector2(210-210*k,line+room*0.5-middle*k))
 
 # 벽의 아래 끝을 바닥선에 맞춘다. 벽 위가 모자라면 맨 윗줄의 색을 이어 채우고, 남은 아래쪽은 바닥으로 채운다.
@@ -371,33 +368,41 @@ func draw_belt(canvas: Control, seconds: float, left := -INF, right := INF) -> v
 		canvas.draw_texture_rect_region(tex,Rect2(start,146,end-start,63),source)
 
 # 배경 소품과 달리 박자를 알리는 출연자는 동작 줄이기에서도 자세를 바꾼다.
-func backdrop(channel: int, s: float, line: float, cue := Cue.REST, cheer := 0.0, mood := 0, wave := [], guiding := false, pulse := 0.0) -> void:
+func backdrop(channel: int, s: float, line: float, cue := Cue.REST, cheer := 0.0, mood := 0, wave := [], guiding := false, pulse := 0.0, clock_s := -1.0) -> void:
 	frame = backdrop_frame(line)
-	var k := frame.x.x
 	var sway := sin(s*PI)
+	var progress_s := s if clock_s < 0.0 else clock_s
 	match channel:
 		Track.OFFICE:
-			sprite("props",0,Vector2(140,181),132)
-			if guiding:
-				var ready := cue==Cue.READY
-				var y := 90 if ready else (117 if cue==Cue.BEAT else 108)
-				var tilt := -14 if ready else (9 if cue==Cue.BEAT else 0)
-				sprite("props",2,Vector2(140,y),92,tilt)
-			else:
-				sprite("props",2,Vector2(140,108),92,sway*6)
-			# 홈에서는 무대가 낮으므로 보고서를 "동작 줄이기" 버튼 아래로 내린다.
-			var top := maxf(56,208-(line-62)/k)
-			# 시간이 갈수록 보고서가 한 장씩 아래로 늘어난다.
-			for j in range(5,-1,-1):
-				var show := ease_to((s-j*9)/0.4) if j else 1.0
-				if show > 0:
-					sprite("props",3,Vector2(301+[0,7,-6,8,-4,5][j],top+36+j*24-(1-show)*16),62,sway*3+[0,-5,6,-3,7,-6][j],show)
+			# 마운드 위 곰 투수가 와인드업과 투구로 박자를 예고하고, 오른쪽 전광판에 이닝 불이 켜진다.
+			var p_cell := 1 if cue==Cue.READY else (2 if cue==Cue.BEAT else 0)
+			var hop := sin(PI*cheer) if cheer > 0.0 else 0.0
+			var p_y := 199.0 - 10.0*hop + (4.0*pulse if guiding and p_cell==0 and s>0 else 0.0)
+			var tilt := -4.0 if p_cell==1 else (5.0 if p_cell==2 else (8.0 if mood<0 else sway*2.0))
+			shadow(Vector2(210,196),Vector2(31,5.0),0.2)
+			pose("baseball_props",p_cell,Vector2(210,p_y),104,tilt)
+			# 전광판은 외야 잔디 위에 안정적으로 배치해 홈 TV 미리보기에서도 잘리지 않게 한다.
+			var sb_at := Vector2(342,150)
+			var sb_tilt := sway*1.6
+			sprite("baseball_props",5,sb_at,92,sb_tilt)
+			# 전광판 화면 안에 이닝 불빛과 타격 점멸을 그린다.
+			var lit := clampi(int(progress_s/9.0)+1,1,6)
+			var flash := cue==Cue.BEAT
+			place(sb_at,sb_tilt)
+			for j in 6:
+				var col := j%3
+				var row := j/3
+				var dot := Vector2(-22+col*22, -6+row*17)
+				var on_dot := j < lit
+				var tint := Color("fff5c4") if flash and on_dot else (Color("f3c77b") if on_dot else Color("0b3318"))
+				on.draw_circle(dot,5.6 if flash and on_dot else 4.6,tint,true,-1,true)
 			var storm := 0.0 if guiding else clampf((s-40)*2,0,1)
 			if storm > 0:
-				for j in 5:
-					var fall := fposmod(s*30+j*29,142)
-					var seen := storm*minf(1,minf(fall,142-fall)/18)
-					sprite("props",3,Vector2(66+j*74,212-fall),38,23*sway+j*36,seen)
+				for j in 6:
+					var fall := fposmod(s*24+j*31,150)
+					var seen := storm*minf(1,minf(fall,150-fall)/20)
+					var at := Vector2(46+j*66+10*sin(s*1.8+j),188-fall)
+					star(on,at,0.48*seen)
 		Track.MOCHI:
 			for j in 3:
 				# 가운데 토끼가 크게 예고하고, 양옆은 작게 앉아 귀를 내린 채 기다린다.
@@ -479,10 +484,12 @@ func backdrop(channel: int, s: float, line: float, cue := Cue.REST, cheer := 0.0
 func cover_guide(channel: int, amount: float) -> void:
 	match channel:
 		Track.OFFICE:
-			for j in 3:
-				var u := smoothstep(j*0.14,0.72+j*0.14,amount)
-				var target := Vector2(140+(j-1)*30,116-j*6)
-				sprite("props",3,Vector2(300,128).lerp(target,u),72+44*u,(j-1)*11,u)
+			# 마운드 앞에서 흙먼지가 피어올라 투수의 예비 동작을 가린다.
+			place(Vector2(210,204-64*amount),0,Vector2(sqrt(amount),amount))
+			for puff in [Vector3(-42,14,36),Vector3(40,16,38),Vector3(0,-20,46),Vector3(0,20,46)]:
+				on.draw_circle(Vector2(puff.x,puff.y),puff.z,Color("f5e0c3"),true,-1,true)
+			on.draw_arc(Vector2(-14,-18),16,-2.8,-0.4,16,Color("d8b78e"),3,true)
+			on.draw_arc(Vector2(22,10),18,-0.8,1.5,16,Color("d8b78e"),3,true)
 		Track.MOCHI:
 			# 가운데 토끼의 발끝에서 올라오는 떡가루.
 			place(Vector2(210,204-64*amount),0,Vector2(sqrt(amount),amount))
@@ -515,50 +522,124 @@ func cover_guide(channel: int, amount: float) -> void:
 			on.draw_circle(Vector2(0,14),37,Color("fff2cb"),true,-1,true)
 			bite(center+Vector2(0,14),0,0.48)
 
-# 책상 앞 직장인 원화. 졸음, 꾸벅, 번쩍을 그림으로 바꾸고 그 사이를 늘이고 눌러 잇는다.
-func office(p: Dictionary, t: int) -> void:
+# 야구 생중계 무대. 타자가 박자에 맞춰 배트를 휘두르고, 투수가 던진 공이 홈플레이트 위로 날아와 홈런으로 뻗어 나간다.
+func baseball(p: Dictionary, play, ms: int, still: bool) -> void:
+	var t := 0 if still else ms
 	var i := pose_at(p)
-	if p.cue==Cue.BEAT and p.age>=120:
+	if p.age < 75:
 		i = 2
-	elif p.cue==Cue.READY and p.age>=120:
+	elif p.age < 220:
+		i = 3
+	elif p.miss > 0.25:
+		i = 5
+	elif p.cue==Cue.BEAT or p.due <= 80:
+		i = 2
+	elif p.cue==Cue.READY or p.due <= 235:
 		i = 1
-	if p.twist>0 and p.cue==Cue.REST and p.miss==0:
+	elif p.age < 400:
+		i = 4
+	else:
+		i = 0
+	if p.twist>0 and p.cue==Cue.REST and p.miss==0 and p.age>=220:
 		i = 0
 	if p.end>=Kitchen.TADA:
 		i = 3 if p.end<Kitchen.TADA+0.7 else 4
-	# 책상 몸통은 상판 뒤에서 시작해 아래로 이어진다.
-	shadow(Vector2(210,551),Vector2(176,14),0.2)
-	sprite("props",0,Vector2(210,484),318)
-	var breath := 0.008*sin(t*TAU/2000)
-	var tall: float = 1+breath+0.045*p.lift-0.05*p.contact*float(i == 2)-0.07*p.w-0.03*p.miss
+	if p.swing_age >= 0:
+		i = 2 if still or p.swing_age < 52 else 5
+	# 홈플레이트와 그림자 (타자 발과 겹치지 않게 오른쪽 타석 앞에 둔다)
+	shadow(Vector2(348,460),Vector2(60,8),0.15)
+	sprite("baseball_props",4,Vector2(348,449),112)
+	shadow(Vector2(160,436),Vector2(112,13),0.2)
+	var breath := 0.01*sin(t*TAU/1800.0)
+	var check_swing: float = 0.04*p.twist if i==0 else 0.0
+	var tall: float = 1+breath+0.045*p.lift-0.05*p.contact*float(i == 2)-0.07*p.w-0.03*p.miss-check_swing
+	var lean: float = 4.0*p.twist*float(i==0) + 5.0*p.miss*sin(t*TAU/480.0)
 	if p.exact and p.age < HOLD_MS:
 		tall = 0.93
-	pose("office",i,Vector2(210,434),332,0,Vector2(1+(1-tall)*0.45,tall))
-	if i==0 and p.twist>0:
-		# 안경 안쪽의 동공만 가리고 눈을 감는다. 책상과 머리의 높이는 그대로다.
-		for eye in [Vector2(237,220),Vector2(312,209)]:
-			var at: Vector2 = (eye-Vector2(256,486))*(332.0/456.0)
-			on.draw_circle(at,13,Color("ffdab5"),true,-1,true)
-			on.draw_arc(at-Vector2(1,8),12,0.48,2.4,16,LINE,4.5,true)
-	if i == 3:
+	# 헛스윙은 몸이 기준점 왼쪽으로 쏠려 있어 휘청여도 헬멧이 화면 안에 남게 옮긴다.
+	pose("baseball",i,Vector2(194 if i==5 else 160,434),312,lean,Vector2(1+(1-tall)*0.55,tall))
+	# 공이 방망이에 맞는 접점과 투구·홈런 궤적
+	var sweet := Vector2(312,297)
+	var mound := Vector2(210,82)
+	var demo: Array = on.demo_notes()
+	var notes: Array = play.notes if demo.is_empty() else demo
+	for idx in range(play.window_start(ms) if demo.is_empty() else 0, notes.size()):
+		var n: Dictionary = notes[idx]
+		var dt: int = ms - n.at
+		if dt < -play.step_ms:
+			break
+		if n.get("ch",Track.OFFICE) != Track.OFFICE:
+			continue
+		if n.hit >= 0 and n.hit <= ms:
+			var since: int = ms - n.hit
+			if since < 460:
+				ball_homer(sweet,idx,since/460.0,not still and n.get("exact",false),still)
+		elif dt < 0:
+			var u := clampf(1.0 + dt/play.step_ms, 0.0, 1.0)
+			ball_pitch(mound,sweet,u,still)
+		elif dt < 260:
+			ball_miss(sweet,dt/260.0,still)
+	# 결말 네 음에도 공이 날아와 마지막에 홈런으로 날아간다.
+	if p.end >= 0:
+		for k in Kitchen.KNOCKS.size():
+			var since: float = (p.end - Kitchen.KNOCKS[k]) * play.beat_ms
+			var lead_ms: float = play.step_ms * (1.6 if k == 3 else 1.0)
+			if since >= -lead_ms and since < 0:
+				ball_pitch(mound,sweet,clampf(1.0 + since/lead_ms, 0.0, 1.0),still)
+			elif since >= 0 and since < 520:
+				ball_homer(sweet,k,since/520.0,k == 3 and not still,still)
+	# 타격 순간 임팩트선과 칼박 섬광
+	if not still and p.age < 130:
 		place(Vector2.ZERO)
-		var far: float = p.age/120.0*12
-		for ray in [[82,158,-19,-17],[66,188,-24,-3],[332,154,17,-17],[349,184,24,-3]]:
+		var u: float = p.age/130.0
+		var far: float = u*18.0
+		for ray in [[-22,-34,-16,-20],[22,-36,18,-18],[40,-4,24,2],[26,28,16,18]]:
 			var out := Vector2(ray[2],ray[3])
-			var from := Vector2(ray[0],ray[1])+out.normalized()*far
-			on.draw_line(from,from+out,LINE,9 if p.exact else 6,true)
-		if p.exact and p.age < 100:
-			# 안경테를 따라 두 렌즈에서 빛이 비스듬히 스친다.
-			var u: float = p.age/100.0
-			for lens in [Vector2(-10,-221),Vector2(47,-232)]:
-				var glint: Vector2 = Vector2(210,434)+lens*Vector2(1+(1-tall)*0.45,tall)+Vector2(lerpf(-11,11,u),0)
-				on.draw_line(glint+Vector2(-6,14),glint+Vector2(7,-14),Color(Color.WHITE,1.0-u*u),9,true)
-				on.draw_line(glint+Vector2(6,11),glint+Vector2(15,-10),Color(Color.WHITE,1.0-u*u),3,true)
-	elif i in [1,2,5]:
-		var u := t%1800/1800.0
-		place(Vector2(330,148-u*34),-8,Vector2.ONE*lerpf(1.0,1.5,p.miss))
-		on.draw_polyline([Vector2(-10,-10),Vector2(12,-10),Vector2(-10,10),Vector2(12,10)],
-			Color(LINE,clampf(minf(u*6,(1-u)*4),0,1) if t else 1.0),6,true)
+			var from := sweet+Vector2(ray[0],ray[1])+out.normalized()*far
+			on.draw_line(from,from+out*(1.0-0.4*u),Color(LINE,1.0-u*u),8 if p.exact else 5,true)
+		if p.exact and p.age < 105:
+			var g: float = 1.0 - p.age/105.0
+			glint(on,sweet,44.0*g)
+
+# 마운드에서 홈플레이트 접점으로 날아오는 투구
+func ball_pitch(from: Vector2, to: Vector2, u: float, still: bool) -> void:
+	if still:
+		if u >= 0.55:
+			sprite("baseball_props",3,to,42,0,1.0)
+		return
+	var pos := from.lerp(to,u) + Vector2(0,-24.0*sin(PI*u))
+	var size := lerpf(15.0,42.0,u*u)
+	place(Vector2.ZERO)
+	for step in [0.16,0.08]:
+		var pu := maxf(0.0,u-step)
+		var tail := from.lerp(to,pu) + Vector2(0,-24.0*sin(PI*pu))
+		on.draw_circle(tail,lerpf(4.0,11.0,pu)*(1.0-step*2.5),Color(Color.WHITE,0.38*(1.0-step*3.0)),true,-1,true)
+	sprite("baseball_props",3,pos,size,u*540.0)
+
+# 배트에 맞아 외야 하늘로 솟구치는 홈런볼
+func ball_homer(from: Vector2, idx: int, u: float, exact: bool, still: bool) -> void:
+	if still:
+		return
+	var spread: float = [-58.0, 22.0, 74.0, -18.0][idx%4]
+	var target := Vector2(316.0+spread, -110.0)
+	var pos := from.lerp(target,u) + Vector2(0,-68.0*sin(PI*u))
+	var size := lerpf(44.0,12.0,u)
+	var alpha := 1.0 - smoothstep(0.76,1.0,u)
+	place(Vector2.ZERO)
+	for j in 3:
+		var pu := maxf(0.0,u-(j+1)*0.055)
+		var tail := from.lerp(target,pu) + Vector2(0,-68.0*sin(PI*pu))
+		var tint := Color("ffe27a",0.65*alpha*(1.0-j*0.28)) if exact else Color(Color.WHITE,0.48*alpha*(1.0-j*0.28))
+		on.draw_circle(tail,lerpf(14.0,5.0,u)*(1.0-j*0.24),tint,true,-1,true)
+	sprite("baseball_props",3,pos,size,-u*920.0,alpha)
+
+# 놓친 공이 포수 쪽으로 빠르게 스쳐 지나간다.
+func ball_miss(from: Vector2, u: float, still: bool) -> void:
+	if still:
+		return
+	var pos := from.lerp(Vector2(382,456),u)
+	var size := lerpf(42.0,58.0,u)
+	sprite("baseball_props",3,pos,size,u*360.0,1.0-u)
 
 # 날개를 벌렸다가 짝 모으고, 맞히면 그 힘으로 폴짝 뛴다.
 func gym(p: Dictionary, t: int) -> void:
@@ -572,10 +653,14 @@ func gym(p: Dictionary, t: int) -> void:
 	var finish: float = p.end-Kitchen.TADA
 	if finish>=0:
 		i = 4 if t==0 else (2 if finish<0.12 else 3)
+	if p.swing_age >= 0:
+		i = 2 if t == 0 or p.swing_age < 70 else 3
 	shadow(Vector2(210,452),Vector2(150,11),0.14)
 	sprite("props",1,Vector2(210,425),312)
 	var air: float = 165 if p.tight else 260
 	var hop: float = sin(PI*clampf((p.age-60)/air,0,1))
+	if p.swing_age >= 0:
+		hop = 0.0 if t == 0 else 0.48 * sin(PI * clampf((p.swing_age-42)/128.0,0,1))
 	if finish>=0:
 		hop = 0.0 if t==0 else 1.9*absf(sin(PI*finish))*exp(-finish*0.4)
 	shadow(Vector2(210,415),Vector2(88-26*hop,11-3*hop),0.2)
@@ -614,6 +699,8 @@ static func mochi_frame(p: Dictionary) -> int:
 # 그림마다 절구의 크기와 자리가 같으므로 절구 바닥을 기준으로 맞춘다.
 func rice(p: Dictionary, t: int) -> void:
 	var i := mochi_frame(p)
+	if p.swing_age >= 0:
+		i = 2 if p.swing_age < 100 else 1
 	var tall: float = 1+0.008*sin(t*TAU/1000)
 	var shake := Vector2.ZERO
 	match i:
@@ -635,7 +722,7 @@ func rice(p: Dictionary, t: int) -> void:
 		toss(p,Vector2(1+(1-tall)*0.6,tall))
 	else:
 		pose("mochi",i,Vector2(316,440)+shake,332,0,Vector2(1+(1-tall)*0.6,tall))
-	if i == 2 and p.pressed:
+	if i == 2 and p.pressed and p.swing_age < 0:
 		# 떡메가 박힌 자리에서 바깥으로 짧은 충격선이 퍼진다.
 		place(Vector2.ZERO)
 		for ray in [[278,294,-13,-17],[298,274,-7,-20],[352,276,7,-20],[384,300,15,-15]]:
@@ -698,6 +785,10 @@ func factory(p: Dictionary, play, ms: int, still: bool) -> void:
 		var up := ease_to((p.age-105)/150.0)
 		edge = lerpf(down,edge,up)
 		tilt = lerpf(0,tilt,up)
+	# 빈 박에는 칼끝만 기울여 김밥 위에서 멈춘다.
+	var swing: float = on.swing_depth()
+	edge = lerpf(edge, 178, swing)
+	tilt = lerpf(tilt, -14, swing)
 	# 손잡이 축은 유지하고 날만 눕힌다. 쉬는 박에는 도마까지 내려오지 않는다.
 	var rest: float = p.twist if p.cue==Cue.REST else 0.0
 	if rest>0:

@@ -35,7 +35,7 @@ def objects(index, platform, project):
     # 디렉터리 전체를 올리지 않는다. 생성한 방별 목록에서 참조한 파일만 허용한다.
     catalog = json.loads(index.read_text())
     files = set()
-    for track, (key, chart, tune, poses) in enumerate(studio.ROOMS, 6):
+    for track, key, chart, tune, poses in studio.ROOMS:
         room = catalog[key]
         manifest = index.parent / (room["pin"] + ".json")
         spec = json.loads(manifest.read_text())

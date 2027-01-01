@@ -98,6 +98,13 @@ func draw(at: Vector2, width: float, angle: float) -> void:
 			studio.captions.key(Captions.UP,Vector2(0,width*0.45),Vector2.ONE*width/400.0,Color.WHITE)
 		Track.CUTIN:
 			Cutin.draw(on,Cutin.Kind.SKULL,at,width,angle*0.4)
+		Track.EDIT:
+			var ball := StudioCast.EditDesk.BALL
+			var tall := width*ball.size.y/ball.size.x
+			on.draw_set_transform(at,tilt)
+			on.draw_texture_rect_region(studio.edits.sheet,Rect2(-width*0.5,-tall*0.5,width,tall),ball)
+		Track.CAMERA:
+			studio.stamp(StudioCast.CameraDesk.UP.at,at+Vector2(0,width*0.5),width/380.0,angle*0.4,1.0,studio.cameras.sheet)
 		_:
 			on.prop(at,width,angle+(90 if track==Track.PENGUIN else 0))
 	on.draw_set_transform(Vector2.ZERO)

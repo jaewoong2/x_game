@@ -44,6 +44,10 @@ static func fit(text: String, room: float, px: int) -> int:
 		px -= 1
 	return px
 
+# 글의 폭을 한글 음절 수로 잰다. 칸을 글 길이에 맞춰 나눌 때 쓴다.
+static func span(text: String) -> float:
+	return FONT.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,100).x/83
+
 static func badge(on: CanvasItem, count: int, at: Vector2, px: int, alpha := 1.0) -> void:
 	on.draw_string_outline(FONT,at,"×%d"%count,HORIZONTAL_ALIGNMENT_LEFT,-1,px,8,Color(INK,alpha))
 	on.draw_string(FONT,at,"×%d"%count,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color(GOLD,alpha))

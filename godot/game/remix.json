@@ -1,15 +1,15 @@
 {
-  "title": "특집! 채널 돌리기",
-  "short": "리믹스",
+  "title": "SHOW_REMIX_TITLE",
+  "short": "SHOW_REMIX_SHORT",
   "color": "#ff9e57",
   "base": "#fff0d6",
   "floor": "#e89a6b",
-  "help": "채널이 바뀔 때마다 그 방송 박자를 따라 해요!",
-  "cue": "채널에 맞춰 톡!",
-  "ending": "전 채널 시청률 1위!",
+  "help": "SHOW_REMIX_HELP",
+  "cue": "SHOW_REMIX_CUE",
+  "ending": "SHOW_REMIX_ENDING",
   "bpm": 128,
   "difficulty_offset": -5,
   "channels": [0, 0, 1, 1, 2, 2, 3, 4, 0, 2, 3, 2, 4, 0, 4, 1],
   "answers": {"7": 0, "10": 1, "12": 1, "13": 3, "14": 2, "15": 0},
-  "patterns": "26 26 04 046 0(46) (04) 034 0236 04 (04)6 01346 0(24)6 !012 !02 !0123 !2"
+  "patterns": "26 26 04 06 0(46) (04) 034 024 04 (04)6 0134 0(24)6 !012 !02 !0123 !2"
 }

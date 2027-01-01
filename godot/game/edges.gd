@@ -10,6 +10,7 @@ const Cast = preload("res://game/cast.gd")
 const BACKDROP_SHADER = preload("res://game/backdrop.gdshader")
 const MENU := -1
 const TITLE := -2
+const ARCADE_BASE := 100
 const FADE_WIDTH := 36.0
 var channel := MENU
 var shade := Color.TRANSPARENT
@@ -39,7 +40,7 @@ func sync(board: Control, area: Vector2, scene: Control, next: int, overlay: Col
 	stage = scene
 	title_top = top
 	var screen := Rect2(-board.position / board.scale, area / board.scale)
-	var target_material: Material = menu_material if next == MENU else stage.material
+	var target_material: Material = menu_material if next == MENU else (null if next >= ARCADE_BASE else stage.material)
 	if next == MENU and menu_material:
 		var has_tv: bool = wall != null and wall.visible and wall.shelf_y > 0.0
 		var has_glow: bool = wall != null and (has_tv or card_glow) and wall.tone.a > 0.0
@@ -75,6 +76,10 @@ func _draw() -> void:
 	if channel==MENU:
 		draw_rect(bounds,Color.WHITE)
 		return
+	# 오락실 플레이 중에는 무대 배색과 이어지는 단색/띠 배경으로 넓은 화면 양옆을 채운다.
+	if channel>=ARCADE_BASE:
+		draw_arcade(channel-ARCADE_BASE)
+		return
 	# 벽과 바닥만 가장자리에서 반사한다. 인물, 글자, 단추는 포함하지 않는다.
 	for x in range(-1,2):
 		var margin := -bounds.position.x if x<0 else bounds.end.x-size.x
@@ -90,6 +95,34 @@ func _draw() -> void:
 			draw_room(x,y,mirror)
 		if x!=0 and margin>FADE_WIDTH:
 			fade_side(x,margin)
+
+func draw_arcade(act: int) -> void:
+	match act:
+		6:   # 아슬아슬! 인형뽑기
+			draw_rect(bounds,Palette.NIGHT)
+		5:   # 날아라! 김밥펭귄 (상·하단 아이보리 + 중앙 하늘)
+			var head := 92.0
+			var foot := size.y-170.0
+			draw_rect(Rect2(bounds.position.x,bounds.position.y,bounds.size.x,head-bounds.position.y),Palette.PAPER)
+			draw_rect(Rect2(bounds.position.x,head,bounds.size.x,foot-head),Color("8adbf2"))
+			draw_rect(Rect2(bounds.position.x,foot,bounds.size.x,bounds.end.y-foot),Palette.PAPER)
+			draw_line(Vector2(bounds.position.x,head),Vector2(bounds.end.x,head),Palette.INK,2)
+			draw_line(Vector2(bounds.position.x,foot),Vector2(bounds.end.x,foot),Palette.INK,2)
+		2:   # 도전! 한입 타워 (분홍 벽 + 크림 테이블)
+			var seam := size.y*0.33
+			draw_rect(Rect2(bounds.position.x,bounds.position.y,bounds.size.x,seam-bounds.position.y),Color("f3988e"))
+			draw_rect(Rect2(bounds.position.x,seam,bounds.size.x,bounds.end.y-seam),Color("f9dec2"))
+		0, 3:   # 말랑 개봉쇼 / 말랑이 조물조물
+			var seam := size.y*0.34
+			draw_rect(Rect2(bounds.position.x,bounds.position.y,bounds.size.x,seam-bounds.position.y),Color("32375c"))
+			draw_rect(Rect2(bounds.position.x,seam,bounds.size.x,bounds.end.y-seam),Color("948dc7"))
+			if act==3:
+				var tray := size.y-176.0
+				draw_rect(Rect2(bounds.position.x,tray,bounds.size.x,bounds.end.y-tray),Palette.NIGHT)
+		_:   # 키캡 콘서트 / 긴급탈출 심야 방송국
+			draw_rect(bounds,Color("20243d"))
+	if shade.a>0:
+		draw_rect(bounds,shade)
 
 func fade_side(side: int, width: float) -> void:
 	var night: Color = Palette.NIGHT

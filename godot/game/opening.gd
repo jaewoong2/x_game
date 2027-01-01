@@ -3,10 +3,12 @@ extends Control
 # 본체를 타입이나 preload로 참조하면 타이틀을 그리기 전에 모든 화면을 읽게 된다.
 const Layout = preload("res://game/board_layout.gd")
 const Motion = preload("res://game/motion_settings.gd")
+const I18n = preload("res://game/i18n.gd")
+const Title = preload("res://game/title_stage.gd")
 var board := Control.new()
 var edges := preload("res://game/edges.gd").new()
 var sound := preload("res://game/sound.gd").new()
-var title := preload("res://game/title_stage.gd").new()
+var title: Title
 var worker := Thread.new()
 var shift := 0
 var started := false
@@ -17,6 +19,9 @@ var game
 
 func _ready() -> void:
 	var settings := Motion.read(Motion.PATH)
+	I18n.set_locale(Motion.locale(settings))   # 로고와 첫 글자를 만들기 전에 언어부터 정한다.
+	sound.reload_voices()
+	title = Title.new()
 	title.reduced = Motion.reduced(Motion.mode(settings))
 	shift = Motion.shift(settings)
 	for child in [edges,board,sound]:
@@ -45,7 +50,7 @@ func prepare() -> void:
 
 func enter() -> void:
 	started = true
-	title.prompt.text = "방송 준비 중"
+	title.prompt.text = tr("TITLE_LOADING")
 	title.enter.disabled = true
 	if not worker.is_started():
 		prepare()
@@ -64,7 +69,7 @@ func _process(_delta: float) -> void:
 func show_game(scene: PackedScene) -> void:
 	if not scene:
 		started = false
-		title.prompt.text = "다시 눌러 시작"
+		title.prompt.text = tr("TITLE_RETRY")
 		title.enter.disabled = false
 		return
 	game = scene.instantiate()

@@ -1,13 +1,13 @@
 {
-  "title": "음향실 삐— 처리!",
-  "short": "음향실",
+  "title": "SHOW_BLEEP_TITLE",
+  "short": "SHOW_BLEEP_SHORT",
   "color": "#e2674e",
   "base": "#f7ecd8",
   "floor": "#2b2f4a",
-  "help": "비밀이 방송에 나가지 않게 삐—로 가려요",
-  "cue": "짧으면 톡! 길면 꾹!",
-  "ending": "비밀 전부 지켰다!",
+  "help": "SHOW_BLEEP_HELP",
+  "cue": "SHOW_BLEEP_CUE",
+  "ending": "SHOW_BLEEP_ENDING",
   "bpm": 116,
   "studio": true,
-  "patterns": "04 04 024 046 0(46) (04) 024 02(46) 04 (04)6 0246 (04)6 !02 !02 !012 !2"
+  "patterns": "04 04 024 026 0(46) (04) 024 0(46) 04 (04)6 024 (04)6 !02 !02 !012 !2"
 }

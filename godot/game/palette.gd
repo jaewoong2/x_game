@@ -1,6 +1,6 @@
 extends RefCounted
 
-const FONT = preload("res://art/Jua-Regular.ttf")
+const FONT = preload("res://art/fonts/ui_font.tres")   # 언어에 따라 안쪽 글꼴이 바뀐다(i18n.gd)
 const INK := Color("492828")
 const PAPER := Color("f7ecd8")
 const GOLD := Color("f3c77b")
@@ -12,6 +12,7 @@ const LIGHT := Color("fff8ea")
 const MIST := Color("d5d4df")
 const MINT := Color("70f2cf")
 const BEAT_GOLD := Color("ffda66")
+const BEAT_GREEN := Color("4ee479")
 const NEWS_NIGHT := Color("252945")
 const NEWS_GOLD := Color("ffda78")
 const NEWS_RED := Color("c93838")

@@ -1,5 +1,6 @@
 extends Control
 
+const I18n = preload("res://game/i18n.gd")
 const Catalog = preload("res://game/show_catalog.gd")
 const Track = Catalog.Track
 
@@ -14,16 +15,16 @@ const GOLD := Palette.NEWS_GOLD
 const RED := Palette.NEWS_RED
 const RESOLUTION := Vector2i(1080,1350)
 const SCOOPS := [
-	"숟가락 하나로 전국을 흔들다",
-	"부장님도 박수 친 칼퇴의 기술",
-	"떡 한 덩이, 달 궤도 진입",
-	"남극 전역에 박수 주의보",
-	"김밥 꼬다리까지 매진 행렬",
-	"채널 돌릴 때마다 대박",
-	"비밀 지킨 삐 소리, 몸값 껑충",
-	"자막 한 줄에 온 가족 빵 터져",
-	"해골 출연료, 주인공 추월",
-	"마감 지킨 PD, 전설이 되다"]
+	"SCOOP_PUDDING",
+	"SCOOP_BASEBALL",
+	"SCOOP_MOCHI",
+	"SCOOP_PENGUIN",
+	"SCOOP_GIMBAP",
+	"SCOOP_REMIX",
+	"SCOOP_BLEEP",
+	"SCOOP_CAPTION",
+	"SCOOP_CUTIN",
+	"SCOOP_STUDIO"]
 
 var art: Texture2D
 var title: String
@@ -31,8 +32,8 @@ var station: String
 var headline: String
 var figure: String
 var sub: String
-var tag := "속보"
-var chart := "구간 성공률"
+var tag := tr("NEWS_TAG_FLASH")
+var chart := tr("RESULT_BAR_CHART")
 var points: Array[float] = []
 var tint: Color
 var flop: Control
@@ -41,10 +42,10 @@ static func duo_line(b: Dictionary) -> String:
 	# 번갈아 맡은 구간의 박 수가 다르므로 성공률로 비교한다.
 	var diff: int = b.p1_hits*b.p2_total-b.p2_hits*b.p1_total
 	if b.p1_hits==b.p1_total and b.p2_hits==b.p2_total:
-		return "환상의 호흡! PD 듀오 결성"
+		return I18n.t("SCOOP_DUO_PERFECT")
 	if diff==0:
-		return "사고도 반반… 공동 책임 선언"
-	return "방송사고 주범은 %dP… “손이 미끄러져”"%(2 if diff>0 else 1)
+		return I18n.t("SCOOP_DUO_EVEN")
+	return I18n.t("SCOOP_DUO_BLAME").format({"player":int(2 if diff>0 else 1)})
 
 func setup(game: BroadcastGame) -> void:
 	size = RESOLUTION
@@ -55,41 +56,41 @@ func setup(game: BroadcastGame) -> void:
 	title = game.show_data().title
 	tint = Color(game.show_data().base)
 	station = "CH.%02d"%(id+1)
-	figure = "시청률 %.1f%%"%rating
-	headline = SCOOPS[id] if ending else "방송 연장 요청에 PD 식은땀"
-	sub = "성공 %d / %d     최대 %d콤보"%[r.hits,r.total,r.longest]
+	figure = tr("NEWS_RATING").format({"pct":"%.1f"%rating})
+	headline = tr(SCOOPS[id]) if ending else tr("SCOOP_EXTENDED")
+	sub = tr("NEWS_SUB").format({"hits":int(r.hits), "total":int(r.total), "n":r.longest})
 	points = r.bar_stats.points
 	if rating>=100:
-		tag = "단독"
+		tag = tr("NEWS_TAG_EXCLUSIVE")
 	elif rating<game.Records.NEXT:
-		headline = "생방송 직후 PD 행방불명"
+		headline = tr("SCOOP_MISSING")
 	elif rating<game.Records.STICKER:
-		headline = "아슬아슬 생존… 다음 주도 방송"
+		headline = tr("SCOOP_SURVIVED")
 	if game.encore_mode:
-		title = "무한 앙코르"
-		figure = "%d구간 돌파"%game.encore_bars
-		headline = "전격 종영… 리모컨은 무사한가"
-		sub = "웨이브 %d     누적 성공 %d회"%[game.encore_wave,game.encore_hits]
-		chart = "마지막 웨이브"
+		title = tr("ENCORE_TITLE")
+		figure = tr_n("NEWS_ENCORE_BARS","NEWS_ENCORE_BARS",int(game.encore_bars)).format({"n":int(game.encore_bars)})
+		headline = tr("SCOOP_CANCELED")
+		sub = tr("NEWS_ENCORE_SUB").format({"wave":int(game.encore_wave), "n":int(game.encore_hits)})
+		chart = tr("NEWS_LAST_WAVE")
 		# 아직 치지 못한 구간은 실패로 세지 않는다.
 		points = points.slice(game.encore.wave_start_bar,game.encore.wave_start_bar+game.encore.wave_passed)
 		if points.is_empty():
-			chart = "첫 구간에서 종영"
+			chart = tr("NEWS_FIRST_BAR_OUT")
 		ending = false
-		tag = "속보"
+		tag = tr("NEWS_TAG_FLASH")
 	elif game.scores.size()>1:
-		title = "다섯 편 연속 방송"
+		title = tr("RESULT_SERIES")
 		station = "CH.01~05"
-		figure = "평균 시청률 %.1f%%"%game.average("rating")
-		headline = "다섯 탕 뛴 PD, 드디어 퇴근"
-		sub = "다섯 편 통합     딱 맞춘 비율 %d%%"%game.accuracy()
-		chart = "방송별 시청률"
+		figure = tr("NEWS_AVERAGE").format({"pct":"%.1f"%game.average("rating")})
+		headline = tr("SCOOP_SERIES")
+		sub = tr("NEWS_SERIES_SUB").format({"pct":int(game.accuracy())})
+		chart = tr("NEWS_SHOW_CHART")
 		points = []
 		for score in game.scores:
 			points.append(score.rating)
 		id = Track.REMIX
 		ending = false
-		tag = "특집"
+		tag = tr("NEWS_TAG_SPECIAL")
 	elif game.coop_mode:
 		var b: Dictionary = r.bar_stats
 		headline = duo_line(b)
@@ -97,7 +98,7 @@ func setup(game: BroadcastGame) -> void:
 	art = game.reward_art(Catalog.art(id,ending),ending)
 	if game.flopped():
 		flop = preload("res://game/ui/flop.gd").new()
-		flop.setup(art)
+		flop.setup(art,id)
 		flop.position = Vector2(88,126)
 		flop.size = Vector2(904,610)
 		add_child(flop)
@@ -119,7 +120,7 @@ func _draw() -> void:
 	draw_rect(Rect2(32,24,208,66),RED)
 	draw_circle(Vector2(68,57),12,PAPER,true,-1,true)
 	line("LIVE",Rect2(88,24,132,66),50,PAPER)
-	line("테레비트",Rect2(300,0,480,112),61,PAPER)
+	line(tr("APP_NAME"),Rect2(300,0,480,112),61,PAPER)
 	line(station,Rect2(814,0,232,112),48,GOLD)
 	draw_rect(Rect2(0,756,1080,514),NIGHT)
 	draw_rect(Rect2(0,756,1080,104),PAPER)
@@ -133,7 +134,7 @@ func _draw() -> void:
 	if not points.is_empty():
 		plot()
 	draw_rect(Rect2(0,1214,1080,136),Color("14131b"))
-	line("현장 기록",Rect2(36,1214,214,136),50,GOLD)
+	line(tr("NEWS_FIELD"),Rect2(36,1214,214,136),50,GOLD)
 	line(sub,Rect2(270,1214,774,136),57,PAPER)
 
 func plot() -> void:

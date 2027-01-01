@@ -1,4 +1,4 @@
-"""제작실 네 방의 정적 파일을 만들고 임시 루프백 서버로 Godot 배포 경로를 검사한다."""
+"""제작실 여섯 방의 정적 파일을 만들고 임시 루프백 서버로 Godot 배포 경로를 검사한다."""
 import argparse
 from contextlib import contextmanager
 from functools import partial
@@ -35,30 +35,33 @@ def manifest(folder, spec):
     return publish(folder, ".json", json.dumps(spec, sort_keys=True, separators=(",", ":")).encode())
 
 
-# 순서는 ShowCatalog의 제작실 트랙 6~9에 맞춘다. 오락실 공용 키캡은 앱에 남긴다.
+# 맨 앞은 ShowCatalog의 제작실 트랙 번호다. 오락실 공용 키캡은 앱에 남긴다.
 ROOMS = [
-    ("studio-bleep", "studio_show", "tune_studio", ("console", "buzzer")),
-    ("studio-caption", "caption_show", "tune_caption", ("console", "buzzer")),
-    ("studio-cutin", "cutin_show", "tune_cutin", ("console", "lever")),
-    ("studio-remix", "studio_remix", "tune_studio_remix", ("console", "buzzer", "lever")),
+    (6, "studio-bleep", "studio_show", "tune_studio", ("console", "buzzer")),
+    (7, "studio-caption", "caption_show", "tune_caption", ("console", "buzzer")),
+    (8, "studio-cutin", "cutin_show", "tune_cutin", ("console", "lever")),
+    (9, "studio-remix", "studio_remix", "tune_studio_remix", ("console", "buzzer", "lever", "scissors", "camera")),
+    (10, "studio-edit", "edit_show", "tune_edit", ("console", "scissors")),
+    (11, "studio-camera", "camera_show", "tune_camera", ("console", "buzzer", "camera")),
 ]
 
 
 # 분리 사본에만 적용한다. 제작실 손님, 키캡, 푸딩·체리 음원은 계속 내장한다.
-STUDIO_ART = ["poses/" + name for name in ("console", "buzzer", "lever")]
-LITE_ART = [f"sets/set{i}" for i in range(1, 5)] + ["poses/rice", "poses/props", "poses/gimbap", "rabbit_cues"]
-ARCADE = ([f"art/arcade/{name}.png" for name in ("desk", "squish1", "squish2", "diner", "burger")]
+STUDIO_ART = ["poses/" + name for name in ("console", "buzzer", "lever", "scissors", "camera")]
+LITE_ART = [f"sets/set{i}" for i in range(1, 5)] + ["poses/baseball_props", "poses/rice", "poses/props", "poses/gimbap", "rabbit_cues"]
+ARCADE = ([f"art/arcade/{name}.png" for name in ("desk", "squish1", "squish2", "squish3", "diner", "burger")]
           + [f"sound/arcade/{name}.ogg" for name in ("wax", "toy", "burger", "remix")])
-ROOM_REQUESTS = len(ROOMS) * 3 + len(STUDIO_ART)  # 방별 목록, 교대 반주, 연속 반주와 공용 그림
-LITE_REQUESTS = 44 + len(ARCADE)
-LITE_SONGS = ([str(i) for i in range(1, 6)] + ["1_solo", "2_solo", "3_solo", "4_solo_94"]
+ROOM_REQUESTS = len(ROOMS) * 4 + len(STUDIO_ART)  # 방별 목록, 교대·연속·하드 반주와 공용 그림
+LITE_SONGS = ([str(i) for i in range(1, 6)] + ["1_solo", "2_solo", "3_solo", "4_solo_94", "5_solo"]
               + [f"_hard{i}" for i in range(6)]
               + [f"_{name}{suffix}" for name in ("wake", "dub", "boss") for suffix in ("", "_hard")])
+
+LITE_REQUESTS = ROOM_REQUESTS + len(LITE_ART) + len(LITE_SONGS) + len(ARCADE)
 
 
 def assets(lite):
     images = STUDIO_ART + (LITE_ART if lite else [])
-    songs = [name for i in range(6, 10) for name in (str(i), f"_hard{i}")] + (LITE_SONGS if lite else [])
+    songs = [name for i, *_ in ROOMS for name in (str(i), f"{i}_solo", f"_hard{i}")] + (LITE_SONGS if lite else [])
     return ([f"art/{name}.png" for name in images] + [f"sound/show{name}.ogg" for name in songs]
             + (ARCADE if lite else []))
 
@@ -75,7 +78,7 @@ def build(folder, platform, lite=False):
             objects[source.name] = source
             continue
         meta = source.with_suffix(".png.import").read_text()
-        # 오락실은 두 플랫폼에서 공용 무손실 텍스처를 쓴다.
+        # 오락실은 두 플랫폼에서 공용 WebP 텍스처를 쓴다.
         key = "path" if source_name in ARCADE else rf"path\.{platform}"
         match = re.search(rf'^{key}="res://(\.godot/imported/[^/"]+\.ctex)"', meta, re.M)
         if not match:
@@ -89,11 +92,12 @@ def build(folder, platform, lite=False):
         entries[name] = dict(bytes=len(data), sha256=publish(folder, source.suffix, data))
 
     catalog = {}
-    for track, (key, chart, tune, poses) in enumerate(ROOMS, 6):
-        names = [name + ".ctex" for name in poses] + [f"show{track}.ogg", f"show_hard{track}.ogg"]
+    for track, key, chart, tune, poses in ROOMS:
+        names = [name + ".ctex" for name in poses] + [f"show{track}.ogg", f"show{track}_solo.ogg", f"show_hard{track}.ogg"]
         spec = dict(schema=1, show_id=key, format=platform,
                     files={name: entries[name] for name in names},
                     chart=digest((PROJECT / f"game/{chart}.json").read_bytes()),
+                    hard_tune=digest((PROJECT / f"sound/tune_hard{track}.json").read_bytes()),
                     solo_tune=digest((PROJECT / f"sound/tune{track}_solo.json").read_bytes()),
                     tune=digest((PROJECT / f"sound/{tune}.json").read_bytes()))
         catalog[key] = dict(pin=manifest(folder, spec), files=spec["files"])
@@ -191,7 +195,7 @@ def test(work, public, cache, index, lite=False):
     stripped_copy(isolated, lite)
     fresh = work / "fresh"
     with serve(public) as base:
-        run("compare", base, cache, pin, 5)
+        run("compare", base, cache, pin, 6)
         run("compare", base, cache, pin, 0)
         wrong = manifest(public, dict(spec, chart="0" * 64))
         run("reject", base, cache, wrong, 1)
@@ -220,17 +224,17 @@ def test(work, public, cache, index, lite=False):
         run("compare", base, cache, pin, 1)
         if list(cache.glob("*.part")):
             raise RuntimeError("다운로드 임시 파일이 남았습니다.")
-        run("stripped", base, fresh, pin, 5, isolated)
+        run("stripped", base, fresh, pin, 6, isolated)
         configure(isolated, base, index)
         run("rooms", base, work / "rooms", index, ROOM_REQUESTS, isolated)
-        run("remix", base, work / "remix", index, 6, isolated)
+        run("remix", base, work / "remix", index, 9, isolated)
         run("cancel", base, work / "cancel", index, 2, isolated)
-        run("retry", base, work / "retry", index, 6, isolated)
+        run("retry", base, work / "retry", index, 7, isolated)
         if lite:
-            run("arcade", base, work / "arcade", index, 8, isolated)
+            run("arcade", base, work / "arcade", index, 11, isolated)  # 취소 3, 설치 7, 손상 복구 1
             run("lite", base, work / "lite", index, LITE_REQUESTS, isolated)
-            run("series", base, work / "series", index, 16, isolated)
-            run("extras", base, work / "extras", index, 5, isolated)
+            run("series", base, work / "series", index, len(LITE_ART) + 8, isolated)
+            run("extras", base, work / "extras", index, len(STUDIO_ART) + 4, isolated)  # 탭 전환 전 3개 취소
     (isolated / "studio_delivery.json").unlink()
     run("stripped", "offline", fresh, pin, 0, isolated)
     configure(isolated, "", index)

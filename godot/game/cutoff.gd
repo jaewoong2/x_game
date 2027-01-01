@@ -48,4 +48,4 @@ func _draw() -> void:
 	Cutin.draw(self,Cutin.Kind.BOLT,mid+Vector2(-118,-196)*zoom,112*zoom,-8)
 	Cutin.draw(self,Cutin.Kind.BOLT,mid+Vector2(122,-206)*zoom,96*zoom,8)
 	Cutin.pile(self,mid+Vector2(0,-52)*zoom,186*zoom*(1.0+0.3*slam),3)
-	Cutin.ribbon(self,"강제 종영!!",mid+Vector2(0,104)*zoom,350*zoom*(1.0+0.15*slam),roundi(46*zoom),0 if reduced else -3)
+	Cutin.ribbon(self,tr("SHOW_CUTOFF_BANNER"),mid+Vector2(0,104)*zoom,350*zoom*(1.0+0.15*slam),roundi(46*zoom),0 if reduced else -3)

@@ -12,14 +12,12 @@ const NIGHT := Palette.NIGHT
 const PAPER := Palette.LIGHT
 const GOLD := Palette.GOLD
 const WALL := Color("8d8b89")
-const RULE := "썰렁하면 해골을 떨궈요!"
-const LEAKED := "까악— 까악—"
+const RULE := "CUTIN_RULE"
+const LEAKED := "CUTIN_LEAKED"
 # 물음과 답. 구간마다 다음 개그로 넘어간다.
-const JOKES := [
-	["왕이 넘어지면?","킹콩!"],["얼음이 죽으면?","다이빙!"],["소가 웃으면?","우하하!"],
-	["오리가 얼면?","언덕!"],["세균 중 대장은?","대장균!"],["바나나가 웃으면?","바나나킥!"]]
-const LAST_JOKE := ["김밥이 죽으면?","김밥천국!"]
-const STARE := [1, 5, 5]   # 흑백 컷에 쓸 출연자의 멍한 자세(직장인, 펭귄, 토끼)
+const JOKES := ["JOKE_1","JOKE_2","JOKE_3","JOKE_4","JOKE_5","JOKE_6"]   # 번역에는 물음|답으로 적는다.
+const LAST_JOKE := "JOKE_LAST"
+const STARE := [5, 5, 5]   # 흑백 컷에 쓸 출연자의 멍한 자세(타자, 펭귄, 토끼)
 const SNAP := 420          # 다 떨군 뒤 흑백으로 얼어붙는 시간(ms)
 # 레버 원화: 받침 밑면의 가운데와 공의 가운데
 const UP := {"foot":Vector2(257,470), "ball":Vector2(256,139)}
@@ -68,10 +66,10 @@ func monitor(play, t: int, mon: Rect2, calm: bool, list: Array) -> void:
 	var band := Rect2(mon.position.x + 6, mon.end.y - tall - 3, mon.size.x - 12, tall)
 	if t < play.intro_ms:
 		on.draw_rect(band, Color(NIGHT, 0.85))
-		var px := 24
+		var px := Cutin.fit(tr(RULE), band.size.x - 8, 24)
 		var from := Vector2(band.position.x, band.get_center().y + px * 0.36)
-		on.draw_string_outline(FONT, from, RULE, HORIZONTAL_ALIGNMENT_CENTER, band.size.x, px, 7, INK)
-		on.draw_string(FONT, from, RULE, HORIZONTAL_ALIGNMENT_CENTER, band.size.x, px, PAPER)
+		on.draw_string_outline(FONT, from, tr(RULE), HORIZONTAL_ALIGNMENT_CENTER, band.size.x, px, 7, INK)
+		on.draw_string(FONT, from, tr(RULE), HORIZONTAL_ALIGNMENT_CENTER, band.size.x, px, PAPER)
 		return
 	if list.is_empty():
 		return
@@ -156,7 +154,7 @@ func desk(p: Dictionary, center: Vector2) -> void:
 	var foot := center + Vector2(-24, 82)
 	studio.stamp(art.foot, foot, ZOOM, 0.0, 1.0, sheet)
 	on.draw_set_transform(Vector2.ZERO)
-	on.draw_string(FONT, foot + Vector2(-70, -9), "해골!", HORIZONTAL_ALIGNMENT_CENTER, 140, 21, INK)
+	on.draw_string(FONT, foot + Vector2(-70, -9), tr("CUTIN_SKULL"), HORIZONTAL_ALIGNMENT_CENTER, 140, Cutin.fit(tr("CUTIN_SKULL"), 92, 21), INK)
 	var ball: Vector2 = foot + (art.ball - art.foot) * ZOOM
 	var reach: float = 0.0 if press > 0.2 else 12.0 + 34.0 * p.lift - 12.0 * p.contact
 	# 놓친 직후에는 빈손을 편다.

@@ -1,13 +1,13 @@
 {
-  "title": "자막 도각도각!",
-  "short": "자막실",
+  "title": "SHOW_CAPTION_TITLE",
+  "short": "SHOW_CAPTION_SHORT",
   "color": "#e2674e",
   "base": "#f7ecd8",
   "floor": "#2b2f4a",
-  "help": "키보드로 자막을 쳐요. 긴 키는 꾹!",
-  "cue": "키마다 톡! 긴 키는 꾹!",
-  "ending": "오늘의 자막 장인!",
+  "help": "SHOW_CAPTION_HELP",
+  "cue": "SHOW_CAPTION_CUE",
+  "ending": "SHOW_CAPTION_ENDING",
   "bpm": 120,
   "studio": true,
-  "patterns": "04 04 024 046 024 012 (04) 0246 04 0126 (04)6 0234 !02 !02 !012 !2"
+  "patterns": "04 04 024 026 024 012 (04) 024 04 0126 (04)6 0234 !02 !02 !012 !2"
 }

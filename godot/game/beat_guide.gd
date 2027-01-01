@@ -2,7 +2,7 @@ extends RefCounted
 
 # 앞 두 마디의 실수도 검사한다. 되감기와 일시정지 후에도 같은 시각이면 같은 양이다.
 static func cover(play, t: int) -> float:
-	if not play.continuous or play.practice >= 0:
+	if not play.continuous or play.practice >= 0 or play.is_remix or play.cherry:
 		return 0.0
 	var g: int = play.group_of(t)
 	if g not in [1,3,9,14] or play.patterns[g] != play.patterns[g-1]:

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Catalog = preload("res://game/show_catalog.gd")
+const TicketBalance = preload("res://game/ticket_balance.gd")
 const Track = Catalog.Track
 
 const RATES := [92,100,108,116,124]
@@ -19,6 +20,8 @@ func _init(file := "user://broadcast-v1.cfg") -> void:
 		save_error = load_error != OK
 		if save_error:
 			data.clear()
+		elif TicketBalance.migrate(data,int(Time.get_unix_time_from_system())):
+			save()
 
 func best(channel: int, key := "rating") -> Variant:
 	return data.get_value(str(channel),key,0)
@@ -108,6 +111,7 @@ func save() -> void:
 			var transfer = preload("res://game/backup.gd")
 			var pending: String = transfer.encode(self)
 			data = disk
+			TicketBalance.migrate(data,int(Time.get_unix_time_from_system()))
 			transfer.merge(self,pending)
 		elif load_error == ERR_PARSE_ERROR:
 			var backup := path + ".broken-%d" % Time.get_unix_time_from_system()

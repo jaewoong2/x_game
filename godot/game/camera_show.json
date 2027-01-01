@@ -1,0 +1,14 @@
+{
+  "title": "SHOW_CAMERA_TITLE",
+  "short": "SHOW_CAMERA_SHORT",
+  "color": "#e2674e",
+  "base": "#f7ecd8",
+  "floor": "#2b2f4a",
+  "help": "SHOW_CAMERA_HELP",
+  "cue": "SHOW_CAMERA_CUE",
+  "ending": "SHOW_CAMERA_ENDING",
+  "bpm": 114,
+  "studio": true,
+  "touch": "SHOW_CAMERA_TOUCH",
+  "patterns": "04 04 024 0126 024 (04) 0126 046 (04)6 0126 02(46) 0126 !02 !012 !02 !2"
+}

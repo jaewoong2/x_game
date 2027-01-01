@@ -45,6 +45,12 @@ var reduced := false
 var keep_guide := false
 var challenge := false
 var stats: Dictionary
+# 헛손질은 앞쪽 배우와 도구에만 쓴다. 판정표와 성공 연출은 그대로 둔다.
+var swing_ms := -10000
+var swing_channel := -1
+var swing_rewind := -1
+var swing_side := 0
+var swing_move := ""
 var mistake_ms := -10000
 var star_ms := -10000   # 방송 중에 별을 새로 딴 시각
 var star_count := 0
@@ -113,6 +119,7 @@ func setup(index: int, round_data: Round, on_air: bool, rotating := false) -> vo
 	refresh(t, play.live_result(t))
 
 func prepare_count(target: int) -> void:
+	stop_swing()
 	count_to = target
 	preview_notes.clear()
 	if target==0 or not play.continuous:
@@ -147,6 +154,35 @@ func refresh(ms: int, result: Dictionary) -> void:
 	stats = result
 	queue_redraw()
 
+func stop_swing() -> void:
+	swing_ms = -10000
+
+func swing(ms: int, move := "tap") -> void:
+	if not live or play.watch or play.fell_at >= 0 or play.active >= 0 or ms >= mini(play.end, play.ending_ms):
+		return
+	swing_ms = ms
+	swing_channel = play.channel_of(ms, channel)
+	swing_rewind = play.rewinds
+	swing_move = move
+	if swing_channel == Track.PUDDING and not play.cherry:
+		swing_side = play.upcoming(ms).get("side", 0)
+
+func swing_age() -> int:
+	var age := t - swing_ms
+	if age < 0 or age >= (100 if reduced else 170) or play.rewinds != swing_rewind or t >= mini(play.end, play.ending_ms):
+		return -1
+	if play.channel_of(t, channel) != swing_channel or play.active >= 0 or play.fell_at >= 0:
+		return -1
+	return age
+
+func swing_depth() -> float:
+	var age := swing_age()
+	if age < 0:
+		return 0.0
+	if reduced:
+		return 0.65
+	return (0.6 + 0.4 * smoothstep(0, 42, age)) * (1.0 - smoothstep(55, 170, age))
+
 func guide_cover() -> float:
 	return 0.0 if not live or reduced or keep_guide else BeatGuide.cover(play,t)
 
@@ -177,6 +213,21 @@ func _draw() -> void:
 	elif not play.is_studio and normal_ending():
 		outro()
 
+func landing_pose(seat: Transform2D, beats: float) -> Transform2D:
+	var outcome := play.cherry_landing()
+	if outcome==3:
+		return seat
+	var u := clampf(beats-Kitchen.KNOCKS[2],0,1)
+	var table := size.y*0.32
+	var goal := Vector2(80,table-clampf((table-24)/430,0.19,0.36)*420-12)
+	if outcome==1:
+		# 체리가 탁자에 한 번 튀고 옆 방송으로 굴러간다.
+		var roll := clampf((beats-Kitchen.TADA)/1.9,0,1)
+		goal = Vector2(308+roll*roll*175,size.y*0.72-64*sin(roll*PI)*(1-roll))
+		seat = seat.rotated_local(roll*TAU)
+	seat.origin = seat.origin.lerp(goal,u)-Vector2(0,88*u*(1-u))
+	return seat
+
 func normal_ending() -> bool:
 	return live and t>=play.ending_ms and (challenge or play.watch or stats.rating<Records.ENDING)
 
@@ -205,33 +256,33 @@ func outro() -> void:
 			var usable := size.y-table-98
 			var seat := Kitchen.tower(self,beats,reduced,Vector2(210,table+usable*0.64),minf(1,usable/390))
 			if beats>=Kitchen.KNOCKS[2]:
+				if play.short_take:
+					seat = landing_pose(seat,beats)
 				draw_set_transform_matrix(seat.translated_local(-Vector2(76,136)))
 				draw_polygon(cherry_outline,Kitchen.white,cherry_uv,PROPS)
 				draw_set_transform(Vector2.ZERO)
 				if not reduced and beats>=Kitchen.TADA and beats<Kitchen.TADA+0.3:
 					Cast.glint(self,seat.origin,46*(1-(beats-Kitchen.TADA)/0.3))
 		Track.OFFICE:
-			# 보고서 더미가 두 번 쏟아져 파묻히고, 마지막 음에 박차고 나온다.
+			# 홈런볼이 사방에서 튀어 오르고 마지막 음에 만루 축포처럼 하늘로 퍼진다.
 			if reduced or tada>1.6:
 				return
-			for j in 11:
-				var second := j>=6
+			for j in 9:
+				var second := j>=5
 				var land: float = Kitchen.KNOCKS[2 if second else 1]
 				var u := clampf((beats-land+0.5)/0.5-0.05*(j%3),0,1)
 				if u<=0:
 					continue
-				var spot := Vector2(38+j*69,center.y+height*(0.27-0.12*(j%2))) if not second else Vector2(92+(j-6)*59,center.y+height*(0.05-0.13*(j%2)))
-				var tilt := 13.0*sin(j*2.3)
-				var at := Vector2(spot.x,lerpf(-110,spot.y,u*u))
-				# 쉬는 박에는 안에서 밀어내느라 점점 크게 들썩인다.
-				var push := smoothstep(1.2,2.0,beats)*float(tada<0)
-				at += Vector2(sin(beats*39+j),cos(beats*47+j*2))*3.4*push
-				tilt += 5*push*sin(beats*43+j)
+				var spot := Vector2(46+j*42,center.y+height*(0.24-0.1*(j%2))) if not second else Vector2(78+(j-5)*66,center.y+height*(0.06-0.1*(j%2)))
+				var tilt := 22.0*sin(j*2.1)
+				var at := Vector2(spot.x,lerpf(-80,spot.y,u*u))
+				var bounce_up := absf(sin((beats-land)*PI*2.0))*18.0*exp(-maxf(0.0,beats-land)*1.8) if beats>land and tada<0 else 0.0
+				at.y -= bounce_up
 				if tada>=0:
 					var way := (spot-Vector2(210,center.y+height*0.32)).normalized()
-					at += Vector2(way.x*560+(j%3-1)*60,way.y*430-330)*tada+Vector2(0,470*tada*tada)
-					tilt += (240+50*(j%4))*tada*signf(way.x+0.01)
-				prop(at,145,tilt)
+					at += Vector2(way.x*520+(j%3-1)*55,way.y*420-340)*tada+Vector2(0,440*tada*tada)
+					tilt += (320+60*(j%4))*tada*signf(way.x+0.01)
+				prop(at,82,tilt)
 		Track.MOCHI:
 			# 토끼들이 절구에서 차례로 튀어나와 주인공 앞에 한 줄로 선다.
 			var from := center+Vector2(106,60)*scale_by
@@ -297,7 +348,7 @@ func prop(at: Vector2, width: float, angle: float) -> void:
 	if width <= 0:
 		return
 	match active_channel():
-		Track.OFFICE: cast.sprite("props",3,at,width*0.92,angle)
+		Track.OFFICE: cast.sprite("baseball_props",3,at,width*0.64,angle)
 		Track.MOCHI: cast.sprite("rice",5,at,width*0.8,angle)
 		Track.PENGUIN: cast.pose("penguin",3,at+Vector2(0,46).rotated(deg_to_rad(angle-88)),width*0.95,angle-88)
 		Track.GIMBAP: cast.sprite("gimbap",3,at,width,angle)
@@ -307,7 +358,10 @@ func fling() -> void:
 	toys.fling()
 
 func pose(side := -1) -> Dictionary:
-	return Kitchen.pose(play,t,reduced,side,demo_notes())
+	var p := Kitchen.pose(play,t,reduced,side,demo_notes())
+	if side < 0 or side == swing_side:
+		p.swing = swing_depth()
+	return p
 
 func chef_frame() -> int:
 	return Kitchen.chef_frame(play,t,live,demo_notes())
@@ -443,12 +497,13 @@ func light_level() -> int:
 func beat_pulse() -> float:
 	return 1.0-smoothstep(0.0,0.68,fposmod(t-play.intro_ms,play.beat_ms)/play.beat_ms)
 
-# 조명이 켜질 때 두 박 동안만 방송 표시등을 비춘다. 집게가 있는 무대는 차례표 아래에 둔다.
+# 피버 첫 두 박의 표시등은 콤보 오른쪽에 둔다. 교대나 제작실 채널명이 있으면 하트 아래로 비킨다.
 func recording(gold: bool) -> void:
 	var age: int = t-stats.get("fever",-10000)
 	if age<0 or age>=play.beat_ms*2:
 		return
-	var pos := Vector2(116,86) if active_channel()==Track.GIMBAP else Vector2(40,32)
+	var right_busy := (not play.continuous and active_channel()!=Track.GIMBAP) or (play.is_studio and play.is_remix)
+	var pos := Vector2(38,62) if right_busy else Vector2(288,30)
 	var pulse := 0.0 if reduced else beat_pulse()
 	var ink := Color("2b2f4a")
 	var text := pos+Vector2(11,6)

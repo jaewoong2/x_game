@@ -20,7 +20,7 @@ func _init(count: int, crown: bool) -> void:
 	crowned = crown
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = MOUSE_FILTER_IGNORE
-	accessibility_name = "별 %d개"%stars+(", 왕관" if crowned else "")
+	accessibility_name = tr("A11Y_STARS_CROWN" if crowned else "A11Y_STARS").format({"n":stars})
 
 static func earned(rating: float) -> int:
 	return int(rating>=Records.NEXT)+int(rating>=Records.STICKER)+int(rating>=Records.ENDING)
@@ -35,7 +35,7 @@ func wide() -> float:
 func earn(count: int) -> void:
 	if count!=stars:
 		stars = count
-		accessibility_name = "별 %d개"%stars
+		accessibility_name = tr_n("A11Y_STARS","A11Y_STARS",stars).format({"n":stars})
 		queue_redraw()
 
 func _draw() -> void:

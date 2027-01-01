@@ -1,14 +1,14 @@
 {
-  "title": "후반작업 대소동",
-  "short": "제작실 리믹스",
+  "title": "SHOW_STUDIO_REMIX_TITLE",
+  "short": "SHOW_STUDIO_REMIX_SHORT",
   "color": "#e2674e",
   "base": "#f7ecd8",
   "floor": "#2b2f4a",
-  "help": "음향, 자막, 컷인이 번갈아 나와요",
-  "cue": "바뀐 도구로 톡! 꾹!",
-  "ending": "오늘 편집, 마감 성공!",
+  "help": "SHOW_STUDIO_REMIX_HELP",
+  "cue": "SHOW_STUDIO_REMIX_CUE",
+  "ending": "SHOW_STUDIO_REMIX_ENDING",
   "bpm": 126,
   "studio": true,
-  "channels": [6, 6, 7, 7, 8, 8, 6, 7, 8, 6, 7, 8, 7, 8, 6, 7],
-  "patterns": "04 04 024 046 024 (06) 0(46) 0126 024 (04)6 02(46) 01246 !012 !02 !012 !2"
+  "channels": [6, 7, 8, 10, 11, 8, 10, 7, 6, 11, 6, 7, 10, 11, 8, 7],
+  "patterns": "04 04 024 02 024 (06) 0(46) 024 024 (04)6 0(46) 01246 !012 !02 !012 !2"
 }

@@ -7,7 +7,11 @@ const LENGTH := 5
 const SKIP := 3
 var game: BroadcastGame
 var answer := "owned"   # 구매 단추가 돌려줄 결과. 검사와 캡처에서 바꾼다.
+var pack_answer := "granted"
 var tag := "₩4,400"
+var pack_tag := "₩1,000"
+var coin_answer := "granted"
+var coin_tags := {1:"₩500",10:"₩2,500",20:"₩3,900"}
 var bought := false
 var screen: Control
 
@@ -24,10 +28,27 @@ func sells() -> bool:
 func price() -> String:
 	return tag
 
+func pack_price() -> String:
+	return pack_tag
+
+func sells_coins() -> bool:
+	return true
+
+func coin_price(amount: int) -> String:
+	return coin_tags.get(amount,"")
+
 func buy() -> void:
 	await game.get_tree().create_timer(0.8).timeout
 	bought = bought or answer=="owned"
 	purchase_done.emit(answer)
+
+func buy_pack() -> void:
+	await game.get_tree().create_timer(0.8).timeout
+	pack_done.emit(pack_answer)
+
+func buy_coins(amount: int) -> void:
+	await game.get_tree().create_timer(0.8).timeout
+	coins_done.emit(coin_answer,amount)
 
 func restore() -> void:
 	await game.get_tree().create_timer(0.8).timeout
@@ -44,8 +65,8 @@ func show_ad(kind: String) -> void:
 	back.size = Vector2(6420,7000)
 	screen.add_child(back)
 	var middle := game.board.size.y/2
-	label("시험 광고",middle-50,30)
-	label("출시하면 여기에 진짜 광고가 나와요",middle,18)
+	label(tr("TEST_AD"),middle-50,30)
+	label(tr("TEST_AD_NOTE"),middle,18)
 	var close := Button.new()
 	close.flat = true
 	close.focus_mode = Control.FOCUS_NONE
@@ -54,11 +75,12 @@ func show_ad(kind: String) -> void:
 	close.position = Vector2(270,14)
 	close.size = Vector2(136,48)
 	screen.add_child(close)
-	var state := {"left":LENGTH if kind==REVIVE else SKIP}
+	var rewarded := kind in [REVIVE,TICKET]
+	var state := {"left":LENGTH if rewarded else SKIP}
 	var show_left := func():
 		var done: bool = state.left<=0
-		close.disabled = not done and kind==BREAK
-		close.text = "닫기  ×" if done else ("그만 보기 %d" if kind==REVIVE else "%d초 뒤 닫기")%state.left
+		close.disabled = not done and not rewarded
+		close.text = tr("TEST_AD_CLOSE") if done else (tr("TEST_AD_QUIT") if rewarded else tr("TEST_AD_WAIT"))%state.left
 	show_left.call()
 	close.pressed.connect(func(): finish(state.left<=0))
 	var timer := Timer.new()

@@ -36,40 +36,82 @@ var paused_round: Round
 func _init(owner: BroadcastGame) -> void:
 	game = owner
 
-func launch(watch: bool, rehearsal := -1) -> void:
-	var stepping: bool = game.screen==Mode.COUNTDOWN   # 준비 숫자가 나오는 동안 연습 구간을 옮긴다.
+func next_lesson() -> void:
+	var plan := game.play.lessons
+	var next := plan.find(game.play.practice)+1
+	if next<plan.size():
+		launch(false,plan[next],true)
+	else:
+		go_live()
+
+func go_live() -> void:
+	launch(false)
+	game.play.after_lessons = true
+
+func available() -> bool:
 	var id := game.picked()
 	var audio := game.editions.audio if game.editions.active else ""
 	if game.menu_view.downloads and game.menu_view.downloads.missing(id,audio):
 		game.home(id)
-		if game.menu_view.downloads.missing(id):
-			return
+		return not game.menu_view.downloads.missing(id)
+	return true
+
+# 한 판 안에서도 연습 구간, 본방, 다음 장면마다 새로 재생한다.
+func launch(watch: bool, rehearsal := -1, warmup := false) -> void:
+	var stepping: bool = game.screen==Mode.COUNTDOWN   # 준비 숫자가 나오는 동안 연습 구간을 옮긴다.
 	# 무한 앙코르는 방송 방식과 독립된 웨이브 규칙을 쓴다.
 	var profile := game.encore.wave_spec(1) if game.encore_mode else Difficulty.profile(Difficulty.Tier.NORMAL if game.editions.active else game.session.tier)
+	if game.shorts.active:
+		profile = Difficulty.profile(Difficulty.Tier.NORMAL)
+		profile.start_bar = 12
+	if warmup:
+		# 한 구간만 판정한다. 특집과 앙코르의 집계 시작점은 본방에서 적용한다.
+		if rehearsal<0:
+			rehearsal = profile.get("start_bar",0)
+		profile.erase("start_bar")
 	game.play = Round.new(game.show_data(),watch,rehearsal,game.cherry_mode,not game.coop_mode,profile)
-	game.play.hearts = not watch and game.play.practice<0 and not game.encore_mode
-	if game.encore_mode:
+	game.play.short_take = game.shorts.active
+	game.play.photo_options = game.Achievements.options(game)
+	if warmup:
+		game.play.lessons = game.play.opening_lessons()
+	game.play.hearts = not watch and game.play.practice<0 and not game.encore_mode and not game.shorts.active
+	if eased():
+		fit_window()
+	if game.encore_mode or game.shorts.active:
 		game.play.rewind(game.play.start)
 	dress()
-	game.stage.challenge = game.editions.active
-	start_ms = game.play.start
+	game.stage.challenge = game.editions.active or game.shorts.active
+	# 앙코르 첫 웨이브도 곡의 준비 네 박부터 듣는다.
+	start_ms = 0 if (game.encore_mode and not warmup) or (warmup and rehearsal==0) else game.play.start
 	game.last_remix_ch = game.play.channel_of(start_ms, game.picked())
-	game.voice.last_turn_group = -1
-	game.voice.go_pending = false
 	game.voice.fever_tier = 0
 	game.hurried = -10000
 	game.voice.line = ""
 	game.voice.talk_until = 0
 	game.effects.reset(game.stage, game.last_remix_ch, Schedule.slot(game.slot_hour))
-	if game.encore_mode:
+	if game.encore_mode and game.play.practice<0:
 		game.effects.set_encore(game.encore.encore_lives, game.encore.encore_wave, roundi(game.play.bpm * game.encore.encore_speed))
-	if game.play.practice>=0:
+	if game.play.practice>=0 or game.shorts.active:
 		count_in()
 	else:
 		resume()
 	if not game.stage.reduced and not stepping:
 		# 방송을 여는 동안에도 준비 숫자와 일시정지는 셔터 위에 보인다.
 		game.ui.move_child(game.kit.put(Studio.new(true),game.stage.get_rect()),0)
+
+# 넉넉한 판정은 정규 편성과 제작실에만 쓴다. 프로 PD, 앙코르, 번외편, 쇼츠는 제 규칙을 지킨다.
+func eased() -> bool:
+	return game.easy_timing and can_ease()
+
+func can_ease() -> bool:
+	return not game.encore_mode and not game.editions.active and not game.shorts.active and not game.session.is_pro() and not game.cherry_mode
+
+# 멈춘 판에서 바꿔도 그 자리부터 쓴다.
+func fit_window() -> void:
+	var profile := Difficulty.profile(Difficulty.Tier.NORMAL)
+	if game.easy_timing:
+		profile.window = Difficulty.EASY_WINDOW
+	game.play.apply_profile(profile)
 
 # 지금 판의 무대와 음원을 건다. 멈춘 동안 박자를 맞추고 돌아올 때도 다시 건다.
 func dress() -> void:
@@ -92,10 +134,19 @@ func count_in() -> void:
 	var preview := start_ms-(roundi(4*game.play.beat_ms) if game.play.continuous else 300)
 	game.stage.refresh(preview,game.play.result(preview))
 	game.refresh_ui()
+	prepare_calls(roundi(count_beat*game.play.beat_ms))
 	count_until = Time.get_ticks_msec()+roundi(count_beat*count_interval())
 	game.sound.effect("count")
 
-func resume() -> void:
+func prepare_calls(preroll := 0) -> void:
+	if game.sound.use_turn_calls(game.cherry_mode):
+		game.voice.calls.broadcast(game.play,start_ms,preroll)
+	else:
+		game.voice.calls.reset(game.play.beat_ms)
+
+func resume(counted := false) -> void:
+	if not counted:
+		prepare_calls()
 	game.stage.mistake_ms = -10000
 	game.stage.star_ms = -10000
 	game.screen = Mode.PLAY
@@ -106,11 +157,9 @@ func resume() -> void:
 	# 되감은 자리부터 대사도 새로 센다.
 	game.voice.line = ""
 	game.voice.talk_until = 0
-	game.voice.last_turn_group = -1
-	game.voice.go_pending = false
 	game.last_remix_ch = game.play.channel_of(start_ms, game.picked())
 	game.effects.reset(game.stage, game.last_remix_ch, Schedule.slot(game.slot_hour))
-	if game.encore_mode:
+	if game.encore_mode and game.play.practice<0:
 		game.effects.set_encore(game.encore.encore_lives, game.encore.encore_wave, roundi(game.play.bpm * game.encore.encore_speed))
 	if game.play.is_remix and not game.play.continuous:
 		game.effects.trigger_zap(game.last_remix_ch, game.show_data(game.last_remix_ch).short)
@@ -203,9 +252,11 @@ func pause() -> void:
 		return
 	var ms := elapsed()
 	start_ms = game.play.start if game.play.practice>=0 else game.play.resume_at(ms)
+	if game.shorts.active:
+		start_ms = maxi(start_ms,game.play.start)
 	if game.encore_mode:
 		start_ms = maxi(start_ms,game.play.bar_times[game.encore.wave_start_bar])
-	game.play.rewind(start_ms)
+	game.play.pause_at(start_ms,ms)
 	game.effects.clear()
 	game.sound.stop()
 	game.screen = Mode.PAUSE
@@ -213,12 +264,19 @@ func pause() -> void:
 
 func update_countdown() -> void:
 	var left := count_until-Time.get_ticks_msec()
-	if left<=0:
-		resume()
+	# 첫 박에 바로 치는 연습과 특집은 마지막 준비 박 안에서 재생 시계로 넘긴다.
+	# 아직 남은 시간만큼 반주도 앞에서 시작하므로 첫 타의 빠른 쪽 판정도 열려 있다.
+	if (game.play.short_take or not game.play.lessons.is_empty()) and game.play.continuous and start_ms==game.play.start and game.stage.count_to==start_ms and left<=game.play.window_ms+80:
+		start_ms -= roundi(maxi(left,0)*game.encore.encore_speed)
+		resume(true)
+	elif left<=0:
+		resume(true)
 	else:
+		# 남은 실제 시간을 곡의 시간으로 바꿔 첫 타까지 이어서 예고한다.
+		var at := start_ms-roundi(left*game.encore.encore_speed)
+		game.voice.calls.advance(at,game.sound)
+		game.hud.beats.refresh(game.play,at,game.stage.reduced,start_ms)
 		if game.play.continuous:
-			# 남은 실제 시간을 곡의 시간으로 바꾼다. 마지막 한 박에는 실전 첫 타도 예고한다.
-			var at := start_ms-roundi(left*game.encore.encore_speed)
 			game.stage.refresh(at,game.play.live_result(at))
 			game.play_hud.update_ring(at)
 			game.play_hud.refresh_countdown(at)
@@ -226,4 +284,5 @@ func update_countdown() -> void:
 			game.hud.countdown.refresh(left,count_interval(),game.stage.reduced)
 		if count_beat!=game.hud.countdown.remaining:
 			count_beat = game.hud.countdown.remaining
-			game.sound.effect("count")
+			if game.voice.calls.free_at(at,250):
+				game.sound.effect("count")

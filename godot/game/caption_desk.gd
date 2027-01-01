@@ -1,5 +1,6 @@
 extends RefCounted
 
+const I18n = preload("res://game/i18n.gd")
 const Palette = preload("res://game/palette.gd")
 
 # 제작실 2호 '자막 도각도각!'. 키보드로 자막을 친다. 박자마다 글자가 적힌 키캡을 하나씩 누른다.
@@ -12,17 +13,18 @@ const NIGHT := Palette.NIGHT
 const PAPER := Palette.LIGHT
 const GOLD := Palette.GOLD
 const RED := Palette.RED
-const RULE := "자막을 타자로 쳐 주세요!"
-const LEAKED := "오타 났다!!"
-# 톡의 개수에 맞춘 자막. 키캡 하나에 한 조각씩 적힌다.
+const RULE := "CAPTION_RULE"
+const LEAKED := "CAPTION_LEAKED"
+# 톡의 개수에 맞춘 자막. 키캡 하나에 한 조각씩 적힌다. 번역에는 "시|청|률|쑥!"처럼 그 개수만큼 나눠 적는다.
 const WORDS := {
-	1:[["끝!"],["엥?"]],
-	2:[["야","근"],["대","박"],["실화","냐?"],["칼","퇴"]],
-	3:[["이","게","돼?"],["월","급","날"],["갓","P","D"],["퇴","근","각"]],
-	4:[["시","청","률","쑥!"],["월","급","올","려"]]}
-const LAST := ["칼","퇴","성","공!"]   # 방송이 끝나는 네 음에 치는 자막
-const REPEAT := ["ㅋ","ㅠ","아"]   # 꾹 누르면 이어서 쳐지는 글자
-const TYPOS := ["뷁","ㅔ?","ㅁㄴ","ㅇㅅ"]
+	1:["CAPTION_1A","CAPTION_1B"],
+	2:["CAPTION_2A","CAPTION_2B","CAPTION_2C","CAPTION_2D"],
+	3:["CAPTION_3A","CAPTION_3B","CAPTION_3C","CAPTION_3D"],
+	4:["CAPTION_4A","CAPTION_4B"],
+	5:["CAPTION_5A"]}
+const LAST := "CAPTION_LAST"       # 방송이 끝나는 네 음에 치는 자막
+const REPEAT := "CAPTION_REPEAT"   # 꾹 누르면 이어서 쳐지는 글자 셋
+const TYPOS := "CAPTION_TYPOS"     # 놓쳤을 때 찍히는 오타 넷
 # 키캡 원화. 키마다 받침 밑면의 가운데(foot)와 윗면의 가운데(face)를 적는다.
 const UP := {"cell":Rect2(0,0,512,512), "foot":Vector2(256,440), "face":Vector2(256,212)}
 const DOWN := {"cell":Rect2(512,0,512,512), "foot":Vector2(768,440), "face":Vector2(768,272)}
@@ -84,7 +86,7 @@ static func depth(since: int, freed: int, still: bool) -> float:
 # 이번 차례의 키들. 꾹은 누르기와 떼기를 긴 키 하나로 묶는다.
 static func keys(group: int, notes: Array) -> Array:
 	var taps := notes.filter(func(n): return n.kind == "tap").size()
-	var words: Array = WORDS[taps][floori(group * 0.5) % WORDS[taps].size()] if taps else []
+	var words := I18n.chunks(WORDS[taps][floori(group * 0.5) % WORDS[taps].size()], taps) if taps else PackedStringArray()
 	var out := []
 	var k := 0
 	for i in notes.size():
@@ -93,7 +95,7 @@ static func keys(group: int, notes: Array) -> Array:
 			out.append({"note":n, "text":words[k]})
 			k += 1
 		elif n.kind == "down":
-			out.append({"note":n, "up":notes[i + 1], "text":REPEAT[group % REPEAT.size()]})
+			out.append({"note":n, "up":notes[i + 1], "text":I18n.chunks(REPEAT, 3)[group % 3]})
 	return out
 
 func monitor(play, t: int, mon: Rect2, still: bool, list: Array) -> void:
@@ -101,7 +103,7 @@ func monitor(play, t: int, mon: Rect2, still: bool, list: Array) -> void:
 	var band := Rect2(mon.position.x + 6, mon.end.y - tall - 3, mon.size.x - 12, tall)
 	if t < play.intro_ms:
 		on.draw_rect(band, Color(NIGHT, 0.85))
-		print_word(band, RULE, PAPER, INK, 0.0, 1.0, 24)
+		print_word(band, tr(RULE), PAPER, INK, 0.0, 1.0, 24)
 		return
 	if list.is_empty():
 		return
@@ -117,7 +119,7 @@ func monitor(play, t: int, mon: Rect2, still: bool, list: Array) -> void:
 		x = cell.end.x
 		var n: Dictionary = c.note
 		if studio.lost(play, n, t):
-			print_word(cell, TYPOS[(n.order + play.group_of(t)) % TYPOS.size()], RED, PAPER, -6.0, 1.0)
+			print_word(cell, I18n.chunks(TYPOS, 4)[(n.order + play.group_of(t)) % 4], RED, PAPER, -6.0, 1.0)
 			caret = x
 		elif n.hit >= 0 and n.hit <= t:
 			if c.has("up"):
@@ -141,7 +143,7 @@ func monitor(play, t: int, mon: Rect2, still: bool, list: Array) -> void:
 		on.draw_line(Vector2(caret, band.position.y + 8), Vector2(caret, band.end.y - 8), PAPER, 3.0, true)
 
 static func weight(c: Dictionary) -> float:
-	return 4.6 if c.has("up") else 0.5 + maxf(1.0, c.text.length() * 0.8)
+	return 4.6 if c.has("up") else 0.5 + maxf(1.0, Cutin.span(c.text) * 0.8)
 
 # 꾹 누르는 동안 같은 글자가 늘어난다. 커서 자리를 돌려준다.
 func repeat(play, t: int, cell: Rect2, c: Dictionary) -> float:
@@ -206,6 +208,14 @@ func desk(play, t: int, p: Dictionary, center: Vector2, line: float, still: bool
 		var goal: Dictionary = list[next].note
 		var left: float = maxf(goal.at - play.step_ms, (list[last].note.at if last >= 0 else goal.at - play.step_ms) + 110.0)
 		at = at.lerp(taps[next], smoothstep(left, maxf(left + 60.0, goal.at - 70.0), t))
+	if p.swing > 0:
+		var nearest := 0
+		for i in range(1, taps.size()):
+			if absf(taps[i].x - at.x) < absf(taps[nearest].x - at.x):
+				nearest = i
+		at = at.lerp(taps[nearest], p.swing)
+		depths[nearest] = maxf(depths[nearest], p.swing)
+		press = maxf(press, p.swing)
 	small_keys(center, spots[struck].x if struck >= 0 else 0.0, t - list[struck].note.hit if struck >= 0 else 9999, still)
 	# 다 치면 키가 차례로 한 번씩 뛴다.
 	var done: bool = typed == list.size() and list.all(func(c): return not c.has("up"))
@@ -231,7 +241,7 @@ func desk(play, t: int, p: Dictionary, center: Vector2, line: float, still: bool
 			foot.y -= 11.0 * sin(PI * u)
 		var d: float = depths[i]
 		var hit: bool = not n.is_empty() and n.hit >= 0 and n.hit <= t
-		var exact: bool = hit and (n.get("exact",false) or n.demo)
+		var exact: bool = hit and p.swing == 0 and (n.get("exact",false) or n.demo)
 		# 눌린 깊이만큼 키의 높이를 줄인다. 반쯤 내려가면 눌린 그림으로 바꾼다.
 		var down := d > 0.5
 		var art: Dictionary = (LONG_DOWN if down else LONG_UP) if long else ((LIT if exact else DOWN) if down else UP)
@@ -239,7 +249,7 @@ func desk(play, t: int, p: Dictionary, center: Vector2, line: float, still: bool
 		var size := Vector2(1.0 + 0.05 * maxf(d, 0.0), squash) * zoom
 		key(art, foot, size, Color.WHITE)
 		var face: Vector2 = foot + (art.face - art.foot) * size - Vector2(LONG_WIDE * 0.13 * zoom if long else 0.0, 0)
-		var text: String = "%s 꾹"%c.text if long else c.text
+		var text: String = tr("CAPTION_HOLD_KEY").format({"key":c.text}) if long else c.text
 		var px := Cutin.fit(text, (400.0 if long else 250.0) * zoom, roundi(150 * zoom))
 		var ink := PAPER if long else INK
 		if long:
@@ -295,9 +305,10 @@ func say(play, c: Dictionary, foot: Vector2, t: int, zoom: float, still: bool) -
 		return
 	var pop := 1.0 if still else 1.0 + 0.4 * (1.0 - smoothstep(0.0, 60.0, age if freed < 0 else freed))
 	on.draw_set_transform(Vector2(minf(foot.x + 52.0, 354.0), foot.y - TALL * zoom - 12.0), deg_to_rad(8), Vector2.ONE * pop)
-	var text := "도" if freed < 0 else "도각!"
-	on.draw_string_outline(FONT, Vector2(-40, 8), text, HORIZONTAL_ALIGNMENT_CENTER, 80, 27, 9, Color(PAPER, fade))
-	on.draw_string(FONT, Vector2(-40, 8), text, HORIZONTAL_ALIGNMENT_CENTER, 80, 27, Color(RED, fade))
+	var text := tr("CAPTION_CLACK_DOWN") if freed < 0 else tr("CAPTION_CLACK")
+	var px := Cutin.fit(text, 92, 27)
+	on.draw_string_outline(FONT, Vector2(-60, 8), text, HORIZONTAL_ALIGNMENT_CENTER, 120, px, 9, Color(PAPER, fade))
+	on.draw_string(FONT, Vector2(-60, 8), text, HORIZONTAL_ALIGNMENT_CENTER, 120, px, Color(RED, fade))
 	on.draw_set_transform(Vector2.ZERO)
 
 # 친 글자가 키에서 튀어나와 자막으로 날아간다.

@@ -9,12 +9,14 @@ const WINDOW := 120
 const RELEASE := 1.5
 const RELEASE_PART := 0.4
 const NEAR := 180      # 판정을 살짝 벗어난 탭은 그 박을 치려던 것으로 본다
-# 목숨. 시청률 70%를 넘길 실력이면 늘 끝까지 가고 30%대면 대개 도중에 끝난다. 50%에 열리는 다음 방송을 막지 않게 맞췄다.
 const LIVES := 5
-const HEAL := 2
-const MERCY := 2500    # 한 번 깎인 뒤 이 시간 안의 실수는 더 깎지 않는다
+const FEVER := 15
+var short_take := false
 var hearts := false    # 목숨이 다 되면 끝나는 판인지. 연습, 자동 보기, 앙코르는 끈다.
+var photo_options: Array[String] = []
+var healed_before_pause := false
 var fell_at := -1      # 목숨이 다 된 시각
+var continued := false # 코인으로 이어 한 판인지
 var exact_ms := EXACT
 var window_ms := WINDOW
 var near_ms := NEAR
@@ -43,6 +45,8 @@ var bar_steps := PackedInt32Array()   # 한 차례(시범 또는 응답)의 반 
 var is_remix := false
 var is_studio := false
 var practice := -1
+var after_lessons := false
+var lessons: Array[int] = []   # 시작 전 연습에만 채운다. 구간 연습과 시범은 별개다.
 var start := 0
 var end := 60000
 var notes: Array[Dictionary] = []
@@ -76,9 +80,9 @@ var first_hold := -1    # 직접 치는 첫 꾹의 시각
 var next := 0           # 아직 결과를 알리지 않은 첫 동작
 
 func _init(show: Dictionary, automatic := false, rehearsal := -1, cherry_mode := false, solo := false, profile := {}) -> void:
-	# 제작실은 같은 채보의 앞뒤를 모두 친다. 통역실은 다른 도구로 응답하는 번외편이다.
+	# 혼자 할 때는 채널이나 도구가 바뀌어도 두 마디를 모두 직접 친다.
 	is_studio = bool(show.get("studio", false))
-	continuous = solo and not cherry_mode and (show.has("solo_patterns") or (is_studio and not show.has("answers")))
+	continuous = solo
 	if cherry_mode:
 		cherry = Cherry.new()
 		show = show.get("cherry",show)
@@ -173,6 +177,22 @@ func _init(show: Dictionary, automatic := false, rehearsal := -1, cherry_mode :=
 		notes[-1].finish = true
 	apply_profile(profile)
 
+# 실제로 고른 채보에서 첫 박과 다른 리듬 하나를 고른다. 꾹이 새로 나오면 먼저 익힌다.
+func opening_lessons() -> Array[int]:
+	if short_take:
+		return [practice]
+	if cherry:
+		return [0,1,2]
+	var change := -1
+	for i in range(1,patterns.size()):
+		if "down" in kinds[i] and "down" not in kinds[0]:
+			return [0,i]
+		if change<0 and (patterns[i]!=patterns[0] or kinds[i]!=kinds[0]):
+			change = i
+	if change>=0:
+		return [0,change]
+	return [0]
+
 func apply_profile(profile: Dictionary) -> void:
 	exact_ms = profile.get("exact",EXACT)
 	window_ms = profile.get("window",WINDOW)
@@ -198,8 +218,9 @@ func apply_profile(profile: Dictionary) -> void:
 			continue
 		if previous>=0:
 			var gap_ms: int = note.at-notes[previous].at
-			if gap_ms<220:
-				var cap := mini(window_ms,int(gap_ms*0.48))
+			if gap_ms<220 or window_ms>WINDOW and gap_ms<2*window_ms:
+				# 넉넉히 받아 주는 범위는 이웃 박의 가운데까지만 쓴다.
+				var cap := mini(window_ms,int(gap_ms*0.48) if gap_ms<220 else maxi(WINDOW,gap_ms/2))
 				notes[previous].window_ms = mini(notes[previous].window_ms,cap)
 				note.window_ms = cap
 		previous = i
@@ -267,8 +288,8 @@ func frame_at(ms: int) -> Frame:
 	var turn := turn_at(g)
 	frame.responding = continuous or ms >= turn
 	frame.local = ms - (turn if ms >= turn else bar_times[g])
-	# 연속 제작실에서 마지막 반 박까지 쳐야 하면 그 타격 뒤에 다음 키로 바꾼다.
-	var change: float = handoff_at(g) if is_studio and continuous else turn-step_ms
+	# 마지막 반 박까지 직접 치면 그 타격 뒤에 다음 동작으로 바꾼다.
+	var change: float = handoff_at(g) if continuous else turn-step_ms
 	frame.phrase = phrases[2*g + int(ms >= change)]
 	if not bar_channels.is_empty():
 		frame.channel = answer_channels[g] if ms >= handoff_at(g) else bar_channels[g]
@@ -367,8 +388,7 @@ func practice_target() -> int:
 	return target
 
 # 아래 세 함수는 이번 호출에서 새로 정해진 판정만 순서대로 돌려준다. 소리는 이 목록만 읽는다.
-# what은 hit, miss, extra, cancel이고 why는 그 이유다. note는 해당 동작이다.
-# 한 번 빗나간 탭은 extra와 miss를 함께 만든다. 나중 것에 same을 붙여 목숨을 한 번만 뺀다.
+# 노트 한 개에 실패 이벤트도 한 번만 보낸다. 빈 박의 탭은 시청률 집계와 타이밍 안내에만 쓴다.
 func event(what: String, why := "", note: Variant = null) -> Dictionary[String, Variant]:
 	return {"what":what,"why":why,"note":note}
 
@@ -401,33 +421,47 @@ func advance(t: int) -> Array[Dictionary]:
 			note.release_miss = "late"
 			judge("timeout",t)
 			events.append(event("miss","timeout",note))
-		elif note.hit < 0 and not note.has("release_miss") and not (note.kind == "up" and notes[next-2].hit < 0):
+		elif note.hit < 0 and not note.has("miss_at") and not (note.kind == "up" and notes[next-2].hit < 0):
 			# 꾹을 처음부터 놓치면 떼는 박은 따로 알리지 않는다.
 			events.append(event("miss","none",note))
-			var near := penalties.bsearch(note.at-near_ms)
-			if near<penalties.size() and penalties[near]<=note.at+near_ms:
-				events.back().same = true
 	return events
 
 # 지금 준비할 동작. 판정 창보다 미리 손을 댈 수 있다.
 func upcoming(t: int) -> Dictionary:
 	for i in range(note_times.bsearch(t-window_ms),notes.size()):
 		var n := notes[i]
-		if n.at+n.window_ms>=t and (n.hit<0 or n.hit>t or n.demo and n.hit==t):
+		if n.get("miss_at",t+1)>t and n.at+n.window_ms>=t and (n.hit<0 or n.hit>t or n.demo and n.hit==t):
 			return n
 	return {}
 
-# 응답이 끝나기 전에 다음 시범의 화살표가 떠서 한 번 더 치게 하지 않는다.
+# 헛친 탭이 가장 가까운 박보다 얼마나 늦었는지(+) 빨랐는지(-). 가까운 박이 없으면 0이다.
+func stray(t: int) -> int:
+	var best := 0
+	for i in range(note_times.bsearch(t-near_ms),notes.size()):
+		var n := notes[i]
+		if n.at>t+near_ms:
+			break
+		if n.demo or n.kind=="up" or n.has("miss_at") or n.hit>=0 and n.hit<t:
+			continue
+		if best==0 or absi(t-n.at)<absi(best):
+			best = t-n.at
+	return best
+
+# 연속 플레이에서는 마디가 바뀌기 전에도 다음 동작을 예고한다.
 func cherry_cue(t: int) -> Dictionary:
 	var n := upcoming(t)
-	if n.is_empty() or n.at-t>beat_ms*1.35 or n not in frame_at(t).phrase:
+	if n.is_empty() or n.at-t>beat_ms*1.35 or (not continuous and n not in frame_at(t).phrase):
 		return {}
 	return n
 
 func tap(t: int, id: int, up := false, move := "tap") -> Array[Dictionary]:
-	if watch or fell_at>=0 or t < start or t >= mini(end,ending_ms):
+	var early := continuous and t>=start-window_ms and t<start and next<note_times.size() and note_times[next]==start
+	if watch or fell_at>=0 or (t<start and not early) or t>=mini(end,ending_ms):
 		return []
 	var events := advance(t)
+	# 한 입력으로 시간 초과와 새 타격이 한꺼번에 들어와도 마지막 목숨 뒤의 점수는 없다.
+	if hearts and not events.is_empty() and live_result(t).lives==0:
+		return events
 	var index := -1
 	if up:
 		if active < 0 or finger != id:
@@ -437,32 +471,30 @@ func tap(t: int, id: int, up := false, move := "tap") -> Array[Dictionary]:
 	elif active < 0:
 		# 응답 첫 박은 시범이 끝나기 전에 눌러도 맞을 수 있다. 판정 창이 겹치면 먼저 온 박부터 채운다.
 		# 더 가까운 박을 고르면 계속 늦게 치는 사람이 박을 건너뛰어 두 번 틀린다.
-		var near_miss := false
 		for i in range(window_start(t),notes.size()):
 			var n := notes[i]
 			if n.at > t+window_ms:
 				break
-			if n.at<start or n.demo or n.kind=="up" or n.hit>=0:
+			if n.at<start or n.demo or n.kind=="up" or n.hit>=0 or n.has("miss_at"):
 				continue
 			if absi(t-n.at)<=n.window_ms:
 				if cherry and n.kind!=move:
+					n.miss_at = t
 					judge("wrong",t)
+					events.append(event("miss","wrong",n))
 					return events
 				index = i
 				break
-			if t>n.at and t-n.at<=near_ms:
-				near_miss = true
-		if index < 0 and is_responding(t):
+		if index < 0 and t>=start and is_responding(t):
 			penalties.append(t)
-			judge("extra",t)
-			events.append(event("extra"))
-			if near_miss:
-				events.back().same = true
+			if stray(t)!=0:
+				judge("extra",t)
 	if index < 0:
 		return events
 	var note := notes[index]
 	var offset: int = t - note.at
 	if absi(offset) > note.window_ms:
+		note.miss_at = t
 		note.release_miss = "early"
 		judge("early",t)
 		events.append(event("miss","early",note))
@@ -486,6 +518,34 @@ func cancel(t: int, id: int) -> Array[Dictionary]:
 		events.append(event("cancel"))
 	return events
 
+# 구간을 다시 칠 때 점수만 되감는다. 이미 지급한 피버까지 다시 세지 않는다.
+func pause_at(start_ms: int, now: int) -> void:
+	if hearts:
+		var current := live_result(now)
+		healed_before_pause = healed_before_pause or current.healed>=0
+		summary.saved_lives = current.lives
+		summary.saved_hurt = current.hurt if current.hurt<start_ms else -10000
+		summary.resume_ms = start_ms
+		summary.reward_after = maxi(summary.reward_after,summary.reward_note)
+	rewind(start_ms)
+
+# 마지막 목숨을 잃은 음의 구간. 판정은 음보다 늦게 정해지므로 fell_at만 보면 다음 구간일 수 있다.
+func fell_group() -> int:
+	var at: int = live_result(fell_at).hurt
+	for n in notes:
+		if not n.demo and n.hit<0 and n.get("miss_at",n.at+n.window_ms+1)==at:
+			return maxi(0,group_of(n.at))
+	return maxi(0,group_of(mini(fell_at,ending_ms-1)))
+
+# 목숨을 모두 채우고 그 구간부터 다시 친다. 앞 구간의 점수와 이미 받은 피버는 그대로 둔다.
+func revive(start_ms: int) -> void:
+	continued = true
+	summary.saved_lives = LIVES
+	summary.saved_hurt = -10000
+	summary.resume_ms = start_ms
+	summary.reward_after = maxi(summary.reward_after,summary.reward_note)
+	rewind(start_ms)
+
 func rewind(start: int) -> void:
 	rewinds += 1
 	fell_at = -1
@@ -501,6 +561,7 @@ func rewind(start: int) -> void:
 	for note in notes:
 		if not note.demo and note.at >= start:
 			note.hit = -1
+			note.erase("miss_at")
 			note.erase("release_miss")
 			note.erase("exact")
 			note.erase("launch")
@@ -548,6 +609,12 @@ func median_ms(values: Array[int]) -> Variant:
 	var mid := values.size() / 2
 	return (values[mid] + values[(values.size()-1) / 2]) / 2.0
 
+# 푸딩의 결말은 마지막 두 타와 그 구간의 헛탭만 본다. 되감아 지운 실수는 남지 않는다.
+func cherry_landing() -> int:
+	if notes[-1].hit<0 or notes[-2].hit<0:
+		return 1
+	return 2 if not penalties.is_empty() and penalties[-1]>=bar_times[-1] else 3
+
 # 화면과 결과에서 같은 시각의 입력만 센다. 시범과 아직 오지 않은 자동 입력은 제외한다.
 # 결과 화면과 외부 호출자는 값을 덧붙일 수 있는 독립된 사본을 받는다.
 func result(t := -1) -> Dictionary[String, Variant]:
@@ -579,25 +646,19 @@ class RoundResult:
 	var tries: int
 	var score: int
 	var rating: float
+	var saved_lives := LIVES
+	var saved_hurt := -10000
+	var resume_ms := 0
+	var reward_after := -1
+	var reward_note := -1
 	var lives: int
-	var healing: int
 	var hurt_at: int
 	var healed_at: int
 
 	func hurt(at: int) -> void:
-		if lives>0 and at-hurt_at>=MERCY:
+		if lives>0:
 			lives -= 1
-			healing = 0
 			hurt_at = at
-
-	func heal(at: int) -> void:
-		if lives==0 or lives==LIVES:
-			return
-		healing += 1
-		if healing==HEAL:
-			healing = 0
-			lives += 1
-			healed_at = at
 
 	func at(t: int, play) -> Dictionary[String, Variant]:
 		var penalties: Array[int] = play.penalties
@@ -616,17 +677,17 @@ class RoundResult:
 		cheer = -10000
 		burst = -10000
 		fever = -10000
-		errors = 0
 		broken = -10000
 		released = false
-		lives = LIVES
-		healing = 0
-		hurt_at = -10000
+		lives = saved_lives
+		hurt_at = saved_hurt
 		healed_at = -10000
-		# 첫 구간은 몸풀기라 목숨이 줄지 않는다.
-		var safe: int = play.bar_times[1] if play.bar_times.size()>1 else 0
+		reward_note = -1
+		# 일시정지 전 구간은 저장된 목숨에 이미 반영됐다.
+		var safe: int = play.end if play.practice>=0 else resume_ms
 		var held := true   # 떼는 박 앞의 누르기를 맞혔는지
-		var stray := penalties.bsearch(t, false)
+		errors = penalties.bsearch(t, false)
+		var stray := errors
 		if stray < penalties.size():
 			change_at = mini(change_at, penalties[stray])
 		var unmatched := 0
@@ -634,22 +695,12 @@ class RoundResult:
 			if n.demo or n.at<play.start:
 				continue
 			var landed: bool = n.hit >= 0 and n.hit <= t
-			var settled: int = n.hit if landed else n.at + n.window_ms
-			if n.hit > t:
-				change_at = mini(change_at, n.hit)
-			if not landed and t <= settled:
-				change_at = mini(change_at, settled+1)
+			# 오답과 조기 떼기는 입력 순간, 무입력은 허용 범위를 지난 첫 ms에 확정한다.
+			var settled: int = n.hit if n.hit>=0 else n.get("miss_at",n.at+n.window_ms+1)
+			if t < settled:
+				change_at = mini(change_at, settled)
 				continue
-			# 이 박이 정해지기 전에 헛친 것부터 센다.
-			while errors < penalties.size() and penalties[errors] < settled:
-				if combo>0:
-					broken = penalties[errors]
-				combo = 0
-				if penalties[errors]>=safe:
-					hurt(penalties[errors])
-				errors += 1
-			# 처음부터 놓친 꾹은 떼는 박까지 두 번 깎지 않는다. 떼기만 틀린 것은 콤보만 끊는다.
-			var skipped: bool = n.kind=="up" and (not held or play.soft_release)
+			var skipped: bool = n.kind=="up" and not held
 			held = landed
 			if not landed:
 				if n.at>=safe and not skipped:
@@ -667,7 +718,6 @@ class RoundResult:
 			last = n.hit
 			released = n.kind=="up"
 			hits += 1
-			heal(last)
 			if absi(last - n.at) <= n.exact_ms:
 				exact += 1
 			combo += 1
@@ -676,15 +726,14 @@ class RoundResult:
 				cheer = last
 			if combo % 10 == 0:
 				burst = last
-			if combo==15 or combo==25:
+			if combo==FEVER and n.at>reward_after:
+				# 하트가 가득 찬 채 지나간 피버도 되감은 뒤 다시 지급하지 않는다.
+				reward_note = n.at
+				if lives>0 and lives<LIVES:
+					lives += 1
+					healed_at = last
+			if combo==FEVER or combo==25:
 				fever = last
-		while errors < penalties.size() and penalties[errors] <= t:
-			if combo>0:
-				broken = penalties[errors]
-			if penalties[errors]>=safe:
-				hurt(penalties[errors])
-			errors += 1
-			combo = 0
 		# 시청률은 맞힌 비율이다. 어디서 틀려도 같은 만큼 깎이고, 콤보는 관객과 피버만 움직인다.
 		# 헛친 만큼 나눌 수가 늘어 마구 누르면 낮아진다.
 		tries = total + stray
@@ -701,7 +750,6 @@ func bar_stats() -> Dictionary[String, Variant]:
 	var peak_bar := -1
 	var peak_combo := 0
 	var combo := 0
-	var errors := 0
 	var hits := [0,0]
 	var counts := [0,0]
 	var landed := PackedInt32Array()
@@ -714,9 +762,6 @@ func bar_stats() -> Dictionary[String, Variant]:
 		if n.hit < 0:
 			combo = 0
 			continue
-		while errors < penalties.size() and penalties[errors] < n.hit:
-			errors += 1
-			combo = 0
 		hits[g%2] += 1
 		landed[g] += 1
 		combo += 1

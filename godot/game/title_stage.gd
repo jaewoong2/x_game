@@ -22,12 +22,22 @@ func mount(sound: Node, action: Callable) -> void:
 	enter = Button.new()
 	for node in [logo,prompt,enter]:
 		add_child(node)
-	prompt.text = "화면을 눌러 시작"
+	prompt.text = tr("TITLE_TAP")
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	prompt.add_theme_font_override("font",Palette.FONT)
 	prompt.add_theme_font_size_override("font_size",24)
-	prompt.add_theme_color_override("font_color",Palette.PAPER)
+	prompt.add_theme_color_override("font_color",Palette.LIGHT)
+	var key := StyleBoxFlat.new()
+	key.bg_color = Palette.RED
+	key.border_width_bottom = 5
+	key.border_color = Palette.RED.lerp(Palette.INK,0.4)
+	key.set_corner_radius_all(26)
+	key.shadow_size = 6
+	key.shadow_offset = Vector2(0,4)
+	key.shadow_color = Color(Palette.NEWS_NIGHT,0.3)
+	prompt.add_theme_stylebox_override("normal",key)
+	enter.accessibility_name = tr("TITLE_ENTER_A11Y")
 	enter.focus_mode = Control.FOCUS_NONE
 	var empty := StyleBoxEmpty.new()
 	for state in ["normal","hover","pressed","disabled"]:
@@ -40,8 +50,9 @@ func mount(sound: Node, action: Callable) -> void:
 func layout() -> void:
 	logo.position = logo_rect().position
 	logo.size = logo_rect().size
-	prompt.position = Vector2(0,size.y-104)
-	prompt.size = Vector2(size.x,40)
+	prompt.position = Vector2(72,size.y-114)
+	prompt.size = Vector2(size.x-144,62)
+	prompt.pivot_offset = prompt.size/2
 	enter.size = size
 
 func _init() -> void:
@@ -55,6 +66,9 @@ func chef_frame() -> int:
 
 func refresh(song_ms: int, _result: Dictionary = {}) -> void:
 	t = Round.INTRO + (0 if reduced else posmod(song_ms,4*Round.BEAT))
+	if prompt:
+		var phase := posmod(song_ms-Round.BEAT,Round.BEAT*2)
+		prompt.scale = Vector2.ONE*(1.0 if reduced else 1.0+0.042*sin(PI*minf(1.0,phase/260.0)))
 	queue_redraw()
 
 func tv_top() -> float:

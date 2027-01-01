@@ -1,6 +1,8 @@
 class_name BroadcastGame
 extends Control
 
+const Achievements = preload("res://game/achievements.gd")
+const PhotoBook = Achievements.Book
 const Palette = preload("res://game/palette.gd")
 const Catalog = preload("res://game/show_catalog.gd")
 const Content = preload("res://game/show_content.gd")
@@ -26,7 +28,9 @@ const SOFT := Palette.SOFT   # 카드 위의 보통 단추
 const LIGHT := Palette.LIGHT
 const EDGE := 36.0  # 방송 선택에서 로고, 제목, 별, 시작 단추가 시작하는 세로선
 const PAD := 24.0   # 카드 안쪽 여백
-const FINALE := "우리 방송, 계속됩니다"
+const FINALE := "RESULT_FINALE_LINE"
+var photos := preload("res://game/ui/photo_album.gd").new(self)
+var shorts := preload("res://game/shorts.gd").new(self)
 var cherry_view := preload("res://game/ui/cherry_view.gd").new(self)
 var kit := preload("res://game/ui/ui_kit.gd").new(self)
 var editions := preload("res://game/ui/edition_view.gd").new(self)
@@ -41,12 +45,15 @@ var review_view := preload("res://game/ui/review_view.gd").new(self)
 var timing_view := preload("res://game/ui/timing_view.gd").new(self)
 var arcade := preload("res://game/arcade/arcade.gd").new(self)
 var sponsor := preload("res://game/sponsor.gd").new(self)
+var tickets := preload("res://game/viewing_tickets.gd").new(self)
 var sponsor_view := preload("res://game/ui/sponsor_view.gd").new(self)
+var coins := preload("res://game/coins.gd").new(self)
+var coin_view := preload("res://game/ui/coin_view.gd").new(self)
 
-var shows: Array = JSON.parse_string(FileAccess.get_file_as_string(Content.chart(Track.PUDDING)))
-var remix_show: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Content.chart(Track.REMIX)))
+var shows: Array = Content.read(Content.chart(Track.PUDDING))
+var remix_show: Dictionary = Content.read(Content.chart(Track.REMIX))
 # 제작실 네 방. 음원 번호는 6부터, 저장 번호는 7부터다.
-var studio_shows: Array = range(Catalog.CHANNELS,Catalog.CHANNELS+Catalog.DESKS).map(func(id): return JSON.parse_string(FileAccess.get_file_as_string(Content.chart(id))))
+var studio_shows: Array = Catalog.DESK_TRACKS.map(func(id): return Content.read(Content.chart(id)))
 var records: Records
 var board := Control.new()
 var stage := Stage.new()
@@ -91,7 +98,7 @@ var encore_hits: int:
 var encore_failed: bool:
 	get: return encore_mode and encore.encore_lives==0
 var coop_mode: bool:
-	get: return not editions.active and session.coop()
+	get: return not editions.active and not shorts.active and session.coop()
 var slot_hour := -1   # -1이면 기기 시계 사용. 검사에서 시간대 고정 가능.
 var last_remix_ch := -1
 var fever_tier: int:
@@ -132,6 +139,7 @@ var previous_low_usage := false
 var previous_sleep_usec := 0
 var motion_file := preload("res://game/motion_settings.gd").PATH
 var motion_mode := 0
+var easy_timing := false   # 박자를 넉넉히 받아 준다. 목숨은 그대로 줄어든다.
 var guide := false   # 본방에서도 위쪽 박자 점을 보여 줄지. 연습에서는 늘 보인다.
 var beat_ring := true   # 정규 방송에서 다음 입력을 원으로 예고한다.
 var save_error := false
@@ -161,6 +169,7 @@ var original_play: Round
 func _ready() -> void:
 	if records == null:
 		records = Records.new()
+	Achievements.evaluate(records,arcade)
 	menu_view.load_delivery()
 	add_child(board)
 	if not sound.get_parent():
@@ -205,8 +214,24 @@ func fit() -> void:
 	if not dial_at.is_equal_approx(dial.get_global_transform()):
 		dial.let_go()
 
+# 방송 이름과 목소리를 지금 언어로 다시 읽는다.
+func reread() -> void:
+	shows = Content.read(Content.chart(Track.PUDDING))
+	remix_show = Content.read(Content.chart(Track.REMIX))
+	studio_shows = Catalog.DESK_TRACKS.map(func(id): return Content.read(Content.chart(id)))
+	editions.relocalize()
+	sound.reload_voices()
+
+# 언어가 바뀌면 지금 화면을 새로 그린다. 앱을 다시 켜지 않는다.
+func relocalize() -> void:
+	reread()
+	refresh_ui()
+	for layer in [stage,effects,wall,arcade.layer]:
+		layer.queue_redraw()
+
 func refresh_ui() -> void:
 	update_render_mode()
+	tickets.on_ui_refresh(screen)
 	if screen not in [Mode.HOME,Mode.EDITIONS,Mode.ARCADE] and menu_view.downloads:
 		menu_view.downloads.leave()
 	var previous: int = hud.get("page",-1)
@@ -216,7 +241,7 @@ func refresh_ui() -> void:
 		child.queue_free()
 	hud.clear()
 	hud.page = screen
-	stage.visible = screen in [Mode.HOME,Mode.PLAY,Mode.PAUSE,Mode.COUNTDOWN,Mode.REVIEW,Mode.OFFER,Mode.SHOP] or screen==Mode.BREAK and sponsor.step=="after" or screen==Mode.RESULT and not result_details and result_view.on_air() or screen==Mode.TEMPO and tuner.step=="check"
+	stage.visible = screen in [Mode.HOME,Mode.PLAY,Mode.PAUSE,Mode.COUNTDOWN,Mode.REVIEW,Mode.OFFER] or screen==Mode.BREAK and sponsor.step=="after" or screen==Mode.RESULT and not result_details and result_view.on_air() or screen==Mode.TEMPO and tuner.step=="check"
 	stage.position = Vector2.ZERO
 	stage.scale = Vector2.ONE
 	stage.size = board.size
@@ -225,10 +250,10 @@ func refresh_ui() -> void:
 	effects.size = board.size
 	dial.visible = screen==Mode.HOME or screen==Mode.ARCADE and arcade.in_menu()
 	arcade.layer.visible = screen==Mode.ARCADE
-	if screen!=Mode.ARCADE:
+	if screen!=Mode.ARCADE and not (screen==Mode.ALBUM and album_return==Mode.ARCADE) and not (screen==Mode.SHOP and sponsor.shop_back==Mode.ARCADE):
 		arcade.leave()
 	dial.modulate = Color.WHITE   # 앞 화면의 밝아지는 효과가 중간에 끊겨도 제 색으로 돌아온다.
-	wall.visible = screen in [Mode.HOME,Mode.BREAK,Mode.SHOP,Mode.OPTIONS,Mode.CHERRY,Mode.EDITIONS] or screen==Mode.RESULT and not result_details or screen==Mode.TEMPO and tuner.step!="check" or screen==Mode.ARCADE and arcade.on_tv()
+	wall.visible = screen in [Mode.HOME,Mode.BREAK,Mode.SHOP,Mode.OPTIONS,Mode.CHERRY,Mode.EDITIONS,Mode.SHORTS] or screen==Mode.RESULT and not result_details or screen==Mode.TEMPO and tuner.step!="check" or screen==Mode.ARCADE and arcade.on_tv()
 	wall.size = board.size
 	wall.clear()
 	if not dial.visible:
@@ -238,6 +263,7 @@ func refresh_ui() -> void:
 		Mode.HOME: menu_view.menu()
 		Mode.OPTIONS: settings_view.options_ui()
 		Mode.EDITIONS: editions.menu()
+		Mode.SHORTS: shorts.ui()
 		Mode.CHERRY: cherry_view.menu()
 		Mode.ARCADE: arcade.ui()
 		Mode.PLAY: play_hud.game_ui()
@@ -256,21 +282,29 @@ func refresh_ui() -> void:
 	# 새 카드의 글자와 단추는 제자리에서 밝아진다. 입력 영역은 움직이지 않는다.
 	if entering and previous>=0 and not stage.reduced and screen in [Mode.HOME,Mode.SETTINGS,Mode.RESULT,Mode.ALBUM,Mode.TIMING]:
 		kit.fade_in()
+	tickets.restore_modal()
+	coins.update()
 
-func begin(watch: bool) -> void:
+func begin(watch: bool, warmup := false) -> bool:
 	if not watch and not records.unlocked(session.record_id(channel)):
-		return
-	encore.encore_speed = 1.0
-	original_play = null
-	remaining = Catalog.REGULAR-1 if session.kind==Kind.STANDARD and series and records.unlocked(Track.GIMBAP) else 0
-	if remaining and menu_view.downloads and menu_view.downloads.series_missing():
+		return false
+	var marathon := session.kind==Kind.STANDARD and series and records.unlocked(Track.GIMBAP)
+	if marathon and menu_view.downloads and menu_view.downloads.series_missing():
 		home(channel)
 		if menu_view.downloads.series_missing():
 			remaining = 0
-			return
+			return false
+	if not clock.available() or (not watch and not tickets.spend()):
+		return false
+	if encore_mode:
+		encore.reset()
+	encore.encore_speed = 1.0
+	original_play = null
+	remaining = Catalog.REGULAR-1 if marathon else 0
 	scores.clear()
 	show_finale = false
-	clock.launch(watch)
+	clock.launch(watch,-1,warmup)
+	return true
 
 func update_render_mode() -> void:
 	if DisplayServer.get_name()=="headless":
@@ -314,15 +348,19 @@ func sync_edges() -> void:
 	if screen == Mode.TITLE:
 		backdrop = edges.TITLE
 		top = hud.title.tv_top()
+	elif screen == Mode.ARCADE and not arcade.on_tv():
+		backdrop = edges.ARCADE_BASE + arcade.active
 	elif stage.visible and screen not in [Mode.HOME,Mode.RESULT,Mode.BREAK,Mode.SHOP]:
 		backdrop = stage.active_channel()
-	if screen in [Mode.PAUSE,Mode.OFFER]:
+	if screen in [Mode.PAUSE,Mode.OFFER] or (screen == Mode.ARCADE and arcade.step in [arcade.Step.PAUSE,arcade.Step.OFFER]):
 		overlay = Color("191b2ea8")
 	elif screen == Mode.REVIEW:
 		overlay = Color("191b2e88")
 	edges.sync(board,size,stage,backdrop,overlay,top,wall,screen==Mode.SETTINGS)
 
 func tick() -> void:
+	if hud.has("ticket_buttons") or hud.has("ticket_row") or hud.has("ticket_clock") or tickets.modal_open():
+		tickets.tick()
 	if screen==Mode.COUNTDOWN:
 		clock.update_countdown()
 	elif screen == Mode.ARCADE:
@@ -381,9 +419,13 @@ func _input(event: InputEvent) -> void:
 		cherry_view.handle(event,clock.elapsed(),pointer)
 	elif event is InputEventKey and event.keycode == KEY_SPACE and not event.echo:
 		play_hud.press(clock.elapsed(),-2,not event.pressed)
-	elif pointer:
+	else:
 		var ms := clock.elapsed()
-		if event.canceled:
+		if play_hud.strokes.handles(ms):
+			play_hud.strokes.handle(event,ms,pointer)
+		elif not pointer:
+			return
+		elif event.canceled:
 			sound.hear(play.cancel(ms,id))
 			if stage.studio_cast.touch(ms,id,true):
 				sound.lift_key()
@@ -398,6 +440,7 @@ func _notification(what: int) -> void:
 			unfocused = true
 		if is_node_ready() and menu_view.in_menu():
 			sound.stop()
+			menu_view.cancel_swipe()
 			dial.let_go()
 		# 누르고 있던 단추를 놓는다. 벗어난 사이에 늦게 온 떼기로 방송이 시작되지 않게 한다.
 		for node in ui.find_children("*","Button",true,false):
@@ -433,6 +476,10 @@ func _notification(what: int) -> void:
 		go_back()
 
 func go_back() -> void:
+	if tickets.close_modal() or coins.close():
+		return
+	if kit.close_list():
+		return
 	match screen:
 		Mode.PLAY,Mode.COUNTDOWN: clock.pause()
 		Mode.PAUSE: clock.count_in()
@@ -445,10 +492,18 @@ func go_back() -> void:
 		Mode.TIMING,Mode.NEWS:
 			screen = Mode.RESULT
 			refresh_ui()
-		Mode.ALBUM: result_view.close_album() if selected<0 else result_view.album(-1)
+		Mode.ALBUM:
+			if photos.active and photos.selected>0:
+				photos.show_list()
+			elif selected<0:
+				result_view.close_album()
+			else:
+				result_view.album(-1)
 		Mode.SETTINGS: settings_view.close_settings()
 		Mode.EDITIONS: editions.close()
-		Mode.OPTIONS,Mode.CHERRY: menu_view.home(picked())
+		Mode.SHORTS: shorts.back()
+		Mode.OPTIONS: menu_view.home(picked())
+		Mode.CHERRY: cherry_view.close()
 		Mode.ARCADE: arcade.back()
 		Mode.TEMPO: tuner.close()
 		Mode.BREAK:
@@ -479,9 +534,7 @@ func mute() -> void: settings_view.mute()
 func load_motion() -> void: settings_view.load_motion()
 func apply_motion() -> void: settings_view.apply_motion()
 func set_motion(value: int) -> void: settings_view.set_motion(value)
-func cycle_motion() -> void: set_motion((motion_mode+1)%3)
 func toggle_coop() -> void: settings_view.set_coop(not session.relay)
-func toggle_guide() -> void: settings_view.toggle_guide()
 func set_shift(amount: int) -> void: settings_view.set_shift(amount)
 func settings() -> void: settings_view.settings()
 func tune(back := "settings") -> void: settings_view.tune(back)
@@ -491,7 +544,9 @@ func start_remix(watch := false) -> void: menu_view.start_remix(watch)
 func start_encore() -> void: encore.start_encore()
 func start_studio(watch := false, desk := -1) -> void: menu_view.start_studio(watch, desk)
 func toggle_series() -> void: settings_view.toggle_series()
-func launch(watch: bool, rehearsal := -1) -> void: clock.launch(watch, rehearsal)
+func launch(watch: bool, rehearsal := -1) -> void:
+	if clock.available() and (watch or rehearsal>=0 or tickets.spend()):
+		clock.launch(watch,rehearsal)
 func practice(group: int) -> void: review_view.practice(group)
 func exit_practice() -> void: review_view.exit_practice()
 func count_interval() -> float: return clock.count_interval()

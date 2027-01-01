@@ -24,7 +24,9 @@ func finish() -> void:
 func new_game(cache: String) -> BroadcastGame:
 	var game = preload("res://main.tscn").instantiate()
 	DirAccess.make_dir_recursive_absolute(cache)
-	game.records = Records.new(cache.path_join("preview.cfg"))
+	# 해금 기록이 저장되어도 설치 캐시와 취소 검사는 독립적이다.
+	game.records = Records.new(cache+".preview.cfg")
+	game.records.data.set_value("tickets","count",5)
 	game.motion_file = cache.path_join("preview.motion")
 	game.sponsor.path = cache.path_join("preview.sponsor")
 	game.arcade.shelf = preload("res://game/arcade/shelf.gd").new(cache.path_join("preview.arcade"))
@@ -47,6 +49,9 @@ func run() -> void:
 	var previous := args[4] if args.size()==5 else ""
 	var files := await pack.install("" if args[1]=="offline" else args[1],args[2].simplify_path(),args[3],previous)
 	print("요청 %d회  %s" % [pack.requests,pack.reason])
+	check(pack.peak_requests<=Pack.MAX_REQUESTS and pack.active.is_empty(),"동시 요청 제한과 종료")
+	if pack.requests==6:
+		check(pack.peak_requests==Pack.MAX_REQUESTS,"목록 검증 후 병렬로 받기")
 	if mode=="reject":
 		check(files.is_empty() and pack.active_pin.is_empty() and not pack.reason.is_empty(),"잘못된 배포본을 연결하지 않음")
 		finish()
@@ -151,7 +156,7 @@ func room_tests(mode: String, cache: String, offline: bool) -> void:
 	game.home(Track.PUDDING)
 	game.arcade.open(game.arcade.KEYS)
 	check(game.arcade.view()!=null and delivery.requests==0,"키캡 콘서트는 내장 파일 사용")
-	for track in range(Track.BLEEP,Track.STUDIO_REMIX+1):
+	for track in Content.Catalog.DESK_TRACKS:
 		for path in Content.studio_files(track).values():
 			check(not ResourceLoader.exists(path),"분리한 원본이 없음 "+path)
 		game.home(track)
@@ -164,7 +169,7 @@ func room_tests(mode: String, cache: String, offline: bool) -> void:
 		if offline:
 			delivery.origin = ""
 		await arcade_tests(game,offline)
-		check(delivery.requests==(0 if offline else 9),"오락실 전체 요청 수")
+		check(delivery.requests==(0 if offline else 10),"오락실 전체 요청 수")
 	elif mode=="screens":
 		await screens(game,cache)
 	elif mode=="cancel":
@@ -198,7 +203,7 @@ func room_tests(mode: String, cache: String, offline: bool) -> void:
 			if not offline:
 				game.practice(3)
 				check(game.mode=="home" and game.hud.has("download"),"설치 전 연습 진입 방지")
-		var tracks := [Track.STUDIO_REMIX] if mode=="remix" else [Track.BLEEP,Track.CAPTION,Track.CUTIN,Track.STUDIO_REMIX]
+		var tracks := [Track.STUDIO_REMIX] if mode=="remix" else Content.Catalog.DESK_TRACKS
 		for track in tracks:
 			await play_room(game,track,offline)
 	print("요청 %d회" % delivery.requests)
@@ -210,6 +215,7 @@ func room_tests(mode: String, cache: String, offline: bool) -> void:
 
 func play_room(game: BroadcastGame, track: int, offline: bool) -> void:
 	var delivery = game.menu_view.downloads
+	game.records.data.set_value("tickets","count",5)   # 방이 시청권보다 많다.
 	game.home(track)
 	var locked := not game.records.unlocked(Content.Catalog.record(track))
 	var before: int = delivery.requests
@@ -311,39 +317,67 @@ func cache_test(folder: String) -> void:
 	for file in [last+".ogg",current+".ogg",shared+".ctex",foreign+".ogg","keep.cfg"]:
 		check(FileAccess.file_exists(folder.path_join(file)),"공유·직전·현재 및 관리 외 파일 보존 "+file)
 
+func wait_for_cache(delivery) -> void:
+	for frame in 600:
+		if not delivery.pack or not delivery.pack.reading_art:
+			await process_frame
+			return
+		await process_frame
+	check(false,"오락실 캐시 확인 시간 초과")
+
 func arcade_recovery(game: BroadcastGame, cache: String) -> void:
 	var arc := game.arcade
 	var delivery := game.menu_view.downloads
 	arc.open(arc.REMIX)
+	await wait_for_cache(delivery)
 	game.hud.download.pressed.emit()
+	check(delivery.pack.active.size()==Pack.MAX_REQUESTS,"동시 요청 상한만큼 시작")
 	arc.turn(arc.KEYS)
 	await process_frame
 	check(not delivery.pack and arc.view() and arc.pick==arc.KEYS,"다이얼 변경 시 오락실 받기 취소")
 	arc.begin(true)
-	check(game.sound.music.playing and delivery.requests==1,"키캡은 설치 없이 플레이")
+	check(game.sound.music.playing and delivery.requests==Pack.MAX_REQUESTS,"키캡은 설치 없이 플레이")
 	arc.open(arc.REMIX)
+	await wait_for_cache(delivery)
 	await press_download(game)
-	check(not delivery.pack and delivery.requests==7,"리믹스를 먼저 받으면 그림 다섯 장과 전용 음원만 설치")
+	check(not delivery.pack and delivery.requests==Pack.MAX_REQUESTS+7,"리믹스를 먼저 받으면 그림 여섯 장과 전용 음원만 설치")
 	if delivery.pack:
 		return
 	arc.begin(true)
-	check(arc.stages.size()==3 and game.sound.music.playing,"리믹스 세 무대 준비")
+	check(arc.stages.size()==6 and game.sound.music.playing,"리믹스 여섯 무대 준비")
 	var path: String = arc.installed["res://art/arcade/diner.png"]
 	game.home(0)
 	await process_frame
-	var broken := FileAccess.open(path,FileAccess.WRITE)
-	broken.store_string("broken")
+	arc.open(arc.REMIX)
+	check(delivery.pack and delivery.pack.reading_art,"오프라인 그림은 비동기 준비")
+	arc.turn(arc.KEYS)
+	arc.open(arc.REMIX)
+	for i in 600:
+		if not delivery.pack or not delivery.pack.pending_art.is_empty():
+			break
+		await process_frame
+	check(delivery.pack and not delivery.pack.pending_art.is_empty(),"검증을 마친 그림을 읽는 중")
+	arc.turn(arc.KEYS)
+	for i in 60:
+		await process_frame
+	check(arc.pick==arc.KEYS and arc.active==arc.KEYS and not delivery.pack,"늦게 끝난 그림은 새 선택을 덮지 않음")
+	game.home(0)
+	var broken := FileAccess.open(path,FileAccess.READ_WRITE)
+	var byte := broken.get_8()
+	broken.seek(0)
+	broken.store_8(byte^1)
 	broken.close()
 	arc.open(arc.REMIX)
+	await wait_for_cache(delivery)
 	check(delivery.pack and not arc.view(),"손상된 설치본에서는 무대를 열지 않음")
 	await press_download(game)
-	check(not delivery.pack and delivery.requests==8,"손상된 파일 하나만 복구")
+	check(not delivery.pack and delivery.requests==Pack.MAX_REQUESTS+8,"손상된 파일 하나만 복구")
 	check(not Array(DirAccess.get_files_at(cache)).any(func(file): return file.ends_with(".part")),"오락실 임시 파일 정리")
 
 func arcade_tests(game: BroadcastGame, offline: bool) -> void:
 	var arc := game.arcade
 	var delivery := game.menu_view.downloads
-	var expected := {"wax":4,"toy":1,"burger":3,"remix":1}
+	var expected := {"wax":5,"toy":1,"burger":3,"remix":1}
 	for index in [arc.WAX,arc.TOY,arc.BURGER,arc.REMIX]:
 		var id: String = arc.GAMES[index].id
 		for path in Content.arcade_files(id).values():
@@ -353,6 +387,9 @@ func arcade_tests(game: BroadcastGame, offline: bool) -> void:
 			arc.visit(arc.Toys.GIFTS[0])
 		else:
 			arc.open(index)
+		await wait_for_cache(delivery)
+		if offline and index==arc.TOY:
+			check(not arc.in_menu(),"설치한 말랑이 선물은 바로 열림")
 		check(delivery.requests==before,"게임을 고를 때는 요청 없음 "+id)
 		if not offline:
 			check(delivery.pack and not arc.view() and not game.hud.has("go"),"설치 전 시작 차단 "+id)
@@ -427,7 +464,7 @@ func lite_tests(game: BroadcastGame, mode: String, offline: bool) -> void:
 		await install_challenge(game,false)
 		check(delivery.missing(Track.STUDIO_REMIX),"통역실에서 제작실 리믹스 음원 제외")
 		return
-	for id in range(1,Track.STUDIO_REMIX+1):
+	for id in range(1,Track.CAMERA+1):
 		game.home(id)
 		var count: int = delivery.requests
 		if not offline:
@@ -450,6 +487,7 @@ func lite_tests(game: BroadcastGame, mode: String, offline: bool) -> void:
 			check(content.textures.has(room) and content.textures[room]!=null and game.picked()==Track.PUDDING,"설치한 방송은 기기 캐시에서 미리 읽기")
 			game.dial.release(2,center)
 			check(game.picked()==id and not delivery.pack and delivery.requests==installed_requests,"설치된 방송 탭에 추가 요청 없음")
+		game.records.data.set_value("tickets","count",5)
 		for pair in [false,true]:
 			game.session.relay = pair
 			game.home(id)
@@ -467,6 +505,7 @@ func lite_tests(game: BroadcastGame, mode: String, offline: bool) -> void:
 	game.start_encore()
 	check(game.encore_mode and game.sound.music.playing,"앙코르 리믹스 재사용")
 	for id in 13:
+		game.records.data.set_value("tickets","count",5)
 		game.home(id if id<10 else 0)
 		game.editions.open()
 		if id>=10:
@@ -485,7 +524,7 @@ func install_challenge(game: BroadcastGame, offline: bool) -> void:
 	var audio := game.editions.audio
 	check(not ResourceLoader.exists("res://sound/show%s.ogg"%audio),"도전 음원 원본 제외 "+audio)
 	if game.editions.track>=Track.BLEEP and game.editions.extra<0:
-		check(not delivery.pack and not delivery.missing(game.editions.track,audio),"제작실 하드는 연속 반주 재사용 "+audio)
+		check(not delivery.pack and not delivery.missing(game.editions.track,audio),"제작실 하드 전용 반주 설치 확인 "+audio)
 	elif not offline:
 		check(delivery.pack!=null and game.hud.launch.text.contains("받기"),"도전 받기 표시 "+audio)
 		game.hud.launch.pressed.emit()
@@ -498,7 +537,10 @@ func install_challenge(game: BroadcastGame, offline: bool) -> void:
 	var count: int = delivery.requests
 	game.hud.launch.pressed.emit()
 	check(game.mode=="play" and game.editions.active and game.sound.music.playing,"도전 재생 "+audio)
-	check(game.sound.tune.size()==game.play.total and game.sound.music.stream.resource_path.is_empty(),"도전 음원과 응답 "+audio)
+	if not game.play.lessons.is_empty():
+		check(game.sound.music.stream.resource_path.is_empty(),"도전 연습도 설치한 음원 사용 "+audio)
+		game.hud.skip_lessons.pressed.emit()
+	check(game.play.practice<0 and game.sound.tune.size()==game.play.total and game.sound.music.stream.resource_path.is_empty(),"도전 음원과 응답 "+audio)
 	game.pause()
 	game.resume()
 	await process_frame

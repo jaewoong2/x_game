@@ -20,17 +20,17 @@ const STAR := Color("eba83a")
 const DRAIN := 0.28   # 뒤쪽 배경이 흑백으로 멈춘 듯 보이는 시간
 const CUT := 0.35     # 그림과 자막이 보이는 시간
 const CHAT_SHOW := [
-	["푸딩 탄력 미쳤다ㅋㅋ", "탱글탱글", "숟가락 장인!", "야식 땡긴다", "요리사 표정ㅋㅋ"],
-	["월요일 내 모습ㅋㅋ", "커피 수혈 급함", "부장님 오신다!!", "칼퇴 기원!", "눈 번쩍ㅋㅋ"],
-	["떡이 달까지!", "토끼 귀 쫑긋", "쫀득하다ㅋㅋ"],
-	["박수 짝짝!", "펭귄 센터 누구야", "빙판이 들썩!"],
-	["한 줄 포장요!", "칼질 리듬 최고", "김밥 막차 탄다!"],
-	["채널 고정!"],
-	["음향 감독님 최고", "심의 통과!", "삐 소리 완벽ㅋㅋ"],
-	["자막 센스 미쳤다", "자막이 다 했다ㅋㅋ", "캡처했어요!"],
-	["해골 또 나왔다ㅋㅋ", "편집 맛집", "까마귀 출연료 줘라"]]
-const CHAT_FEVER := ["시청률 폭발!!", "채널 고정!!", "PD님 월급 올려줘", "오늘 방송 레전드", "실시간 1위!"]
-const CHAT_OOPS := ["어어?! 방송사고ㅋㅋ", "채팅창 난리남ㅋㅋ", "카메라맨 당황ㅋㅋ", "잠시 후 재개ㅋㅋ"]
+	["CHAT_PUDDING_1", "CHAT_PUDDING_2", "CHAT_PUDDING_3", "CHAT_PUDDING_4", "CHAT_PUDDING_5"],
+	["CHAT_BASEBALL_1", "CHAT_BASEBALL_2", "CHAT_BASEBALL_3", "CHAT_BASEBALL_4", "CHAT_BASEBALL_5"],
+	["CHAT_MOCHI_1", "CHAT_MOCHI_2", "CHAT_MOCHI_3"],
+	["CHAT_PENGUIN_1", "CHAT_PENGUIN_2", "CHAT_PENGUIN_3"],
+	["CHAT_GIMBAP_1", "CHAT_GIMBAP_2", "CHAT_GIMBAP_3"],
+	["CHAT_STAY"],
+	["CHAT_BLEEP_1", "CHAT_BLEEP_2", "CHAT_BLEEP_3"],
+	["CHAT_CAPTION_1", "CHAT_CAPTION_2", "CHAT_CAPTION_3"],
+	["CHAT_CUTIN_1", "CHAT_CUTIN_2", "CHAT_CUTIN_3"]]
+const CHAT_FEVER := ["CHAT_FEVER_1", "CHAT_FEVER_2", "CHAT_FEVER_3", "CHAT_FEVER_4", "CHAT_FEVER_5"]
+const CHAT_OOPS := ["CHAT_OOPS_1", "CHAT_OOPS_2", "CHAT_OOPS_3", "CHAT_OOPS_4"]
 
 var reduced := false
 var active := false
@@ -38,9 +38,11 @@ var combo := 0
 var gauge_fill := 0.0
 var gauge_tier := 0
 var guide := false
+var combo_offset := 0.0
 var show_channel: int = Track.PUDDING
 var punch_age := 1.0
 var shake_age := 1.0
+var echo_at := 0       # 오답의 두 번째 진동은 곡 배속과 무관하게 실제 시간으로 잰다.
 var glitch_age := 1.0
 var cut_age := 1.0
 var cut_kind := Kind.SKULL
@@ -65,9 +67,10 @@ var miss_streak := 0
 var chat_seq := 0
 var stage_ref: Control
 
-var pill := StyleBoxFlat.new()
+var gauge := StyleBoxFlat.new()
 
 func _ready() -> void:
+	gauge.set_corner_radius_all(3)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	clip_contents = true
 	var fade := ShaderMaterial.new()
@@ -86,6 +89,7 @@ func reset(stage_node: Control, ch: int, slot := {}) -> void:
 	# 심야 편성은 출연자 위에 막을 씌우지 않고 무대 조명만 낮춘다.
 	stage_ref.lighting.late = 1.0 if slot_tint.a > 0.001 else 0.0
 	active = true
+	echo_at = 0
 	combo = 0
 	gauge_fill = 0.0
 	gauge_tier = 0
@@ -112,6 +116,7 @@ func reset(stage_node: Control, ch: int, slot := {}) -> void:
 
 func clear() -> void:
 	active = false
+	echo_at = 0
 	combo = 0
 	gauge_fill = 0.0
 	gauge_tier = 0
@@ -127,9 +132,25 @@ func reset_stage_transform() -> void:
 		stage_ref.scale = Vector2.ONE
 		stage_ref.position = Vector2.ZERO
 
-func buzz(ms: int) -> void:
+func buzz(ms: int, strength: float) -> void:
 	if OS.has_feature("mobile"):
-		Input.vibrate_handheld(ms)
+		Input.vibrate_handheld(ms,strength)
+
+func haptic(hit: bool, exact: bool) -> void:
+	echo_at = 0
+	if hit:
+		buzz(24 if exact else 15,0.90 if exact else 0.52)
+	else:
+		buzz(38,1.0)
+		echo_at = Time.get_ticks_msec()+72
+
+func tick_haptic(now: int) -> void:
+	if echo_at==0 or now<echo_at:
+		return
+	# 프레임이 밀려 다음 박까지 늦어진 진동은 버린다.
+	if now-echo_at<40 and is_visible_in_tree():
+		buzz(23,0.62)
+	echo_at = 0
 
 # 컷인을 띄웠으면 함께 낼 소리의 이름을 돌려준다. 판정에는 관여하지 않는다.
 func on_events(events: Array[Dictionary], watch: bool, quiet: bool) -> String:
@@ -142,19 +163,14 @@ func on_events(events: Array[Dictionary], watch: bool, quiet: bool) -> String:
 				miss_streak = 0
 				cut_streak = 0
 				big_combo = 0
-				var exact: bool = ev.why == "exact"
-				if exact:
+				if ev.why == "exact":
 					punch_age = 0.0
-					buzz(16)
-				else:
-					buzz(10)
 			"miss", "extra":
 				big_combo = maxi(big_combo,combo)
 				# 한 번 빗나간 탭이 만든 두 판정은 한 번의 실수로 센다.
 				if not ev.has("same"):
 					miss_streak += 1
 				shake_age = 0.0
-				buzz(32)
 				var worth := miss_streak >= 2 or big_combo >= 10 or encore_lives >= 0
 				if quiet and worth and miss_streak != cut_streak:
 					cut_streak = miss_streak
@@ -168,23 +184,23 @@ func cut_in(reason: String) -> String:
 	cut_level = clampi(3-encore_lives if encore_lives >= 0 else miss_streak-1,1,3)
 	cut_kind = Kind.SKULL
 	if cut_level == 3:
-		cut_text = "PD님 정신차려"
+		cut_text = tr("CUT_WAKE_UP")
 	elif cut_level == 2:
-		cut_text = "또 멘붕;;"
+		cut_text = tr("CUT_PANIC_AGAIN")
 	elif big_combo >= 20:
 		cut_kind = Kind.SOUL
-		cut_text = "영혼 가출"
+		cut_text = tr("CUT_SOUL")
 	elif big_combo >= 10:
 		cut_kind = Kind.BOLT
-		cut_text = "콤보 증발!"
+		cut_text = tr("CUT_COMBO_GONE")
 	elif reason == "extra":
 		cut_kind = Kind.CROW
-		cut_text = "갑분싸;;"
+		cut_text = tr("CUT_AWKWARD")
 	elif reason == "early":
 		cut_kind = Kind.SOUL
-		cut_text = "벌써 가요?"
+		cut_text = tr("CUT_LEAVING")
 	else:
-		cut_text = "멘붕..."
+		cut_text = tr("CUT_BLANK")
 	cut_age = 0.0
 	trigger_glitch()
 	queue_redraw()
@@ -277,6 +293,8 @@ func fever_target(c: int) -> float:
 func _process(delta: float) -> void:
 	if not active:
 		return
+	if echo_at>0:
+		tick_haptic(Time.get_ticks_msec())
 	var dirty := false
 	var target := fever_target(combo)
 	if reduced:
@@ -330,33 +348,19 @@ func _process(delta: float) -> void:
 	if dirty:
 		queue_redraw()
 
-func pill_box(bg: Color, radius: float, border := 0, border_color := Color.TRANSPARENT, lip := 0, lip_color := Color.TRANSPARENT) -> StyleBoxFlat:
-	var style := pill
-	style.bg_color = bg
-	style.set_corner_radius_all(roundi(radius))
-	style.set_border_width_all(border)
-	style.border_color = border_color
-	if lip > 0:
-		style.border_width_bottom = maxi(border, lip)
-		if border == 0:
-			style.border_color = lip_color
-	style.anti_aliasing = true
-	style.anti_aliasing_size = 1.0
-	return style
-
 # 5콤보부터 숫자 아래에 피버까지 남은 길이를 보여 준다. 피버에서는 산호색 위에 금색이 25콤보까지 찬다.
 func fever_rect() -> Rect2:
-	return Rect2(36,size.y-27,64,6)
+	return Rect2(size.x/2+combo_offset-38,39,76,5)
 
 func draw_fever_gauge() -> void:
 	var bar := fever_rect()
 	var pulse: float = 0.0 if reduced or not stage_ref else stage_ref.beat_pulse()
-	draw_style_box(pill_box(PAPER,5),bar.grow(2))
-	if combo >= 15:
-		draw_style_box(pill_box(RED.lightened(0.2*pulse),3),bar)
+	gauge.bg_color = RED.lightened(0.2*pulse) if combo>=15 else Palette.DUSK
+	draw_style_box(gauge,bar)
 	var wide := bar.size.x*clampf(gauge_fill,0,1)
 	if wide >= 6:
-		draw_style_box(pill_box(STAR.lightened(0.25*pulse if combo>=25 else 0.0),3),Rect2(bar.position,Vector2(wide,bar.size.y)))
+		gauge.bg_color = STAR.lightened(0.25*pulse if combo>=25 else 0.0)
+		draw_style_box(gauge,Rect2(bar.position,Vector2(wide,bar.size.y)))
 
 func _draw() -> void:
 	if not active:
@@ -382,12 +386,12 @@ func _draw() -> void:
 	if osd_age < 1.1 and not osd_text.is_empty() and cut_age >= CUT:
 		var oa := 1.0 - smoothstep(0.75, 1.1, osd_age)
 		if show_channel >= Catalog.CHANNELS:
-			# 연속 제작실에서는 박자 원을 비우고 차례 표시가 있던 자리를 쓴다.
+			# 연속 제작실에서는 중앙 콤보와 오른쪽 일시정지 사이를 쓴다.
 			if stage_ref and stage_ref.play.continuous:
 				if stage_ref.play.watch:
-					subtitle(Vector2(24,size.y-76),osd_text,16,NIGHT,oa)
+					subtitle(Vector2(24,size.y-76),osd_text,Cutin.fit(osd_text,138,16),NIGHT,oa)
 				else:
-					subtitle(Vector2(cx,36),osd_text,16,NIGHT,oa,HORIZONTAL_ALIGNMENT_CENTER,true)
+					subtitle(Vector2(306,30),osd_text,Cutin.fit(osd_text,88,16),NIGHT,oa,HORIZONTAL_ALIGNMENT_CENTER,true)
 			else:
 				subtitle(Vector2(cx,size.y-76),osd_text,16,NIGHT,oa,HORIZONTAL_ALIGNMENT_CENTER)
 		else:
@@ -437,6 +441,7 @@ func draw_cut(zone: Rect2) -> void:
 		Cutin.badge(self,cut_level,Vector2(minf(words.x+ribbon*0.38,size.x-34),words.y-strip*0.62),24,alpha)
 
 func subtitle(at: Vector2, text: String, px: int, color: Color, alpha := 1.0, align := HORIZONTAL_ALIGNMENT_LEFT, dark := false) -> void:
+	text = tr(text)
 	if align!=HORIZONTAL_ALIGNMENT_LEFT:
 		var width := FONT.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
 		at.x -= width if align==HORIZONTAL_ALIGNMENT_RIGHT else width*0.5

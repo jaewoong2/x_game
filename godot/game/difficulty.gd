@@ -1,13 +1,15 @@
 class_name Difficulty
 extends RefCounted
 
+const I18n = preload("res://game/i18n.gd")
 const Round = preload("res://game/round.gd")
-const NAMES := ["", "입문", "보통", "도전", "긴장", "특집"]
+const NAMES := ["", "DIFF_1", "DIFF_2", "DIFF_3", "DIFF_4", "DIFF_5"]
 enum Tier { NORMAL, PRO }
+const EASY_WINDOW := 150   # 박자 판정을 '넉넉히'로 골랐을 때 받아 주는 범위. '딱'의 범위는 그대로다.
 
 static func profile(tier: Tier, encore_wave := 1) -> Dictionary:
 	if tier == Tier.PRO:
-		return {"exact":38, "window":85, "near":140, "allow_guide":false, "adaptive_cover":false, "soft_release":false}
+		return {"exact":42, "window":92, "near":140, "allow_guide":false, "adaptive_cover":false, "soft_release":false}
 	var step := clampi(encore_wave-5,0,3)
 	var window := Round.WINDOW - 8*step
 	return {"exact":maxi(44,Round.EXACT-4*step), "window":window,
@@ -18,7 +20,7 @@ static func analyze(show: Dictionary, opts := {}) -> Dictionary:
 	var cherry := bool(opts.get("cherry",false))
 	var chart := Round.new(show,false,-1,cherry,opts.get("solo",false))
 	var repeats := 2 if chart.continuous else 1
-	var cover := chart.continuous and not chart.is_studio
+	var cover := chart.continuous and not cherry and not chart.is_remix and not chart.is_studio
 	var seconds := 0.0
 	var act_notes := PackedInt32Array([0,0,0,0])
 	var act_seconds := PackedFloat64Array([0,0,0,0])
@@ -82,21 +84,23 @@ static func analyze(show: Dictionary, opts := {}) -> Dictionary:
 			level += 1
 	var tags := PackedStringArray()
 	if cherry:
-		tags.append("제스처")
+		tags.append(I18n.t("DIFF_TAG_GESTURE"))
+	if show.has("touch"):
+		tags.append(show.touch)   # 편집실과 카메라실의 새 손동작을 먼저 알린다.
 	if cover:
-		tags.append("가림")
+		tags.append(I18n.t("DIFF_TAG_COVER"))
 	if chart.is_remix:
-		tags.append("전환")
+		tags.append(I18n.t("DIFF_TAG_SWITCH"))
 	if holds>=3:
-		tags.append("홀드")
+		tags.append(I18n.t("DIFF_TAG_HOLD"))
 	if bursts>=4 or longest>=4:
-		tags.append("연타")
+		tags.append(I18n.t("DIFF_TAG_BURST"))
 	if ratio>=0.1:
-		tags.append("엇박")
+		tags.append(I18n.t("DIFF_TAG_OFFBEAT"))
 	if ratio<0.05 and holds==0 and longest<=2:
-		tags.append("정박")
+		tags.append(I18n.t("DIFF_TAG_ONBEAT"))
 	if rests>=4 or trap:
-		tags.append("쉼표")
+		tags.append(I18n.t("DIFF_TAG_REST"))
 	var act_nps := PackedFloat64Array()
 	for act in 4:
 		act_nps.append(act_notes[act]/act_seconds[act] if act_seconds[act]>0 else 0.0)
