@@ -29,12 +29,12 @@ static func pick(game: BroadcastGame, action: String) -> void:
 	dialog.access = FileDialog.ACCESS_FILESYSTEM
 	dialog.use_native_dialog = true
 	dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE if reading else FileDialog.FILE_MODE_SAVE_FILE
-	dialog.filters = PackedStringArray(["*.png ; PNG"] if png else ["*.json ; 채널 쿵짝"])
+	dialog.filters = PackedStringArray(["*.png ; PNG"] if png else ["*.json ; 테레비트"])
 	dialog.title = {"news":"속보 저장","backup":"기록 백업","restore":"기록 복원"}[action]
 	game.add_child(dialog)
 	dialog.current_dir = OS.get_system_dir(OS.SYSTEM_DIR_PICTURES if png else OS.SYSTEM_DIR_DOCUMENTS)
 	if not reading:
-		dialog.current_file = "hanip-%d.png"%Time.get_unix_time_from_system() if png else "hanip-records.json"
+		dialog.current_file = "telebeat-%d.png"%Time.get_unix_time_from_system() if png else "telebeat-records.json"
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.file_selected.connect(func(path: String):
 		dialog.queue_free()
@@ -52,7 +52,7 @@ static func transfer(game: Variant, action: String, path: String) -> String:
 	if action=="restore":
 		var file := FileAccess.open(path,FileAccess.READ)
 		if not file or file.get_length()>Backup.LIMIT or not Backup.merge(game.records,file.get_as_text()):
-			return "채널 쿵짝 백업 파일을 확인해 주세요"
+			return "테레비트 백업 파일을 확인해 주세요"
 		game.records.save()
 		return "더 높은 기록을 반영했어요" if not game.records.save_error else "기기에 저장하지 못했어요"
 	var out := FileAccess.open(path,FileAccess.WRITE)

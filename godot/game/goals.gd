@@ -12,6 +12,7 @@ const Records = preload("res://game/records.gd")
 var stars := 0
 var crowned := false
 var ages := [9999.0,9999.0,9999.0,9999.0]   # 결과에서 켜진 뒤 지난 시간(ms). 음수면 아직 켜지지 않았다.
+var crownless := false   # 왕관이 없는 하드와 빠르기에서는 빈 왕관도 보여 주지 않는다.
 var live := false   # 방송 중에는 무늬 위에서도 보이게 테두리를 두르고 왕관은 보여 주지 않는다.
 
 func _init(count: int, crown: bool) -> void:
@@ -29,7 +30,7 @@ func step() -> float:
 	return size.y*0.83
 
 func wide() -> float:
-	return step()*(4 if stars==3 else 3)
+	return step()*(4 if stars==3 and not crownless else 3)
 
 func earn(count: int) -> void:
 	if count!=stars:
@@ -44,7 +45,7 @@ func _draw() -> void:
 			draw_texture_rect_region(ART,cell.grow(size.y*0.17),STAR,Palette.PAPER)
 	for i in 3:
 		icon(STAR,i,i<stars and ages[i]>=0)
-	if stars==3 and not live and ages[2]>=0:
+	if stars==3 and not live and not crownless and ages[2]>=0:
 		icon(CROWN,3,crowned and ages[3]>=0)
 
 # 첫 별의 왼쪽 끝이 제목과 같은 세로선에 온다.

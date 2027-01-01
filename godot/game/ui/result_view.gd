@@ -48,6 +48,9 @@ func finish() -> void:
 		return
 	game.sound.stop()
 	game.effects.clear()
+	if game.editions.active:
+		game.editions.finish()
+		return
 	if game.play.practice>=0:
 		game.play.advance(game.play.end)
 		game.screen = Mode.REVIEW
@@ -65,10 +68,16 @@ func finish() -> void:
 	var old_best: float = game.records.best(id)
 	var next := (game.channel+1)%Catalog.REGULAR
 	var open := game.records.unlocked(next)
+	var view := game.editions
+	if not game.encore_mode:
+		view.sync(game.picked())
+	var steps := view.max_speed()+int(view.hard_open())
 	if game.encore_mode:
 		game.records.record_encore(game.encore.encore_bars,game.encore.encore_wave)
 	elif not game.coop_mode:
 		game.records.record(id,game.play,game.session.is_pro())
+		if view.max_speed()+int(view.hard_open())>steps:
+			view.glow = view.track
 	r.bar_stats = game.play.bar_stats()
 	var timing: Dictionary[String, Variant] = {}
 	if not game.encore_mode:
@@ -107,7 +116,7 @@ func finish() -> void:
 		game.news = "%s 편이 열렸어요!"%game.shows[next].short
 	if not game.offbeat and not game.coop_mode and not game.play.watch and game.scores.size()==1 and old_best<Records.NEXT and r.rating>=Records.NEXT:
 		match id:
-			Track.OFFICE: game.news = "찹쌀떡 편과 예능 제작실이 열렸어요!"
+			Track.MOCHI: game.news = "펭귄 편과 예능 제작실이 열렸어요!"
 			Track.GIMBAP: game.news = "특집 리믹스가 열렸어요!"
 			Track.REMIX: game.news = "무한 앙코르가 열렸어요!"
 			_ when id >= Catalog.FIRST_DESK and id+1 < Catalog.ROWS: game.news = "%s 방이 열렸어요!"%game.show_data(Catalog.source_track(id+1)).short
@@ -132,7 +141,8 @@ func finish() -> void:
 		game.sound.cue("oops",-2.0)
 	if not game.play.watch:
 		var rating := average("rating")
-		var song := "doom" if game.encore_mode and game.encore_failed else ("perfect" if rating>=100 else "win" if rating>=Records.STICKER else ("fine" if rating>=Records.NEXT else "lose"))
+		var fell: bool = game.play.fell_at>=0 and game.scores.size()==1
+		var song := "doom" if game.encore_mode and game.encore_failed else "lose" if fell else ("perfect" if rating>=100 else "win" if rating>=Records.STICKER else ("fine" if rating>=Records.NEXT else "lose"))
 		game.sound.ending(song)
 		if not game.stage.reduced:
 			game.hud.reveal = game.kit.put(Reveal.new(game,song,rating),Rect2(Vector2.ZERO,game.board.size))
@@ -182,7 +192,7 @@ func detail_ui(card: Control, r: Dictionary) -> void:
 	game.hud.graph.jump_practice.connect(game.review_view.practice)
 	var y := 304
 	if game.hud.graph.worst_bar>=0:
-		game.kit.words("그래프를 누르면 추천 구간을 연습해요",y,28,16)
+		game.kit.words("그래프에서 연습할 구간을 눌러요",y,28,16)
 		y += 40
 	if not game.remix_mode and not game.studio_mode and game.records.best(game.channel)>=Records.STICKER:
 		var caption := "특별 엔딩 보기" if game.records.best(game.channel)>=Records.ENDING else "스티커 보기"
@@ -201,6 +211,16 @@ func open_news() -> void:
 # 혼자 끝낸 방송이 50%에 못 미치면 실패도 웃긴 그림으로 남긴다.
 func flopped() -> bool:
 	return not game.play.watch and not game.encore_mode and game.scores.size()==1 and game.scores[0].rating<Records.NEXT
+
+# 방금 깬 제작실 다음에 열려 있는 방. 없으면 -1이다.
+func open_desk() -> int:
+	var next := game.session.desk+1
+	if not game.studio_mode or game.coop_mode or game.play.watch or game.scores.size()!=1 or flopped() or next>=Catalog.DESKS:
+		return -1
+	return next if game.records.unlocked(Catalog.record(Catalog.desk_track(next))) else -1
+
+func next_desk() -> void:
+	game.menu_view.start_studio(false,open_desk())
 
 # 별 하나를 받은 방송과 자동 보기는 그림 대신 그 방송의 무대를 TV에 그대로 둔다.
 func on_air() -> bool:
@@ -248,15 +268,26 @@ func result_ui() -> void:
 			game.hud.stars.position.x = 420-EDGE-game.hud.stars.size.x
 	result_line(middle+34)
 	var row: float = at.y+game.marks.tv[1]*420.0/game.marks.tv[0]+24
-	var stuck: bool = not special and not game.play.watch and not game.records.unlocked((game.channel+1)%Catalog.REGULAR)
-	var action := "다시 도전" if stuck else "다음 방송  ·  %s"%game.shows[(game.channel+1)%Catalog.REGULAR].short
+	# 이번 판이 50%에 못 미쳤으면 다음 편이 이미 열려 있어도 다시 도전을 먼저 권한다.
+	var ahead: bool = not special and game.records.unlocked(Track.REMIX if game.channel==Track.GIMBAP else game.channel+1)
+	var stuck: bool = not special and not game.play.watch and (flopped() or not ahead)
+	var desk := open_desk()
+	var action := "다시 도전" if stuck else "다음 방송"
 	var cta_icon := AirButton.Icon.RETRY if stuck else AirButton.Icon.PLAY
-	var go := next_channel
-	if game.channel==Track.GIMBAP and single and game.records.unlocked(Track.REMIX):
-		action = "다음 방송  ·  리믹스"
+	var go := retry if stuck else next_channel
 	if special:
 		action = "앙코르 재도전" if game.encore_mode else "한 번 더!"
 		cta_icon = AirButton.Icon.RETRY
+	if desk>=0:
+		action = "다음 방송"
+		cta_icon = AirButton.Icon.PLAY
+		go = next_desk
+	elif game.remix_mode and single and game.fresh!="":
+		# 리믹스로 새로 여는 것은 무한 앙코르뿐이다.
+		action = "무한 앙코르 도전"
+		cta_icon = AirButton.Icon.PLAY
+		go = game.encore.start_encore
+	var onward: bool = go==next_desk or go==game.encore.start_encore
 	if many or game.coop_mode and not special:
 		action = "한 번 더!"
 		cta_icon = AirButton.Icon.RETRY
@@ -266,14 +297,22 @@ func result_ui() -> void:
 		action = "직접 하기" if playable else ("특집 메뉴로" if game.remix_mode else "열린 방송으로")
 		cta_icon = AirButton.Icon.PLAY if playable else AirButton.Icon.TV
 		go = next_channel
-	game.kit.button_icon(game.kit.button(game.sponsor.caption(action),Rect2(EDGE,row,420-2*EDGE,64),game.sponsor.leave.bind(go),RED,24),cta_icon)
+	var destination := ""
+	if go==next_desk:
+		destination = game.show_data(Catalog.desk_track(desk)).short
+	elif go==next_channel and not special and not game.play.watch:
+		destination = "리믹스" if game.channel==Track.GIMBAP else game.shows[game.channel+1].short
+	var target := game.editions.next_level(rating) if single and not game.coop_mode else []
+	action_buttons(row,action,cta_icon,go,destination,target)
 	var links := []
-	if game.play.watch or single and not special and not stuck and not game.coop_mode:
+	if single and stuck and ahead and not game.coop_mode:
+		links.append(["다음 방송",next_channel,"onward"])
+	elif game.play.watch or onward or single and not special and not stuck and not game.coop_mode:
 		links.append(["다시 보기" if game.play.watch else "다시 하기",retry,""])
 	if single:
 		links.append(["기록 보기",toggle_details,"details"])
 	var has_album: bool = game.records.count()>0 or not game.records.special_endings().is_empty()
-	if not game.play.watch and not game.encore_mode and has_album and (special or many):
+	if not game.play.watch and not game.encore_mode and has_album and not onward and (special or many):
 		links.append(["기념 앨범",album.bind(-1),"album"])
 	if many and game.scores.back().has("timing"):
 		links.append(["박자 리포트",game.timing_view.show_timing.bind(0),"report"])
@@ -283,6 +322,23 @@ func result_ui() -> void:
 		var link := game.kit.small_link(links[i][0],Rect2(210+(i-(links.size()-1)/2.0)*gap-48,row+68,96,48),links[i][1])
 		if links[i][2]!="":
 			game.hud[links[i][2]] = link
+
+func action_buttons(y: float, action: String, icon: AirButton.Icon, go: Callable, destination: String, target: Array) -> void:
+	var rect := Rect2(EDGE,y,420-2*EDGE,64)
+	var leave := game.sponsor.leave.bind(go)
+	if target.is_empty():
+		if destination:
+			action += "  ·  "+destination
+		game.kit.button_icon(game.kit.button(game.sponsor.caption(action),rect,leave,RED,24),icon)
+		return
+	rect.size.x = (rect.size.x-GAP)/2
+	var caption := game.sponsor.caption(action)
+	var primary := game.kit.button(caption,rect,leave,RED,22 if caption==action else 17)
+	if destination:
+		game.kit.button_note(primary,destination)
+	rect.position.x += rect.size.x+GAP
+	game.hud.level_up = game.kit.button("레벨업",rect,game.editions.level_up.bind(target),Palette.GOLD,22)
+	game.kit.button_note(game.hud.level_up,game.editions.level_label(target))
 
 # TV 속 그림. 성적표, 스티커, 대참사 가운데 하나다.
 func result_screen(rect: Rect2, rating: float) -> void:
@@ -362,6 +418,8 @@ func next_goal() -> String:
 		return "막상막하예요!" if difference==0 else "%dP가 앞섰어요!"%(1 if difference>0 else 2)
 	if game.fresh!="":
 		return game.fresh
+	if game.play.fell_at>=0:
+		return "목숨이 다 됐어요. 조금 더!"
 	for mark in [Records.NEXT,Records.STICKER,Records.ENDING]:
 		if r.rating>=mark:
 			continue

@@ -31,23 +31,29 @@ const SLEW_MS := 0.5
 var lead := 0       # 자동 보기의 타격음을 미리 내보낼 시간(ms)
 var count_until := 0
 var count_beat := 3
+var paused_round: Round
 
 func _init(owner: BroadcastGame) -> void:
 	game = owner
 
 func launch(watch: bool, rehearsal := -1) -> void:
-	var id := game.session.track(game.channel)
+	var stepping: bool = game.screen==Mode.COUNTDOWN   # 준비 숫자가 나오는 동안 연습 구간을 옮긴다.
+	var id := game.picked()
+	var audio := game.editions.audio if game.editions.active else ""
+	if game.menu_view.downloads and game.menu_view.downloads.missing(id,audio):
+		game.home(id)
+		if game.menu_view.downloads.missing(id):
+			return
 	# 무한 앙코르는 방송 방식과 독립된 웨이브 규칙을 쓴다.
-	var profile := game.encore.wave_spec(1) if game.encore_mode else Difficulty.profile(game.session.tier)
-	game.play = Round.new(game.show_data(id),watch,rehearsal,game.cherry_mode,not game.coop_mode,profile)
+	var profile := game.encore.wave_spec(1) if game.encore_mode else Difficulty.profile(Difficulty.Tier.NORMAL if game.editions.active else game.session.tier)
+	game.play = Round.new(game.show_data(),watch,rehearsal,game.cherry_mode,not game.coop_mode,profile)
+	game.play.hearts = not watch and game.play.practice<0 and not game.encore_mode
 	if game.encore_mode:
 		game.play.rewind(game.play.start)
-	game.stage.setup(id,game.play,true)
-	game.sound.setup(id,game.play.continuous)
-	game.sound.auto_lift = watch
-	game.sound.set_speed(game.encore.encore_speed)
+	dress()
+	game.stage.challenge = game.editions.active
 	start_ms = game.play.start
-	game.last_remix_ch = game.play.channel_of(start_ms, game.session.track(game.channel))
+	game.last_remix_ch = game.play.channel_of(start_ms, game.picked())
 	game.voice.last_turn_group = -1
 	game.voice.go_pending = false
 	game.voice.fever_tier = 0
@@ -61,9 +67,17 @@ func launch(watch: bool, rehearsal := -1) -> void:
 		count_in()
 	else:
 		resume()
-	if not game.stage.reduced:
+	if not game.stage.reduced and not stepping:
 		# 방송을 여는 동안에도 준비 숫자와 일시정지는 셔터 위에 보인다.
 		game.ui.move_child(game.kit.put(Studio.new(true),game.stage.get_rect()),0)
+
+# 지금 판의 무대와 음원을 건다. 멈춘 동안 박자를 맞추고 돌아올 때도 다시 건다.
+func dress() -> void:
+	var id := game.picked()
+	game.stage.setup(id,game.play,true)
+	game.sound.setup(id,game.play.continuous,game.cherry_mode,game.editions.audio if game.editions.active else "")
+	game.sound.auto_lift = game.play.watch
+	game.sound.set_speed(game.encore.encore_speed)
 
 func count_interval() -> float:
 	return game.play.beat_ms / game.encore.encore_speed
@@ -74,7 +88,9 @@ func count_in() -> void:
 		return
 	game.screen = Mode.COUNTDOWN
 	count_beat = 4 if game.play.continuous else 3
-	game.stage.refresh(start_ms-300,game.play.result(start_ms-300))
+	game.stage.prepare_count(start_ms)
+	var preview := start_ms-(roundi(4*game.play.beat_ms) if game.play.continuous else 300)
+	game.stage.refresh(preview,game.play.result(preview))
 	game.refresh_ui()
 	count_until = Time.get_ticks_msec()+roundi(count_beat*count_interval())
 	game.sound.effect("count")
@@ -83,6 +99,8 @@ func resume() -> void:
 	game.stage.mistake_ms = -10000
 	game.stage.star_ms = -10000
 	game.screen = Mode.PLAY
+	if start_ms==0:
+		game.stage.prepare_count(game.play.intro_ms)
 	game.refresh_ui()
 	game.voice.cheered = start_ms-1
 	# 되감은 자리부터 대사도 새로 센다.
@@ -90,7 +108,7 @@ func resume() -> void:
 	game.voice.talk_until = 0
 	game.voice.last_turn_group = -1
 	game.voice.go_pending = false
-	game.last_remix_ch = game.play.channel_of(start_ms, game.session.track(game.channel))
+	game.last_remix_ch = game.play.channel_of(start_ms, game.picked())
 	game.effects.reset(game.stage, game.last_remix_ch, Schedule.slot(game.slot_hour))
 	if game.encore_mode:
 		game.effects.set_encore(game.encore.encore_lives, game.encore.encore_wave, roundi(game.play.bpm * game.encore.encore_speed))
@@ -153,13 +171,35 @@ func elapsed() -> int:
 	last_ms = maxi(last_ms,start_ms+int(position_ms+correction_ms))
 	return last_ms
 
+func show_demo() -> void:
+	# 원래 판과 이어 할 시각은 그대로 두고, 같은 채보의 한 구간만 자동으로 친다.
+	paused_round = game.play
+	var group := maxi(0,paused_round.group_of(start_ms))
+	game.play = Round.new(game.show_data(),true,-1,game.cherry_mode,paused_round.continuous)
+	game.play.start = start_ms
+	game.play.end = roundi(game.play.bar_starts[group]+game.play.bar_spans[group])
+	game.play.rewind(start_ms)
+	dress()
+	count_in()
+
 func pause() -> void:
+	if paused_round:
+		game.sound.stop()
+		game.effects.clear()
+		game.play = paused_round
+		paused_round = null
+		dress()
+		game.stage.refresh(start_ms,game.play.result(start_ms))
+		game.screen = Mode.PAUSE
+		game.refresh_ui()
+		return
 	if game.screen==Mode.COUNTDOWN:
 		game.sound.stop()
 		game.screen = Mode.PAUSE
 		game.refresh_ui()
 		return
-	if game.screen != Mode.PLAY:
+	# 목숨이 다 된 판은 되감지 않고 그대로 결과로 간다.
+	if game.screen != Mode.PLAY or game.play.fell_at>=0:
 		return
 	var ms := elapsed()
 	start_ms = game.play.start if game.play.practice>=0 else game.play.resume_at(ms)
@@ -177,11 +217,13 @@ func update_countdown() -> void:
 		resume()
 	else:
 		if game.play.continuous:
-			# 하나에 치는 구간도 카운트의 마지막 한 박부터 준비 동작을 보인다.
-			var at := start_ms-mini(left,roundi(count_interval()))
+			# 남은 실제 시간을 곡의 시간으로 바꾼다. 마지막 한 박에는 실전 첫 타도 예고한다.
+			var at := start_ms-roundi(left*game.encore.encore_speed)
 			game.stage.refresh(at,game.play.live_result(at))
-		var number := mini(4 if game.play.continuous else 3,ceili(float(left)/count_interval()))
-		if count_beat!=number:
-			count_beat = number
-			game.hud.countdown.text = str(number)
+			game.play_hud.update_ring(at)
+			game.play_hud.refresh_countdown(at)
+		else:
+			game.hud.countdown.refresh(left,count_interval(),game.stage.reduced)
+		if count_beat!=game.hud.countdown.remaining:
+			count_beat = game.hud.countdown.remaining
 			game.sound.effect("count")

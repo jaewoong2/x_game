@@ -1,21 +1,17 @@
 extends RefCounted
 
-const Difficulty = preload("res://game/difficulty.gd")
 const LevelBadge = preload("res://game/ui/level_badge.gd")
 const Palette = preload("res://game/palette.gd")
 const Catalog = preload("res://game/show_catalog.gd")
 const Track = Catalog.Track
-const Goals = preload("res://game/goals.gd")
 const Round = preload("res://game/round.gd")
 const Records = preload("res://game/records.gd")
 const AirButton = preload("res://game/air_button.gd")
 const Static = preload("res://game/static.gd")
 const TitleStage = preload("res://game/title_stage.gd")
-const TitleLogo = preload("res://game/ui/title_logo.gd")
-const LOGO_SMALL = preload("res://art/tv/logo_small.png")
+const Logo = preload("res://game/ui/title_logo.gd")
 const TV = preload("res://art/tv/tv.png")
 const INK := Palette.INK
-const PAPER := Palette.PAPER
 const GOLD := Palette.GOLD   # 켜진 상태와 배지
 const RED := Palette.RED    # 가장 중요한 단추 하나
 const MIST := Palette.MIST   # 벽 위의 작은 글자와 아이콘
@@ -25,10 +21,21 @@ const Session = preload("res://game/session.gd")
 const Kind = Session.Kind
 const Mode = Session.Mode
 
+const Downloads = preload("res://game/ui/studio_downloads.gd")
+const DELIVERY := "res://studio_delivery.json"
 var game: BroadcastGame
+var studio_cache := "user://studio"
+var downloads: Downloads
 
 func _init(owner: BroadcastGame) -> void:
 	game = owner
+
+# 분리 빌드에만 들어가는 목록이다. 첫 실행에 서버를 조회하지 않는다.
+func load_delivery() -> void:
+	if FileAccess.file_exists(DELIVERY):
+		var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DELIVERY))
+		downloads = Downloads.new(game,config.origin,studio_cache,config.rooms)
+		game.add_child(downloads)
 
 # 앱을 켜면 처음 나온다. 음악은 반주만 흐르고, 누르면 TV가 켜지면서 방송 선택으로 간다.
 func title() -> void:
@@ -43,12 +50,10 @@ func title_ui() -> void:
 	# 요리사가 숟가락으로 푸딩을 두드린다. 본방에서 볼 동작을 여기서 먼저 보여 준다.
 	game.hud.title = game.kit.put(TitleStage.new(),Rect2(Vector2.ZERO,game.board.size))
 	game.hud.title.reduced = game.stage.reduced
-	game.hud.logo = game.kit.put(TitleLogo.new(),game.hud.title.logo_rect())
-	game.hud.start = game.kit.words("화면을 눌러 시작",game.board.size.y-104,40,24,PAPER)
+	game.hud.title.mount(game.sound,open_tv)
+	game.hud.logo = game.hud.title.logo
+	game.hud.start = game.hud.title.prompt
 	game.hud.title.refresh(0 if game.stage.reduced else game.sound.menu_ms(game.shift))
-	var enter = game.kit.button("",Rect2(Vector2.ZERO,game.board.size),open_tv)
-	for state in ["normal","hover","pressed","disabled"]:
-		enter.add_theme_stylebox_override(state,game.kit.empty)
 
 func open_tv() -> void:
 	home(game.picked())
@@ -59,6 +64,18 @@ func snow() -> void:
 	game.sound.effect("static")
 	if not game.stage.reduced:
 		game.ui.move_child(game.kit.put(Static.new(),game.hud.screen),0)
+
+# 누를 때는 기기에 준비된 그림만 요청한다. 해금·설치·화면 전환은 선택이 확정된 뒤에 한다.
+func hint_dial(slot: int) -> void:
+	if slot<0:
+		game.stage.cast.content.cancel_hint()
+		return
+	if game.screen!=Mode.HOME or game.remix_mode or slot==game.dial.value:
+		return
+	var track := Catalog.desk_track(slot) if game.studio_mode else slot
+	if track==Track.REMIX or (downloads and (downloads.pack or downloads.missing(track))):
+		return
+	game.stage.prefetch(track,true)
 
 func turn_dial(slot: int) -> void:
 	if game.screen==Mode.ARCADE:
@@ -73,6 +90,8 @@ func available(index: int) -> int:
 	return index
 
 func home(index: int) -> void:
+	game.editions.active = false
+	game.stage.challenge = false
 	var switching := game.screen==Mode.HOME and index!=game.picked()
 	if switching:
 		game.dial_used = true
@@ -88,7 +107,13 @@ func home(index: int) -> void:
 	game.encore.encore_speed = 1.0
 	game.effects.clear()
 	game.screen = Mode.HOME
-	tune_in(Track.PUDDING if game.remix_mode else index)
+	game.editions.sync(index)
+	if downloads:
+		downloads.select(index)
+	if downloads and downloads.pack:
+		game.play = sample(index)
+	else:
+		tune_in(Track.PUDDING if game.remix_mode else index)
 	game.refresh_ui()
 	menu_music()
 	preview(game.sound.menu_ms(game.shift))
@@ -97,14 +122,16 @@ func home(index: int) -> void:
 		snow()
 
 func in_menu() -> bool:
-	return game.screen in [Mode.TITLE,Mode.HOME,Mode.OPTIONS,Mode.DESKS,Mode.SETTINGS,Mode.CHERRY] or (game.screen==Mode.ALBUM and game.album_return in [Mode.HOME,Mode.ARCADE]) or game.screen==Mode.ARCADE and game.arcade.in_menu()
+	return game.screen in [Mode.TITLE,Mode.HOME,Mode.OPTIONS,Mode.SETTINGS,Mode.CHERRY,Mode.EDITIONS] or (game.screen==Mode.ALBUM and game.album_return in [Mode.HOME,Mode.ARCADE]) or game.screen==Mode.ARCADE and game.arcade.in_menu()
 
 func menu_music() -> void:
 	if not game.unfocused and not game.backgrounded:
-		game.sound.menu(-1 if game.screen==Mode.TITLE else Track.BLEEP if game.screen==Mode.ARCADE else game.stage.channel)
+		game.sound.menu(-1 if game.screen==Mode.TITLE else Track.BLEEP if game.screen==Mode.ARCADE or (downloads and downloads.pack) else game.stage.channel)
 
 # 선택한 채널과 관계없이 같은 반주 위에 시범 네 묶음을 반복한다.
 func preview(song_ms: int) -> void:
+	if downloads and downloads.pack:
+		return
 	if game.remix_mode and not game.stage.reduced:
 		var slot: int = posmod(song_ms,32000)/Round.GROUP
 		var spot: int = SPOTS[slot]
@@ -114,6 +141,9 @@ func preview(song_ms: int) -> void:
 			game.ui.move_child(game.kit.put(Static.new(),game.hud.screen),0)
 		game.stage.prefetch(SPOTS[(slot+1)%SPOTS.size()])
 	var ms := 2900 if game.stage.reduced else Round.INTRO+posmod(song_ms,4*Round.GROUP)
+	# 제작실 리믹스는 세 방이 한 구간씩 교대하는 7~10구간을 보여 준다.
+	if game.picked()==Track.STUDIO_REMIX and not game.stage.reduced:
+		ms = roundi(game.play.bar_starts[6])+posmod(song_ms,4*Round.GROUP)
 	game.stage.refresh(ms,game.play.live_result(ms))
 	if game.stage.reduced:
 		return
@@ -168,6 +198,8 @@ func menu() -> void:
 	var open: bool = game.records.unlocked(record)
 	var k: float = 420.0/game.marks.tv[0]
 	var at := game.kit.tv_place()
+	if downloads and downloads.pack:
+		downloads.screen(open)
 	game.kit.tv_body(at)
 	var d: Array = game.marks.dial
 	# 손잡이의 중심을 TV 하단 가운데에 맞춘다.
@@ -180,38 +212,41 @@ func menu() -> void:
 	# 제목의 첫 낱말은 크게, 나머지는 작게. 묶음의 가운데가 다이얼과 같은 높이다.
 	var middle := game.dial.get_rect().get_center().y
 	var said: PackedStringArray = game.show_data().title.split(" ",true,1)
-	if game.studio_mode and game.session.desk<Catalog.DESKS-1:
+	if now==Track.STUDIO_REMIX:
+		said = game.show_data().short.split(" ")
+	elif game.studio_mode:
 		said[0] = game.show_data().short
 	game.hud.name = game.kit.side_words(said[0],middle-46,35,INK)
 	if said.size()>1:
 		game.kit.side_words(said[1],middle-15,22,INK)
 	# 다이얼 왼쪽 글판에서 난이도와 달성도를 한 줄씩 나눠 둔다.
-	var info := Difficulty.analyze(game.show_data(),{"solo":not game.coop_mode})
-	game.hud.level = game.kit.put(LevelBadge.new(info),Rect2(EDGE, middle-1,190,LevelBadge.HEIGHT))
+	# 첫 방송을 50%로 마치기 전에는 시작, 연습, 방송 방식만 보여 준다.
+	var newcomer: bool = now==Track.PUDDING and game.records.best(Track.PUDDING)<Records.NEXT
+	level_badge(middle,open and not newcomer and not (downloads and downloads.pack))
 	var last := available(now)
 	if not open:
 		var tip: String = goal(now) if game.studio_mode else ("%s 편 별 하나면 열려요"%game.shows[last].short if last==now-1 else "앞 방송부터 차례로 열려요")
-		game.hud.tip = game.kit.side_words(tip,middle+41,16,Color("7a5a48"))
+		game.hud.tip = game.kit.side_words(tip,middle+46,16,Color("7a5a48"))
 	elif not game.dial_used and range(Catalog.CHANNELS).all(func(i): return game.records.best(i)==0):
-		game.hud.tip = game.kit.side_words("다이얼을 돌려 보세요",middle+41,16,Color("7a5a48"))
+		game.hud.tip = game.kit.side_words("다이얼을 돌려 보세요",middle+46,16,Color("7a5a48"))
 	else:
-		var best: float = game.records.best(record)
-		game.hud.goals = game.kit.put(Goals.new(Goals.earned(best),bool(game.records.best(record,"crown"))),Rect2(EDGE,middle+24,150,34))
+		game.hud.goals = game.kit.put(game.editions.goals(),Rect2(EDGE,middle+30,150,34))
 	header()
 	var row: float = at.y+game.marks.tv[1]*k+24
 	var start := Rect2(EDGE,row,420-2*EDGE,64)
 	var below := row+92-24
+	if downloads and downloads.pack:
+		downloads.buttons(start,below,open,last)
+		return
 	if open:
-		game.kit.button_icon(game.kit.button(start_label(),start,game.begin.bind(false),RED,24),AirButton.Icon.PLAY)
+		game.kit.button_icon(game.kit.button(start_label(),start,game.editions.go,RED,24),AirButton.Icon.PLAY)
 		var extra := game.remix_mode and game.records.unlocked(Catalog.ENCORE)
-		game.hud.practice = game.kit.small_link("연습",Rect2(46 if extra else 92,below,96,48),game.review_view.practice.bind(0))
-		if now==Track.PUDDING:
-			game.hud.practice.position.x = 42
-			game.hud.cherry = game.kit.small_link("체리 특집",Rect2(154,below,112,48),game.cherry_view.open)
-			game.hud.cherry.add_theme_color_override("font_color",GOLD)
+		game.hud.practice = game.kit.small_link("연습",Rect2(92,below,96,48) if newcomer else Rect2(36,below,64 if extra else 96,48),game.review_view.practice.bind(0))
+		if not newcomer:
+			game.hud.extras = game.kit.small_link("번외편",Rect2(104 if extra else 162,below,84 if extra else 96,48),game.editions.extras)
 		if extra:
-			game.hud.encore = game.kit.small_link("무한 앙코르",Rect2(154,below,112,48),game.encore.start_encore)
-		game.hud.options = game.kit.small_link("특집 메뉴" if game.remix_mode else "방송 방식",Rect2(278 if extra or now==Track.PUDDING else 232,below,96,48),game.settings_view.options)
+			game.hud.encore = game.kit.small_link("무한 앙코르",Rect2(192,below,96,48),game.encore.start_encore)
+		game.hud.options = game.kit.small_link("특집 메뉴" if game.remix_mode else "방송 방식",Rect2(232 if newcomer else 288,below,96,48),game.settings_view.options)
 	else:
 		# 미리 보기는 TV에서 이미 나온다. 큰 단추는 지금 할 수 있는 방송으로 보낸다.
 		var target: String = "%s 하러 가기"%game.show_data(last).short if last>=Catalog.CHANNELS else "%s 편 하러 가기"%game.shows[last].short
@@ -221,6 +256,28 @@ func menu() -> void:
 			game.hud.options = game.kit.small_link("특집 메뉴",Rect2(232,below,96,48),game.settings_view.options)
 		else:
 			game.kit.small_link("미리 보기",Rect2(162,below,96,48),game.begin.bind(true))
+
+# 다이얼 왼쪽의 난이도 배지. 고를 수 있으면 화살표가 붙고, 위아래로 넓힌 자리까지 눌린다.
+func level_badge(middle: float, choosable: bool) -> void:
+	var view := game.editions
+	var badge := LevelBadge.new(view.level_info(),view.badge(),choosable)
+	game.hud.level = game.kit.put(badge,Rect2(Vector2(EDGE,middle),badge.custom_minimum_size))
+	if not choosable:
+		return
+	var press := game.kit.menu_link("",Rect2(EDGE-8,middle-10,badge.size.x+16,48),view.open)
+	press.accessibility_name = badge.accessibility_name+", 바꾸기"
+	press.button_down.connect(func(): badge.modulate = Color(0.86,0.86,0.86))
+	press.button_up.connect(func(): badge.modulate = Color.WHITE)
+	game.hud.difficulty = press
+	if view.glow==view.track:
+		view.glow = -1
+		if not game.stage.reduced:
+			badge.pivot_offset = badge.size/2
+			var shine := badge.create_tween().set_loops(2)
+			shine.tween_property(badge,"scale",Vector2.ONE*1.08,0.16)
+			shine.parallel().tween_property(badge,"modulate",Color(1.25,1.25,1.25),0.16)
+			shine.tween_property(badge,"scale",Vector2.ONE,0.24)
+			shine.parallel().tween_property(badge,"modulate",Color.WHITE,0.24)
 
 # 안테나 양옆의 밴드. 0 정규 방송, 1 예능 제작실, 2 오락실. TV 화면과 시작 버튼 높이는 그대로 유지한다.
 func bands(top: float, active: int) -> void:
@@ -238,17 +295,11 @@ func bands(top: float, active: int) -> void:
 
 # 로고, 스티커, 소리, 설정. 방송 선택과 오락실이 함께 쓴다.
 func header() -> void:
-	# 손글씨 로고 한 장을 "채널"과 "쿵짝"으로 나눠 번갈아 움직인다.
-	for half in [["left",0,360],["right",360,480]]:
-		var piece := AtlasTexture.new()
-		piece.atlas = LOGO_SMALL
-		piece.region = Rect2(half[1],0,half[2],192)
-		var word = game.kit.put(TextureRect.new(),Rect2(EDGE+half[1]*0.155,16,half[2]*0.155,30))
-		word.texture = piece
-		word.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		word.size = Vector2(half[2]*0.155,30)
-		word.pivot_offset = Vector2(half[2]*0.0775,30)
-		game.hud[half[0]] = word
+	# 작은 로고는 두 글자씩 번갈아 반응한다.
+	for i in 2:
+		var word := game.kit.put(Logo.new(i),Rect2(EDGE+i*66,8,66,44))
+		word.pivot_offset = Vector2(33,42)
+		game.hud[["left","right"][i]] = word
 	# 스티커, 소리, 설정의 가운데가 52씩 떨어지고 톱니바퀴의 오른쪽 끝이 세로선에 온다.
 	game.hud.album = game.kit.air_button(AirButton.Icon.STICKER,231,game.result_view.album.bind(-1))
 	game.hud.album.nudge = -8

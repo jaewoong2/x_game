@@ -18,13 +18,14 @@ const PUDDING = [Rect2(197,28,370,274), Rect2(925,115,444,182),
 const COLORS = [Palette.RED,Palette.GOLD,Palette.LIGHT,Palette.DUSK]
 
 # 반 박 앞의 예고 동작과 실제로 맞힌 직후의 반동을 분리한다.
-static func pose(play, t: int, reduced: bool, side := -1) -> Dictionary:
+static func pose(play, t: int, reduced: bool, side := -1, demo := []) -> Dictionary:
 	var age := 5000
 	var due := 999
 	var missed := 0.0
 	var exact := false
-	for i in range(play.window_start(t), play.notes.size()):
-		var n: Dictionary = play.notes[i]
+	var notes: Array = play.notes if demo.is_empty() else demo
+	for i in range(play.window_start(t) if demo.is_empty() else 0, notes.size()):
+		var n: Dictionary = notes[i]
 		if n.at > t + play.step_ms:
 			break
 		if n.get("ch",0) != 0:
@@ -43,10 +44,11 @@ static func pose(play, t: int, reduced: bool, side := -1) -> Dictionary:
 	return {"age":age,"due":due,"miss":missed,"exact":exact}
 
 # 실제 성공 시각은 푸딩 반동에만 쓴다. 놓치거나 일찍 쳐도 다음 예고는 같은 때에 온다.
-static func chef_frame(play, t: int, live: bool) -> int:
+static func chef_frame(play, t: int, live: bool, demo := []) -> int:
 	if play.continuous:
-		for i in range(play.window_start(t),play.notes.size()):
-			var left: int = play.note_times[i] - t
+		var notes: Array = play.notes if demo.is_empty() else demo
+		for i in range(play.window_start(t) if demo.is_empty() else 0,notes.size()):
+			var left: int = notes[i].at - t
 			if left > roundi(play.beat_ms):
 				break
 			if left > 0:

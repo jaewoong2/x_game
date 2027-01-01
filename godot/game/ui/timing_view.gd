@@ -73,7 +73,7 @@ func timing_chart(offsets: Array, top: float) -> void:
 		if offsets[i] == null:
 			game.kit.panel(Rect2(x-2,top+134,4,6),RED,1,0)
 		else:
-			var dy: float = offsets[i]*60.0/game.play.window_ms
+			var dy: float = clampf(offsets[i]*60.0/game.play.window_ms,-60,60)   # 떼기는 범위가 더 넓다
 			game.kit.panel(Rect2(x-2.5,center+dy-2.5,5,5),NIGHT,3,0)
 	game.kit.words("첫 박",top+144,21,14,INK,84,40)
 	game.kit.words("노란 띠는 정확, 빨간 선은 놓침",top+144,21,14,INK,128,204)

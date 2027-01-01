@@ -23,7 +23,7 @@ func _init(owner: BroadcastGame) -> void:
 func tv(id := -1) -> Dictionary:
 	var at := game.kit.tv_place()
 	var k: float = 420.0/game.marks.tv[0]
-	if id>=0:
+	if id>=0 and not (game.menu_view.downloads and game.menu_view.downloads.missing(id)):
 		var spot: int = Catalog.Track.PUDDING if id==Catalog.Track.REMIX else id
 		var show = game.menu_view.sample(spot)
 		game.stage.setup(spot,show,false)

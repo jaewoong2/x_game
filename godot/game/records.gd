@@ -3,6 +3,7 @@ extends RefCounted
 const Catalog = preload("res://game/show_catalog.gd")
 const Track = Catalog.Track
 
+const RATES := [92,100,108,116,124]
 const NEXT := 50
 const STICKER := 70
 const ENDING := 90
@@ -53,6 +54,8 @@ func record(channel: int, play, pro := false) -> void:
 	if play.watch or play.practice >= 0:
 		return
 	var r = play.result()
+	if r.rating>=NEXT:
+		count_clear(str(Catalog.source_track(channel)),"100")
 	for key in ["score","longest","rating","exact"]:
 		# 해금 기준과 기존 보상은 이어 가되, 타수가 다른 두 채보의 기록은 나눈다.
 		var field: String = "solo_"+key if play.continuous and key!="rating" else key
@@ -68,6 +71,22 @@ func record(channel: int, play, pro := false) -> void:
 		data.set_value(str(channel),"crown",true)
 		if pro:
 			data.set_value(str(channel),"pro_crown",true)
+	save()
+
+func edition_best(id: String, field: String) -> float:
+	return float(data.get_value("edition_"+id,field,0))
+
+func count_clear(id: String, speed: String) -> void:
+	var count := "clears"+speed
+	data.set_value("edition_"+id,count,mini(3,int(edition_best(id,count))+1))
+
+func record_edition(id: String, field: String, rating: float, won: bool) -> void:
+	if rating>edition_best(id,field):
+		data.set_value("edition_"+id,field,rating)
+	if rating>=NEXT and field in ["live100","live108","live116","hard108","hard116"]:
+		count_clear(id,field.right(3))
+	if won:
+		data.set_value("edition_"+id,field+"_win",1)
 	save()
 
 func record_encore(bars: int, wave: int) -> void:

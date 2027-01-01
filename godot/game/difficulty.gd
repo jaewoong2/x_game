@@ -7,7 +7,7 @@ enum Tier { NORMAL, PRO }
 
 static func profile(tier: Tier, encore_wave := 1) -> Dictionary:
 	if tier == Tier.PRO:
-		return {"exact":38, "window":85, "near":140, "allow_guide":false}
+		return {"exact":38, "window":85, "near":140, "allow_guide":false, "adaptive_cover":false, "soft_release":false}
 	var step := clampi(encore_wave-5,0,3)
 	var window := Round.WINDOW - 8*step
 	return {"exact":maxi(44,Round.EXACT-4*step), "window":window,
@@ -19,6 +19,9 @@ static func analyze(show: Dictionary, opts := {}) -> Dictionary:
 	var chart := Round.new(show,false,-1,cherry,opts.get("solo",false))
 	var repeats := 2 if chart.continuous else 1
 	var seconds := 0.0
+	var act_notes := PackedInt32Array([0,0,0,0])
+	var act_seconds := PackedFloat64Array([0,0,0,0])
+	var gestures := {}
 	var peak := 0.0
 	var offbeats := 0
 	var holds := 0
@@ -31,6 +34,9 @@ static func analyze(show: Dictionary, opts := {}) -> Dictionary:
 	for i in chart.patterns.size():
 		var slots := chart.patterns[i]
 		var duration := chart.bar_steps[i]*chart.step_ms/1000.0
+		var act := mini(3,i/4)
+		act_notes[act] += slots.length()*repeats
+		act_seconds[act] += duration*repeats
 		seconds += duration*repeats
 		peak = maxf(peak,slots.length()/duration)
 		if not slots.begins_with("0"):
@@ -48,6 +54,8 @@ static func analyze(show: Dictionary, opts := {}) -> Dictionary:
 				bursts += repeats
 			if slot%2:
 				offbeats += repeats
+			if cherry:
+				gestures[chart.kinds[i][j]] = true
 			if chart.kinds[i][j]=="down":
 				holds += repeats
 		if chart.is_remix:
@@ -65,7 +73,8 @@ static func analyze(show: Dictionary, opts := {}) -> Dictionary:
 	score += mini(14,4*maxi(0,longest-2)+mini(6,bursts))
 	score += minf(16,(switches+1.5*answers)*0.9)
 	score += 24 if cherry else (6 if chart.continuous else 0)
-	score = clampf(score+clampf(show.get("difficulty_offset",0),-5,5),0,100)
+	var source: Dictionary = show.get("cherry",show) if cherry else show
+	score = clampf(score+clampf(source.get("difficulty_offset",0),-5,5),0,100)
 	var level := 1
 	for threshold in [25,40,55,70]:
 		if score>=threshold:
@@ -87,7 +96,10 @@ static func analyze(show: Dictionary, opts := {}) -> Dictionary:
 		tags.append("정박")
 	if rests>=4 or trap:
 		tags.append("쉼표")
-	var metrics := {"bpm":chart.bpm, "total":chart.total, "avg_nps":avg, "peak_nps":peak,
+	var act_nps := PackedFloat64Array()
+	for act in 4:
+		act_nps.append(act_notes[act]/act_seconds[act] if act_seconds[act]>0 else 0.0)
+	var metrics := {"act_notes":act_notes, "act_nps":act_nps, "gestures":gestures.size(), "bpm":chart.bpm, "total":chart.total, "avg_nps":avg, "peak_nps":peak,
 		"offbeat_ratio":ratio, "holds":holds, "max_burst":longest, "bursts":bursts,
 		"switches":switches, "answers":answers, "rests":rests}
 	return {"score":score, "level":level, "name":NAMES[level], "tags":tags.slice(0,2), "metrics":metrics}

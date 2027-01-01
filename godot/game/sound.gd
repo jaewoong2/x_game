@@ -39,7 +39,13 @@ const BASE := [72,70,74,74,76]
 var music := AudioStreamPlayer.new()
 var installed_songs := {}
 var lobby := AudioStreamPlayer.new()   # 메뉴 음악. 반주 하나와 방송별 멜로디 다섯을 함께 재생한다.
-var lead := 0         # 지금 들리는 멜로디의 방송 번호
+var lead := 0:         # 지금 들리는 멜로디의 방송 번호
+	set(value):
+		if lead==value:
+			return
+		lead = value
+		if lobby.playing:
+			set_process(true)
 var lobby_ms := 0
 var opening := false  # 첫 소리가 귀에 닿기 전이면 참
 var fx := AudioStreamPlayer.new()
@@ -65,6 +71,7 @@ var spoken := ""    # 마지막 대사. 검사에서 읽는다.
 var last := ""      # 마지막 효과음 이름. 검사에서 읽는다.
 
 func _init() -> void:
+	set_process(false)
 	music.bus = &"BGM"
 	lobby.bus = &"BGM"
 	jingle.bus = &"BGM"
@@ -89,12 +96,12 @@ func _exit_tree() -> void:
 func set_muted(muted: bool) -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"),muted)
 
-func setup(channel: int, continuous := false) -> void:
+func setup(channel: int, continuous := false, cherry := false, edition := "") -> void:
 	stop()
 	music.pitch_scale = 1.0
 	hold_sound = FX.stretch
 	scene = channel
-	var path := Content.song(channel,continuous)
+	var path := "res://sound/show%s.ogg"%edition if edition else Content.song(channel,continuous,cherry)
 	music.stream = AudioStreamOggVorbis.load_from_file(installed_songs[path]) if installed_songs.has(path) else load(path)
 	if channel >= Catalog.CHANNELS:
 		var desk: Dictionary = DESKS[Track.BLEEP if channel==Track.STUDIO_REMIX else channel]
@@ -107,9 +114,11 @@ func setup(channel: int, continuous := false) -> void:
 		hit_sound = all_hits[Track.PUDDING]
 		note_sound = all_notes[Track.PUDDING]
 	else:
-		tune = JSON.parse_string(FileAccess.get_file_as_string(Content.tune(channel,true))) if continuous else tunes[channel]
+		tune = JSON.parse_string(FileAccess.get_file_as_string(Content.tune(channel,continuous,cherry))) if continuous or cherry else tunes[channel]
 		hit_sound = all_hits[channel]
 		note_sound = all_notes[channel]
+	if edition:
+		tune = JSON.parse_string(FileAccess.get_file_as_string("res://sound/tune%s.json"%edition))
 
 func set_speed(rate: float) -> void:
 	music.pitch_scale = rate
@@ -132,6 +141,7 @@ func metronome() -> void:
 	start(0)
 
 func stop() -> void:
+	set_process(false)
 	hush()
 	lobby.stop()
 
@@ -180,18 +190,25 @@ func menu(channel: int) -> void:
 	lobby_ms = 0
 	opening = true
 	lobby.play()
+	set_process(true)
 
 func _process(delta) -> void:
 	if not lobby.playing:
+		set_process(false)
 		return
-	if lobby.get_playback_position()>1:
+	if opening and lobby.get_playback_position()>1:
 		opening = false
 	# 멜로디를 0.2초에 걸쳐 바꿔 끼워 튀는 소리를 막는다.
+	var moving := false
+	var target := part_on()
 	for i in Catalog.CHANNELS:
 		var now: float = db_to_linear(lobby.stream.get_sync_stream_volume(i+1))
-		var goal := 1.0 if i==part_on() else 0.001
+		var goal := 1.0 if i==target else 0.001
 		if not is_equal_approx(now,goal):
+			moving = true
 			lobby.stream.set_sync_stream_volume(i+1,linear_to_db(move_toward(now,goal,delta*5)))
+	if not moving and not opening:
+		set_process(false)
 
 # 메뉴 음악에서 지금 귀에 들리는 위치(0~31999ms). 홈 무대가 이 시계로 움직인다.
 func menu_ms(shift := 0) -> int:

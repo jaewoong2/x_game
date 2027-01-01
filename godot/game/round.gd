@@ -5,11 +5,22 @@ var cherry: Cherry
 var continuous := false  # 같은 패턴을 두 번 모두 직접 친다.
 const EXACT := 55
 const WINDOW := 120
+# 떼기는 누르기보다 어렵다. 범위를 넓히되 꾹 길이의 일부와 다음 박까지의 절반은 넘지 않는다.
+const RELEASE := 1.5
+const RELEASE_PART := 0.4
 const NEAR := 180      # 판정을 살짝 벗어난 탭은 그 박을 치려던 것으로 본다
+# 목숨. 시청률 70%를 넘길 실력이면 늘 끝까지 가고 30%대면 대개 도중에 끝난다. 50%에 열리는 다음 방송을 막지 않게 맞췄다.
+const LIVES := 5
+const HEAL := 2
+const MERCY := 2500    # 한 번 깎인 뒤 이 시간 안의 실수는 더 깎지 않는다
+var hearts := false    # 목숨이 다 되면 끝나는 판인지. 연습, 자동 보기, 앙코르는 끈다.
+var fell_at := -1      # 목숨이 다 된 시각
 var exact_ms := EXACT
 var window_ms := WINDOW
 var near_ms := NEAR
+var soft_release := true   # 떼기를 너그럽게 본다. 프로 PD만 끈다.
 var allow_guide := true
+var adaptive_cover := true
 
 const INTRO := 2000
 const GROUP := 4000
@@ -61,12 +72,14 @@ const EMPTY_PHRASE := []
 var frame_first := 0
 var summary := RoundResult.new()
 var rewinds := 0
+var first_hold := -1    # 직접 치는 첫 꾹의 시각
 var next := 0           # 아직 결과를 알리지 않은 첫 동작
 
 func _init(show: Dictionary, automatic := false, rehearsal := -1, cherry_mode := false, solo := false, profile := {}) -> void:
 	continuous = solo and not cherry_mode and show.has("solo_patterns")
 	if cherry_mode:
 		cherry = Cherry.new()
+		show = show.get("cherry",show)
 	watch = automatic
 	bpm = int(show.get("bpm", 120))
 	beat_ms = 60000.0 / bpm
@@ -151,8 +164,10 @@ func _init(show: Dictionary, automatic := false, rehearsal := -1, cherry_mode :=
 				phrases[2*bar + int(not demo)].append(note)
 				if not spec.demo:
 					total += 1
+					if first_hold<0 and spec.kind=="down":
+						first_hold = at
 	# 앞 구간을 따로 연습할 때는 그 구간의 마지막 박을 피니시로 만들지 않는다.
-	if not is_studio and not notes.is_empty() and bar_steps[-1] == 4 and practice in [-1,patterns.size()-1]:
+	if not notes.is_empty() and bar_steps[-1] == 4 and practice in [-1,patterns.size()-1]:
 		finish_ms = notes[-1].at
 		notes[-1].finish = true
 	apply_profile(profile)
@@ -161,7 +176,9 @@ func apply_profile(profile: Dictionary) -> void:
 	exact_ms = profile.get("exact",EXACT)
 	window_ms = profile.get("window",WINDOW)
 	near_ms = profile.get("near",NEAR)
+	soft_release = profile.get("soft_release",true)
 	allow_guide = profile.get("allow_guide",true)
+	adaptive_cover = profile.get("adaptive_cover",true)
 	summary.change_at = -1
 	# 앙코르는 음높이 번호와 구간 번호를 보존하고 이번에 칠 응답만 집계한다.
 	if profile.has("start_bar"):
@@ -175,6 +192,7 @@ func apply_profile(profile: Dictionary) -> void:
 	for i in notes.size():
 		var note := notes[i]
 		note.window_ms = window_ms
+		note.exact_ms = exact_ms
 		if note.demo or note.at<start:
 			continue
 		if previous>=0:
@@ -184,6 +202,17 @@ func apply_profile(profile: Dictionary) -> void:
 				notes[previous].window_ms = mini(notes[previous].window_ms,cap)
 				note.window_ms = cap
 		previous = i
+	if not soft_release:
+		return
+	for i in range(1,notes.size()):
+		var note := notes[i]
+		if note.kind!="up" or note.demo or note.at<start:
+			continue
+		var wide := minf(window_ms*RELEASE,(note.at-notes[i-1].at)*RELEASE_PART)
+		if i+1<notes.size():
+			wide = minf(wide,(notes[i+1].at-note.at)/2.0)
+		note.window_ms = maxi(note.window_ms,roundi(wide))
+		note.exact_ms = maxi(exact_ms,exact_ms*note.window_ms/window_ms)
 
 func group_total(group: int) -> int:
 	return patterns[group].length() * (2 if continuous else 1)
@@ -240,7 +269,7 @@ func frame_at(ms: int) -> Frame:
 	# 제작실은 실수 단위의 반 박, 교대 출연자는 정수 ms로 반올림한 반 박을 쓴다.
 	frame.phrase = phrases[2*g + int(ms >= turn-step_ms)]
 	if not bar_channels.is_empty():
-		frame.channel = answer_channels[g] if ms >= turn-roundi(step_ms) else bar_channels[g]
+		frame.channel = answer_channels[g] if ms >= handoff_at(g) else bar_channels[g]
 	return frame
 
 func group_of(ms: int) -> int:
@@ -276,6 +305,11 @@ func is_pingpong(ms: int) -> bool:
 func local_ms(ms: int) -> float:
 	return frame_at(ms).local
 
+# 마지막 반 박까지 시범이 있으면 그 타격을 보여 준 다음 두 타의 중간에 교대한다.
+func handoff_at(g: int) -> int:
+	var gap := step_ms*0.5 if int(patterns[g][-1])==bar_steps[g]-1 else step_ms
+	return turn_at(g)-roundi(gap)
+
 func channel_of(ms: int, fallback := 0) -> int:
 	if not is_remix or bar_channels.is_empty():
 		return fallback
@@ -296,7 +330,7 @@ func quiet(ms: int, length: int, skip_hits := false) -> bool:
 	if is_remix and not is_studio:
 		var g := group_of(ms)
 		if g>=0 and bar_channels[g]!=answer_channels[g]:
-			var change := turn_at(g)-roundi(step_ms)
+			var change := handoff_at(g)
 			if ms<change+160 and ms+length>change:
 				return false
 	if finish_ms >= 0 and ms < finish_ms and ms+length > finish_ms-300:
@@ -316,9 +350,11 @@ func practice_target() -> int:
 	var lost := PackedInt32Array()
 	lost.resize(patterns.size())
 	for n in notes:
+		if fell_at>=0 and n.at>fell_at:
+			break   # 목숨이 다 돼 치지 못한 구간은 추천하지 않는다.
 		if not n.demo and n.at>=start:
 			var g := clampi(group_of(n.at), 0, patterns.size() - 1)
-			lost[g] += 5 if n.hit < 0 else (2 if absi(n.hit-n.at)>exact_ms else 0)
+			lost[g] += 5 if n.hit < 0 else (2 if absi(n.hit-n.at)>n.exact_ms else 0)
 	for ms in penalties:
 		var g := clampi(group_of(ms), 0, patterns.size() - 1)
 		lost[g] += 2
@@ -342,6 +378,8 @@ func judge(code: String, t: int) -> void:
 # 판정 시간이 지난 동작을 정리한다. 같은 시각에 여러 번 불러도 한 번만 알린다.
 func advance(t: int) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
+	if fell_at>=0:
+		return events
 	while next < notes.size() and t >= notes[next].at+(0 if watch else notes[next].window_ms+1):
 		var note := notes[next]
 		next += 1
@@ -350,8 +388,15 @@ func advance(t: int) -> Array[Dictionary]:
 		if watch:
 			events.append(event("hit","exact",note))
 		elif active == next-2 and active >= 0:
-			note.release_miss = "late"
 			active = -1
+			if soft_release:
+				# 오래 눌러도 실패가 아니다. 범위의 끝에서 저절로 떨어진 것으로 세고 '딱'만 주지 않는다.
+				note.hit = note.at+note.window_ms
+				note.exact = false
+				judge("slow",note.hit)
+				events.append(event("hit","slow",note))
+				continue
+			note.release_miss = "late"
 			judge("timeout",t)
 			events.append(event("miss","timeout",note))
 		elif note.hit < 0 and not note.has("release_miss") and not (note.kind == "up" and notes[next-2].hit < 0):
@@ -378,7 +423,7 @@ func cherry_cue(t: int) -> Dictionary:
 	return n
 
 func tap(t: int, id: int, up := false, move := "tap") -> Array[Dictionary]:
-	if watch or t < start or t >= mini(end,ending_ms):
+	if watch or fell_at>=0 or t < start or t >= mini(end,ending_ms):
 		return []
 	var events := advance(t)
 	var index := -1
@@ -426,7 +471,7 @@ func tap(t: int, id: int, up := false, move := "tap") -> Array[Dictionary]:
 	if note.kind == "down":
 		active = index
 		finger = id
-	judge("exact" if absi(offset) <= exact_ms else ("fast" if offset < 0 else "slow"),t)
+	judge("exact" if absi(offset) <= note.exact_ms else ("fast" if offset < 0 else "slow"),t)
 	note.exact = feedback=="exact"
 	events.append(event("hit",feedback,note))
 	return events
@@ -441,6 +486,7 @@ func cancel(t: int, id: int) -> Array[Dictionary]:
 
 func rewind(start: int) -> void:
 	rewinds += 1
+	fell_at = -1
 	cached_window_time = -99999
 	if cherry:
 		cherry.reset()
@@ -474,6 +520,8 @@ func timing_report() -> Dictionary[String, Variant]:
 	for note in notes:
 		if note.demo or note.at<start:
 			continue
+		if fell_at>=0 and note.at>fell_at:
+			break
 		if note.hit < 0:
 			offsets.append(null)
 			continue
@@ -484,9 +532,9 @@ func timing_report() -> Dictionary[String, Variant]:
 			releases.append(delta)
 		else:
 			presses.append(delta)
-		if delta < -exact_ms:
+		if delta < -note.exact_ms:
 			early += 1
-		elif delta > exact_ms:
+		elif delta > note.exact_ms:
 			late += 1
 	return {"offsets":offsets, "median":median_ms(hits), "early":early, "late":late,
 		"press":median_ms(presses), "release":median_ms(releases), "extras":penalties.size()}
@@ -529,6 +577,25 @@ class RoundResult:
 	var tries: int
 	var score: int
 	var rating: float
+	var lives: int
+	var healing: int
+	var hurt_at: int
+	var healed_at: int
+
+	func hurt(at: int) -> void:
+		if lives>0 and at-hurt_at>=MERCY:
+			lives -= 1
+			healing = 0
+			hurt_at = at
+
+	func heal(at: int) -> void:
+		if lives==0 or lives==LIVES:
+			return
+		healing += 1
+		if healing==HEAL:
+			healing = 0
+			lives += 1
+			healed_at = at
 
 	func at(t: int, play) -> Dictionary[String, Variant]:
 		var penalties: Array[int] = play.penalties
@@ -550,6 +617,13 @@ class RoundResult:
 		errors = 0
 		broken = -10000
 		released = false
+		lives = LIVES
+		healing = 0
+		hurt_at = -10000
+		healed_at = -10000
+		# 첫 구간은 몸풀기라 목숨이 줄지 않는다.
+		var safe: int = play.bar_times[1] if play.bar_times.size()>1 else 0
+		var held := true   # 떼는 박 앞의 누르기를 맞혔는지
 		var stray := penalties.bsearch(t, false)
 		if stray < penalties.size():
 			change_at = mini(change_at, penalties[stray])
@@ -569,8 +643,15 @@ class RoundResult:
 				if combo>0:
 					broken = penalties[errors]
 				combo = 0
+				if penalties[errors]>=safe:
+					hurt(penalties[errors])
 				errors += 1
+			# 처음부터 놓친 꾹은 떼는 박까지 두 번 깎지 않는다. 떼기만 틀린 것은 콤보만 끊는다.
+			var skipped: bool = n.kind=="up" and (not held or play.soft_release)
+			held = landed
 			if not landed:
+				if n.at>=safe and not skipped:
+					hurt(settled)
 				if combo>0:
 					broken = settled
 				combo = 0
@@ -584,7 +665,8 @@ class RoundResult:
 			last = n.hit
 			released = n.kind=="up"
 			hits += 1
-			if absi(last - n.at) <= play.exact_ms:
+			heal(last)
+			if absi(last - n.at) <= n.exact_ms:
 				exact += 1
 			combo += 1
 			longest = maxi(longest, combo)
@@ -597,6 +679,8 @@ class RoundResult:
 		while errors < penalties.size() and penalties[errors] <= t:
 			if combo>0:
 				broken = penalties[errors]
+			if penalties[errors]>=safe:
+				hurt(penalties[errors])
 			errors += 1
 			combo = 0
 		# 시청률은 맞힌 비율이다. 어디서 틀려도 같은 만큼 깎이고, 콤보는 관객과 피버만 움직인다.
@@ -606,7 +690,7 @@ class RoundResult:
 		rating = roundi(1000.0 * hits / tries) / 10.0
 		cached = {"hits":hits, "exact":exact, "combo":combo, "longest":longest, "last":last,"released":released,
 			"cheer":cheer,"burst":burst,"fever":fever,"broken":broken,"total":total,"tries":tries,
-			"score":score,"rating":rating}
+			"score":score,"rating":rating,"lives":lives,"hurt":hurt_at,"healed":healed_at}
 		return cached
 
 # 앞 구간에서 얻은 점수를 빼고 각 구간에서 실제로 맞힌 비율만 그린다.

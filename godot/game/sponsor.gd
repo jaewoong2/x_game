@@ -86,7 +86,7 @@ func finished() -> void:
 func due() -> bool:
 	if owned or plays<=FREE or since<EVERY or Time.get_ticks_msec()-last_ad<GAP_MS or not link.ready(Link.BREAK):
 		return false
-	return not (game.play.watch or game.result_view.flopped() or game.offbeat or game.fresh!="" or game.show_finale)
+	return not (game.play.watch or game.play.fell_at>=0 or game.result_view.flopped() or game.offbeat or game.fresh!="" or game.show_finale)
 
 # 누르기 전에 광고가 있다고 단추에 적는다. 결과를 그린 뒤에 차례가 돼도 적지 않은 광고는 띄우지 않는다.
 func caption(action: String) -> String:
@@ -113,6 +113,8 @@ func leave(action: Callable) -> void:
 		link.show_ad(Link.BREAK)
 
 func upcoming(action: Callable) -> int:
+	if action.get_method()==&"next_desk":
+		return game.picked()+1
 	if game.remix_mode or game.studio_mode:
 		return game.picked()
 	var next := (game.channel+1)%Catalog.REGULAR

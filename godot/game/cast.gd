@@ -128,12 +128,15 @@ static func miss_at(late: int) -> float:
 	return smoothstep(120,165,late)*(1-smoothstep(290,370,late))
 
 # 뒤쪽 출연자는 입력 성공과 무관하게 예정 시각을 짚는다. 연타는 직전 접촉부터 보여 준다.
-static func cue_at(play, t: int) -> int:
+static func cue_at(play, t: int, background := false, demo := []) -> int:
+	# 뒤쪽 출연자가 먼저 일어서고, 주인공은 반 박 뒤부터 움직인다.
+	var lead: float = play.beat_ms if background and play.continuous else play.step_ms
 	var channel: int = play.channel_of(t)
-	for i in range(play.window_start(t), play.notes.size()):
-		var n: Dictionary = play.notes[i]
+	var notes: Array = play.notes if demo.is_empty() else demo
+	for i in range(play.window_start(t) if demo.is_empty() else 0, notes.size()):
+		var n: Dictionary = notes[i]
 		var left: int = n.at-t
-		if left > play.step_ms and n.kind != "up":
+		if left > roundi(lead) and n.kind != "up":
 			break
 		if left <= -play.step_ms*0.44 or n.get("ch",channel) != channel:
 			continue
@@ -163,7 +166,7 @@ static func pose_age(age: int, exact: bool) -> int:
 	return roundi(lerpf(60,110,clampf((age-HOLD_MS)/float(110-HOLD_MS),0,1)))
 
 # 다음 입력의 예고(lift, contact)와 이미 맞힌 동작의 반동(w)을 따로 계산한다.
-static func motion(play, t: int, still := false) -> Dictionary:
+static func motion(play, t: int, still := false, demo := []) -> Dictionary:
 	var lift := 0.0
 	var contact := 0.0
 	var miss := 0.0
@@ -173,8 +176,9 @@ static func motion(play, t: int, still := false) -> Dictionary:
 	var index := -1
 	var due := 999
 	var channel: int = play.channel_of(t)
-	for i in range(play.window_start(t), play.notes.size()):
-		var n = play.notes[i]
+	var notes: Array = play.notes if demo.is_empty() else demo
+	for i in range(play.window_start(t) if demo.is_empty() else 0, notes.size()):
+		var n = notes[i]
 		var dt: int = t-n.at
 		if dt < -play.step_ms:
 			break
@@ -184,12 +188,13 @@ static func motion(play, t: int, still := false) -> Dictionary:
 			last = n.hit
 			index = i
 			if n.kind == "down" and (n.demo or play.watch or play.active == i):
-				var end = play.notes[i+1]
-				if t < (end.hit if end.hit >= 0 else end.at+120):
+				var end = notes[i+1]
+				if t < (end.hit if end.hit >= 0 else end.at+maxi(120,end.get("window_ms",120))):
 					release_in = end.at - t
 					stretch = clampf(float(t-n.hit)/(end.at-n.hit),0,1)
 			continue
-		miss = maxf(miss,miss_at(dt))
+		# 떼기는 범위가 넓으므로 그만큼 늦게 실패 자세를 보인다.
+		miss = maxf(miss,miss_at(dt-maxi(0,n.get("window_ms",120)-120)))
 		if n.kind == "up":
 			continue
 		if dt <= 120:
@@ -201,18 +206,18 @@ static func motion(play, t: int, still := false) -> Dictionary:
 		elif dt < 175:
 			contact = maxf(contact,1-ease_to(dt/175.0))
 	var age := t-last
-	var exact: bool = not still and index >= 0 and play.notes[index].get("exact",false)
+	var exact: bool = not still and index >= 0 and notes[index].get("exact",false)
 	var held := pose_age(age,exact)
 	var w := 0.0
 	var tight := false
 	if index >= 0:
-		if play.notes[index].kind != "up":
+		if notes[index].kind != "up":
 			contact = maxf(contact,1-ease_to(age/175.0))
 		# 반 박 뒤에 다음 동작이 이어지면 반동을 줄여 예고와 섞이지 않게 한다.
-		tight = index+1 < play.notes.size() and play.notes[index+1].at-play.notes[index].at <= 250
+		tight = index+1 < notes.size() and notes[index+1].at-notes[index].at <= 250
 		w = bounce(held)*(0.61 if tight else 1.0)
 	return {"age":age,"held":held,"exact":exact,"w":w,"lift":lift,"contact":contact,"miss":miss,"stretch":stretch,"release_in":release_in,"due":due,"tight":tight,"end":-1.0,
-		"up":index >= 0 and play.notes[index].kind == "up","pressed":age < 145}
+		"up":index >= 0 and notes[index].kind == "up","pressed":age < 145}
 
 # 방송이 끝나는 네 음에 출연자가 치던 동작을 그대로 한 번씩 더 한다. 판정과는 관계가 없다.
 # 마지막 음은 한 박을 쉬는 동안 더 크게 준비한다. end는 끝나기 시작한 뒤의 박자다.
@@ -278,8 +283,9 @@ func draw(channel: int, play, t: int, live: bool, still: bool) -> void:
 	var size: Vector2 = on.size
 	var line := size.y*0.32
 	room_art(on,scenery,line,marks)
-	var cue := cue_at(play,t)
-	var p := motion(play,t,still)
+	var demo: Array = on.demo_notes()
+	var cue := cue_at(play,t,false,demo)
+	var p := motion(play,t,still,demo)
 	var group: int = play.group_of(t)
 	var until_end: float = play.bar_starts[group]+play.bar_spans[group]-t if group>=0 else INF
 	var cheer := 0.0
@@ -292,8 +298,18 @@ func draw(channel: int, play, t: int, live: bool, still: bool) -> void:
 			# 뒤쪽 출연자도 박자마다 함께 뛴다.
 			cue = Cue.REST
 			cheer = 0.0 if still else fposmod(p.end-Kitchen.TADA,1.0)
-	var wave: bool = live and channel==Track.PENGUIN and not play.is_remix and not still and group>=4 and group<12
-	backdrop(channel,0.0 if still else t/1000.0,line,cue,cheer,on.reaction(cue),relay(play,t) if wave else [])
+	var guiding: bool = live and play.continuous and t < play.ending_ms
+	var wave: bool = not guiding and live and channel==Track.PENGUIN and not play.is_remix and not still and group>=4 and group<12
+	var back_cue := cue_at(play,t,true,demo) if guiding else cue
+	var pulse: float = on.beat_pulse() if guiding and not still else 0.0
+	backdrop(channel,0.0 if still else t/1000.0,line,back_cue,0.0 if guiding else cheer,
+		0 if guiding else on.reaction(cue),relay(play,t) if wave else [],guiding,pulse)
+	if guiding:
+		var amount: float = on.guide_cover()
+		if amount>0:
+			frame = backdrop_frame(line)
+			cover_guide(channel,amount)
+			home()
 	p.twist = twist(play,t,channel,still) if live else 0.0
 	# 긴 보고서처럼 바닥선을 넘는 배경 소품은 앞턱과 바닥 뒤로 보낸다.
 	room_front(on,scenery,line,marks)
@@ -355,14 +371,20 @@ func draw_belt(canvas: Control, seconds: float, left := -INF, right := INF) -> v
 		canvas.draw_texture_rect_region(tex,Rect2(start,146,end-start,63),source)
 
 # 배경 소품과 달리 박자를 알리는 출연자는 동작 줄이기에서도 자세를 바꾼다.
-func backdrop(channel: int, s: float, line: float, cue := Cue.REST, cheer := 0.0, mood := 0, wave := []) -> void:
+func backdrop(channel: int, s: float, line: float, cue := Cue.REST, cheer := 0.0, mood := 0, wave := [], guiding := false, pulse := 0.0) -> void:
 	frame = backdrop_frame(line)
 	var k := frame.x.x
 	var sway := sin(s*PI)
 	match channel:
 		Track.OFFICE:
 			sprite("props",0,Vector2(140,181),132)
-			sprite("props",2,Vector2(140,108),92,sway*6)
+			if guiding:
+				var ready := cue==Cue.READY
+				var y := 90 if ready else (117 if cue==Cue.BEAT else 108)
+				var tilt := -14 if ready else (9 if cue==Cue.BEAT else 0)
+				sprite("props",2,Vector2(140,y),92,tilt)
+			else:
+				sprite("props",2,Vector2(140,108),92,sway*6)
 			# 홈에서는 무대가 낮으므로 보고서를 "동작 줄이기" 버튼 아래로 내린다.
 			var top := maxf(56,208-(line-62)/k)
 			# 시간이 갈수록 보고서가 한 장씩 아래로 늘어난다.
@@ -370,7 +392,7 @@ func backdrop(channel: int, s: float, line: float, cue := Cue.REST, cheer := 0.0
 				var show := ease_to((s-j*9)/0.4) if j else 1.0
 				if show > 0:
 					sprite("props",3,Vector2(301+[0,7,-6,8,-4,5][j],top+36+j*24-(1-show)*16),62,sway*3+[0,-5,6,-3,7,-6][j],show)
-			var storm := clampf((s-40)*2,0,1)
+			var storm := 0.0 if guiding else clampf((s-40)*2,0,1)
 			if storm > 0:
 				for j in 5:
 					var fall := fposmod(s*30+j*29,142)
@@ -381,7 +403,7 @@ func backdrop(channel: int, s: float, line: float, cue := Cue.REST, cheer := 0.0
 				# 가운데 토끼가 크게 예고하고, 양옆은 작게 앉아 귀를 내린 채 기다린다.
 				var lead := j == 1
 				var act: int = cue if lead else aside(cue)
-				var at := Vector2([78,210,342][j],200)
+				var at := Vector2([78,210,342][j],193+7*pulse if guiding and not lead and s>0 else 200)
 				shadow(at,Vector2(30 if lead else 21,5),0.2)
 				if not lead and mood != 0:
 					# 양옆의 토끼만 고개를 기울인다. 가운데 귀 모양은 박자 예고 전용이다.
@@ -416,6 +438,8 @@ func backdrop(channel: int, s: float, line: float, cue := Cue.REST, cheer := 0.0
 				shadow(Vector2(x,196),Vector2(33 if lead else 23,5),0.17)
 				var hop := sin(PI*clampf((cheer-j*0.09)/0.64,0,1))
 				var cell := 3 if hop>0.05 else 0
+				if guiding and not lead:
+					hop = (1.0-pulse)*0.56 if s>0 else 0.0
 				if not lead and not wave.is_empty():
 					hop = wave[j]
 					cell = 2 if hop>0.25 else 0
@@ -429,13 +453,15 @@ func backdrop(channel: int, s: float, line: float, cue := Cue.REST, cheer := 0.0
 				on.draw_circle(Vector2(j*32-70+6*sin(s+j),fposmod(s*19+j*51,196)),4,Color.WHITE,true,-1,true)
 		Track.GIMBAP:
 			place(Vector2.ZERO)
-			draw_belt(on,s)
+			draw_belt(on,s+0.12*pulse)
 			var tex: Texture2D = poses["props"].tex
 			# 벨트에는 세 조각만 띄엄띄엄 올린다. 내려온 집게와 겹치지 않게 조금 작게 그린다.
 			for j in 3:
 				bite(Vector2(fposmod(j*231+s*40,693)-135,146),s*100+j*50,0.34)
 			var old := frame
 			var grip := Vector2(201,6 if cue==Cue.BEAT else (-19 if cue==Cue.READY else -10))
+			if guiding:
+				grip.y = 18 if cue==Cue.BEAT else (-34 if cue==Cue.READY else -10)
 			place(grip)
 			on.draw_texture_rect_region(tex,Rect2(-9.5,-240,19,242),Rect2(735,531,66,6))
 			on.draw_texture_rect_region(tex,Rect2(-50,0,100,78),Rect2(595,529,345,269))
@@ -448,6 +474,46 @@ func backdrop(channel: int, s: float, line: float, cue := Cue.REST, cheer := 0.0
 				bite(Vector2(0,110),0,0.33)
 			frame = old
 	home()
+
+# 뒤쪽 420×208 안에서만 그린다. 바닥과 앞쪽 동작은 이 위에 다시 그린다.
+func cover_guide(channel: int, amount: float) -> void:
+	match channel:
+		Track.OFFICE:
+			for j in 3:
+				var u := smoothstep(j*0.14,0.72+j*0.14,amount)
+				var target := Vector2(140+(j-1)*30,116-j*6)
+				sprite("props",3,Vector2(300,128).lerp(target,u),72+44*u,(j-1)*11,u)
+		Track.MOCHI:
+			# 가운데 토끼의 발끝에서 올라오는 떡가루.
+			place(Vector2(210,204-64*amount),0,Vector2(sqrt(amount),amount))
+			for puff in [Vector3(-39,12,38),Vector3(36,15,40),Vector3(2,-24,46),Vector3(0,18,47)]:
+				on.draw_circle(Vector2(puff.x,puff.y),puff.z,Color("fffaf1"),true,-1,true)
+			on.draw_arc(Vector2(-13,-21),16,-2.8,-0.4,16,Color("ebd3c6"),3,true)
+			on.draw_arc(Vector2(24,9),19,-0.8,1.5,16,Color("ebd3c6"),3,true)
+		Track.PENGUIN:
+			# 빙판 아래에서 응원 깃발을 올린다.
+			var pole := Vector2(210,276-138*amount)
+			place(pole,-5)
+			on.draw_line(Vector2(-64,-61),Vector2(-64,95),LINE,8,true)
+			on.draw_line(Vector2(-64,-61),Vector2(-64,95),Color("ffcd63"),4,true)
+			var flag := PackedVector2Array([Vector2(-61,-49),Vector2(-5,-56),Vector2(68,-45),Vector2(68,48),Vector2(-4,39),Vector2(-61,48),Vector2(-61,-49)])
+			on.draw_colored_polygon(flag,Color("ee624e"))
+			on.draw_polyline(flag,LINE,4,true)
+			sprite("penguin",3,pole+Vector2(1,-5),76,-5)
+		Track.GIMBAP:
+			# 벨트 위에 올라온 포장 상자. 박자 점이 있는 오른쪽 위는 비운다.
+			var center := Vector2(201,282-200*amount)
+			place(center)
+			on.draw_rect(Rect2(-67,-65,134,130),Color("e99c4e"))
+			on.draw_rect(Rect2(-67,-65,134,130),LINE,false,4)
+			on.draw_rect(Rect2(-65,-37,130,11),Color("cd7339"))
+			on.draw_rect(Rect2(-70,-65,140,29),Color("ffca73"))
+			on.draw_rect(Rect2(-70,-65,140,29),LINE,false,4)
+			on.draw_rect(Rect2(-12,-63,24,37),Color("fff0c2"))
+			for j in 3:
+				on.draw_line(Vector2(42+j*6,40),Vector2(42+j*6,54),LINE,2+j,true)
+			on.draw_circle(Vector2(0,14),37,Color("fff2cb"),true,-1,true)
+			bite(center+Vector2(0,14),0,0.48)
 
 # 책상 앞 직장인 원화. 졸음, 꾸벅, 번쩍을 그림으로 바꾸고 그 사이를 늘이고 눌러 잇는다.
 func office(p: Dictionary, t: int) -> void:
@@ -646,8 +712,10 @@ func factory(p: Dictionary, play, ms: int, still: bool) -> void:
 	if whole or p.held < 25:
 		pose("gimbap",3,at-back,210,wobble)
 	# 오래된 조각부터 그려 새 조각이 위에 놓인다. 두 가지 단면을 번갈아 쓴다.
-	for i in range(play.window_start(ms), play.notes.size()):
-		var note: Dictionary = play.notes[i]
+	var demo: Array = on.demo_notes()
+	var notes: Array = play.notes if demo.is_empty() else demo
+	for i in range(play.window_start(ms) if demo.is_empty() else 0, notes.size()):
+		var note: Dictionary = notes[i]
 		if note.at > ms + play.window_ms:
 			break
 		if note.get("ch",4) != 4 or note.hit < 0 or note.hit > ms or ms-note.hit >= 800:

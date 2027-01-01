@@ -59,7 +59,9 @@ static func draw(on, table: float) -> void:
 			"flick":
 				var start: Vector2 = base+last.get("launch",Vector2(0,-52))
 				var bend := clampf((start.x-base.x)*0.65,-42,42)
-				var flight := start.lerp(seat,u)+Vector2(bend,-128)*4*u*(1-u)
+				# 특집 메뉴의 TV에서는 푸딩이 작아진 만큼 낮게 던져 화면 밖으로 나가지 않는다.
+				var arc := 128.0 if on.live else 42.0
+				var flight := start.lerp(seat,u)+Vector2(bend,-arc)*4*u*(1-u)
 				fruit(on,flight,lerpf(0.64,0.43,u),TAU*(u-1))
 				if age<205 and not still:
 					sequence(on,play,ms,table)

@@ -23,7 +23,10 @@ static func cover(play, t: int) -> float:
 	if g+1 < play.patterns.size() and play.patterns[g+1].begins_with("0"):
 		clear_at = length-1.0
 	var amount := rise*(1.0-smoothstep(clear_at-0.79,clear_at,local))
-	var since := roundi(play.bar_times[g]-8*beat)
+	# 프로 PD는 정해진 가림을 유지한다. 연습·동작 줄이기·항상 보기는 우선한다.
+	if not play.adaptive_cover:
+		return amount
+	var since: int = play.bar_times[g-1]
 	# 첫 실수부터 줄여야 뒤이은 실수로 김이 다시 생기지 않는다.
 	var mistake := t+1
 	var first: int = play.penalties.bsearch(since)

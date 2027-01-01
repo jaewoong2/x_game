@@ -4,7 +4,7 @@ const {join}=require('node:path');
 const root=join(__dirname,'..');
 const read=file=>readFileSync(join(root,file),'utf8');
 const page=read('index.html')
-  .replace(/src="(assets\/(?:kitchen\/\w+|audience|stickers|endings)\.png)"/g,(_,file)=>
+  .replace(/src="((?:assets\/(?:kitchen\/\w+|audience|stickers|endings)|godot\/art\/tv\/telebeat)\.png)"/g,(_,file)=>
     'src="data:image/png;base64,'+readFileSync(join(root,file)).toString('base64')+'"')
   .replace('<link rel="stylesheet" href="style.css">',()=>'<style>\n'+read('style.css')+'</style>')
   .replace(/<script src="(src\/\w+\.js)"><\/script>/g,(_,file)=>'<script>\n'+read(file)+'</script>');

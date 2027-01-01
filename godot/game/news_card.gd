@@ -119,7 +119,7 @@ func _draw() -> void:
 	draw_rect(Rect2(32,24,208,66),RED)
 	draw_circle(Vector2(68,57),12,PAPER,true,-1,true)
 	line("LIVE",Rect2(88,24,132,66),50,PAPER)
-	line("채널 쿵짝",Rect2(300,0,480,112),61,PAPER)
+	line("테레비트",Rect2(300,0,480,112),61,PAPER)
 	line(station,Rect2(814,0,232,112),48,GOLD)
 	draw_rect(Rect2(0,756,1080,514),NIGHT)
 	draw_rect(Rect2(0,756,1080,104),PAPER)

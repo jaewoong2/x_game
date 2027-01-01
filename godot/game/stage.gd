@@ -36,10 +36,14 @@ var lighting := Lighting.new()
 var toys := Toys.new(self)
 var finale := false   # 특별 엔딩의 사진 뒤에서 파티를 이어 간다
 var play: Round
+# 시범 세 타와 다음 실전 동작의 예고만 그린다. 실제 판정표에는 넣지 않는다.
+var count_to := 0
+var preview_notes: Array[Dictionary] = []
 var t := 0
 var live := false
 var reduced := false
 var keep_guide := false
+var challenge := false
 var stats: Dictionary
 var mistake_ms := -10000
 var star_ms := -10000   # 방송 중에 별을 새로 딴 시각
@@ -69,10 +73,10 @@ func _init() -> void:
 		cherry_uv.append((point+Vector2(510,730))/PROPS.get_size())
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
-func prefetch(track: int) -> void:
+func prefetch(track: int, tentative := false) -> void:
 	if track == cast.content.next_preview:
 		return
-	cast.content.prefetch(track)
+	cast.content.prefetch(track,tentative)
 	set_process(not cast.content.pending.is_empty())
 
 func _process(_delta: float) -> void:
@@ -99,6 +103,7 @@ func setup(index: int, round_data: Round, on_air: bool, rotating := false) -> vo
 	cherry_rewind = -1
 	live = on_air
 	t = play.start
+	prepare_count(0)
 	drawn_channel = active_channel()
 	material = lighting.material
 	finale = false
@@ -106,6 +111,29 @@ func setup(index: int, round_data: Round, on_air: bool, rotating := false) -> vo
 	if not play.is_studio:
 		cast.use(drawn_channel)
 	refresh(t, play.live_result(t))
+
+func prepare_count(target: int) -> void:
+	count_to = target
+	preview_notes.clear()
+	if target==0 or not play.continuous:
+		return
+	# 푸딩처럼 첫 박을 쉬는 곡도 ‘시작!’에 바로 칠 수 있게 한다.
+	var first := play.note_times.bsearch(target)
+	if first==play.notes.size():
+		return
+	count_to = play.note_times[first]
+	for left in [3,2,1]:
+		var at := count_to-roundi(left*play.beat_ms)
+		preview_notes.append({"at":at,"hit":at,"kind":"tap","side":left%2})
+	preview_notes.append(play.notes[first])
+
+func demo_notes() -> Array:
+	if t<count_to and not preview_notes.is_empty():
+		# 첫 타를 일찍 맞히면 그 순간부터 실제 반동과 꾹 동작을 쓴다.
+		var hit: int = preview_notes.back().hit
+		if hit<0 or t<hit:
+			return preview_notes
+	return Round.EMPTY_PHRASE
 
 func active_channel() -> int:
 	if play and play.is_studio:
@@ -138,7 +166,7 @@ func _draw() -> void:
 		else:
 			cast.draw(ch,play,t,live,reduced)
 	if live and t < play.ending_ms:
-		if light_level()>0:
+		if light_level()>0 and not challenge:
 			recording(stats.combo>=25)
 		audience()
 	elif finale:
@@ -150,7 +178,7 @@ func _draw() -> void:
 		outro()
 
 func normal_ending() -> bool:
-	return live and t>=play.ending_ms and (play.watch or stats.rating<Records.ENDING)
+	return live and t>=play.ending_ms and (challenge or play.watch or stats.rating<Records.ENDING)
 
 # 푸딩 편의 결말. 음악의 마지막 음에 맞춰 조명과 요리사도 함께 바뀐다.
 func pudding_end() -> bool:
@@ -279,10 +307,10 @@ func fling() -> void:
 	toys.fling()
 
 func pose(side := -1) -> Dictionary:
-	return Kitchen.pose(play,t,reduced,side)
+	return Kitchen.pose(play,t,reduced,side,demo_notes())
 
 func chef_frame() -> int:
-	return Kitchen.chef_frame(play,t,live)
+	return Kitchen.chef_frame(play,t,live,demo_notes())
 
 func twins_on() -> bool:
 	var group: int = play.group_of(t)

@@ -204,6 +204,19 @@ func row_button(parent: Container, text: String, action: Callable, color := SOFT
 	b.reparent(parent,false)
 	return b
 
+# 단추 아래 줄에 이동할 방송이나 난이도를 보여 준다. 공유 스타일은 바꾸지 않는다.
+func button_note(b: Button, note: String) -> void:
+	b.accessibility_name = b.text+" · "+note
+	for state in ["normal","hover","pressed"]:
+		var style := b.get_theme_stylebox(state).duplicate() as StyleBoxFlat
+		style.content_margin_bottom = style.border_width_bottom+18
+		b.add_theme_stylebox_override(state,style)
+	var label := words(note,0,20,15,b.get_theme_color("font_color"))
+	label.reparent(b,false)
+	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	label.offset_top = -27
+	label.offset_bottom = -7
+
 # 단추 글자 앞에 아이콘을 나란히 가운데 정렬해 그린다. text는 화면 읽기 프로그램과 검사를 위해 유지한다.
 func button_icon(b: Button, kind: AirButton.Icon) -> Button:
 	var ink := b.get_theme_color("font_color")

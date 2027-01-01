@@ -60,12 +60,14 @@ func review_notes(offsets: Array, y: float) -> void:
 				if note.has("release_miss"):
 					mark = "일찍 뗌" if note.release_miss=="early" else "시간 초과"
 			color = Color("f4cdbd")
-		elif absi(offsets[i])>game.play.exact_ms:
+		elif absi(offsets[i])>game.play.notes[i if game.play.continuous else i+offsets.size()].exact_ms:
 			mark = "빠름" if offsets[i]<0 else "늦음"
 			color = GOLD
 		game.kit.panel(Rect2(x+2,y,width-4,54),color,12,1)
-		game.kit.words(caption,y+3,21,15,INK,x,width)
-		game.kit.words(mark,y+22,28,18,INK,x,width)
+		game.kit.words(caption,y+3,21,13 if width<50 else 15,INK,x,width)
+		if width<70 and mark in ["시간 초과","일찍 뗌"]:
+			mark = "초과" if mark=="시간 초과" else "일찍"
+		game.kit.words(mark,y+22,28,16 if width<50 else 18,INK,x,width)
 
 func review_ui() -> void:
 	var r = game.play.result()
@@ -93,6 +95,8 @@ func review_ui() -> void:
 	game.kit.panel(Rect2(Vector2.ZERO,game.board.size),Color("191b2e88"),0,0)
 	var card = game.kit.panel(Rect2(22,0,376,10),PAPER,24,3)
 	game.kit.words("%s  ·  연습 %d / %d"%["체리 특집" if game.cherry_mode else game.show_data().short,game.play.practice+1,game.play.patterns.size()],PAD,24,18,NIGHT)
+	game.play_hud.step_button("back","<",28,PAD-15,game.play.practice-1)
+	game.play_hud.step_button("skip",">",344,PAD-15,game.play.practice+1)
 	game.kit.words("성공 %d / %d"%[r.hits,r.total],52,48,38)
 	var marks_text := "정확 %d회"%r.exact
 	if r.total>r.hits:

@@ -7,7 +7,6 @@ const Track = Catalog.Track
 
 # board 뒤에서 배경만 이어 그린다. 안전 영역과 입력 좌표는 main.fit()이 정한 그대로 둔다.
 const Cast = preload("res://game/cast.gd")
-const StudioCast = preload("res://game/studio_cast.gd")
 const BACKDROP_SHADER = preload("res://game/backdrop.gdshader")
 const MENU := -1
 const TITLE := -2
@@ -18,6 +17,13 @@ var bounds := Rect2()
 var belt_ms := 0
 var belt_transform := Transform2D.IDENTITY
 var menu_material: ShaderMaterial
+var menu_values := {}
+
+# 같은 값을 다시 보내도 화면이 변경된 것으로 처리된다.
+func set_menu_parameter(key: StringName, value: Variant) -> void:
+	if menu_values.get(key)!=value:
+		menu_values[key] = value
+		menu_material.set_shader_parameter(key,value)
 
 func _ready() -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -37,13 +43,13 @@ func sync(board: Control, area: Vector2, scene: Control, next: int, overlay: Col
 	if next == MENU and menu_material:
 		var has_tv: bool = wall != null and wall.visible and wall.shelf_y > 0.0
 		var has_glow: bool = wall != null and (has_tv or card_glow) and wall.tone.a > 0.0
-		menu_material.set_shader_parameter("board_size", board.size)
-		menu_material.set_shader_parameter("glow_color", Vector3(wall.tone.r, wall.tone.g, wall.tone.b) if has_glow else Vector3(0.95, 0.78, 0.48))
-		menu_material.set_shader_parameter("glow_center", wall.center if has_tv else board.size * 0.5)
-		menu_material.set_shader_parameter("glow_strength", 1.0 if has_glow else 0.0)
-		menu_material.set_shader_parameter("beat", wall.beat if has_tv else 0.0)
-		menu_material.set_shader_parameter("shelf_y", wall.shelf_y if has_tv else -1.0)
-		menu_material.set_shader_parameter("drift", wall.drift if wall != null else 0.0)
+		set_menu_parameter(&"board_size", board.size)
+		set_menu_parameter(&"glow_color", Vector3(wall.tone.r, wall.tone.g, wall.tone.b) if has_glow else Vector3(0.95, 0.78, 0.48))
+		set_menu_parameter(&"glow_center", wall.center if has_tv else board.size * 0.5)
+		set_menu_parameter(&"glow_strength", 1.0 if has_glow else 0.0)
+		set_menu_parameter(&"beat", wall.beat if has_tv else 0.0)
+		set_menu_parameter(&"shelf_y", wall.shelf_y if has_tv else -1.0)
+		set_menu_parameter(&"drift", wall.drift if wall != null else 0.0)
 	# 여백이 있는 김밥 무대에서만 벨트의 시간과 타격 확대·흔들림을 따라간다.
 	var belt_changed := false
 	if Catalog.factory_layout(next) and (screen.position.x < -0.001 or screen.end.x > board.size.x+0.001):
@@ -105,7 +111,7 @@ func draw_room(side: int, row: int, mirror: Transform2D) -> void:
 		TITLE:
 			# 위는 원화 첫 줄의 벽, 옆은 조명 줄, 아래는 조리대만 잇는다.
 			var counter := size.y*0.70
-			var studio: Texture2D = preload("res://art/tv/title_studio.png")
+			var studio: Texture2D = preload("res://game/title_stage.gd").STUDIO
 			if row<0:
 				draw_texture_rect_region(studio,Rect2(Vector2.ZERO,size),Rect2(0,0,841,64))
 				return
@@ -115,7 +121,7 @@ func draw_room(side: int, row: int, mirror: Transform2D) -> void:
 				draw_texture_rect_region(studio,Rect2(0,top+430,420,counter-top-430),Rect2(0,860,841,501))
 			draw_texture_rect_region(studio,Rect2(0,counter,420,size.y-counter),Rect2(0,1361,841,509))
 		Track.PUDDING:
-			var room: Texture2D = preload("res://art/set.png")
+			var room: Texture2D = stage.ROOM
 			var top := line-237
 			if top>0:
 				draw_texture_rect_region(room,Rect2(0,0,420,top+1),Rect2(0,0,941,100),Cast.WALL)
@@ -126,8 +132,8 @@ func draw_room(side: int, row: int, mirror: Transform2D) -> void:
 			line = stage.studio_cast.layout(size,stage.play,true).line
 			draw_rect(Rect2(0,0,size.x,line),Cast.WALL)
 			draw_rect(Rect2(0,line,size.x,14),Color("c9a982"))
-			StudioCast.draw_desk(self,size,line)
-			draw_line(Vector2(0,line),Vector2(size.x,line),StudioCast.INK,3)
+			stage.StudioCast.draw_desk(self,size,line)
+			draw_line(Vector2(0,line),Vector2(size.x,line),stage.StudioCast.INK,3)
 		_:
 			var cast = stage.cast
 			Cast.room_art(self,cast.scenery,line,cast.marks)

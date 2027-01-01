@@ -6,6 +6,7 @@ const Palette = preload("res://game/palette.gd")
 
 # 정규 방송은 60도, 제작실은 90도마다 걸린다. 마지막 칸은 각 밴드의 리믹스다.
 signal turned(channel: int)
+signal tap_hint(slot: int)
 const CHANNELS := Catalog.CHANNELS
 const Goals = preload("res://game/goals.gd")
 var slots := CHANNELS
@@ -20,6 +21,7 @@ var value := 0
 var still := false      # 동작 줄이기
 var shown := 0.0        # 지금 그리는 손잡이 각도
 var finger := -100      # 돌리고 있는 손가락. 없으면 -100
+const RIM := 62.0/172.0   # 손잡이 바깥, 눈금이 있는 자리
 const REACH := 12.0     # 가운데에서 이보다 가까우면 각도를 믿지 않는다
 var held := Vector2.ZERO # 직전 손가락 자리. 가운데에서 본 값이다.
 var down := Vector2.ZERO # 처음 누른 자리
@@ -50,10 +52,10 @@ func band(studio: bool, records) -> void:
 		crowns.append(bool(records.best(id,"crown")))
 
 # 오락실처럼 방송 기록과 관계없는 칸을 건다.
-func custom(colors: Array[Color], crowned: Array[bool]) -> void:
-	if star or slots!=colors.size():
+func custom(colors: Array[Color], crowned: Array[bool], remix := false) -> void:
+	if star!=remix or slots!=colors.size():
 		let_go()
-	star = false
+	star = remix
 	slots = colors.size()
 	step = TAU/slots
 	marks = colors
@@ -73,6 +75,7 @@ func press(id: int, at: Vector2) -> bool:
 	down = held
 	twist = 0
 	travel = 0
+	tap_hint.emit(tap_slot(held))
 	queue_redraw()
 	return true
 
@@ -95,18 +98,29 @@ func drag(id: int, at: Vector2) -> void:
 		turned.emit(value)
 	queue_redraw()
 
+# 손잡이는 다음 칸, 둘레의 눈금은 해당 칸이다. 미리 읽기와 실제 선택에 같은 기준을 쓴다.
+func tap_slot(spot: Vector2) -> int:
+	if spot.length()>size.x*RIM:
+		return posmod(roundi(Vector2.UP.angle_to(spot)/step),slots)
+	return posmod(value+1,slots)
+
 func release(id: int, at: Vector2, canceled := false) -> void:
 	if id!=finger:
 		return
+	var spot := at-center()
+	var tap := not canceled and maxf(travel,spot.distance_to(down))<=REACH
 	finger = -100
 	twist = 0
 	queue_redraw()
-	if canceled or maxf(travel,(at-center()).distance_to(down))>REACH:
-		return
-	value = posmod(value+1,slots)
-	turned.emit(value)
+	var next := tap_slot(spot) if tap else value
+	if next!=value:
+		value = next
+		turned.emit(value)
+	tap_hint.emit(-1)
 
 func let_go() -> void:
+	if finger!=-100:
+		tap_hint.emit(-1)
 	finger = -100
 	twist = 0
 	queue_redraw()

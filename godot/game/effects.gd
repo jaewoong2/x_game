@@ -3,6 +3,7 @@ extends Control
 # 플레이 중 타격감(파동 링·펀치 줌·햅틱), 황금시간대 피버, 실시간 시청자 댓글,
 # 멘붕 컷인과 리믹스 채널 전환 노이즈를 그린다. 입력을 가로채지 않는다.
 const Cutin = preload("res://game/cutin.gd")
+const Hearts = preload("res://game/arcade/hearts.gd")
 const Kind = Cutin.Kind
 const Palette = preload("res://game/palette.gd")
 const Catalog = preload("res://game/show_catalog.gd")
@@ -388,11 +389,8 @@ func _draw() -> void:
 
 	if encore_lives >= 0:
 		for j in 3:
-			var pos := Vector2(22+j*15,71)
-			draw_circle(pos,6,PAPER,true,-1,true)
-			draw_circle(pos,4.5,INK,true,-1,true)
-			draw_circle(pos,3.2,RED if j<encore_lives else PAPER,true,-1,true)
-		subtitle(Vector2(63,77),"W%d"%encore_wave,16,NIGHT)
+			Hearts.stamp(self,Rect2(18+j*20,59,24,24),j<encore_lives)
+		subtitle(Vector2(88,77),"W%d"%encore_wave,16,NIGHT)
 	if wave_age < 1.3 and not wave_text.is_empty():
 		var wa := 1.0 - smoothstep(0.85,1.3,wave_age)
 		subtitle(Vector2(cx,108),wave_text,Cutin.fit(wave_text,380,20),INK,wa,HORIZONTAL_ALIGNMENT_CENTER,stage_ref.lighting.dark())

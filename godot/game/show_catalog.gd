@@ -47,7 +47,7 @@ static func record(track_id: int) -> int:
 
 static func prerequisite(record_id: int) -> int:
 	if record_id == FIRST_DESK:
-		return Track.OFFICE
+		return Track.MOCHI
 	return record_id - 1
 
 static func previous_track(track_id: int) -> int:

@@ -3,7 +3,7 @@ extends Control
 const Palette = preload("res://game/palette.gd")
 
 # 결과 화면에 구간별 성공률 꺾은선 그래프를 그린다.
-# 최고 콤보(금색)와 추천 구간(산호색)을 표시하고, 누르면 추천 구간 연습으로 바로 이동한다.
+# 최고 콤보(금색)와 추천 구간(산호색)을 표시하고, 누르면 가장 가까운 구간을 연습한다. 윗줄의 글자는 추천 구간이다.
 signal jump_practice(bar: int)
 
 const FONT = Palette.FONT
@@ -19,6 +19,8 @@ var points: Array[float] = []
 var peak_bar := -1
 var worst_bar := -1
 
+const SIDE := 14.0
+const TOP := 28.0
 var box := StyleBoxFlat.new()
 
 func setup(stats: Dictionary, coop := false) -> void:
@@ -46,8 +48,13 @@ func _gui_input(event) -> void:
 	var clicked: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
 	var touched: bool = event is InputEventScreenTouch and event.pressed
 	if clicked or touched:
-		jump_practice.emit(worst_bar)
+		jump_practice.emit(bar_at(event.position))
 		accept_event()
+
+func bar_at(at: Vector2) -> int:
+	if at.y<TOP-4 or points.size()<2:
+		return worst_bar
+	return clampi(roundi((at.x-SIDE)/(size.x-2*SIDE)*(points.size()-1)),0,points.size()-1)
 
 func _draw() -> void:
 	box.bg_color = NIGHT
@@ -63,12 +70,11 @@ func _draw() -> void:
 			draw_string(FONT,Vector2(90+player*54,17),"%dP"%(player+1),HORIZONTAL_ALIGNMENT_LEFT,-1,14,PLAYERS[player])
 	var tag := "%d구간 연습  >"%(worst_bar+1) if worst_bar >= 0 else "모든 박 정확!"
 	draw_string(FONT,Vector2(0,17),tag,HORIZONTAL_ALIGNMENT_RIGHT,size.x-12,13,GOLD)
-	var top := 28.0
 	var bottom := size.y - 10.0
 	var line := PackedVector2Array()
 	for i in points.size():
-		var x := 14.0 + (size.x-28.0)*i/maxi(1,points.size()-1)
-		var y := lerpf(bottom,top,clampf(points[i]/100.0,0.0,1.0))
+		var x := SIDE + (size.x-2*SIDE)*i/maxi(1,points.size()-1)
+		var y := lerpf(bottom,TOP,clampf(points[i]/100.0,0.0,1.0))
 		line.append(Vector2(x,y))
 	draw_line(Vector2(14,bottom),Vector2(size.x-14,bottom),Color(PAPER,0.25),1.0)
 	if line.size() >= 2:

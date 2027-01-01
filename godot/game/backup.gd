@@ -8,6 +8,23 @@ const PRO_FIELDS := ["pro_rating","pro_exact","pro_crown"]
 const LIMIT := 16384
 const ROWS := Catalog.ROWS   # 본편 5, 리믹스, 앙코르, 제작실 4. 제작실이 하나이던 때의 8줄 파일도 읽는다.
 
+# 정규 저장 번호는 그대로 둔다. 도전은 원래 트랙 번호 또는 특집 이름으로 구별한다.
+static func edition_fields(id: String) -> Array:
+	var fields := ["clears100","clears108","clears116"]
+	for prefix in ["live","hard"]:
+		for rate in preload("res://game/records.gd").RATES:
+			var slot: String = prefix+str(rate)
+			fields.append(slot)
+			if id=="boss":
+				fields.append(slot+"_win")
+	return fields
+
+static func edition_ids() -> Array:
+	var ids := ["wake","dub","boss"]
+	for i in Catalog.CHANNELS+Catalog.DESKS:
+		ids.append(str(i))
+	return ids
+
 static func encode(records) -> String:
 	var rows := []
 	var pro := []
@@ -28,6 +45,17 @@ static func encode(records) -> String:
 	var doc := {"hanip":1,"records":rows}
 	if has_pro:
 		doc.pro = pro
+	var editions := {}
+	for id in edition_ids():
+		var values := {}
+		for field in edition_fields(id):
+			var value: float = records.edition_best(id,field)
+			if value>0:
+				values[field] = value
+		if not values.is_empty():
+			editions[id] = values
+	if not editions.is_empty():
+		doc.editions = editions
 	return JSON.stringify(doc)
 
 static func valid_row(row: Variant, fields: Array) -> bool:
@@ -56,7 +84,23 @@ static func merge(records, text: String) -> bool:
 		return false
 	if doc.has("pro") and (not doc.pro is Array or doc.pro.size()!=doc.records.size()):
 		return false
-	# 두 배열을 끝까지 검증한 뒤에만 저장소에 반영한다.
+	var editions = doc.get("editions",{})
+	if not editions is Dictionary:
+		return false
+	for id in editions:
+		var row = editions[id]
+		if id not in edition_ids() or not row is Dictionary:
+			return false
+		var fields := edition_fields(id)
+		for field in row:
+			var v = row[field]
+			if field not in fields or typeof(v) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(v) or v<0 or v>100:
+				return false
+			if field.begins_with("clears") and (v!=int(v) or v>3):
+				return false
+			if field.ends_with("_win") and (v!=1 or row.get(field.trim_suffix("_win"),0)<70):
+				return false
+	# 모든 항목을 검증한 뒤에만 저장소에 반영한다.
 	for i in doc.records.size():
 		var row = doc.records[i]
 		if not valid_row(row,["bars","wave"] if i==Catalog.ENCORE else FIELDS):
@@ -72,6 +116,10 @@ static func merge(records, text: String) -> bool:
 		if strict.get("pro_crown",false) and (strict.get("pro_rating",0)!=100 or not strict.get("pro_exact",0) or not row.get("crown",false)):
 			return false
 		row.merge(strict)
+	for id in editions:
+		for field in editions[id]:
+			if editions[id][field]>records.edition_best(id,field):
+				records.data.set_value("edition_"+id,field,editions[id][field])
 	for i in doc.records.size():
 		for key in doc.records[i]:
 			var value = doc.records[i][key]
