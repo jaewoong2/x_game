@@ -10,6 +10,9 @@ const EARS := "res://art/rabbit_cues.png"
 static func song(track: int, continuous := false, cherry := false) -> String:
 	if cherry:
 		return "res://sound/show0_cherry.ogg"
+	# 제작실은 일반과 하드의 반주가 같고 타격음 표만 다르다.
+	if continuous and track >= Catalog.CHANNELS:
+		return "res://sound/show_hard%d.ogg" % track
 	if continuous and track < Catalog.REGULAR:
 		return "res://sound/show4_solo_94.ogg" if track == Track.GIMBAP else "res://sound/show%d_solo.ogg" % track
 	return "res://sound/show%d.ogg" % track
@@ -24,7 +27,7 @@ static func chart(track: int) -> String:
 static func tune(track: int, continuous := false, cherry := false) -> String:
 	if cherry:
 		return "res://sound/tune0_cherry.json"
-	if continuous and track < Catalog.REGULAR:
+	if continuous and track != Track.REMIX:
 		return "res://sound/tune%d_solo.json" % track
 	if track < Catalog.REGULAR:
 		return "res://sound/tune.json"
@@ -73,6 +76,7 @@ static func studio_files(track: int) -> Dictionary:
 		if art.has(pose(name)):
 			paths[name+".ctex"] = pose(name)
 	paths[song(track).get_file()] = song(track)
+	paths[song(track,true).get_file()] = song(track,true)
 	return paths
 
 # 키캡 콘서트는 내장한다. 리믹스는 세 무대의 그림과 전용 음원 한 곡만 쓴다.

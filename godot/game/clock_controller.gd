@@ -112,7 +112,7 @@ func resume() -> void:
 	game.effects.reset(game.stage, game.last_remix_ch, Schedule.slot(game.slot_hour))
 	if game.encore_mode:
 		game.effects.set_encore(game.encore.encore_lives, game.encore.encore_wave, roundi(game.play.bpm * game.encore.encore_speed))
-	if game.play.is_remix:
+	if game.play.is_remix and not game.play.continuous:
 		game.effects.trigger_zap(game.last_remix_ch, game.show_data(game.last_remix_ch).short)
 	game.sound.set_speed(game.encore.encore_speed)
 	run_clock(start_ms,game.shift)

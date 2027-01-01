@@ -59,7 +59,7 @@ func run() -> void:
 	if args[1]=="offline":
 		check(pack.requests==0,"오프라인 요청 없음")
 	if mode=="stripped":
-		for path in [Content.song(Track.BLEEP),Content.pose("console"),Content.pose("buzzer")]:
+		for path in [Content.song(Track.BLEEP),Content.song(Track.BLEEP,true),Content.pose("console"),Content.pose("buzzer")]:
 			check(not ResourceLoader.exists(path),"원본이 빠진 시험 사본 "+path)
 	var game := new_game(args[2])
 	check(pack.attach(game,files),"입장 전 파일 연결")
@@ -91,7 +91,7 @@ func run() -> void:
 	var stream: AudioStreamOggVorbis = game.sound.music.stream
 	check(stream.resource_path.is_empty() and absf(stream.get_length()*1000-game.play.end)<2,"외부 음원의 길이와 채보")
 	if mode=="compare":
-		var reference = load(Content.song(Track.BLEEP))
+		var reference = load(Content.song(Track.BLEEP,true))
 		for ms in [0,2210,22000,41000]:
 			var built_in = reference.instantiate_playback()
 			var cached := stream.instantiate_playback()
@@ -484,7 +484,9 @@ func install_challenge(game: BroadcastGame, offline: bool) -> void:
 	var delivery = game.menu_view.downloads
 	var audio := game.editions.audio
 	check(not ResourceLoader.exists("res://sound/show%s.ogg"%audio),"도전 음원 원본 제외 "+audio)
-	if not offline:
+	if game.editions.track>=Track.BLEEP and game.editions.extra<0:
+		check(not delivery.pack and not delivery.missing(game.editions.track,audio),"제작실 하드는 연속 반주 재사용 "+audio)
+	elif not offline:
 		check(delivery.pack!=null and game.hud.launch.text.contains("받기"),"도전 받기 표시 "+audio)
 		game.hud.launch.pressed.emit()
 		while delivery.pack and delivery.pack.busy:

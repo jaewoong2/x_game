@@ -49,15 +49,16 @@ STUDIO_ART = ["poses/" + name for name in ("console", "buzzer", "lever")]
 LITE_ART = [f"sets/set{i}" for i in range(1, 5)] + ["poses/rice", "poses/props", "poses/gimbap", "rabbit_cues"]
 ARCADE = ([f"art/arcade/{name}.png" for name in ("desk", "squish1", "squish2", "diner", "burger")]
           + [f"sound/arcade/{name}.ogg" for name in ("wax", "toy", "burger", "remix")])
+ROOM_REQUESTS = len(ROOMS) * 3 + len(STUDIO_ART)  # 방별 목록, 교대 반주, 연속 반주와 공용 그림
 LITE_REQUESTS = 44 + len(ARCADE)
 LITE_SONGS = ([str(i) for i in range(1, 6)] + ["1_solo", "2_solo", "3_solo", "4_solo_94"]
-              + [f"_hard{i}" for i in range(10)]
+              + [f"_hard{i}" for i in range(6)]
               + [f"_{name}{suffix}" for name in ("wake", "dub", "boss") for suffix in ("", "_hard")])
 
 
 def assets(lite):
     images = STUDIO_ART + (LITE_ART if lite else [])
-    songs = [str(i) for i in range(6, 10)] + (LITE_SONGS if lite else [])
+    songs = [name for i in range(6, 10) for name in (str(i), f"_hard{i}")] + (LITE_SONGS if lite else [])
     return ([f"art/{name}.png" for name in images] + [f"sound/show{name}.ogg" for name in songs]
             + (ARCADE if lite else []))
 
@@ -89,10 +90,11 @@ def build(folder, platform, lite=False):
 
     catalog = {}
     for track, (key, chart, tune, poses) in enumerate(ROOMS, 6):
-        names = [name + ".ctex" for name in poses] + [f"show{track}.ogg"]
+        names = [name + ".ctex" for name in poses] + [f"show{track}.ogg", f"show_hard{track}.ogg"]
         spec = dict(schema=1, show_id=key, format=platform,
                     files={name: entries[name] for name in names},
                     chart=digest((PROJECT / f"game/{chart}.json").read_bytes()),
+                    solo_tune=digest((PROJECT / f"sound/tune{track}_solo.json").read_bytes()),
                     tune=digest((PROJECT / f"sound/{tune}.json").read_bytes()))
         catalog[key] = dict(pin=manifest(folder, spec), files=spec["files"])
     if lite:
@@ -189,7 +191,7 @@ def test(work, public, cache, index, lite=False):
     stripped_copy(isolated, lite)
     fresh = work / "fresh"
     with serve(public) as base:
-        run("compare", base, cache, pin, 4)
+        run("compare", base, cache, pin, 5)
         run("compare", base, cache, pin, 0)
         wrong = manifest(public, dict(spec, chart="0" * 64))
         run("reject", base, cache, wrong, 1)
@@ -218,12 +220,12 @@ def test(work, public, cache, index, lite=False):
         run("compare", base, cache, pin, 1)
         if list(cache.glob("*.part")):
             raise RuntimeError("다운로드 임시 파일이 남았습니다.")
-        run("stripped", base, fresh, pin, 4, isolated)
+        run("stripped", base, fresh, pin, 5, isolated)
         configure(isolated, base, index)
-        run("rooms", base, work / "rooms", index, 11, isolated)
-        run("remix", base, work / "remix", index, 5, isolated)
+        run("rooms", base, work / "rooms", index, ROOM_REQUESTS, isolated)
+        run("remix", base, work / "remix", index, 6, isolated)
         run("cancel", base, work / "cancel", index, 2, isolated)
-        run("retry", base, work / "retry", index, 5, isolated)
+        run("retry", base, work / "retry", index, 6, isolated)
         if lite:
             run("arcade", base, work / "arcade", index, 8, isolated)
             run("lite", base, work / "lite", index, LITE_REQUESTS, isolated)

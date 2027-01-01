@@ -55,7 +55,6 @@ var tap := AudioStreamPlayer.new()
 var tunes: Array = JSON.parse_string(FileAccess.get_file_as_string(Content.tune(Track.PUDDING)))
 var remix_tune: Array = JSON.parse_string(FileAccess.get_file_as_string(Content.tune(Track.REMIX)))
 var studio_tunes: Array = range(Catalog.CHANNELS,Catalog.CHANNELS+Catalog.DESKS).map(func(id): return JSON.parse_string(FileAccess.get_file_as_string(Content.tune(id))))
-var studio_tune = studio_tunes[0]
 var scene := 0      # 이번 방송의 번호. 리믹스에서는 음마다 적힌 번호를 먼저 쓴다.
 var all_hits: Array[AudioStream] = []
 var all_notes: Array[AudioStream] = []
@@ -114,11 +113,13 @@ func setup(channel: int, continuous := false, cherry := false, edition := "") ->
 		hit_sound = all_hits[Track.PUDDING]
 		note_sound = all_notes[Track.PUDDING]
 	else:
-		tune = JSON.parse_string(FileAccess.get_file_as_string(Content.tune(channel,continuous,cherry))) if continuous or cherry else tunes[channel]
+		tune = tunes[channel]
 		hit_sound = all_hits[channel]
 		note_sound = all_notes[channel]
 	if edition:
 		tune = JSON.parse_string(FileAccess.get_file_as_string("res://sound/tune%s.json"%edition))
+	elif continuous or cherry:
+		tune = JSON.parse_string(FileAccess.get_file_as_string(Content.tune(channel,continuous,cherry)))
 
 func set_speed(rate: float) -> void:
 	music.pitch_scale = rate

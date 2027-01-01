@@ -382,8 +382,14 @@ func _draw() -> void:
 	if osd_age < 1.1 and not osd_text.is_empty() and cut_age >= CUT:
 		var oa := 1.0 - smoothstep(0.75, 1.1, osd_age)
 		if show_channel >= Catalog.CHANNELS:
-			# 제작실은 위쪽이 모니터라 판정 글자 바로 위에 적는다.
-			subtitle(Vector2(cx,size.y-76),osd_text,16,NIGHT,oa,HORIZONTAL_ALIGNMENT_CENTER)
+			# 연속 제작실에서는 박자 원을 비우고 차례 표시가 있던 자리를 쓴다.
+			if stage_ref and stage_ref.play.continuous:
+				if stage_ref.play.watch:
+					subtitle(Vector2(24,size.y-76),osd_text,16,NIGHT,oa)
+				else:
+					subtitle(Vector2(cx,36),osd_text,16,NIGHT,oa,HORIZONTAL_ALIGNMENT_CENTER,true)
+			else:
+				subtitle(Vector2(cx,size.y-76),osd_text,16,NIGHT,oa,HORIZONTAL_ALIGNMENT_CENTER)
 		else:
 			subtitle(Vector2(size.x-20,77),osd_text,16,NIGHT,oa,HORIZONTAL_ALIGNMENT_RIGHT,stage_ref.lighting.dark())
 

@@ -124,7 +124,7 @@ func prepare_count(target: int) -> void:
 	count_to = play.note_times[first]
 	for left in [3,2,1]:
 		var at := count_to-roundi(left*play.beat_ms)
-		preview_notes.append({"at":at,"hit":at,"kind":"tap","side":left%2})
+		preview_notes.append({"at":at,"hit":at,"kind":"tap","side":left%2,"demo":true})
 	preview_notes.append(play.notes[first])
 
 func demo_notes() -> Array:

@@ -39,11 +39,12 @@ def objects(index, platform, project):
         room = catalog[key]
         manifest = index.parent / (room["pin"] + ".json")
         spec = json.loads(manifest.read_text())
-        expected = {pose + ".ctex" for pose in poses} | {f"show{track}.ogg"}
+        expected = {pose + ".ctex" for pose in poses} | {f"show{track}.ogg", f"show_hard{track}.ogg"}
         if (spec["schema"] != 1 or spec["format"] != platform or
                 spec["show_id"] != key or spec["files"] != room["files"] or
                 set(spec["files"]) != expected or
                 spec["chart"] != studio.digest((project / f"game/{chart}.json").read_bytes()) or
+                spec["solo_tune"] != studio.digest((project / f"sound/tune{track}_solo.json").read_bytes()) or
                 spec["tune"] != studio.digest((project / f"sound/{tune}.json").read_bytes())):
             raise ValueError(f"빌드 중 방 정보가 변경됐습니다. {key}")
         files.add(manifest)
@@ -112,7 +113,7 @@ def release(work, publish, verify_only, out, lite=False):
     files = sorted(objects(desktop, "s3tc", app) | objects(mobile, "etc2", app),
                    key=lambda p: (p.suffix == ".json", p.name))
     print(f"{origin}  배포 대상 {len(files)}개  {sum(p.stat().st_size for p in files):,} bytes", flush=True)
-    mode, requests = ("lite", studio.LITE_REQUESTS) if lite else ("rooms", 11)
+    mode, requests = ("lite", studio.LITE_REQUESTS) if lite else ("rooms", studio.ROOM_REQUESTS)
     if publish or verify_only:
         with studio.serve(public) as local:
             studio.configure(app, local, desktop)

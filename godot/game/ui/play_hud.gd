@@ -33,7 +33,7 @@ func _init(owner: BroadcastGame) -> void:
 	game = owner
 
 func allows_ring() -> bool:
-	return game.play.allow_guide and game.picked()<Catalog.REGULAR and not game.cherry_mode
+	return game.play.allow_guide and (game.play.continuous or (game.picked()<Catalog.REGULAR and not game.cherry_mode))
 
 func add_ring() -> void:
 	game.hud.ring = game.kit.put(BeatRing.new(),Rect2(154,game.board.size.y-176,112,112))
@@ -44,6 +44,10 @@ func update_ring(ms: int) -> void:
 		game.hud.ring.refresh(game.play,ms,game.stage.reduced,game.start_ms)
 
 func add_countdown() -> void:
+	# 제작실은 모니터 위 빈 칸에 맞춰 말풍선과 손을 비운다.
+	if game.play.is_studio and game.play.continuous:
+		game.hud.countdown = game.kit.put(CountIn.new(),Rect2(140,4,140,60))
+		return
 	# 김밥의 집게는 화면 가운데를 오르내린다. 숫자는 오른쪽 벽으로 옮긴다.
 	var factory := Catalog.factory_layout(game.stage.active_channel())
 	var center := Vector2(318,118) if factory else Vector2(210,88)
@@ -71,7 +75,7 @@ func countdown_ui() -> void:
 	var first_time: bool = game.play.practice==0 and game.channel==Catalog.Track.PUDDING and not game.remix_mode and not game.studio_mode and game.records.best(Catalog.Track.PUDDING)==0
 	var help: String = "손을 펴면 기다려요. 끄덕일 때 톡!" if first_time and not game.play.continuous else game.show_data().help
 	if game.play.continuous and game.play.practice>=0 and "down" in game.play.kinds[game.play.practice]:
-		help = "귀를 모으면 준비! 쿵에 꾹, 귀를 펴면 떼요!"
+		help = "길게 꾹, 말풍선에 맞춰 떼요!" if game.play.is_studio else "귀를 모으면 준비! 쿵에 꾹, 귀를 펴면 떼요!"
 	elif game.cherry_mode:
 		help = game.cherry_view.tip(game.play.upcoming(game.start_ms).kind)
 	game.kit.words(help,y+27,23,Cutin.fit(help,282,16))
@@ -167,6 +171,10 @@ func layout_cues() -> void:
 	game.hud.beats.position = Vector2(253,33 if game.play.practice>=0 else 23) if factory else Vector2(151,42)
 	if game.hud.has("practice_count"):
 		game.hud.practice_count.position = Vector2(250,8) if factory else Vector2(158,64)
+	if game.play.is_studio and game.play.continuous:
+		game.hud.beats.position.y = 66
+		if game.hud.has("practice_count"):
+			game.hud.practice_count.position.y = 22
 
 func update_play(ms: int) -> void:
 	if game.play.cherry and not game.play.watch and ms<game.play.ending_ms:
@@ -377,7 +385,7 @@ func update_cues(ms: int, r: Dictionary) -> void:
 	if not hud.has("special"):
 		refresh_countdown(ms)
 		tag.visible = turn!="" and not (play.watch and hud.countdown.visible)
-		if hud.countdown.visible and beats.visible and not hud.factory:
+		if hud.countdown.visible and beats.visible and not hud.factory and not (play.is_studio and play.continuous):
 			hud.countdown.position.y = 52
 		if hud.has("practice_count"):
 			hud.practice_count.visible = not hud.countdown.visible
@@ -446,7 +454,7 @@ func judgment(ms: int, r: Dictionary, mine: bool, waiting: bool, since_break: in
 		return "수고했어요!"
 	elif game.play.active>=0:
 		if game.studio_mode:
-			# 제작실은 모니터의 말풍선과 진행 막대로만 떼는 시각을 알린다.
+			# 제작실은 말풍선에 떼기 안내가 있어 하단 문구는 비운다.
 			return ""
 		var release := game.play.notes[game.play.active+1]
 		return "지금 떼요!" if release.at-ms<=release.window_ms else hold_on

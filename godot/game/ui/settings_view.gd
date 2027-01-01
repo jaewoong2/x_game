@@ -59,7 +59,7 @@ func toggle_guide() -> void:
 	update_settings("guide")
 
 func ring_switch(rows: Container, note := "") -> void:
-	game.hud.ring_switch = game.kit.menu_row(rows,Kind.SWITCH,"정규 방송 박자 원",note,toggle_ring)
+	game.hud.ring_switch = game.kit.menu_row(rows,Kind.SWITCH,"정규·제작실 박자 원",note,toggle_ring)
 	game.hud.ring_switch.turn(game.beat_ring)
 
 func toggle_ring() -> void:

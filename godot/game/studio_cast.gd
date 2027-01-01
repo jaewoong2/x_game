@@ -122,12 +122,15 @@ func draw(play, t: int, live: bool, still: bool) -> void:
 	var line: float = plan.line
 	var end: float = on.end_beats() if on.closing() else -1.0
 	var tada: bool = end>=Kitchen.TADA
-	var p := Cast.motion(play, t, still) if end<0 else Cast.closing(play, end, still)
-	var group: int = maxi(0, play.group_of(t))
-	var pingpong: bool = play.is_pingpong(t)
+	var demo: Array = on.demo_notes()
+	var p := Cast.motion(play, t, still, demo) if end<0 else Cast.closing(play, end, still)
+	# 연습·재개 카운트 동안에는 시작할 구간의 도구와 키를 미리 보여 준다.
+	var at: int = t if demo.is_empty() else on.count_to
+	var group: int = maxi(0, play.group_of(at))
+	var pingpong: bool = play.is_pingpong(at)
 	var holding: bool = p.stretch >= 0.0
-	var scene := scene_at(play, t)
-	var notes := beat_notes(play, t)
+	var scene := scene_at(play, at)
+	var notes := beat_notes(play, at)
 	if end>=0:
 		last_phrase = []
 		items = last_words(scene, play, end)
@@ -252,7 +255,12 @@ func draw(play, t: int, live: bool, still: bool) -> void:
 			box(Rect2(vx + 5, sy, 18, 10), col, 4)
 
 	match scene:
-		Track.CAPTION: captions.desk(play, t, p, center, line, still, items)
+		Track.CAPTION:
+			# 마지막 시범 키가 올라오면 첫 실제 글자를 미리 보여 준다.
+			var keys := items
+			if not demo.is_empty() and t < at-play.step_ms:
+				keys = [{"note":demo[0],"text":"3"},{"note":demo[1],"text":"2"},{"note":demo[2],"text":"1"}]
+			captions.desk(play, t, p, center, line, still, keys)
 		Track.CUTIN: cutins.desk(p, center)
 		_: buzzer_desk(t, p, center, line, still, warn_hold)
 	on.draw_set_transform(Vector2.ZERO)
@@ -268,7 +276,7 @@ func draw(play, t: int, live: bool, still: bool) -> void:
 		on.draw_set_transform(Vector2.ZERO)
 
 	# 2박 핑퐁 앙코르 배지. 예고하는 손을 가리지 않게 콘솔 아래 테두리에 붙인다.
-	if pingpong:
+	if pingpong and not play.continuous:
 		var badge := Rect2(130, deck.end.y - 14, 160, 28)
 		box(badge, RED, 14, 3)
 		on.draw_string(FONT, Vector2(badge.position.x, badge.position.y + 20), "2박 핑퐁 앙코르!", HORIZONTAL_ALIGNMENT_CENTER, badge.size.x, 15, PAPER)
@@ -310,7 +318,7 @@ func scene_at(play, t: int) -> int:
 static func press_of(p: Dictionary) -> float:
 	return 1.0 if p.stretch >= 0.0 else 1.0 - (smoothstep(0.0, 60.0, p.age) if p.up else smoothstep(50.0, 120.0, p.age))
 
-# 지금 화면에 보여 줄 시범 또는 응답의 동작들. 응답 칸은 차례 반 박 전에 미리 비워 보여 준다.
+# 지금 모니터에 보여 줄 동작들. 다음 묶음을 반 박 전에 미리 보여 준다.
 static func beat_notes(play, t: int) -> Array:
 	return play.frame_at(t).phrase
 

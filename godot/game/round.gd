@@ -76,7 +76,9 @@ var first_hold := -1    # 직접 치는 첫 꾹의 시각
 var next := 0           # 아직 결과를 알리지 않은 첫 동작
 
 func _init(show: Dictionary, automatic := false, rehearsal := -1, cherry_mode := false, solo := false, profile := {}) -> void:
-	continuous = solo and not cherry_mode and show.has("solo_patterns")
+	# 제작실은 같은 채보의 앞뒤를 모두 친다. 통역실은 다른 도구로 응답하는 번외편이다.
+	is_studio = bool(show.get("studio", false))
+	continuous = solo and not cherry_mode and (show.has("solo_patterns") or (is_studio and not show.has("answers")))
 	if cherry_mode:
 		cherry = Cherry.new()
 		show = show.get("cherry",show)
@@ -92,10 +94,9 @@ func _init(show: Dictionary, automatic := false, rehearsal := -1, cherry_mode :=
 		for i in show.channels.size():
 			bar_channels.append(int(show.channels[i]))
 			answer_channels.append(int(answers.get(str(i),show.channels[i])))
-	is_studio = bool(show.get("studio", false))
 	# 숫자는 반 박, 괄호 안의 두 숫자는 누르기와 떼기다. 앞의 '!'는 2박 핑퐁 앙코르 구간이다.
 	var cursor := float(intro_ms)
-	var chart: String = show.solo_patterns if continuous else show.patterns
+	var chart: String = show.get("solo_patterns",show.patterns) if continuous else show.patterns
 	for raw_group in chart.split(" "):
 		var pingpong: bool = raw_group.begins_with("!")
 		var group: String = raw_group.substr(1) if pingpong else raw_group
@@ -266,8 +267,9 @@ func frame_at(ms: int) -> Frame:
 	var turn := turn_at(g)
 	frame.responding = continuous or ms >= turn
 	frame.local = ms - (turn if ms >= turn else bar_times[g])
-	# 제작실은 실수 단위의 반 박, 교대 출연자는 정수 ms로 반올림한 반 박을 쓴다.
-	frame.phrase = phrases[2*g + int(ms >= turn-step_ms)]
+	# 연속 제작실에서 마지막 반 박까지 쳐야 하면 그 타격 뒤에 다음 키로 바꾼다.
+	var change: float = handoff_at(g) if is_studio and continuous else turn-step_ms
+	frame.phrase = phrases[2*g + int(ms >= change)]
 	if not bar_channels.is_empty():
 		frame.channel = answer_channels[g] if ms >= handoff_at(g) else bar_channels[g]
 	return frame

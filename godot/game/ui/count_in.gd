@@ -26,7 +26,9 @@ func refresh(left: int, beat: float, reduced: bool) -> void:
 		text = WORDS[remaining]
 		accessibility_name = text
 		size_px = 96 if remaining in [1,2,3] else 64
-		if size.y<100:
+		if size.y<=60:
+			size_px = roundi(size_px*0.5)
+		elif size.y<100:
 			size_px = roundi(size_px*0.8)
 		color = Palette.MINT if remaining==0 else Palette.LIGHT if remaining==4 else Palette.BEAT_GOLD
 		queue_redraw()

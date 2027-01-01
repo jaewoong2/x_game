@@ -18,6 +18,7 @@ static func analyze(show: Dictionary, opts := {}) -> Dictionary:
 	var cherry := bool(opts.get("cherry",false))
 	var chart := Round.new(show,false,-1,cherry,opts.get("solo",false))
 	var repeats := 2 if chart.continuous else 1
+	var cover := chart.continuous and not chart.is_studio
 	var seconds := 0.0
 	var act_notes := PackedInt32Array([0,0,0,0])
 	var act_seconds := PackedFloat64Array([0,0,0,0])
@@ -72,7 +73,7 @@ static func analyze(show: Dictionary, opts := {}) -> Dictionary:
 	score += 15*minf(1,holds/(0.22*maxi(1,chart.total)))
 	score += mini(14,4*maxi(0,longest-2)+mini(6,bursts))
 	score += minf(16,(switches+1.5*answers)*0.9)
-	score += 24 if cherry else (6 if chart.continuous else 0)
+	score += 24 if cherry else (6 if cover else 0)
 	var source: Dictionary = show.get("cherry",show) if cherry else show
 	score = clampf(score+clampf(source.get("difficulty_offset",0),-5,5),0,100)
 	var level := 1
@@ -82,7 +83,7 @@ static func analyze(show: Dictionary, opts := {}) -> Dictionary:
 	var tags := PackedStringArray()
 	if cherry:
 		tags.append("제스처")
-	if chart.continuous:
+	if cover:
 		tags.append("가림")
 	if chart.is_remix:
 		tags.append("전환")

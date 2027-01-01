@@ -175,6 +175,9 @@ func read_manifest(index: String) -> Dictionary:
 	if spec.get("chart")!=FileAccess.get_sha256(Content.chart(track)) or spec.get("tune")!=FileAccess.get_sha256(Content.tune(track)):
 		reason = "내장 박자표와 버전 불일치"
 		return {}
+	if spec.get("solo_tune")!=FileAccess.get_sha256(Content.tune(track,true)):
+		reason = "내장 연속 방송 음높이 표와 버전 불일치"
+		return {}
 	return spec.files if valid_entries(spec.files) else {}
 
 func valid_entries(entries: Dictionary) -> bool:
@@ -243,7 +246,7 @@ func verify(paths: Dictionary) -> Dictionary:
 			chart = chart[id]
 		if not valid_song(paths[Content.song(id).get_file()],chart,Content.tune(id),false,id if regular else -1):
 			return {}
-		if regular and not valid_song(paths[Content.song(id,true).get_file()],chart,Content.tune(id,true),true):
+		if id!=Content.Track.REMIX and not valid_song(paths[Content.song(id,true).get_file()],chart,Content.tune(id,true),true):
 			return {}
 	return paths
 

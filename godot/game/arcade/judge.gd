@@ -178,8 +178,9 @@ func press(ms: int, lane: int, id: int) -> Array[Dictionary]:
 			break
 		if n.lane!=lane or n.hit>=0 or n.missed or absi(n.at-ms)>WINDOW:
 			continue
-		if best.is_empty() or absi(n.at-ms)<absi(best.at-ms):
-			best = n
+		# 창이 겹치면 먼저 온 음부터 채운다. 가까운 음을 고르면 늦게 치는 사람이 앞 음을 건너뛰고 뒤 음까지 잃는다.
+		best = n
+		break
 	if not best.is_empty():
 		if best.kind=="trap":
 			best.hit = ms

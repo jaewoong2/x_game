@@ -22,8 +22,15 @@ const MIST := Palette.MIST   # 벽 위의 작은 글자와 아이콘
 const EDGE := 36.0  # 방송 선택에서 로고, 제목, 별, 시작 단추가 시작하는 세로선
 const PAD := 24.0   # 카드 안쪽 여백
 const GAP := 12.0   # 버튼 사이 간격
+const Tempo = preload("res://game/tempo.gd")
 const Session = preload("res://game/session.gd")
 const Mode = Session.Mode
+
+# 손이 늘 같은 쪽으로 이만큼 치우치면 그만큼 시계를 옮기자고 권한다. 더 크게 어긋나면 박자 맞추기로 보낸다.
+const LEAN := 25
+const LEAN_HITS := 20
+var lean := 0          # 이번 판에서 늦은(+) 정도(ms). 0이면 권하지 않는다.
+var leaned := false    # 이미 눌러서 맞췄는지
 
 var game: BroadcastGame
 
@@ -112,6 +119,10 @@ func finish() -> void:
 	if not game.coop_mode and not game.encore_mode and (r.hits*3<r.total and (r.hits+game.play.penalties.size())*2>=r.total or middle!=null and r.hits>=8 and absf(middle)>game.play.exact_ms):
 		game.news = "박자가 계속 어긋나면 소리에 맞춰 보세요"
 		game.offbeat = not game.play.watch and game.scores.size()==1
+	lean = 0
+	leaned = false
+	if not game.offbeat and not game.play.watch and not game.coop_mode and not game.encore_mode and game.scores.size()==1:
+		lean = leaning(timing.offsets)
 	if not game.offbeat and not game.encore_mode and not game.studio_mode and not game.remix_mode and not open and game.records.unlocked(next) and r.rating<Records.STICKER:
 		game.news = "%s 편이 열렸어요!"%game.shows[next].short
 	if not game.offbeat and not game.coop_mode and not game.play.watch and game.scores.size()==1 and old_best<Records.NEXT and r.rating>=Records.NEXT:
@@ -371,10 +382,33 @@ func result_screen(rect: Rect2, rating: float) -> void:
 	else:
 		game.hud.prize = game.kit.picture(Catalog.art(game.picked(),false),spot)
 
+# 누른 박과 뗀 박을 나눠 재고, 누른 박만 쓴다. 들쭉날쭉하면 기기 탓이 아니므로 권하지 않는다.
+func leaning(offsets: Array) -> int:
+	var presses := []
+	var played: Array = game.play.notes.filter(func(n): return not n.demo and n.at>=game.play.start)
+	for i in offsets.size():
+		if offsets[i]!=null and played[i].kind!="up":
+			presses.append(offsets[i])
+	var middle := Tempo.middle(presses)
+	var spread := Tempo.middle(presses.map(func(e): return absf(e-middle)))
+	if presses.size()<LEAN_HITS or absf(middle)<LEAN or spread>Tempo.STEADY:
+		return 0
+	var goal := clampi(game.shift+roundi(middle),Tempo.LOW,Tempo.HIGH)
+	return goal-game.shift
+
+# 한 번 누르면 다음 판부터 내 손에 맞춘다. 다시 누르면 되돌린다.
+func straighten() -> void:
+	game.set_shift(game.shift+(-lean if leaned else lean))
+	leaned = not leaned
+	game.refresh_ui()
+
 # 결과에서 읽을 한 줄. 할 일이 있으면 눌러서 바로 간다.
 func result_line(y: float) -> void:
 	if game.offbeat:
 		game.hud.tune = line_link("박자가 밀리나요? 맞추러 가기  >",y,game.settings_view.tune.bind("result"))
+	elif lean:
+		var said := "%.2f초 %s 쳐요 · 내 손에 맞추기  >"%[absf(lean)/1000,"늦게" if lean>0 else "빨리"]
+		game.hud.lean = line_link("맞췄어요! 다음 판부터예요 · 되돌리기  >" if leaned else said,y,straighten)
 	elif not game.play.watch and not game.encore_mode and not game.session.is_pro() and not game.guide and average("rating")<Records.NEXT:
 		var link := line_link("박자 점 켜고 다시 하기 >",y,retry_with_guide)
 		game.hud.guide_retry = link
