@@ -1,0 +1,4537 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Telebeat 0.1.0\n"
+"POT-Creation-Date: 2027-01-01 00:00+0900\n"
+"PO-Revision-Date: 2027-01-01 00:00+0900\n"
+"Last-Translator: Telebeat\n"
+"Language-Team: Telebeat\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A11Y_LIVES"
+msgid_plural "A11Y_LIVES"
+msgstr[0] "{n} vida"
+msgstr[1] "{n} vidas"
+
+msgid "A11Y_STARS"
+msgid_plural "A11Y_STARS"
+msgstr[0] "{n} estrella"
+msgstr[1] "{n} estrellas"
+
+msgid "A11Y_STARS_CROWN"
+msgstr "{n} estrellas, corona"
+
+msgid "AD_BREAK"
+msgstr "Anuncio"
+
+msgid "AD_BREAK_NEXT"
+msgstr "Después: {name}"
+
+msgid "AD_DONE"
+msgstr "Fin del anuncio · lo que sigue"
+
+msgid "AD_LOAD_FAIL"
+msgstr "El anuncio no cargó · prueba luego"
+
+msgid "AD_REMOVE"
+msgstr "Quitar anuncios"
+
+msgid "AD_REMOVE_PRICE"
+msgstr "Seguir sin anuncios  {price}  >"
+
+msgid "AD_THANKS"
+msgstr "¡Gracias por esperar!"
+
+msgid "AD_THEN"
+msgstr "Anuncio y {action}"
+
+msgid "AD_WATCH_ALL"
+msgstr "Mírala entera para continuar"
+
+msgid "AD_WATCH_ALL_TICKET"
+msgstr "Mírala entera: +{n} ticket"
+
+msgid "ALBUM_BACK"
+msgstr "Al álbum"
+
+msgid "ALBUM_BEST"
+msgstr "Mejor audiencia {pct} %"
+
+msgid "ALBUM_BYE"
+msgstr "¡Hasta mañana, PD novato!"
+
+msgid "ALBUM_DONE"
+msgstr "Completa"
+
+msgid "ALBUM_ENDING_OF"
+msgstr "Final: {name}"
+
+msgid "ALBUM_GROUP"
+msgstr "Foto de grupo"
+
+msgid "ALBUM_MORE"
+msgid_plural "ALBUM_MORE"
+msgstr[0] "Te falta {n} pegatina."
+msgstr[1] "Te faltan {n} pegatinas."
+
+msgid "ALBUM_NEED_70"
+msgstr "70 %"
+
+msgid "ALBUM_NEED_FIVE"
+msgstr "Junta 5"
+
+msgid "ALBUM_NEXT_GOAL"
+msgstr "{best}  ·  próxima meta {pct} %"
+
+msgid "ALBUM_SEE_ENDING"
+msgstr "Ver final"
+
+msgid "ALBUM_STICKER"
+msgstr "Pegatina"
+
+msgid "ALBUM_TIP"
+msgstr ""
+"Al 70 % ganas pegatina; al 90 %, final especial.\n"
+"Junta las cinco para ver la foto de grupo."
+
+msgid "ALBUM_TIP_FULL"
+msgstr "Toca una imagen para ver su final o la foto de grupo."
+
+msgid "ALBUM_TITLE"
+msgstr "Pegatinas   {n} / 5"
+
+msgid "APP_NAME"
+msgstr "Telebeat"
+
+msgid "APP_NAME_HALVES"
+msgstr "Tele|beat"
+
+msgid "APP_PHOTO_USAGE"
+msgstr "Se usa para guardar tus fotos de logros y titulares en Fotos."
+
+msgid "ARCADE_AGAIN"
+msgstr "¡Otra vez!"
+
+msgid "ARCADE_BACK"
+msgstr "Al arcade"
+
+msgid "ARCADE_BEST"
+msgstr "¡Nuevo récord!"
+
+msgid "ARCADE_BIRD_HELP"
+msgstr "¡Toca arriba o abajo con la flecha!"
+
+msgid "ARCADE_BIRD_TIP"
+msgstr "Sigue las flechas"
+
+msgid "ARCADE_BIRD_TITLE_A"
+msgstr "¡A volar!"
+
+msgid "ARCADE_BIRD_TITLE_B"
+msgstr "Pingüino gimbap"
+
+msgid "ARCADE_BURGER_HELP"
+msgstr "¡Toca sobre el pan! Lo raro, no"
+
+msgid "ARCADE_BURGER_TIP"
+msgstr "Apila todo sobre el pan"
+
+msgid "ARCADE_BURGER_TITLE_A"
+msgstr "¡Apila!"
+
+msgid "ARCADE_BURGER_TITLE_B"
+msgstr "Torre de un bocado"
+
+msgid "ARCADE_CAPTION_MORE"
+msgstr "{caption} · Más"
+
+msgid "ARCADE_CAPTION_SPEED"
+msgstr "{caption} · vel. {n}"
+
+msgid "ARCADE_CLAW_HELP"
+msgstr "¡Escucha y repite el mismo ritmo!"
+
+msgid "ARCADE_CLAW_TIP"
+msgstr "Copia el ritmo del muñeco"
+
+msgid "ARCADE_CLAW_TITLE_A"
+msgstr "¡Por poco!"
+
+msgid "ARCADE_CLAW_TITLE_B"
+msgstr "La grúa"
+
+msgid "ARCADE_COMBO"
+msgstr "Combo {n}"
+
+msgid "ARCADE_COMBO_WORD"
+msgstr "combo"
+
+msgid "ARCADE_DELIVERED"
+msgstr "¡{n} de {total} entregadas!"
+
+msgid "ARCADE_DEMO_OVER"
+msgstr "¡Fin de la demo!"
+
+msgid "ARCADE_DIFFICULTY"
+msgstr "Dificultad"
+
+msgid "ARCADE_DIFFICULTY_NOTE"
+msgstr "Toca para pasar al siguiente nivel"
+
+msgid "ARCADE_DOWN"
+msgstr "Baja"
+
+msgid "ARCADE_FELL_DEMO"
+msgstr "¡Corten! Ver la demo antes >"
+
+msgid "ARCADE_FEVER"
+msgstr "FIEBRE"
+
+msgid "ARCADE_HINT_BIRD"
+msgstr "¡Sube o baja con la flecha!"
+
+msgid "ARCADE_HINT_BURGER"
+msgstr "¡Toca sobre el pan! Trampas no"
+
+msgid "ARCADE_HINT_KEYS"
+msgstr "¡Toca en la línea amarilla!"
+
+msgid "ARCADE_HINT_MAZE"
+msgstr "¡Un paso por golpe!"
+
+msgid "ARCADE_HINT_WAX"
+msgstr "¡Toca al juntarse los aros!"
+
+msgid "ARCADE_HOLD_MARK"
+msgstr "Hold"
+
+msgid "ARCADE_HOLD_ON"
+msgstr "Hasta el final~"
+
+msgid "ARCADE_KEYS_HELP"
+msgstr "¡Toca la tecla en la línea amarilla!"
+
+msgid "ARCADE_KEYS_TIP"
+msgstr "Haz música con las teclas"
+
+msgid "ARCADE_KEYS_TITLE_A"
+msgstr "Concierto"
+
+msgid "ARCADE_KEYS_TITLE_B"
+msgstr "de teclas"
+
+msgid "ARCADE_LEVEL"
+msgstr "Nivel: {level}"
+
+msgid "ARCADE_LEVEL_EASY"
+msgstr "Fácil"
+
+msgid "ARCADE_LEVEL_HARD"
+msgstr "Difícil"
+
+msgid "ARCADE_LEVEL_NORMAL"
+msgstr "Normal"
+
+msgid "ARCADE_LINK"
+msgstr "Arcade"
+
+msgid "ARCADE_MAZE_HELP"
+msgstr "¡Un paso por golpe!"
+
+msgid "ARCADE_MAZE_RECAP"
+msgstr "Cintas {n}/3  ·  {steps} pasos  ·  {turns} giros"
+
+msgid "ARCADE_MAZE_SECRET"
+msgstr "Final secreto  ·  adiós horas extra  ·  3/3"
+
+msgid "ARCADE_MAZE_TIMEOUT"
+msgstr "¡Tiempo!  ·  Llegaste al sótano {n}"
+
+msgid "ARCADE_MAZE_TIP"
+msgstr "Huye del sótano laberinto"
+
+msgid "ARCADE_MAZE_TITLE_A"
+msgstr "¡Escapa!"
+
+msgid "ARCADE_MAZE_TITLE_B"
+msgstr "Canal nocturno"
+
+msgid "ARCADE_MENU"
+msgstr "Menú del juego"
+
+msgid "ARCADE_MIX_BIRD"
+msgstr "Pingüino gimbap"
+
+msgid "ARCADE_MIX_BURGER"
+msgstr "Torre"
+
+msgid "ARCADE_MIX_KEYS"
+msgstr "Teclas"
+
+msgid "ARCADE_MIX_MAZE"
+msgstr "Canal nocturno"
+
+msgid "ARCADE_MIX_MENU"
+msgstr "Versión · velocidad"
+
+msgid "ARCADE_MIX_WAX"
+msgstr "Show squishy"
+
+msgid "ARCADE_NEW_MAP"
+msgstr "¡Mapa nuevo!"
+
+msgid "ARCADE_NEW_TOYS"
+msgstr "¡Squishies nuevos: {n}!"
+
+msgid "ARCADE_NEXT"
+msgstr "Siguiente"
+
+msgid "ARCADE_NEXT_MIX"
+msgstr "¡Ahora, {name}!"
+
+msgid "ARCADE_NO_TOYS"
+msgstr "Completa una bola y sale un squishy"
+
+msgid "ARCADE_PAUSED"
+msgstr "¿Un descanso?"
+
+msgid "ARCADE_PLAY_MYSELF"
+msgstr "¡Me toca!"
+
+msgid "ARCADE_PRACTICE"
+msgstr "Practicar ritmo"
+
+msgid "ARCADE_REAL"
+msgstr "Jugar de verdad"
+
+msgid "ARCADE_RECAP"
+msgstr "Combo {n} · precisión {pct} %"
+
+msgid "ARCADE_REMIX_ALL_OPEN"
+msgstr "¡Todas las velocidades abiertas!"
+
+msgid "ARCADE_REMIX_GOAL_FIRST"
+msgstr "50 % en Normal a 120 BPM abre ×1.08"
+
+msgid "ARCADE_REMIX_GOAL_NEXT"
+msgstr "{from}: 70 % una vez o 50 % tres → {to}"
+
+msgid "ARCADE_REMIX_HARD_HOW"
+msgstr "Normal a 120 BPM: 70 % una vez o 50 % tres"
+
+msgid "ARCADE_REMIX_PRO_HOW"
+msgstr "Gana 3 estrellas en un programa o en este remix"
+
+msgid "ARCADE_REMIX_PRO_SPEED"
+msgstr "PD pro solo va a velocidad base"
+
+msgid "ARCADE_REMIX_TIP"
+msgstr "¡Seis juegos en una canción!"
+
+msgid "ARCADE_REMIX_TIP_NORMAL"
+msgstr "Seis juegos seguidos en una canción"
+
+msgid "ARCADE_REMIX_TIP_PRO"
+msgstr "Ritmo normal con juicio más estricto"
+
+msgid "ARCADE_REMIX_TITLE"
+msgstr "Remix del arcade"
+
+msgid "ARCADE_REMIX_TITLE_A"
+msgstr "Remix"
+
+msgid "ARCADE_REMIX_TITLE_B"
+msgstr "del arcade"
+
+msgid "ARCADE_RESUME_MAZE"
+msgstr "Sigues desde la misma casilla"
+
+msgid "ARCADE_RESUME_TIP"
+msgstr "Sigues desde un poco antes"
+
+msgid "ARCADE_SAME_MAP"
+msgstr "Mismo mapa"
+
+msgid "ARCADE_SAVE_FAIL"
+msgstr "No se pudo guardar el récord"
+
+msgid "ARCADE_SAY_DOWN"
+msgstr "¡Era abajo!"
+
+msgid "ARCADE_SAY_EARLY"
+msgstr "¡Mantén más!"
+
+msgid "ARCADE_SAY_EXACT"
+msgstr "¡Perfecto!"
+
+msgid "ARCADE_SAY_EXTRA"
+msgstr "¡Ups!"
+
+msgid "ARCADE_SAY_FAST"
+msgstr "Algo antes"
+
+msgid "ARCADE_SAY_FULL"
+msgstr "¡Bien mantenido!"
+
+msgid "ARCADE_SAY_LATE"
+msgstr "Tarde"
+
+msgid "ARCADE_SAY_MISS"
+msgstr "¡Se escapó!"
+
+msgid "ARCADE_SAY_SAVED"
+msgstr "¡Salvado!"
+
+msgid "ARCADE_SAY_SLOW"
+msgstr "Algo tarde"
+
+msgid "ARCADE_SAY_SOON"
+msgstr "Muy pronto"
+
+msgid "ARCADE_SAY_TRAP"
+msgstr "¡Eso no!"
+
+msgid "ARCADE_SAY_UP"
+msgstr "¡Era arriba!"
+
+msgid "ARCADE_SAY_WALL"
+msgstr "¡Es pared!"
+
+msgid "ARCADE_SAY_WRONG"
+msgstr "¡Otra tecla!"
+
+msgid "ARCADE_SHOW_DEMO"
+msgstr "Ver la demo de este tramo"
+
+msgid "ARCADE_SPEED"
+msgstr "Velocidad"
+
+msgid "ARCADE_SPEED_NOTE"
+msgstr "Toca para pasar a la siguiente velocidad"
+
+msgid "ARCADE_SPEED_STEP"
+msgstr "Nv. {n}"
+
+msgid "ARCADE_START"
+msgstr "Empezar"
+
+msgid "ARCADE_SUPER"
+msgstr "SÚPER FIEBRE"
+
+msgid "ARCADE_SURGE_COMBO"
+msgstr "¡COMBO {n}!"
+
+msgid "ARCADE_SURGE_FEVER"
+msgstr "¡FIEBRE!"
+
+msgid "ARCADE_SURGE_SUPER"
+msgstr "¡SÚPER FIEBRE!"
+
+msgid "ARCADE_TOUCH_TOY"
+msgstr "Estrujar"
+
+msgid "ARCADE_TOY_COUNT"
+msgstr "Squishies {n} / {total}"
+
+msgid "ARCADE_TOY_HOW"
+msgstr "Completa una bola en Sorpresa squishy"
+
+msgid "ARCADE_TOY_NONE"
+msgstr "Squishy sin descubrir"
+
+msgid "ARCADE_TOY_PLAY"
+msgstr "Apriétalo, estíralo, lánzalo"
+
+msgid "ARCADE_TOY_POKES"
+msgstr "Estrujones: {n}"
+
+msgid "ARCADE_TOY_START"
+msgstr "A estrujar"
+
+msgid "ARCADE_TOY_TITLE_A"
+msgstr "Squishies"
+
+msgid "ARCADE_TOY_TITLE_B"
+msgstr "¡A estrujar!"
+
+msgid "ARCADE_TRY_IT"
+msgstr "¿Lo intentas tú?"
+
+msgid "ARCADE_UP"
+msgstr "Sube"
+
+msgid "ARCADE_WATCH_AGAIN"
+msgstr "Ver otra vez"
+
+msgid "ARCADE_WATCH_NOTE"
+msgstr "Mira la demo sin gastar tickets"
+
+msgid "ARCADE_WAX_HELP"
+msgstr "¡Toca cuando el aro encaje!"
+
+msgid "ARCADE_WAX_TIP"
+msgstr "Rompe la cera: ¡hay squishy!"
+
+msgid "ARCADE_WAX_TITLE_A"
+msgstr "¡Toc toc!"
+
+msgid "ARCADE_WAX_TITLE_B"
+msgstr "Sorpresa squishy"
+
+msgid "BOARD_DUO"
+msgstr "{hits} de {total}"
+
+msgid "BOSS_ACTS_RESULT"
+msgstr "Acto 1 {a}%     2 {b}%     3 {c}%"
+
+msgid "BOSS_ACT_1"
+msgstr "Tanteo"
+
+msgid "BOSS_ACT_2"
+msgstr "Robo"
+
+msgid "BOSS_ACT_3"
+msgstr "Duelo final"
+
+msgid "BOSS_ACT_CLEAR"
+msgstr "¡Acto {n} superado!"
+
+msgid "BOSS_ACT_COUNT"
+msgstr "Acto {n}  {hits}/{goal}"
+
+msgid "BOSS_ACT_NAME"
+msgstr "Acto {n}: {name}"
+
+msgid "BOSS_DONE"
+msgstr "¡Rey Mando derrotado!"
+
+msgid "BOSS_TIP"
+msgstr "¡Llena la barra del Rey y ganas el acto!"
+
+msgid "BURGER_BUN"
+msgstr "Solo pan…"
+
+msgid "BURGER_DELUXE"
+msgstr "¡De lujo!"
+
+msgid "BURGER_GAP"
+msgstr "Algo vacía"
+
+msgid "BURGER_TASTY"
+msgstr "¡Deliciosa!"
+
+msgid "BURGER_TRAP_CLOCK"
+msgstr "¡¿De reloj?!"
+
+msgid "BURGER_TRAP_DUCK"
+msgstr "¡¿De patito?!"
+
+msgid "BURGER_TRAP_SOCK"
+msgstr "¡¿De calcetín?!"
+
+msgid "BURGER_WOBBLY"
+msgstr "¡Tambaleante!"
+
+msgid "CAMERA_DONE"
+msgstr "¡La escena del día!"
+
+msgid "CAMERA_LEAKED"
+msgstr "¡Fuera de cuadro!"
+
+msgid "CAMERA_RULE"
+msgstr "¿Corre? ¡Desliza! ¿Para? ¡Quieto!"
+
+msgid "CAPTION_1A"
+msgstr "¡FIN!"
+
+msgid "CAPTION_1B"
+msgstr "¿EH?"
+
+msgid "CAPTION_2A"
+msgstr "HORA|EXTRA"
+
+msgid "CAPTION_2B"
+msgstr "JACK|POT"
+
+msgid "CAPTION_2C"
+msgstr "¿EN|SERIO?"
+
+msgid "CAPTION_2D"
+msgstr "¡A|CASA!"
+
+msgid "CAPTION_3A"
+msgstr "¿Y|ESO|QUÉ?"
+
+msgid "CAPTION_3B"
+msgstr "DÍA|DE|PAGA"
+
+msgid "CAPTION_3C"
+msgstr "TOP|P|D"
+
+msgid "CAPTION_3D"
+msgstr "YA|ME|VOY"
+
+msgid "CAPTION_4A"
+msgstr "¡AU|DIEN|CIA|SUBE!"
+
+msgid "CAPTION_4B"
+msgstr "SUBE|ME|EL|SUELDO"
+
+msgid "CAPTION_5A"
+msgstr "¡CIN|CO|MIN|Y|FIN!"
+
+msgid "CAPTION_CLACK"
+msgstr "¡clac!"
+
+msgid "CAPTION_CLACK_DOWN"
+msgstr "cl-"
+
+msgid "CAPTION_HOLD_KEY"
+msgstr "{key} mantén"
+
+msgid "CAPTION_LAST"
+msgstr "¡JON|RÓN|SÍ|SEÑOR!"
+
+msgid "CAPTION_LEAKED"
+msgstr "¡¡Errata!!"
+
+msgid "CAPTION_REPEAT"
+msgstr "ja|z|a"
+
+msgid "CAPTION_RULE"
+msgstr "¡Teclea los rótulos!"
+
+msgid "CAPTION_TYPOS"
+msgstr "keh|qw?|asd|ñl"
+
+msgid "CHAT_BASEBALL_1"
+msgstr "¡¡SE FUE!!"
+
+msgid "CHAT_BASEBALL_2"
+msgstr "¡vamos, hit!"
+
+msgid "CHAT_BASEBALL_3"
+msgstr "el oso sudando jaja"
+
+msgid "CHAT_BASEBALL_4"
+msgstr "qué rico suena el bate"
+
+msgid "CHAT_BASEBALL_5"
+msgstr "pedí alitas"
+
+msgid "CHAT_BLEEP_1"
+msgstr "sonidista crack"
+
+msgid "CHAT_BLEEP_2"
+msgstr "¡censura aprobada!"
+
+msgid "CHAT_BLEEP_3"
+msgstr "piiip perfecto jaja"
+
+msgid "CHAT_CAPTION_1"
+msgstr "qué rótulos, por favor"
+
+msgid "CHAT_CAPTION_2"
+msgstr "el rótulo lo es todo jaja"
+
+msgid "CHAT_CAPTION_3"
+msgstr "¡captura hecha!"
+
+msgid "CHAT_CUTIN_1"
+msgstr "otra calavera jaja"
+
+msgid "CHAT_CUTIN_2"
+msgstr "montaje de diez"
+
+msgid "CHAT_CUTIN_3"
+msgstr "páguenle al cuervo"
+
+msgid "CHAT_FEVER_1"
+msgstr "¡¡AUDIENCIA DISPARADA!!"
+
+msgid "CHAT_FEVER_2"
+msgstr "¡¡NADIE CAMBIE!!"
+
+msgid "CHAT_FEVER_3"
+msgstr "súbanle el sueldo al PD"
+
+msgid "CHAT_FEVER_4"
+msgstr "episodio legendario"
+
+msgid "CHAT_FEVER_5"
+msgstr "¡tendencia n.º 1!"
+
+msgid "CHAT_GIMBAP_1"
+msgstr "¡uno para llevar!"
+
+msgid "CHAT_GIMBAP_2"
+msgstr "qué ritmo de cuchillo"
+
+msgid "CHAT_GIMBAP_3"
+msgstr "¡último tren gimbap!"
+
+msgid "CHAT_LUNCH_1"
+msgstr "¿qué comemos? jaja"
+
+msgid "CHAT_LUNCH_2"
+msgstr "antojo de gimbap"
+
+msgid "CHAT_LUNCH_3"
+msgstr "¡de postre, pudín!"
+
+msgid "CHAT_MOCHI_1"
+msgstr "¡mochi a la luna!"
+
+msgid "CHAT_MOCHI_2"
+msgstr "orejitas arriba"
+
+msgid "CHAT_MOCHI_3"
+msgstr "qué chicloso jaja"
+
+msgid "CHAT_MORNING_1"
+msgstr "¡ánimo, currantes!"
+
+msgid "CHAT_MORNING_2"
+msgstr "¡cafecito mañanero!"
+
+msgid "CHAT_MORNING_3"
+msgstr "¡hoy salgo a mi hora!"
+
+msgid "CHAT_NIGHT_1"
+msgstr "¿pudín a esta hora? jaja"
+
+msgid "CHAT_NIGHT_2"
+msgstr "¡ya pedí algo!"
+
+msgid "CHAT_NIGHT_3"
+msgstr "se me fue el sueño jaja"
+
+msgid "CHAT_OOPS_1"
+msgstr "¿eh? fallo en directo jaja"
+
+msgid "CHAT_OOPS_2"
+msgstr "el chat está que arde jaja"
+
+msgid "CHAT_OOPS_3"
+msgstr "el cámara en shock jaja"
+
+msgid "CHAT_OOPS_4"
+msgstr "volvemos enseguida jaja"
+
+msgid "CHAT_PENGUIN_1"
+msgstr "¡clap clap!"
+
+msgid "CHAT_PENGUIN_2"
+msgstr "¿quién es el del centro?"
+
+msgid "CHAT_PENGUIN_3"
+msgstr "¡tiembla el hielo!"
+
+msgid "CHAT_PUDDING_1"
+msgstr "qué rebote jajaja"
+
+msgid "CHAT_PUDDING_2"
+msgstr "boing boing"
+
+msgid "CHAT_PUDDING_3"
+msgstr "¡maestro cuchara!"
+
+msgid "CHAT_PUDDING_4"
+msgstr "me dio hambre"
+
+msgid "CHAT_PUDDING_5"
+msgstr "la cara del chef jaja"
+
+msgid "CHAT_STAY"
+msgstr "¡no cambies de canal!"
+
+msgid "CHERRY_AGAIN"
+msgstr "Repetir el tramo {n}  >"
+
+msgid "CHERRY_ALL"
+msgstr "¡Todas las cerezas arriba!"
+
+msgid "CHERRY_ARROWS"
+msgstr "Sigue las flechas"
+
+msgid "CHERRY_CHECK"
+msgstr "Revisa el gesto"
+
+msgid "CHERRY_FLICK"
+msgstr "Arriba"
+
+msgid "CHERRY_HEADER"
+msgstr "Extras · ritmo con gestos"
+
+msgid "CHERRY_LAND_1"
+msgstr "¡Rodó hasta el otro plató!"
+
+msgid "CHERRY_LAND_2"
+msgstr "¡Hasta el gorro es postre!"
+
+msgid "CHERRY_LAND_3"
+msgstr "¡Cereza clavada en la cima!"
+
+msgid "CHERRY_LEFT"
+msgstr "Izquierda"
+
+msgid "CHERRY_LESSON_DRAG"
+msgstr "Arrastrar"
+
+msgid "CHERRY_LESSON_SHAKE"
+msgstr "Agitar"
+
+msgid "CHERRY_LESSON_TOSS"
+msgstr "Lanzar"
+
+msgid "CHERRY_MOVES"
+msgstr "Practicar"
+
+msgid "CHERRY_RIGHT"
+msgstr "Derecha"
+
+msgid "CHERRY_SHAKE"
+msgstr "Agita"
+
+msgid "CHERRY_SHOW"
+msgstr "Show de la cereza"
+
+msgid "CHERRY_SHOW_NOTE"
+msgstr "Toca, mantén y desliza el pudín"
+
+msgid "CHERRY_SPECIAL"
+msgstr "Especial cereza"
+
+msgid "CHERRY_START"
+msgstr "Empezar show cereza"
+
+msgid "CHERRY_TAP"
+msgstr "Toca"
+
+msgid "CHERRY_TIP_FLICK"
+msgstr "¡Lanza hacia arriba!"
+
+msgid "CHERRY_TIP_LEFT"
+msgstr "¡A la izquierda!"
+
+msgid "CHERRY_TIP_RIGHT"
+msgstr "¡A la derecha!"
+
+msgid "CHERRY_TIP_SHAKE"
+msgstr "¡Agita o frota!"
+
+msgid "CHERRY_TIP_TAP"
+msgstr "¡Toque suave!"
+
+msgid "CLAW_BOTH"
+msgstr "Izquierda · Derecha"
+
+msgid "CLAW_COUNT"
+msgstr "Muñecos: {n}"
+
+msgid "CLAW_DOLL_CHICK"
+msgstr "Pollito"
+
+msgid "CLAW_DOLL_OCTOPUS"
+msgstr "Pulpo"
+
+msgid "CLAW_DOLL_PENGUIN"
+msgstr "Pingüino gimbap"
+
+msgid "CLAW_DOLL_RABBIT"
+msgstr "Conejo"
+
+msgid "CLAW_DOLL_SEAL"
+msgstr "Foca"
+
+msgid "CLAW_END_DOUBLE"
+msgstr "¡Dos a la vez!"
+
+msgid "CLAW_END_GOT"
+msgstr "Muñecos: {n}"
+
+msgid "CLAW_END_NONE"
+msgstr "¡Inténtalo otra vez!"
+
+msgid "CLAW_GOT"
+msgstr "¡Lo tienes!"
+
+msgid "CLAW_GOT_DOLL"
+msgstr "¡{doll}!"
+
+msgid "CLAW_HURRY"
+msgstr "¡Antes de que caiga!"
+
+msgid "CLAW_LEFT_MARK"
+msgstr "I"
+
+msgid "CLAW_LISTEN"
+msgstr "Escucha"
+
+msgid "CLAW_LOST"
+msgstr "¡Casi!"
+
+msgid "CLAW_NEWS_DOUBLE"
+msgstr "¡Dos a la vez! · Vitrina {total}/5"
+
+msgid "CLAW_NEWS_GOT"
+msgstr "Muñecos: {n} · Vitrina {total}/5"
+
+msgid "CLAW_NEWS_NONE"
+msgstr "Toca después del muñeco"
+
+msgid "CLAW_READY"
+msgstr "¡Listos!"
+
+msgid "CLAW_RESCUE"
+msgstr "¡Sálvalo!"
+
+msgid "CLAW_RIGHT_MARK"
+msgstr "D"
+
+msgid "CLAW_SHELF"
+msgstr "Vitrina  {n} / 5"
+
+msgid "CLAW_TURN_DOLL"
+msgstr "Turno del muñeco"
+
+msgid "CLAW_TURN_YOU"
+msgstr "Tu turno"
+
+msgid "COIN_AFTER"
+msgstr "Tendrás {n} en total"
+
+msgid "COIN_COUNT"
+msgstr "Quedan {n}"
+
+msgid "COIN_FILLED"
+msgstr "¡+{n} moneda(s)!"
+
+msgid "COIN_OWNED"
+msgstr "Tienes {n}"
+
+msgid "COIN_PACK"
+msgstr "Monedas × {n}"
+
+msgid "COIN_PENDING"
+msgstr "Al aprobarse el pago: {n} moneda(s)"
+
+msgid "COIN_RULE"
+msgstr "Todas las vidas desde tu fallo · máx. {n} por partida"
+
+msgid "COIN_SHOP"
+msgstr "Comprar monedas"
+
+msgid "COIN_TITLE"
+msgstr "Monedas para seguir"
+
+msgid "COIN_TOAST"
+msgstr "¡+{n} moneda(s)!   ·   tienes {total}"
+
+msgid "COUNT_GO"
+msgstr "¡YA!"
+
+msgid "COUNT_READY"
+msgstr "Listos"
+
+msgid "CUTIN_LEAKED"
+msgstr "Crooa— crooa—"
+
+msgid "CUTIN_RULE"
+msgstr "¿Chiste malo? ¡Calavera!"
+
+msgid "CUTIN_SKULL"
+msgstr "¡Zas!"
+
+msgid "CUT_AWKWARD"
+msgstr "Qué incómodo…"
+
+msgid "CUT_BLANK"
+msgstr "En blanco…"
+
+msgid "CUT_COMBO_GONE"
+msgstr "¡Adiós, combo!"
+
+msgid "CUT_LEAVING"
+msgstr "¿Ya te vas?"
+
+msgid "CUT_PANIC_AGAIN"
+msgstr "Otra vez en blanco…"
+
+msgid "CUT_SOUL"
+msgstr "Alma fuera"
+
+msgid "CUT_WAKE_UP"
+msgstr "¡Despierta, PD!"
+
+msgid "DESK_BLEEP_1"
+msgstr "¡Mantén!"
+
+msgid "DESK_BLEEP_2"
+msgstr "Piiip…"
+
+msgid "DESK_BLEEP_BUTTON_HOLD"
+msgstr "¡MANTÉN!"
+
+msgid "DESK_CAMERA_1"
+msgstr "¡Desliza! ¡Quieto!"
+
+msgid "DESK_CAMERA_2"
+msgstr "Quieto…"
+
+msgid "DESK_CAMERA_3"
+msgstr "¡Va a correr!"
+
+msgid "DESK_CAMERA_4"
+msgstr "¡Desliza ya!"
+
+msgid "DESK_CAPTION_1"
+msgstr "¡Tecla larga!"
+
+msgid "DESK_CAPTION_2"
+msgstr "Tecleando…"
+
+msgid "DESK_CUTIN_1"
+msgstr "¡Alma: mantén!"
+
+msgid "DESK_CUTIN_2"
+msgstr "Alma saliendo…"
+
+msgid "DESK_EDIT_1"
+msgstr "¡Agárralo!"
+
+msgid "DESK_EDIT_3"
+msgstr "Listo para lanzar"
+
+msgid "DESK_EDIT_4"
+msgstr "¡Lánzalo!"
+
+msgid "DESK_READY_RELEASE"
+msgstr "Prepárate…"
+
+msgid "DIFF_1"
+msgstr "Novato"
+
+msgid "DIFF_2"
+msgstr "Normal"
+
+msgid "DIFF_3"
+msgstr "Reto"
+
+msgid "DIFF_4"
+msgstr "Tensión"
+
+msgid "DIFF_5"
+msgstr "Especial"
+
+msgid "DIFF_TAG_BURST"
+msgstr "Ráfagas"
+
+msgid "DIFF_TAG_COVER"
+msgstr "Oculto"
+
+msgid "DIFF_TAG_GESTURE"
+msgstr "Gestos"
+
+msgid "DIFF_TAG_HOLD"
+msgstr "Notas largas"
+
+msgid "DIFF_TAG_OFFBEAT"
+msgstr "Contratiempo"
+
+msgid "DIFF_TAG_ONBEAT"
+msgstr "A tempo"
+
+msgid "DIFF_TAG_REST"
+msgstr "Silencios"
+
+msgid "DIFF_TAG_SWITCH"
+msgstr "Cambios"
+
+msgid "DL_AGAIN"
+msgstr "Bajar otra vez"
+
+msgid "DL_CANCEL"
+msgstr "Bajando {pct}%  ·  Cancelar"
+
+msgid "DL_CHECK"
+msgstr "Revisa conexión y espacio"
+
+msgid "DL_FAILED"
+msgstr "No se pudo bajar"
+
+msgid "DL_GAME"
+msgstr "Bajar juego"
+
+msgid "DL_KEYS"
+msgstr "Jugar Concierto de teclas"
+
+msgid "DL_OFFLINE"
+msgstr "Bájalo y juega sin internet"
+
+msgid "DL_PREVIEW"
+msgstr "Bajar avance"
+
+msgid "DL_PREVIEW_ONLY"
+msgstr "Por ahora solo avance"
+
+msgid "DL_PROGRESS"
+msgstr "Bajando  {pct}%"
+
+msgid "DL_RECHECK"
+msgstr "Revisar otra vez"
+
+msgid "DL_SHOW"
+msgstr "Bajar programa"
+
+msgid "DL_SINGLE"
+msgstr "Jugar solo uno"
+
+msgid "DL_STOP"
+msgstr "Cancelar descarga"
+
+msgid "DL_TAG_ARCADE"
+msgstr "Arcade  ·  {n}"
+
+msgid "DL_TAG_REGULAR"
+msgstr "Programas  ·  {n}"
+
+msgid "DL_TAG_STUDIO"
+msgstr "Estudio  ·  {n}"
+
+msgid "DL_TO_REGULAR"
+msgstr "Ir a Programas"
+
+msgid "DL_VERIFY"
+msgstr "Revisar instalación"
+
+msgid "DL_ZERO"
+msgstr "Bajando  0%"
+
+msgid "EDITION_CHANGE_LEVEL"
+msgstr "Cambiar dificultad"
+
+msgid "EDITION_CHANGE_MODE"
+msgstr "Cambiar modo"
+
+msgid "EDITION_COST"
+msgstr "{name} · −1 ticket"
+
+msgid "EDITION_FACTS"
+msgstr "{bpm} BPM · {sec} s"
+
+msgid "EDITION_FACTS_BEST"
+msgstr "{facts} · {pct} %"
+
+msgid "EDITION_FASTER"
+msgstr "Más rápido · {n} BPM"
+
+msgid "EDITION_FIXED_RELAY"
+msgstr "El relevo 2P va a velocidad normal"
+
+msgid "EDITION_FIXED_SERIES"
+msgstr "El maratón va a velocidad normal"
+
+msgid "EDITION_GOAL_ALL"
+msgstr "¡Todo desbloqueado!"
+
+msgid "EDITION_GOAL_HARD"
+msgstr "{ways} a {n} BPM abre Difícil"
+
+msgid "EDITION_GOAL_NEXT"
+msgstr "{ways} a {n} BPM abre más velocidad"
+
+msgid "EDITION_GOAL_SPEED"
+msgstr "Con 50 % a {n} BPM podrás ir más rápido"
+
+msgid "EDITION_HARD"
+msgstr "Difícil"
+
+msgid "EDITION_HARD_BPM"
+msgstr "Difícil {n} BPM"
+
+msgid "EDITION_HARD_HOW"
+msgstr "Llega al 70 % una vez o al 50 % tres"
+
+msgid "EDITION_HARD_LOCKED"
+msgstr "Difícil · bloq."
+
+msgid "EDITION_HARD_MODE"
+msgstr "Modo difícil"
+
+msgid "EDITION_HARD_OPEN"
+msgstr "¡Difícil desbloqueado!"
+
+msgid "EDITION_HARD_RATE"
+msgstr "Difícil ×{x}"
+
+msgid "EDITION_HARD_TIP"
+msgstr "Más contratiempos y ráfagas"
+
+msgid "EDITION_LEVEL_UP"
+msgstr "Subir nivel"
+
+msgid "EDITION_LOCKED_SHOW"
+msgstr "Programa cerrado"
+
+msgid "EDITION_NEED_BOSS"
+msgstr "Se abre al 50 % del Remix especial"
+
+msgid "EDITION_NEED_MOCHI"
+msgstr "Se abre al 50 % de Mochi"
+
+msgid "EDITION_NEED_PUDDING"
+msgstr "Se abre al 50 % de Pudín"
+
+msgid "EDITION_NEED_REMIX"
+msgstr "Descarga antes el Remix de estudio"
+
+msgid "EDITION_NEED_SHOW"
+msgstr "Abre antes el programa principal"
+
+msgid "EDITION_NORMAL"
+msgstr "Normal"
+
+msgid "EDITION_NORMAL_TIP"
+msgstr "En antena al ritmo básico"
+
+msgid "EDITION_OPENED"
+msgstr "{name} abierto"
+
+msgid "EDITION_PRO"
+msgstr "PD pro"
+
+msgid "EDITION_PRO_HOW"
+msgstr "Consigue 3 estrellas en un programa"
+
+msgid "EDITION_PRO_LOCKED"
+msgstr "Pro · bloq."
+
+msgid "EDITION_PRO_TIP"
+msgstr "Juicio estricto y sin puntos guía"
+
+msgid "EDITION_RATE_BASE"
+msgstr "Base"
+
+msgid "EDITION_RATE_LOCKED"
+msgstr "Bloq."
+
+msgid "EDITION_RATE_SLOW"
+msgstr "Lento"
+
+msgid "EDITION_SPEED"
+msgstr "Velocidad"
+
+msgid "EDITION_SPEED_OPEN"
+msgstr "¡{n} BPM desbloqueado!"
+
+msgid "EDITION_TITLE"
+msgstr "Nivel: {name}"
+
+msgid "EDITION_WAY_MORE"
+msgstr "50 % (×{n})"
+
+msgid "EDITION_WAY_ONCE"
+msgstr "Un 70 %"
+
+msgid "ENCORE_LOCKED"
+msgstr "50% en solitario en el Remix"
+
+msgid "ENCORE_SOLO"
+msgstr "Solo · empiezas con 3 vidas"
+
+msgid "ENCORE_SOLO_BEST"
+msgstr "Solo · récord: {n} tramos"
+
+msgid "ENCORE_TITLE"
+msgstr "Bis infinito"
+
+msgid "ENCORE_WAVE_1"
+msgstr "3 vidas"
+
+msgid "ENCORE_WAVE_2"
+msgstr "Sin calentar"
+
+msgid "ENCORE_WAVE_3"
+msgstr "Sin puntos guía"
+
+msgid "ENCORE_WAVE_4"
+msgstr "Zona rápida"
+
+msgid "ENCORE_WAVE_5"
+msgstr "Velocidad máxima"
+
+msgid "ENCORE_WAVE_STRICT"
+msgstr "Juicio estricto {n}"
+
+msgid "EXTRAS_BACKED_UP"
+msgstr "Copia guardada"
+
+msgid "EXTRAS_BACKUP_FAIL"
+msgstr "No se pudo guardar la copia"
+
+msgid "EXTRAS_BAD_BACKUP"
+msgstr "Revisa el archivo de copia de Telebeat"
+
+msgid "EXTRAS_DENIED"
+msgstr "Permite añadir fotos en Ajustes"
+
+msgid "EXTRAS_DIALOG_BACKUP"
+msgstr "Copia de seguridad"
+
+msgid "EXTRAS_DIALOG_NEWS"
+msgstr "Guardar titular"
+
+msgid "EXTRAS_DIALOG_PHOTO"
+msgstr "Guardar foto"
+
+msgid "EXTRAS_DIALOG_RESTORE"
+msgstr "Restaurar copia"
+
+msgid "EXTRAS_DISK_FAIL"
+msgstr "No se pudo guardar en el dispositivo"
+
+msgid "EXTRAS_IMAGE_FAIL"
+msgstr "No se pudo guardar la imagen"
+
+msgid "EXTRAS_NEWS_DONE"
+msgstr "Titular guardado"
+
+msgid "EXTRAS_NO_PHOTOS"
+msgstr "Esta versión no puede guardar fotos"
+
+msgid "EXTRAS_PHOTO_DONE"
+msgstr "Foto guardada · compártela desde Fotos"
+
+msgid "EXTRAS_RESTORED"
+msgstr "Se aplicaron tus mejores récords"
+
+msgid "EXTRAS_SAVED"
+msgstr "Guardado en Fotos"
+
+msgid "EXTRAS_SAVE_NEWS"
+msgstr "Guardar titular"
+
+msgid "EXTRAS_SAVING"
+msgstr "Guardando en Fotos…"
+
+msgid "EXTRAS_SHARE_TIP"
+msgstr "Guarda la imagen y compártela"
+
+msgid "EXTRAS_TITLE"
+msgstr "Extras"
+
+msgid "EXTRA_BOSS"
+msgstr "Jefe final"
+
+msgid "EXTRA_BOSS_ENDING"
+msgstr "¡Recuperaste el mando!"
+
+msgid "EXTRA_BOSS_HELP"
+msgstr "¡Gana cada acto y llega al 70 % de audiencia!"
+
+msgid "EXTRA_BOSS_TIP"
+msgstr "Tres actos contra el Rey Mando"
+
+msgid "EXTRA_BOSS_TITLE"
+msgstr "Jefe final · Rey Mando"
+
+msgid "EXTRA_CHEER"
+msgstr "Ánimos"
+
+msgid "EXTRA_CHEER_ENDING"
+msgstr "¡La grada enloquece!"
+
+msgid "EXTRA_CHEER_HELP"
+msgstr "Responde a cada batazo con palmas de pingüino"
+
+msgid "EXTRA_CHEER_TIP"
+msgstr "El bate pega, el pingüino responde"
+
+msgid "EXTRA_CHEER_TITLE"
+msgstr "Duelo de ánimos"
+
+msgid "EXTRA_DUB"
+msgstr "Intérprete"
+
+msgid "EXTRA_DUB_ENDING"
+msgstr "¡Traducido sin incidentes!"
+
+msgid "EXTRA_DUB_HELP"
+msgstr "Del piiip al rótulo y del rótulo al piiip"
+
+msgid "EXTRA_DUB_TIP"
+msgstr "Del sonido al rótulo y viceversa"
+
+msgid "EXTRA_DUB_TITLE"
+msgstr "Intérprete al revés"
+
+msgid "GOAL_CROWN"
+msgstr "Todo perfecto: ¡corona!"
+
+msgid "GOAL_CROWNED"
+msgstr "¡Ya tienes la corona!"
+
+msgid "GOAL_CROWN_LEFT"
+msgstr "Perfectos {hits}/{total} · faltan {left}"
+
+msgid "GOAL_ENDING"
+msgstr "90%: final especial"
+
+msgid "GOAL_NEXT"
+msgstr "50%: abre el siguiente"
+
+msgid "GOAL_OPEN_SHOW"
+msgstr "Consigue 50% en {name}"
+
+msgid "GOAL_OPEN_SOLO"
+msgstr "50% en solitario: {name}"
+
+msgid "GOAL_REMIX"
+msgstr "50%: abre el Remix"
+
+msgid "GOAL_STICKER"
+msgstr "70%: ganas un sticker"
+
+msgid "GRAPH_ALL_EXACT"
+msgstr "¡Todo exacto!"
+
+msgid "GRAPH_BAR"
+msgstr "Tramo {n}"
+
+msgid "GRAPH_BEST"
+msgstr "Mejor: {n}"
+
+msgid "GRAPH_PRACTICE"
+msgstr "Practicar {n} >"
+
+msgid "GUEST_CAMERA_BATTER"
+msgstr "¡No me grabes!"
+
+msgid "GUEST_CAMERA_PENGUIN"
+msgstr "Qué vergüenza"
+
+msgid "GUEST_CAMERA_RABBIT"
+msgstr "¡Sin peinar no!"
+
+msgid "GUEST_CAPTION_BATTER"
+msgstr "¡No fue strike!"
+
+msgid "GUEST_CAPTION_PENGUIN"
+msgstr "¿Iba a ritmo?"
+
+msgid "GUEST_CAPTION_RABBIT"
+msgstr "No me canso, ¿eh?"
+
+msgid "GUEST_EDIT_BATTER"
+msgstr "La repito"
+
+msgid "GUEST_EDIT_PENGUIN"
+msgstr "¿Vale esa toma?"
+
+msgid "GUEST_EDIT_RABBIT"
+msgstr "Solo una más"
+
+msgid "GUEST_LAST_BLEEP"
+msgstr "¡Lo digo en serio!"
+
+msgid "GUEST_LAST_CAMERA"
+msgstr "¿Salí bien?"
+
+msgid "GUEST_LAST_CAPTION"
+msgstr "¡Fuera del parque!"
+
+msgid "GUEST_LAST_CUTIN"
+msgstr "¡Buajajaja!"
+
+msgid "GUEST_LAST_EDIT"
+msgstr "¿A que sí?"
+
+msgid "HARD_BASEBALL_SUBTITLE"
+msgstr "Novena baja, dos outs"
+
+msgid "HARD_BLEEP_SUBTITLE"
+msgstr "Avalancha de tacos"
+
+msgid "HARD_CAMERA_SUBTITLE"
+msgstr "Persecución sin aliento"
+
+msgid "HARD_CAPTION_SUBTITLE"
+msgstr "Mecanógrafo nocturno"
+
+msgid "HARD_CUTIN_SUBTITLE"
+msgstr "Lluvia de calaveras"
+
+msgid "HARD_EDIT_SUBTITLE"
+msgstr "Diez minutos para el cierre"
+
+msgid "HARD_GIMBAP_SUBTITLE"
+msgstr "El expreso nocturno"
+
+msgid "HARD_MOCHI_SUBTITLE"
+msgstr "Dos golpes y uno largo"
+
+msgid "HARD_PENGUIN_SUBTITLE"
+msgstr "Marcha a contratiempo"
+
+msgid "HARD_PUDDING_SUBTITLE"
+msgstr "El pudín de doble bote"
+
+msgid "HARD_REMIX_SUBTITLE"
+msgstr "Guerra de canales"
+
+msgid "HARD_STUDIO_REMIX_SUBTITLE"
+msgstr "Cinco salas, un plazo"
+
+msgid "HEARTS_DOWN"
+msgstr "¡CORTEN!"
+
+msgid "HUD_AUTO"
+msgstr "Demo"
+
+msgid "HUD_COMBO"
+msgstr "COMBO"
+
+msgid "HUD_COOP_READY"
+msgstr "¡{player} a punto!"
+
+msgid "HUD_COOP_START"
+msgstr "¡Por turnos, a repetir!"
+
+msgid "HUD_COOP_TURN"
+msgstr "¡Va {player}!"
+
+msgid "HUD_COPY"
+msgstr "¡Mira y repite!"
+
+msgid "HUD_CUE_LONG"
+msgstr "Grave: listo. Agudo: ¡toca!"
+
+msgctxt "camera"
+msgid "HUD_CUE_LONG"
+msgstr "Grave: listo. Agudo: ¡desliza!"
+
+msgctxt "edit"
+msgid "HUD_CUE_LONG"
+msgstr "Grave: listo. Agudo: ¡corta!"
+
+msgid "HUD_CUE_SHORT"
+msgstr "¡Tic: listo, clac: toca!"
+
+msgctxt "camera"
+msgid "HUD_CUE_SHORT"
+msgstr "¡Tic: listo, clac: desliza!"
+
+msgctxt "edit"
+msgid "HUD_CUE_SHORT"
+msgstr "¡Tic: listo, clac: corta!"
+
+msgid "HUD_DOT_LINE"
+msgstr "Punto: ¡pum! Línea: ¡mantén!"
+
+msgctxt "camera"
+msgid "HUD_DOT_LINE"
+msgstr "Punto: ¡desliza! Línea: ¡quieto!"
+
+msgctxt "edit"
+msgid "HUD_DOT_LINE"
+msgstr "Punto: ¡corta! Línea: ¡agarra!"
+
+msgid "HUD_FEVER"
+msgstr "FIEBRE"
+
+msgid "HUD_FIRST_ANYWHERE"
+msgstr "Toca donde sea al bajar la cuchara"
+
+msgid "HUD_FIRST_NOD_HELP"
+msgstr "Mano abierta: espera. Si asiente, ¡toca!"
+
+msgid "HUD_FIRST_SPOON"
+msgstr "Toca al bajar la cuchara"
+
+msgid "HUD_FIRST_TAP_HELP"
+msgstr "Toca donde sea al bajar la cuchara"
+
+msgid "HUD_GOOD_WORK"
+msgstr "¡Buen trabajo!"
+
+msgid "HUD_HOLD_EARS"
+msgstr "Orejas juntas: ¡listo! ¡Pum!: mantén. Abiertas: ¡suelta!"
+
+msgid "HUD_HOLD_HELP"
+msgstr "¡Mantén y suelta con el bocadillo!"
+
+msgctxt "camera"
+msgid "HUD_HOLD_HELP"
+msgstr "¡Desliza, quieto, y otra vez si corre!"
+
+msgctxt "edit"
+msgid "HUD_HOLD_HELP"
+msgstr "¡Agarra con el dedo y lanza!"
+
+msgid "HUD_HOLD_RING"
+msgstr "¡Mantén y suelta en el aro vacío!"
+
+msgid "HUD_LEGEND_HOLD"
+msgstr "● Pulsa  ─ Mantén  ○ Suelta"
+
+msgctxt "camera"
+msgid "HUD_LEGEND_HOLD"
+msgstr "● Desliza  ─ Quieto  ○ Desliza"
+
+msgctxt "edit"
+msgid "HUD_LEGEND_HOLD"
+msgstr "● Corta  ─ Agarra  ○ Lanza"
+
+msgid "HUD_LEGEND_TAP"
+msgstr "● Golpe   | Silencio"
+
+msgid "HUD_LESSON"
+msgstr "Ensayo"
+
+msgid "HUD_LESSON_COUNT"
+msgstr "Ensayo {i}/{n}"
+
+msgid "HUD_LESSON_THEN_LIVE"
+msgstr "Ensayo y al aire"
+
+msgid "HUD_LIVE_NOW"
+msgstr "¡En el aire!"
+
+msgid "HUD_OFF_AIR"
+msgstr "¡Corten!"
+
+msgid "HUD_PRACTICE_BAR"
+msgstr "Practicar tramo {n}"
+
+msgid "HUD_PRACTICE_COUNT"
+msgstr "Práctica   {i} / {n}"
+
+msgid "HUD_REST_1"
+msgstr "Espera 1"
+
+msgid "HUD_REST_1_HALF"
+msgstr "Espera 1½"
+
+msgid "HUD_REST_2"
+msgstr "Espera 2"
+
+msgid "HUD_REST_HALF"
+msgstr "Espera ½"
+
+msgid "HUD_RESUME_BAR"
+msgstr "Desde el inicio del tramo"
+
+msgid "HUD_RESUME_DEMO"
+msgstr "Retomamos desde la muestra"
+
+msgid "HUD_RING_IF"
+msgstr "¡Toca al juntarse los aros!"
+
+msgctxt "camera"
+msgid "HUD_RING_IF"
+msgstr "¡Desliza al juntarse los aros!"
+
+msgctxt "edit"
+msgid "HUD_RING_IF"
+msgstr "¡Corta al juntarse los aros!"
+
+msgid "HUD_RING_WHEN"
+msgstr "¡Toca al juntarse los aros!"
+
+msgctxt "camera"
+msgid "HUD_RING_WHEN"
+msgstr "¡Desliza al juntarse los aros!"
+
+msgctxt "edit"
+msgid "HUD_RING_WHEN"
+msgstr "¡Corta al juntarse los aros!"
+
+msgid "HUD_ROOM_CAMERA"
+msgstr "Cámara  ·  ¡desliza a los lados!"
+
+msgid "HUD_ROOM_EDIT"
+msgstr "Montaje  ·  ¡corta arriba o abajo!"
+
+msgid "HUD_ROOM_HOLD"
+msgstr "{name}  ·  ¡mantén!"
+
+msgid "HUD_ROOM_TAP"
+msgstr "{name}  ·  ¡toca!"
+
+msgid "HUD_WATCH"
+msgstr "Mira bien"
+
+msgid "HUD_WATCH_DEMO"
+msgstr "Mira la muestra"
+
+msgid "HUD_WATCH_FIRST"
+msgstr "Mira primero y repite"
+
+msgid "HUD_YOUR_TURN"
+msgstr "¡Te toca!"
+
+msgid "ICON_ALBUM"
+msgstr "Álbum de pegatinas"
+
+msgid "ICON_LIKE"
+msgstr "Me gusta"
+
+msgid "ICON_MUTE"
+msgstr "Silenciar"
+
+msgid "ICON_PAUSE"
+msgstr "Pausa"
+
+msgid "ICON_RESTART"
+msgstr "Desde el inicio"
+
+msgid "ICON_RESUME"
+msgstr "Seguir"
+
+msgid "ICON_SETTINGS"
+msgstr "Ajustes"
+
+msgid "ICON_SHARE"
+msgstr "Crear titular"
+
+msgid "ICON_TODAY"
+msgstr "Programa de hoy"
+
+msgid "ICON_UNMUTE"
+msgstr "Activar sonido"
+
+msgid "JOKE_1"
+msgstr "¿El café más malo?|¡El ex-preso!"
+
+msgid "JOKE_2"
+msgstr "¿Qué hace un pez?|¡Nada!"
+
+msgid "JOKE_3"
+msgstr "¿La fruta paciente?|¡La es-pera!"
+
+msgid "JOKE_4"
+msgstr "¿El último animal?|¡El del-fín!"
+
+msgid "JOKE_5"
+msgstr "¿Y la abeja en el gym?|¡Zum-ba!"
+
+msgid "JOKE_6"
+msgstr "Uva verde, di algo…|¡Respira!"
+
+msgid "JOKE_LAST"
+msgstr "¿Y si muere un gimbap?|¡Va al más alga!"
+
+msgid "JOSA_SUBJECT"
+msgstr "|"
+
+msgid "JUDGE_COMBO_LOST"
+msgstr "Combo perdido"
+
+msgid "JUDGE_EARLY"
+msgstr "Soltaste pronto"
+
+msgctxt "camera"
+msgid "JUDGE_EARLY"
+msgstr "Te moviste pronto"
+
+msgctxt "edit"
+msgid "JUDGE_EARLY"
+msgstr "Lanzaste pronto"
+
+msgid "JUDGE_EXACT"
+msgstr "¡Perfecto!"
+
+msgid "JUDGE_EXTRA"
+msgstr "¡Uy!"
+
+msgid "JUDGE_FAST"
+msgstr "Un poco pronto"
+
+msgid "JUDGE_HOLDING"
+msgstr "Mantén…"
+
+msgctxt "camera"
+msgid "JUDGE_HOLDING"
+msgstr "Quieto…"
+
+msgctxt "edit"
+msgid "JUDGE_HOLDING"
+msgstr "Agarra…"
+
+msgid "JUDGE_HOLDING_EARS"
+msgstr "Mantén… ¡hasta abrir orejas!"
+
+msgid "JUDGE_HOLDING_RING"
+msgstr "Mantén… ¡suelta en el aro!"
+
+msgctxt "camera"
+msgid "JUDGE_HOLDING_RING"
+msgstr "Quieto… ¡desliza en el aro!"
+
+msgctxt "edit"
+msgid "JUDGE_HOLDING_RING"
+msgstr "Agarra… ¡lanza en el aro!"
+
+msgid "JUDGE_HOLD_NEXT"
+msgstr "¡Ahora mantén!"
+
+msgctxt "camera"
+msgid "JUDGE_HOLD_NEXT"
+msgstr "¡Desliza y quieto!"
+
+msgctxt "edit"
+msgid "JUDGE_HOLD_NEXT"
+msgstr "¡Ahora agarra!"
+
+msgid "JUDGE_HOLD_SOON"
+msgstr "¡Mantén pronto! Orejas abiertas: suelta"
+
+msgid "JUDGE_LATE"
+msgstr "¡Tarde!"
+
+msgid "JUDGE_MISS"
+msgstr "¡Ay!"
+
+msgid "JUDGE_RELEASE"
+msgstr "¡Pop! Suelta"
+
+msgctxt "camera"
+msgid "JUDGE_RELEASE"
+msgstr "¡Desliza ya!"
+
+msgctxt "edit"
+msgid "JUDGE_RELEASE"
+msgstr "¡Zas! Lanza"
+
+msgid "JUDGE_RELEASE_EXACT"
+msgstr "¡Pop! ¡Clavado!"
+
+msgctxt "camera"
+msgid "JUDGE_RELEASE_EXACT"
+msgstr "¡Zas! ¡Clavado!"
+
+msgctxt "edit"
+msgid "JUDGE_RELEASE_EXACT"
+msgstr "¡Zas! ¡Clavado!"
+
+msgid "JUDGE_RELEASE_NOW"
+msgstr "¡Suelta ya!"
+
+msgid "JUDGE_RESTING"
+msgstr "Aún es silencio"
+
+msgid "JUDGE_SLOW"
+msgstr "Un poco tarde"
+
+msgid "JUDGE_SOON"
+msgstr "¡Pronto!"
+
+msgid "JUDGE_STREAK"
+msgstr "¡{n} seguidos!"
+
+msgid "JUDGE_TAP_NOW"
+msgstr "¡Toca!"
+
+msgid "JUDGE_TIMEOUT"
+msgstr "Apretaste de más"
+
+msgctxt "camera"
+msgid "JUDGE_TIMEOUT"
+msgstr "¡Se escapó!"
+
+msgctxt "edit"
+msgid "JUDGE_TIMEOUT"
+msgstr "Agarraste de más"
+
+msgid "JUDGE_WRONG"
+msgstr "¡Al otro lado!"
+
+msgid "LEVEL_A11Y"
+msgstr "Dificultad {name}"
+
+msgid "LINEUP_BEST"
+msgstr "Mejor audiencia {pct}%"
+
+msgid "LINEUP_FIRST"
+msgstr "Prueba tu primer programa"
+
+msgid "LINEUP_LOCKED"
+msgstr "Cerrado  ·  50% en {name}"
+
+msgid "LINEUP_PICK_GAME"
+msgstr "Elige un juego y míralo en la tele"
+
+msgid "LINEUP_PICK_SHOW"
+msgstr "Elige un programa y míralo en la tele"
+
+msgid "LINEUP_ROW_A11Y"
+msgstr "{n}. {name} · {hint}"
+
+msgid "LINEUP_TITLE"
+msgstr "Programación"
+
+msgid "LINEUP_TOYS_HINT"
+msgstr "Aprieta tus squishies"
+
+msgid "MAZE_BOTH_OUT"
+msgstr "¡Los dos fuera!"
+
+msgid "MAZE_ESCAPED"
+msgstr "¡Escapaste!"
+
+msgid "MAZE_EXIT_HINT"
+msgstr "Salida  ·  {way}"
+
+msgid "MAZE_FAILED"
+msgstr "No hubo salida"
+
+msgid "MAZE_FORK"
+msgstr "Salida {exit}  /  Cinta {tape}"
+
+msgid "MAZE_FORK_AHEAD"
+msgstr "A {n}  ·  cinta: {side}"
+
+msgid "MAZE_FORWARD"
+msgstr "Recto"
+
+msgid "MAZE_LEFT"
+msgstr "Izquierda"
+
+msgid "MAZE_LEFT_BEATS"
+msgid_plural "MAZE_LEFT_BEATS"
+msgstr[0] "Queda {n}"
+msgstr[1] "Quedan {n}"
+
+msgid "MAZE_NEXT_FLOOR"
+msgstr "¡Siguiente piso!"
+
+msgid "MAZE_PRACTICE_DONE"
+msgstr "¡Práctica lista!"
+
+msgid "MAZE_RADIO_1"
+msgstr "«¿Hola…? ¿Me oyes?»"
+
+msgid "MAZE_RADIO_2"
+msgstr "«Yo también quiero irme a casa»."
+
+msgid "MAZE_RADIO_3"
+msgstr "«Te espero en la puerta»."
+
+msgid "MAZE_RIGHT"
+msgstr "Derecha"
+
+msgid "MAZE_SIGN"
+msgstr "Canal nocturno"
+
+msgid "MAZE_TAP"
+msgstr "ya"
+
+msgid "MAZE_TAPE_AHEAD"
+msgstr "recto"
+
+msgid "MAZE_TAPE_LEFT"
+msgstr "izquierda"
+
+msgid "MAZE_TAPE_RIGHT"
+msgstr "derecha"
+
+msgid "MAZE_TIME_UP"
+msgstr "¡Tiempo!"
+
+msgid "MAZE_TIP_COMBO"
+msgstr "Combo 4: verás huellas"
+
+msgid "MAZE_TIP_EXIT"
+msgstr "¡Juntos a la salida!"
+
+msgid "MAZE_TIP_TAPES"
+msgstr "3 cintas = final secreto"
+
+msgid "MAZE_TIP_TRAIL"
+msgstr "Sigue las huellas moradas"
+
+msgid "MAZE_TOGETHER"
+msgstr "¡A casa los dos!"
+
+msgid "MAZE_TURN"
+msgstr "Gira"
+
+msgid "MENU_BADGE_A11Y"
+msgstr "{name}, cambiar"
+
+msgid "MENU_BAND_ARCADE"
+msgstr "Arcade"
+
+msgid "MENU_BAND_REGULAR"
+msgstr "Programas"
+
+msgid "MENU_BAND_STUDIO"
+msgstr "Estudio"
+
+msgid "MENU_DEMO"
+msgstr "Ver demo"
+
+msgid "MENU_DEMO_NOTE"
+msgstr "Míralo entero sin ticket"
+
+msgid "MENU_DUO_PREFIX"
+msgstr "2J ·"
+
+msgid "MENU_ENCORE"
+msgstr "Bis"
+
+msgid "MENU_ENCORE_NOTE"
+msgstr "3 vidas, sin final"
+
+msgid "MENU_EXTRAS"
+msgstr "Extras"
+
+msgid "MENU_EXTRAS_NOTE"
+msgstr "Retos con otras reglas"
+
+msgid "MENU_FIRST_GOAL"
+msgstr "50%: abre Béisbol"
+
+msgid "MENU_GOTO"
+msgstr "Ir a {name}"
+
+msgid "MENU_GOTO_SHOW"
+msgstr "Ir a {name}"
+
+msgid "MENU_IN_ORDER"
+msgstr "Se abren en orden"
+
+msgid "MENU_MORE"
+msgstr "{name} · Más"
+
+msgid "MENU_MORE_A11Y"
+msgstr "Abrir menú · {name}"
+
+msgid "MENU_MORE_PRACTICE"
+msgstr "Práctica gratis · Más"
+
+msgid "MENU_OPTIONS"
+msgstr "Modo de juego"
+
+msgid "MENU_OPTIONS_NOTE"
+msgstr "Juega solo o por turnos"
+
+msgid "MENU_PRACTICE"
+msgstr "Práctica gratis"
+
+msgid "MENU_PRACTICE_NOTE"
+msgstr "Sin ticket, desde el inicio"
+
+msgid "MENU_PREVIEW"
+msgstr "Avance"
+
+msgid "MENU_REMIX_OPTIONS"
+msgstr "Menú especial"
+
+msgid "MENU_START"
+msgstr "¡Al aire!"
+
+msgid "MENU_START_SERIES"
+msgstr "Empezar los 5"
+
+msgid "MENU_TAB_A11Y"
+msgstr "{name} seleccionado · abrir programación"
+
+msgid "MENU_TOOLS"
+msgstr "Menú del programa"
+
+msgid "MENU_TOOLS_A11Y"
+msgstr "Abrir {title} · {name}"
+
+msgid "NEWS_ALL_EXACT"
+msgstr "¡{name}: cada golpe clavado!"
+
+msgid "NEWS_AVERAGE"
+msgstr "Media {pct} %"
+
+msgid "NEWS_COOP"
+msgstr "[Directo 2P] 1P {a}/{b} · 2P {c}/{d}"
+
+msgid "NEWS_ENCORE_BARS"
+msgid_plural "NEWS_ENCORE_BARS"
+msgstr[0] "{n} tramo superado"
+msgstr[1] "{n} tramos superados"
+
+msgid "NEWS_ENCORE_BEST"
+msgstr "Mi récord  {n} tramos"
+
+msgid "NEWS_ENCORE_OPEN"
+msgstr "¡Se abre el Bis infinito!"
+
+msgid "NEWS_ENCORE_SUB"
+msgstr "Oleada {wave}     {n} aciertos en total"
+
+msgid "NEWS_ENDING_OPEN"
+msgstr "¡Final especial de {name}!"
+
+msgid "NEWS_ENDING_SEEN"
+msgstr "¡Viste el final especial de {name}!"
+
+msgid "NEWS_FIELD"
+msgstr "EN VIVO"
+
+msgid "NEWS_FIRST_BAR_OUT"
+msgstr "Fuera al primero"
+
+msgid "NEWS_LAST_WAVE"
+msgstr "Última oleada"
+
+msgid "NEWS_MOCHI_OPEN"
+msgstr "¡Se abren Pingüino y el Estudio!"
+
+msgid "NEWS_OFFBEAT"
+msgstr "¿Siempre a destiempo? Ajusta el ritmo"
+
+msgid "NEWS_PRACTICE_BAR"
+msgstr "Practica el tramo {n} en el informe"
+
+msgid "NEWS_RATING"
+msgstr "Audiencia {pct} %"
+
+msgid "NEWS_REMIX_DONE"
+msgstr "¡Remix completado! Audiencia {pct} %"
+
+msgid "NEWS_REMIX_OPEN"
+msgstr "¡Se abre el Remix especial!"
+
+msgid "NEWS_ROOM_OPEN"
+msgstr "¡Se abre {name}!"
+
+msgid "NEWS_SAVE_FAIL"
+msgstr "No se guardó · haz copia en Ajustes"
+
+msgid "NEWS_SAVE_FAIL_RECORD"
+msgstr "No se guardó · haz copia en Ajustes"
+
+msgid "NEWS_SERIES_DONE"
+msgstr "¡Cinco programas, listos!"
+
+msgid "NEWS_SERIES_SUB"
+msgstr "Cinco programas     Precisión {pct} %"
+
+msgid "NEWS_SHOW_CHART"
+msgstr "Por programa"
+
+msgid "NEWS_SHOW_DONE"
+msgstr "{name}: programa terminado"
+
+msgid "NEWS_SHOW_OPEN"
+msgstr "¡Ya puedes emitir {name}!"
+
+msgid "NEWS_STICKER_GOT"
+msgstr "¡Conseguiste la pegatina de {name}!"
+
+msgid "NEWS_SUB"
+msgstr "Aciertos {hits} / {total}     Combo {n}"
+
+msgid "NEWS_TAG_EXCLUSIVE"
+msgstr "EXCLUSIVA"
+
+msgid "NEWS_TAG_FLASH"
+msgstr "FLASH"
+
+msgid "NEWS_TAG_SPECIAL"
+msgstr "ESPECIAL"
+
+msgid "NEWS_TRY_IT"
+msgstr "¿Y si ahora lo haces tú?"
+
+msgid "OFFER_AD"
+msgstr "Ver anuncio y seguir"
+
+msgid "OFFER_BEST"
+msgstr "¡Ya es tu récord!"
+
+msgid "OFFER_COIN"
+msgstr "Seguir por {n} moneda"
+
+msgid "OFFER_COIN_EMPTY"
+msgstr "0 monedas · toca y compra"
+
+msgid "OFFER_COIN_LEFT"
+msgstr "Máx. {max} por partida · quedan {n}"
+
+msgid "OFFER_COIN_NOTE"
+msgstr "Todas las vidas · tienes {n}"
+
+msgid "OFFER_END"
+msgstr "Terminar aquí"
+
+msgid "OFFER_FROM"
+msgstr "¡Desde tu fallo, con {n} vidas!"
+
+msgid "OFFER_FROM_HERE"
+msgstr "¡Desde aquí, con {n} vidas!"
+
+msgid "OFFER_GO"
+msgstr "Seguir ya"
+
+msgid "OFFER_NOTE"
+msgstr "1 vida, una vez, desde tu fallo"
+
+msgid "OFFER_ONE"
+msgstr "¡Una parte más y es récord!"
+
+msgid "OFFER_PART"
+msgstr "Parte {i}/{n}"
+
+msgid "OFFER_RETAKE"
+msgstr "¿Seguimos?"
+
+msgid "OFFER_ROOM"
+msgstr "Sala {i}/{n}"
+
+msgid "OFFER_SHORT"
+msgid_plural "OFFER_SHORT"
+msgstr[0] "A {n} tramo de tu récord"
+msgstr[1] "A {n} tramos de tu récord"
+
+msgid "OFFER_TITLE"
+msgstr "¡Casi cancelado!"
+
+msgid "OPTIONS_DUO"
+msgstr "2 por turnos"
+
+msgid "OPTIONS_DUO_CALL_TIP"
+msgstr "1P tras «one, two» / 2P tras «ho, ee»"
+
+msgid "OPTIONS_DUO_TIP"
+msgstr "Una parte cada quien"
+
+msgid "OPTIONS_FIXED"
+msgstr "Velocidad fija"
+
+msgid "OPTIONS_LEVEL"
+msgstr "Dificultad · Velocidad"
+
+msgid "OPTIONS_NORMAL"
+msgstr "Normal · Base"
+
+msgid "OPTIONS_REMIX_LOCKED"
+msgstr "Consigue 50% en Gimbap"
+
+msgid "OPTIONS_REMIX_START"
+msgstr "Empezar Remix"
+
+msgid "OPTIONS_SOLO"
+msgstr "Solo"
+
+msgid "OPTIONS_SOLO_CALL_TIP"
+msgstr "Toca tras «one, two» o «ho, ee»"
+
+msgid "OPTIONS_SOLO_TIP"
+msgstr "Tú haces todas las partes"
+
+msgid "OPTIONS_WATCH"
+msgstr "Solo ver"
+
+msgid "OPTIONS_WATCH_REMIX"
+msgstr "Ver el Remix"
+
+msgid "PASS_A11Y"
+msgstr "Pase ilimitado · sin anuncios ni límites · pago único · {price} · ver detalles"
+
+msgid "PASS_ACTIVE"
+msgstr "Pase ilimitado activo"
+
+msgid "PASS_ENDLESS"
+msgstr "¡sin límites!"
+
+msgid "PASS_MORE"
+msgstr "Ver detalles"
+
+msgid "PASS_NO_ADS"
+msgstr "Sin anuncios,"
+
+msgid "PASS_ONCE"
+msgstr "Pago único"
+
+msgid "PAUSE_DEMO"
+msgstr "Ver demo de esta parte"
+
+msgid "PAUSE_DONE_PRACTICE"
+msgstr "Terminar práctica"
+
+msgid "PAUSE_END_PRACTICE"
+msgstr "Fin de práctica"
+
+msgid "PAUSE_END_SHORTS"
+msgstr "Salir del especial"
+
+msgid "PAUSE_FROM_DEMO"
+msgstr "Sigues desde la última demo"
+
+msgid "PAUSE_FROM_PART"
+msgstr "Sigues desde el inicio de esta parte"
+
+msgid "PAUSE_GO_LIVE"
+msgstr "Al aire ya"
+
+msgid "PAUSE_TITLE"
+msgstr "¿Un descanso?"
+
+msgid "PHOTO_10_GOAL"
+msgstr "Logra un 100 % con todo exacto"
+
+msgid "PHOTO_10_MEMO"
+msgstr "Ni un fotograma de error."
+
+msgid "PHOTO_10_SHORT"
+msgstr "Perfecto"
+
+msgid "PHOTO_10_TITLE"
+msgstr "El directo perfecto"
+
+msgid "PHOTO_11_GOAL"
+msgstr "Baja del 20 % o quédate sin vidas"
+
+msgid "PHOTO_11_HINT"
+msgstr "¿Tocar fondo?"
+
+msgid "PHOTO_11_MEMO"
+msgstr "Disculpen las molestias. Volvemos enseguida."
+
+msgid "PHOTO_11_SHORT"
+msgstr "Desastre"
+
+msgid "PHOTO_11_TITLE"
+msgstr "El desastre del siglo"
+
+msgid "PHOTO_12_GOAL"
+msgstr "Termina con 48–49,9 % o 88–89,9 %"
+
+msgid "PHOTO_12_HINT"
+msgstr "Casi estrella"
+
+msgid "PHOTO_12_MEMO"
+msgstr "¡Si hubiera dado ese golpe…!"
+
+msgid "PHOTO_12_SHORT"
+msgstr "¡Casi!"
+
+msgid "PHOTO_12_TITLE"
+msgstr "¡Uy, por un pelo!"
+
+msgid "PHOTO_13_GOAL"
+msgstr "Logra un 90 % en PD pro"
+
+msgid "PHOTO_13_MEMO"
+msgstr "Con gafas sí se lee el guion."
+
+msgid "PHOTO_13_SHORT"
+msgstr "PD pro"
+
+msgid "PHOTO_13_TITLE"
+msgstr "Título de PD pro"
+
+msgid "PHOTO_14_GOAL"
+msgstr "Supera 20 tramos del Bis infinito"
+
+msgid "PHOTO_14_MEMO"
+msgstr "Sigue el aplauso, aunque tiemblen las aletas."
+
+msgid "PHOTO_14_SHORT"
+msgstr "A salvo"
+
+msgid "PHOTO_14_TITLE"
+msgstr "Superviviente del Bis"
+
+msgid "PHOTO_15_GOAL"
+msgstr "Promedia un 80 % en el maratón de cinco"
+
+msgid "PHOTO_15_MEMO"
+msgstr "Hasta el atrezo ficha la salida."
+
+msgid "PHOTO_15_SHORT"
+msgstr "5 turnos"
+
+msgid "PHOTO_15_TITLE"
+msgstr "Cinco turnos seguidos"
+
+msgid "PHOTO_16_GOAL"
+msgstr "Logren un 85 % en el relevo 2P"
+
+msgid "PHOTO_16_MEMO"
+msgstr "Nosotros, a una. La cuchara, no tanto…"
+
+msgid "PHOTO_16_SHORT"
+msgstr "Dúo de PD"
+
+msgid "PHOTO_16_TITLE"
+msgstr "El dúo de ensueño"
+
+msgid "PHOTO_17_GOAL"
+msgstr "Junta los 20 squishies"
+
+msgid "PHOTO_17_MEMO"
+msgstr "¿Queda sitio para mí en el sofá?"
+
+msgid "PHOTO_17_SHORT"
+msgstr "Colección"
+
+msgid "PHOTO_17_TITLE"
+msgstr "Coleccionista de squishies"
+
+msgid "PHOTO_18_GOAL"
+msgstr "Escapa del canal con las 3 cintas"
+
+msgid "PHOTO_18_MEMO"
+msgstr "Prueba de horas extra: conseguida."
+
+msgid "PHOTO_18_SHORT"
+msgstr "La verdad"
+
+msgid "PHOTO_18_TITLE"
+msgstr "La verdad de medianoche"
+
+msgid "PHOTO_19_GOAL"
+msgstr "Esquiva las trampas y logra un 90 %"
+
+msgid "PHOTO_19_MEMO"
+msgstr "Para ese bocado hace falta escalera."
+
+msgid "PHOTO_19_SHORT"
+msgstr "La torre"
+
+msgid "PHOTO_19_TITLE"
+msgstr "La torre legendaria"
+
+msgid "PHOTO_1_GOAL"
+msgstr "Logra un 50 % en un programa normal"
+
+msgid "PHOTO_1_MEMO"
+msgstr "Primer día. La cuchara temblaba."
+
+msgid "PHOTO_1_SHORT"
+msgstr "1.er directo"
+
+msgid "PHOTO_1_TITLE"
+msgstr "Primer directo, sin incendios"
+
+msgid "PHOTO_20_GOAL"
+msgstr "Pingüino gimbap: difícil 70 % o combo de 50"
+
+msgid "PHOTO_20_MEMO"
+msgstr "También repartimos gimbap en las nubes."
+
+msgid "PHOTO_20_SHORT"
+msgstr "¡Vuela!"
+
+msgid "PHOTO_20_TITLE"
+msgstr "El pingüino volador"
+
+msgid "PHOTO_21_GOAL"
+msgstr "Gana la corona en los cinco programas"
+
+msgid "PHOTO_21_MEMO"
+msgstr "¡Hoy todos son protagonistas!"
+
+msgid "PHOTO_21_SHORT"
+msgstr "5 coronas"
+
+msgid "PHOTO_21_TITLE"
+msgstr "Coronas en todos los canales"
+
+msgid "PHOTO_22_GOAL"
+msgstr "Deja la cereza en el gorro en el ep. 1"
+
+msgid "PHOTO_22_HINT"
+msgstr "¿Y la cereza?"
+
+msgid "PHOTO_22_MEMO"
+msgstr "El único que no lo notó fue el chef."
+
+msgid "PHOTO_22_SHORT"
+msgstr "Gorro cereza"
+
+msgid "PHOTO_22_TITLE"
+msgstr "Alta costura con cereza"
+
+msgid "PHOTO_23_GOAL"
+msgstr "Aprieta squishies 50 veces en su sala"
+
+msgid "PHOTO_23_HINT"
+msgstr "Estruja…"
+
+msgid "PHOTO_23_MEMO"
+msgstr "¿Guardamos las huellas de recuerdo?"
+
+msgid "PHOTO_23_SHORT"
+msgstr "Fan squishy"
+
+msgid "PHOTO_23_TITLE"
+msgstr "Amante de los squishies"
+
+msgid "PHOTO_24_GOAL"
+msgstr "Gira el dial 20 veces sin cerrar la app"
+
+msgid "PHOTO_24_HINT"
+msgstr "Gira y gira"
+
+msgid "PHOTO_24_MEMO"
+msgstr "¡Espera, que desenredo la antena!"
+
+msgid "PHOTO_24_SHORT"
+msgstr "Adicto al dial"
+
+msgid "PHOTO_24_TITLE"
+msgstr "Adicción al dial"
+
+msgid "PHOTO_25_GOAL"
+msgstr "Reúne las fotos básicas 1–12"
+
+msgid "PHOTO_25_MEMO"
+msgstr "¡Mañana, el mismo equipo!"
+
+msgid "PHOTO_25_SHORT"
+msgstr "De vuelta"
+
+msgid "PHOTO_25_TITLE"
+msgstr "El equipo vuelve a casa"
+
+msgid "PHOTO_26_GOAL"
+msgstr "Logra un 70 % al 92 % de velocidad"
+
+msgid "PHOTO_26_MEMO"
+msgstr "La tortuga llegó a su propio ritmo."
+
+msgid "PHOTO_26_SHORT"
+msgstr "Ritmo tortuga"
+
+msgid "PHOTO_26_TITLE"
+msgstr "Sin ninguna prisa"
+
+msgid "PHOTO_27_GOAL"
+msgstr "Logra un 70 % difícil en 3 programas"
+
+msgid "PHOTO_27_MEMO"
+msgstr "Al tercer iceberg, ya es ir al trabajo."
+
+msgid "PHOTO_27_SHORT"
+msgstr "Tres cimas"
+
+msgid "PHOTO_27_TITLE"
+msgstr "Tres cimas difíciles"
+
+msgid "PHOTO_28_GOAL"
+msgstr "Logra un 90 % en Difícil al 124 %"
+
+msgid "PHOTO_28_MEMO"
+msgstr "Llegamos antes que el guion."
+
+msgid "PHOTO_28_SHORT"
+msgstr "Cohete"
+
+msgid "PHOTO_28_TITLE"
+msgstr "Directo cohete"
+
+msgid "PHOTO_29_GOAL"
+msgstr "Logra un 70 % difícil en 3 del arcade"
+
+msgid "PHOTO_29_MEMO"
+msgstr "Casi los gasto: parecían monedas."
+
+msgid "PHOTO_29_SHORT"
+msgstr "3 oros"
+
+msgid "PHOTO_29_TITLE"
+msgstr "Oro en el arcade"
+
+msgid "PHOTO_2_GOAL"
+msgstr "Haz un combo de 30 en un programa"
+
+msgid "PHOTO_2_MEMO"
+msgstr "El público no para de aplaudir."
+
+msgid "PHOTO_2_SHORT"
+msgstr "Mano de oro"
+
+msgid "PHOTO_2_TITLE"
+msgstr "La mano de oro"
+
+msgid "PHOTO_30_GOAL"
+msgstr "Falla solo un golpe, sin toques de más"
+
+msgid "PHOTO_30_MEMO"
+msgstr "¿Adónde habrá rodado esa?"
+
+msgid "PHOTO_30_SHORT"
+msgstr "Una menos"
+
+msgid "PHOTO_30_TITLE"
+msgstr "Solo faltó una cereza"
+
+msgid "PHOTO_31_GOAL"
+msgstr "Acierta todo con un solo toque de más"
+
+msgid "PHOTO_31_MEMO"
+msgstr "¡Ese era el botón del confeti!"
+
+msgid "PHOTO_31_SHORT"
+msgstr "Uno de más"
+
+msgid "PHOTO_31_TITLE"
+msgstr "Solo un toquecito más"
+
+msgid "PHOTO_32_GOAL"
+msgstr "Recupera una vida con fiebre y termina"
+
+msgid "PHOTO_32_MEMO"
+msgstr "Una tirita, quince golpes."
+
+msgid "PHOTO_32_SHORT"
+msgstr "Urgencias"
+
+msgid "PHOTO_32_TITLE"
+msgstr "Urgencias del corazón"
+
+msgid "PHOTO_33_GOAL"
+msgstr "Logra un 50 % con una sola vida"
+
+msgid "PHOTO_33_MEMO"
+msgstr "¿Metemos el latido en la música?"
+
+msgid "PHOTO_33_SHORT"
+msgstr "Última vida"
+
+msgid "PHOTO_33_TITLE"
+msgstr "El último latido"
+
+msgid "PHOTO_34_GOAL"
+msgstr "50 % con guía «mucha» y ritmo «fácil»"
+
+msgid "PHOTO_34_MEMO"
+msgstr "Buen trabajo, pollitos iluminadores."
+
+msgid "PHOTO_34_SHORT"
+msgstr "Luces guía"
+
+msgid "PHOTO_34_TITLE"
+msgstr "Sigue las luces"
+
+msgid "PHOTO_35_GOAL"
+msgstr "70 % sin guía y ritmo «normal»"
+
+msgid "PHOTO_35_MEMO"
+msgstr "Mis aletas recordaron el ritmo."
+
+msgid "PHOTO_35_SHORT"
+msgstr "Ritmo propio"
+
+msgid "PHOTO_35_TITLE"
+msgstr "El metrónomo interior"
+
+msgid "PHOTO_36_GOAL"
+msgstr "Silencia el inicio y logra un 50 %"
+
+msgid "PHOTO_36_MEMO"
+msgstr "El pollito duerme: solo rótulos."
+
+msgid "PHOTO_36_SHORT"
+msgstr "En silencio"
+
+msgid "PHOTO_36_TITLE"
+msgstr "Chist, grabando"
+
+msgid "PHOTO_37_GOAL"
+msgstr "Logra un 50 % con efectos reducidos"
+
+msgid "PHOTO_37_MEMO"
+msgstr "Hoy ni el té hace olas."
+
+msgid "PHOTO_37_SHORT"
+msgstr "Calma"
+
+msgid "PHOTO_37_TITLE"
+msgstr "El plató tranquilo"
+
+msgid "PHOTO_38_GOAL"
+msgstr "Clava el ritmo final de la grúa y saca dos"
+
+msgid "PHOTO_38_HINT"
+msgstr "¿Dos con una pinza?"
+
+msgid "PHOTO_38_MEMO"
+msgstr "El pollito no soltó la cinta roja."
+
+msgid "PHOTO_38_SHORT"
+msgstr "¡Dos!"
+
+msgid "PHOTO_38_TITLE"
+msgstr "¿Y tú de dónde sales?"
+
+msgid "PHOTO_3_GOAL"
+msgstr "Logra un 50 % en los cinco programas"
+
+msgid "PHOTO_3_MEMO"
+msgstr "Ya conozco a todos en el canal."
+
+msgid "PHOTO_3_SHORT"
+msgstr "Completo"
+
+msgid "PHOTO_3_TITLE"
+msgstr "Todos los canales"
+
+msgid "PHOTO_4_GOAL"
+msgstr "Logra un 50 % en una sala del Estudio"
+
+msgid "PHOTO_4_MEMO"
+msgstr "Toda la noche poniendo piiips."
+
+msgid "PHOTO_4_SHORT"
+msgstr "De noche"
+
+msgid "PHOTO_4_TITLE"
+msgstr "Turno de noche"
+
+msgid "PHOTO_5_GOAL"
+msgstr "Juega 3 del arcade o junta 6 squishies"
+
+msgid "PHOTO_5_MEMO"
+msgstr "Entre tomas, a estrujar."
+
+msgid "PHOTO_5_SHORT"
+msgstr "Habitual"
+
+msgid "PHOTO_5_TITLE"
+msgstr "Habitual del arcade"
+
+msgid "PHOTO_6_GOAL"
+msgstr "Logra un 50 % en 3 capítulos de Hoy"
+
+msgid "PHOTO_6_MEMO"
+msgstr "La cereza siempre está en otro plató."
+
+msgid "PHOTO_6_SHORT"
+msgstr "Patrulla"
+
+msgid "PHOTO_6_TITLE"
+msgstr "Patrulla cereza"
+
+msgid "PHOTO_7_GOAL"
+msgstr "Logra un 70 % en Difícil"
+
+msgid "PHOTO_7_MEMO"
+msgstr "Un momento… ¿el doble de notas?"
+
+msgid "PHOTO_7_SHORT"
+msgstr "Debut difícil"
+
+msgid "PHOTO_7_TITLE"
+msgstr "Debut en difícil"
+
+msgid "PHOTO_8_GOAL"
+msgstr "Logra un 70 % al 124 % de velocidad"
+
+msgid "PHOTO_8_MEMO"
+msgstr "Querido público: no es cámara rápida."
+
+msgid "PHOTO_8_SHORT"
+msgstr "Avance rápido"
+
+msgid "PHOTO_8_TITLE"
+msgstr "Maestro del avance rápido"
+
+msgid "PHOTO_9_GOAL"
+msgstr "Vence al Rey Mando en el jefe final"
+
+msgid "PHOTO_9_MEMO"
+msgstr "El canal lo elige la tele. Siempre."
+
+msgid "PHOTO_9_SHORT"
+msgstr "Rey Mando"
+
+msgid "PHOTO_9_TITLE"
+msgstr "La caída del Rey Mando"
+
+msgid "PHOTO_ARCADE_GOAL"
+msgstr "Juegos {n} / 3   ·   Squishies {squishy}"
+
+msgid "PHOTO_BASIC"
+msgstr "Fotos básicas {n} / 12"
+
+msgid "PHOTO_GROUP_ALL"
+msgstr "Todo"
+
+msgid "PHOTO_GROUP_ARCADE"
+msgstr "Arcade"
+
+msgid "PHOTO_GROUP_COUNT"
+msgstr "{group}: fotos  {n} / {total}"
+
+msgid "PHOTO_GROUP_DARE"
+msgstr "Retos"
+
+msgid "PHOTO_GROUP_OOPS"
+msgstr "Fallos"
+
+msgid "PHOTO_GROUP_SECRET"
+msgstr "Secreto"
+
+msgid "PHOTO_GROUP_SETUP"
+msgstr "Ajustes"
+
+msgid "PHOTO_GROUP_SHOW"
+msgstr "Show"
+
+msgid "PHOTO_LIST"
+msgstr "A la lista"
+
+msgid "PHOTO_MEMO"
+msgstr "Nota del PD  ·  {group}"
+
+msgid "PHOTO_MINI_1"
+msgstr "Show 50%"
+
+msgid "PHOTO_MINI_10"
+msgstr "Corona"
+
+msgid "PHOTO_MINI_13"
+msgstr "Pro 90%"
+
+msgid "PHOTO_MINI_19"
+msgstr "Sin trampas"
+
+msgid "PHOTO_MINI_20"
+msgstr "Difícil 70%"
+
+msgid "PHOTO_MINI_26"
+msgstr "Vel. 92%"
+
+msgid "PHOTO_MINI_28"
+msgstr "Difícil 124%"
+
+msgid "PHOTO_MINI_30"
+msgstr "1 fallo"
+
+msgid "PHOTO_MINI_31"
+msgstr "1 de más"
+
+msgid "PHOTO_MINI_32"
+msgstr "Cura fiebre"
+
+msgid "PHOTO_MINI_33"
+msgstr "1 vida"
+
+msgid "PHOTO_MINI_34"
+msgstr "Guía alta"
+
+msgid "PHOTO_MINI_35"
+msgstr "Sin guía"
+
+msgid "PHOTO_MINI_36"
+msgstr "Sin sonido"
+
+msgid "PHOTO_MINI_37"
+msgstr "Menos FX"
+
+msgid "PHOTO_MINI_38"
+msgstr "Dos a la vez"
+
+msgid "PHOTO_MINI_4"
+msgstr "Estudio 50%"
+
+msgid "PHOTO_MINI_7"
+msgstr "Difícil 70%"
+
+msgid "PHOTO_MINI_8"
+msgstr "Vel. 124%"
+
+msgid "PHOTO_MINI_9"
+msgstr "Jefe"
+
+msgid "PHOTO_NEW"
+msgstr "{name}, nueva"
+
+msgid "PHOTO_NEW_A11Y"
+msgid_plural "PHOTO_NEW_A11Y"
+msgstr[0] "{name}, {n} foto nueva"
+msgstr[1] "{name}, {n} fotos nuevas"
+
+msgid "PHOTO_NEXT"
+msgstr "Siguiente"
+
+msgid "PHOTO_OPEN_TIP"
+msgstr "Toca la foto y lee la nota del PD"
+
+msgid "PHOTO_PAGE"
+msgstr "Pág. {n} / {total}"
+
+msgid "PHOTO_PREV"
+msgstr "Anterior"
+
+msgid "PHOTO_SAVE"
+msgstr "Guardar foto"
+
+msgid "PHOTO_SECRET_11"
+msgstr "¿Y si la audiencia toca fondo?"
+
+msgid "PHOTO_SECRET_12"
+msgstr "A un pelo de la estrella"
+
+msgid "PHOTO_SECRET_22"
+msgstr "¿La cereza del ep. 1, donde no debe?"
+
+msgid "PHOTO_SECRET_23"
+msgstr "Estruja mucho tus squishies"
+
+msgid "PHOTO_SECRET_24"
+msgstr "¿Y si giras el dial sin parar?"
+
+msgid "PHOTO_STICKER_TAB"
+msgstr "Pegat. {n}/5"
+
+msgid "PHOTO_TAB"
+msgstr "Fotos {n}/{total}"
+
+msgid "PHOTO_TIP_FASTEST"
+msgstr "En dificultad, elige la velocidad de la derecha"
+
+msgid "PHOTO_TIP_SETUP"
+msgstr "Mantén dificultad y velocidad normales"
+
+msgid "PHOTO_TIP_SLOWEST"
+msgstr "En dificultad, elige la velocidad de la izquierda"
+
+msgid "PHOTO_TITLE"
+msgstr "Fotos"
+
+msgid "PHOTO_TOAST_A11Y"
+msgstr "{name}, ver foto"
+
+msgid "PHOTO_TOAST_MANY"
+msgstr "¡{n} fotos nuevas reveladas!"
+
+msgid "PHOTO_TOAST_ONE"
+msgstr "¡Clic!  {name}"
+
+msgid "PHOTO_UNDEVELOPED"
+msgstr "Sin revelar   ·   {group}"
+
+msgid "RESULT_ACCURACY"
+msgstr "Precisión"
+
+msgid "RESULT_ALBUM"
+msgstr "Álbum"
+
+msgid "RESULT_AVERAGE"
+msgstr "Audiencia media"
+
+msgid "RESULT_BACK_A11Y"
+msgstr "Volver a elegir canal"
+
+msgid "RESULT_BARS"
+msgstr "tramos"
+
+msgid "RESULT_BAR_CHART"
+msgstr "Por tramos"
+
+msgid "RESULT_BEST_COMBO"
+msgstr "Récord  {n} combo"
+
+msgid "RESULT_BEST_COMBO_SHORT"
+msgstr "Combo {n}"
+
+msgid "RESULT_CROWN_CLEAN"
+msgstr "¡Sin toques de más y todo exacto: corona!"
+
+msgid "RESULT_DEMO_FIRST"
+msgstr "Ver la demo antes >"
+
+msgid "RESULT_DEMO_OVER"
+msgstr "¡Fin de la demo!"
+
+msgid "RESULT_DETAILS"
+msgstr "Informe"
+
+msgid "RESULT_DUO_TIE"
+msgstr "¡Empate total!"
+
+msgid "RESULT_DUO_WIN"
+msgstr "¡Ganó {player}P!"
+
+msgid "RESULT_EASY_RETRY"
+msgstr "Repetir con ritmo fácil >"
+
+msgid "RESULT_ENCORE_RETRY"
+msgstr "Otro bis"
+
+msgid "RESULT_ENCORE_TRY"
+msgstr "Probar Bis infinito"
+
+msgid "RESULT_FELL"
+msgstr "¡Corten! Repitamos la toma"
+
+msgid "RESULT_FINALE"
+msgstr "¡Foto de grupo! Ir a verla  >"
+
+msgid "RESULT_FINALE_LINE"
+msgstr "¡El programa continúa!"
+
+msgid "RESULT_FLOP_RIBBON"
+msgstr "DESASTRE EN VIVO"
+
+msgid "RESULT_GRAPH_TIP"
+msgstr "Toca el gráfico para practicar ese tramo"
+
+msgid "RESULT_HARD_NAME"
+msgstr "{name} difícil"
+
+msgid "RESULT_HARD_TRY"
+msgstr "A difícil"
+
+msgid "RESULT_HITS"
+msgstr "Aciertos  {hits} / {total}"
+
+msgid "RESULT_LEAN"
+msgstr "Tocas {sec} s {side} · Ajustar  >"
+
+msgid "RESULT_LEANED"
+msgstr "¡Listo! Desde la próxima · Deshacer  >"
+
+msgid "RESULT_LEAN_EARLY"
+msgstr "antes"
+
+msgid "RESULT_LEAN_LATE"
+msgstr "tarde"
+
+msgid "RESULT_MARK_STAR"
+msgstr "¡Al {pct} %, otra estrella!"
+
+msgid "RESULT_MORE_CROWN"
+msgid_plural "RESULT_MORE_CROWN"
+msgstr[0] "¡{n} exacto más y la corona!"
+msgstr[1] "¡{n} exactos más y la corona!"
+
+msgid "RESULT_MORE_OPEN"
+msgid_plural "RESULT_MORE_OPEN"
+msgstr[0] "{n} acierto más y se abre {name}"
+msgstr[1] "{n} aciertos más y se abre {name}"
+
+msgid "RESULT_MORE_STAR"
+msgid_plural "RESULT_MORE_STAR"
+msgstr[0] "¡{n} acierto más y otra estrella!"
+msgstr[1] "¡{n} aciertos más y otra estrella!"
+
+msgid "RESULT_NEXT"
+msgstr "Siguiente"
+
+msgid "RESULT_ONE_MORE"
+msgstr "¡Otra vez!"
+
+msgid "RESULT_PEEK"
+msgstr "{name}   Avance  >"
+
+msgid "RESULT_PEEK_A11Y"
+msgstr "{name}, avance gratis"
+
+msgid "RESULT_PLAY_MYSELF"
+msgstr "¡Me toca!"
+
+msgid "RESULT_RECORD_TITLE"
+msgstr "Informe: {name}"
+
+msgid "RESULT_REPLAY"
+msgstr "Repetir"
+
+msgid "RESULT_REPORT"
+msgstr "Informe de ritmo"
+
+msgid "RESULT_SAVE_FAIL"
+msgstr "No se guardó el récord"
+
+msgid "RESULT_SEE_ENDING"
+msgstr "Ver final"
+
+msgid "RESULT_SEE_STICKER"
+msgstr "Ver pegatina"
+
+msgid "RESULT_SERIES"
+msgstr "Maratón de cinco"
+
+msgid "RESULT_SERIES_DONE"
+msgstr "¡Terminaste los cinco!"
+
+msgid "RESULT_SPECIAL_ENDING"
+msgstr "Final especial"
+
+msgid "RESULT_SPEED_TRY"
+msgstr "Más rápido"
+
+msgid "RESULT_TO_OPEN"
+msgstr "A un canal abierto"
+
+msgid "RESULT_TO_SPECIAL"
+msgstr "A especiales"
+
+msgid "RESULT_TRY_IT"
+msgstr "¿Lo intentas tú?"
+
+msgid "RESULT_TUNE"
+msgstr "¿Va a destiempo? Ajústalo  >"
+
+msgid "RESULT_WATCH_AGAIN"
+msgstr "Ver otra vez"
+
+msgid "REVIEW_COUNT_EXACT"
+msgstr "{n} exactos"
+
+msgid "REVIEW_COUNT_MISS"
+msgstr "{exact} · {n} fallos"
+
+msgid "REVIEW_EARLY"
+msgstr "Soltó antes"
+
+msgctxt "camera"
+msgid "REVIEW_EARLY"
+msgstr "Se movió"
+
+msgctxt "edit"
+msgid "REVIEW_EARLY"
+msgstr "Lanzó antes"
+
+msgid "REVIEW_EARLY_SHORT"
+msgstr "Antes"
+
+msgid "REVIEW_EXACT"
+msgstr "Exacto"
+
+msgid "REVIEW_EXTRAS"
+msgid_plural "REVIEW_EXTRAS"
+msgstr[0] "{n} toque de más  ·  {note}"
+msgstr[1] "{n} toques de más  ·  {note}"
+
+msgid "REVIEW_FAST"
+msgstr "Pronto"
+
+msgid "REVIEW_FIRST"
+msgstr "Primer tramo"
+
+msgid "REVIEW_HITS"
+msgstr "Aciertos"
+
+msgid "REVIEW_HOLD"
+msgstr "Mantén"
+
+msgctxt "camera"
+msgid "REVIEW_HOLD"
+msgstr "Quieto"
+
+msgctxt "edit"
+msgid "REVIEW_HOLD"
+msgstr "Agarra"
+
+msgid "REVIEW_MISS"
+msgstr "Fallo"
+
+msgid "REVIEW_NEXT"
+msgstr "Siguiente"
+
+msgid "REVIEW_NOT_SAVED"
+msgstr "La práctica no se guarda"
+
+msgid "REVIEW_NTH"
+msgstr "N.º {n}"
+
+msgid "REVIEW_OVER"
+msgstr "Se pasó"
+
+msgid "REVIEW_OVER_SHORT"
+msgstr "Pasó"
+
+msgid "REVIEW_RELEASE"
+msgstr "Suelta"
+
+msgctxt "camera"
+msgid "REVIEW_RELEASE"
+msgstr "Otra vez"
+
+msgctxt "edit"
+msgid "REVIEW_RELEASE"
+msgstr "Lanza"
+
+msgid "REVIEW_SLOW"
+msgstr "Tarde"
+
+msgid "REVIEW_TAP"
+msgstr "Pum"
+
+msgctxt "camera"
+msgid "REVIEW_TAP"
+msgstr "Desliza"
+
+msgctxt "edit"
+msgid "REVIEW_TAP"
+msgstr "Corta"
+
+msgid "REVIEW_TIP_BIG"
+msgstr "Acierta solo los puntos grandes"
+
+msgid "REVIEW_TIP_COPY"
+msgstr "Imita los espacios de la muestra"
+
+msgid "REVIEW_TIP_LATER"
+msgstr "Prueba un pelín más tarde"
+
+msgid "REVIEW_TIP_LINE"
+msgstr "Mantén en la línea y suelta en el aro"
+
+msgctxt "camera"
+msgid "REVIEW_TIP_LINE"
+msgstr "Quieto en la línea, ¡desliza en el aro!"
+
+msgctxt "edit"
+msgid "REVIEW_TIP_LINE"
+msgstr "Agarra en la línea y ¡lanza en el aro!"
+
+msgid "REVIEW_TIP_LONGER"
+msgstr "Mantén un poco más, hasta el aro vacío"
+
+msgctxt "camera"
+msgid "REVIEW_TIP_LONGER"
+msgstr "No muevas el dedo hasta el aro vacío"
+
+msgctxt "edit"
+msgid "REVIEW_TIP_LONGER"
+msgstr "Agarra un poco más, hasta el aro vacío"
+
+msgid "REVIEW_TIP_PERFECT"
+msgstr "¡Clavaste todos los golpes!"
+
+msgid "REVIEW_TIP_RELEASE"
+msgstr "Suelta justo en el aro vacío"
+
+msgctxt "camera"
+msgid "REVIEW_TIP_RELEASE"
+msgstr "Desliza justo en el aro vacío"
+
+msgctxt "edit"
+msgid "REVIEW_TIP_RELEASE"
+msgstr "Lanza justo en el aro vacío"
+
+msgid "REVIEW_TIP_SOONER"
+msgstr "Prueba un pelín antes"
+
+msgid "REVIEW_TITLE"
+msgstr "{name}  ·  Práctica {i} / {n}"
+
+msgid "REVIEW_TO_RESULT"
+msgstr "Volver"
+
+msgid "RING_FREEZE"
+msgstr "Quieto"
+
+msgid "RING_GRAB"
+msgstr "Agarra"
+
+msgid "RING_HOLD"
+msgstr "Mantén"
+
+msgid "RING_RELEASE"
+msgstr "¡Suelta!"
+
+msgid "RING_TAP"
+msgstr "¡Ya!"
+
+msgid "SCOOP_BASEBALL"
+msgstr "Un batazo enloquece a la grada"
+
+msgid "SCOOP_BLEEP"
+msgstr "El piiip guardasecretos cotiza al alza"
+
+msgid "SCOOP_CANCELED"
+msgstr "Cancelado… ¿y el mando, a salvo?"
+
+msgid "SCOOP_CAPTION"
+msgstr "Un rótulo parte de risa a la familia"
+
+msgid "SCOOP_CUTIN"
+msgstr "La calavera ya cobra más que la estrella"
+
+msgid "SCOOP_DUO_BLAME"
+msgstr "{player}P, culpable… “Se me fue la mano”"
+
+msgid "SCOOP_DUO_EVEN"
+msgstr "Culpa a medias… disculpa conjunta"
+
+msgid "SCOOP_DUO_PERFECT"
+msgstr "¡Sintonía total! Nace un dúo de PD"
+
+msgid "SCOOP_EXTENDED"
+msgstr "Piden prórroga y el PD suda frío"
+
+msgid "SCOOP_GIMBAP"
+msgstr "Gimbap agotado hasta la punta"
+
+msgid "SCOOP_MISSING"
+msgstr "El PD desaparece tras el directo"
+
+msgid "SCOOP_MOCHI"
+msgstr "Un mochi entra en órbita lunar"
+
+msgid "SCOOP_PENGUIN"
+msgstr "Alerta de aplausos en la Antártida"
+
+msgid "SCOOP_PUDDING"
+msgstr "Una cuchara sacude el país"
+
+msgid "SCOOP_REMIX"
+msgstr "Cada zapeo, un exitazo"
+
+msgid "SCOOP_SERIES"
+msgstr "Tras cinco programas, el PD se va a casa"
+
+msgid "SCOOP_STUDIO"
+msgstr "PD cumple el plazo y es leyenda"
+
+msgid "SCOOP_SURVIVED"
+msgstr "Se salva por poco… y sigue en antena"
+
+msgid "SECRET_BATTER_1A"
+msgstr "a hurtadillas"
+
+msgid "SECRET_BATTER_2A"
+msgstr "siempre|tarde"
+
+msgid "SECRET_BATTER_2B"
+msgstr "lleva|peluca"
+
+msgid "SECRET_BATTER_2C"
+msgstr "ladrón|de pollo"
+
+msgid "SECRET_BATTER_3A"
+msgstr "duerme|en el|partido"
+
+msgid "SECRET_BATTER_3B"
+msgstr "batea|peor|que yo"
+
+msgid "SECRET_BATTER_4A"
+msgstr "come|dos|menús|solo"
+
+msgid "SECRET_BATTER_LONG_A"
+msgstr "ronca como un camión"
+
+msgid "SECRET_BATTER_LONG_B"
+msgstr "se come mis galletas"
+
+msgid "SECRET_BLEEP"
+msgstr "¡PIIIP!"
+
+msgid "SECRET_BLEEP_LONG"
+msgstr "PIIIP"
+
+msgid "SECRET_LEAKED"
+msgstr "¡¡Salió al aire!!"
+
+msgid "SECRET_OPEN_BATTER"
+msgstr "El entrenador…"
+
+msgid "SECRET_OPEN_PENGUIN"
+msgstr "La verdad, yo…"
+
+msgid "SECRET_OPEN_RABBIT"
+msgstr "El secreto del mochi…"
+
+msgid "SECRET_PENGUIN_1A"
+msgstr "de verdad"
+
+msgid "SECRET_PENGUIN_2A"
+msgstr "no sé|nadar"
+
+msgid "SECRET_PENGUIN_2B"
+msgstr "odio|el frío"
+
+msgid "SECRET_PENGUIN_2C"
+msgstr "odio|el gym"
+
+msgid "SECRET_PENGUIN_3A"
+msgstr "bailo|todo|al revés"
+
+msgid "SECRET_PENGUIN_3B"
+msgstr "el agua|me da|miedo"
+
+msgid "SECRET_PENGUIN_4A"
+msgstr "aún|duermo|con|mamá"
+
+msgid "SECRET_PENGUIN_LONG_A"
+msgstr "me da miedo el hielo"
+
+msgid "SECRET_PENGUIN_LONG_B"
+msgstr "en casa pongo la estufa"
+
+msgid "SECRET_PRAISE"
+msgstr "El míster|es el|mejor"
+
+msgid "SECRET_RABBIT_1A"
+msgstr "es solo"
+
+msgid "SECRET_RABBIT_2A"
+msgstr "mochi|de súper"
+
+msgid "SECRET_RABBIT_2B"
+msgstr "micro|ondas"
+
+msgid "SECRET_RABBIT_2C"
+msgstr "comprado|hecho"
+
+msgid "SECRET_RABBIT_3A"
+msgstr "lo hizo|el|vecino"
+
+msgid "SECRET_RABBIT_3B"
+msgstr "sin|mazo|sale igual"
+
+msgid "SECRET_RABBIT_4A"
+msgstr "prefiero|mil|veces|el pan"
+
+msgid "SECRET_RABBIT_LONG_A"
+msgstr "lo hizo todo mi abuela"
+
+msgid "SECRET_RABBIT_LONG_B"
+msgstr "el mazo es de mentira"
+
+msgid "SECRET_RULE"
+msgstr "¡Tapa los deslices con un piiip!"
+
+msgid "SERIES_NOTE"
+msgstr "Cinco programas desde este canal"
+
+msgid "SERIES_TITLE"
+msgstr "5 seguidos"
+
+msgid "SET_ADS_NONE"
+msgstr "Sin anuncios"
+
+msgid "SET_ADS_ON"
+msgstr "Activo"
+
+msgid "SET_BACKUP"
+msgstr "Hacer copia"
+
+msgid "SET_BACKUP_NOTE"
+msgstr "Guarda tus récords en un archivo"
+
+msgid "SET_CALLS"
+msgstr "Voz de turno"
+
+msgid "SET_CALLS_NOTE"
+msgstr "Ding = cambio · Clics = toques rápidos"
+
+msgid "SET_CREDITS_FONT"
+msgstr "Fuentes"
+
+msgid "SET_CREDITS_VOICE"
+msgstr "Voz IA"
+
+msgid "SET_CUES"
+msgstr "Guía de ritmo"
+
+msgid "SET_CUES_MORE"
+msgstr "Más"
+
+msgid "SET_CUES_MORE_NOTE"
+msgstr "Puntos de ritmo y pistas siempre"
+
+msgid "SET_CUES_OFF"
+msgstr "Nada"
+
+msgid "SET_CUES_OFF_NOTE"
+msgstr "Solo sonido y movimiento"
+
+msgid "SET_CUES_ON"
+msgstr "Normal"
+
+msgid "SET_CUES_ON_NOTE"
+msgstr "Toca al juntarse los círculos"
+
+msgid "SET_FILES"
+msgstr "Copia de récords"
+
+msgid "SET_FX"
+msgstr "Efectos"
+
+msgid "SET_FX_ALL"
+msgstr "Todos"
+
+msgid "SET_FX_ALL_NOTE"
+msgstr "Ver todos los efectos"
+
+msgid "SET_FX_AUTO"
+msgstr "Auto"
+
+msgid "SET_FX_AUTO_NOTE"
+msgstr "Según tu dispositivo"
+
+msgid "SET_FX_AUTO_NOW"
+msgstr "Auto · {now}"
+
+msgid "SET_FX_LESS"
+msgstr "Menos"
+
+msgid "SET_FX_LESS_NOTE"
+msgstr "Menos movimiento"
+
+msgid "SET_LANGUAGE"
+msgstr "Idioma / Language"
+
+msgid "SET_LANGUAGE_AUTO"
+msgstr "Auto"
+
+msgid "SET_LANGUAGE_AUTO_NOTE"
+msgstr "El idioma de tu dispositivo"
+
+msgid "SET_RESTORE"
+msgstr "Restaurar"
+
+msgid "SET_RESTORE_NOTE"
+msgstr "Se queda el récord más alto"
+
+msgid "SET_SAVE_FAIL"
+msgstr "No se guardaron los ajustes"
+
+msgid "SET_TIMING"
+msgstr "Precisión"
+
+msgid "SET_TIMING_EASY"
+msgstr "Flexible"
+
+msgid "SET_TIMING_EASY_NOTE"
+msgstr "Perdona más en Programas y Estudio"
+
+msgid "SET_TIMING_NORMAL"
+msgstr "Normal"
+
+msgid "SET_TIMING_NORMAL_NOTE"
+msgstr "El ritmo original"
+
+msgid "SET_TITLE"
+msgstr "Ajustes"
+
+msgid "SHOP_BUY"
+msgstr "{price}  ·  pago único"
+
+msgid "SHOP_ENCORE"
+msgstr "Bis: pasa {n} tramos y revive una vez"
+
+msgid "SHOP_PITCH"
+msgstr "¡Todo sin anuncios ni límites!"
+
+msgid "SHOP_RESTORE"
+msgstr "Restaurar"
+
+msgid "SHOP_THANKS"
+msgstr "¡Gracias!"
+
+msgid "SHORTS_ALL_HANDS"
+msgstr "¡Todos a una!"
+
+msgid "SHORTS_ALL_HIT"
+msgstr "¡Todo acertado!  Prueba el siguiente"
+
+msgid "SHORTS_BEST"
+msgstr "Récord {pct} %"
+
+msgid "SHORTS_BONUS"
+msgstr "Programa extra"
+
+msgid "SHORTS_BONUS_BUTTON"
+msgstr "Todos a una  ·  5 seguidos     {pct} %"
+
+msgid "SHORTS_BONUS_START"
+msgstr "Empezar extra"
+
+msgid "SHORTS_DAILY"
+msgstr "Ver el {n}, el de hoy"
+
+msgid "SHORTS_DAILY_STAMP"
+msgstr "Hoy, ep. {n} · sello de oro"
+
+msgid "SHORTS_FACTS"
+msgstr "Escenas: {n}  ·  {sec} s  ·  {rec}"
+
+msgid "SHORTS_GET"
+msgstr "Conseguir {name}"
+
+msgid "SHORTS_HOME"
+msgstr "A los canales"
+
+msgid "SHORTS_ICON_A11Y"
+msgstr "Programa de hoy · La cereza perdida"
+
+msgid "SHORTS_LAND_1"
+msgstr "Al final, ¡toca en 2 y 4!"
+
+msgid "SHORTS_LAND_2"
+msgstr "Al final, descansa en 1 y 3"
+
+msgid "SHORTS_LAND_3"
+msgstr "¡Aterrizaje! Ahora a por la ráfaga"
+
+msgid "SHORTS_MORE_STARS"
+msgid_plural "SHORTS_MORE_STARS"
+msgstr[0] "¡{n} estrella más y cinco seguidos!"
+msgstr[1] "¡{n} estrellas más y cinco seguidos!"
+
+msgid "SHORTS_NEW_RECORD"
+msgstr "Audiencia · ¡récord!"
+
+msgid "SHORTS_PICKED"
+msgstr "Ep. {n} elegido"
+
+msgid "SHORTS_RECAP"
+msgstr "Aciertos {hits} / {total}    ·    De más {n}"
+
+msgid "SHORTS_RETAKE"
+msgstr "Repetir"
+
+msgid "SHORTS_SEE"
+msgstr "Ver ep. {n}"
+
+msgid "SHORTS_STAMPED"
+msgstr "¡Sello de oro de hoy conseguido!"
+
+msgid "SHORTS_STAMP_GOAL"
+msgstr "¡Sello de oro al 70 %!"
+
+msgid "SHORTS_STAMP_GOT"
+msgstr "¡Sello de oro!"
+
+msgid "SHORTS_START"
+msgstr "Empezar ep. {n}"
+
+msgid "SHORTS_START_1"
+msgstr "¿Primera vez? Empieza por el 1"
+
+msgid "SHORTS_TAB"
+msgstr "{n}"
+
+msgid "SHORTS_TAB_A11Y"
+msgstr "Ep. {n} {name}, {stars} estrellas"
+
+msgid "SHORTS_TAB_TODAY"
+msgstr "{name}, el de hoy"
+
+msgid "SHORTS_TIP_RELAY"
+msgstr "Los últimos cuatro tramos de cada programa"
+
+msgid "SHORTS_TITLE"
+msgstr "El rastro de la cereza"
+
+msgid "SHORTS_TODAY"
+msgstr "Hoy: ep. {n}  ·"
+
+msgid "SHORTS_TODAY_TAG"
+msgstr "HOY"
+
+msgid "SHORTS_UNLOCKED"
+msgstr "¡14 estrellas! Se abre Todos a una"
+
+msgid "SHORTS_UNTRIED"
+msgstr "Sin probar"
+
+msgid "SHORT_ARRIVAL_1"
+msgstr "La cereza apareció en el estadio de al lado."
+
+msgid "SHORT_ARRIVAL_2"
+msgstr "La cereza estaba en el gorro del chef."
+
+msgid "SHORT_ARRIVAL_3"
+msgstr "Dejó la torre de pudín para ser bola."
+
+msgid "SHORT_CUT_END"
+msgstr "¡Corten!"
+
+msgid "SHORT_CUT_GREAT"
+msgstr "¡Gran final!"
+
+msgid "SHORT_CUT_NEXT"
+msgstr "¡Siguiente escena!"
+
+msgid "SHORT_GOOD_2"
+msgstr "¡Directa a la grada!"
+
+msgid "SHORT_GOOD_3"
+msgstr "La cereza salió rumbo a la luna."
+
+msgid "SHORT_GOOD_4"
+msgstr "¡Cereza dentro del mochi!"
+
+msgid "SHORT_GOOD_5"
+msgstr "¡El conejo solo era testigo!"
+
+msgid "SHORT_GOOD_6"
+msgstr "¡Fue el botón de encendido!"
+
+msgid "SHORT_GOOD_7"
+msgstr "Trato hecho: un plato de pudín."
+
+msgid "SHORT_GOOD_8"
+msgstr "¡Nos llaman para el directo nacional!"
+
+msgid "SHORT_HOOK_1"
+msgstr "Pon la cereza en la torre de pudín."
+
+msgid "SHORT_HOOK_2"
+msgstr "Esa bola está algo blandita."
+
+msgid "SHORT_HOOK_3"
+msgstr "El equipo pide comida tras el partido."
+
+msgid "SHORT_HOOK_4"
+msgstr "Llegó por error al mochi lunar."
+
+msgid "SHORT_HOOK_5"
+msgstr "¿Quién metió la cereza en el mochi?"
+
+msgid "SHORT_HOOK_6"
+msgstr "El botón rojo cambia de canal solo."
+
+msgid "SHORT_HOOK_7"
+msgstr "La cereza exige cobrar."
+
+msgid "SHORT_HOOK_8"
+msgstr "¡Dirige a los cinco equipos a la vez!"
+
+msgid "SHORT_OOPS_2"
+msgstr "Se escapó la bola. ¡Ni el pingüino entiende!"
+
+msgid "SHORT_OOPS_3"
+msgstr "Un gimbap y tres cajas."
+
+msgid "SHORT_OOPS_4"
+msgstr "El mochi se estiró hasta la luna."
+
+msgid "SHORT_OOPS_5"
+msgstr "Titular: «El conejo es la cereza»."
+
+msgid "SHORT_OOPS_6"
+msgstr "Rodó otra vez. ¡Y en directo!"
+
+msgid "SHORT_OOPS_7"
+msgstr "A cobrar solo vino el sombrero."
+
+msgid "SHORT_OOPS_8"
+msgstr "¡El público pide la repetición!"
+
+msgid "SHORT_TIP_BASEBALL"
+msgstr "¡Batea al contacto! Dos rápidos al final"
+
+msgid "SHORT_TIP_GIMBAP"
+msgstr "¡Toca con el cuchillo! De tres en tres"
+
+msgid "SHORT_TIP_MOCHI"
+msgstr "Mazo: mantén. Orejas abiertas: suelta"
+
+msgid "SHORT_TIP_PENGUIN"
+msgstr "¡Toca al juntar aletas! Ojo a las series"
+
+msgid "SHORT_TIP_PUDDING"
+msgstr "¡8 toques! Al final, solo 2.º y 4.º"
+
+msgid "SHORT_TITLE_1"
+msgstr "¿Dónde está la cereza?"
+
+msgid "SHORT_TITLE_2"
+msgstr "La bola roja misteriosa"
+
+msgid "SHORT_TITLE_3"
+msgstr "Menú sin cereza, gracias"
+
+msgid "SHORT_TITLE_4"
+msgstr "Una cereza, un mochi"
+
+msgid "SHORT_TITLE_5"
+msgstr "El conejo se explica"
+
+msgid "SHORT_TITLE_6"
+msgstr "Operación mando"
+
+msgid "SHORT_TITLE_7"
+msgstr "El caché de la cereza"
+
+msgid "SHORT_TITLE_8"
+msgstr "¡Todos a una! Cereza en vivo"
+
+msgid "SHOW_BASEBALL_CUE"
+msgstr "¡Batea cuando llegue!"
+
+msgid "SHOW_BASEBALL_ENDING"
+msgstr "Grand slam de la victoria"
+
+msgid "SHOW_BASEBALL_HELP"
+msgstr "¡Batea justo cuando llegue la bola!"
+
+msgid "SHOW_BASEBALL_SHORT"
+msgstr "Béisbol"
+
+msgid "SHOW_BASEBALL_TITLE"
+msgstr "Béisbol en directo"
+
+msgid "SHOW_BLEEP_CUE"
+msgstr "¿Corto? ¡Toca! ¿Largo? ¡Mantén!"
+
+msgid "SHOW_BLEEP_ENDING"
+msgstr "¡Todos los secretos a salvo!"
+
+msgid "SHOW_BLEEP_HELP"
+msgstr "Tapa los secretos con un piiip antes de que salgan"
+
+msgid "SHOW_BLEEP_SHORT"
+msgstr "Sala de sonido"
+
+msgid "SHOW_BLEEP_TITLE"
+msgstr "Sala de sonido: ¡piiip!"
+
+msgid "SHOW_CAMERA_CUE"
+msgstr "¿Corre? ¡Desliza! ¿Para? ¡Quieto!"
+
+msgid "SHOW_CAMERA_ENDING"
+msgstr "¡Nace la escena del día!"
+
+msgid "SHOW_CAMERA_HELP"
+msgstr "Desliza a los lados para seguir al invitado fugado"
+
+msgid "SHOW_CAMERA_SHORT"
+msgstr "Sala de cámara"
+
+msgid "SHOW_CAMERA_TITLE"
+msgstr "Sala de cámara: ¡que se escapa!"
+
+msgid "SHOW_CAMERA_TOUCH"
+msgstr "Seguir"
+
+msgid "SHOW_CAPTION_CUE"
+msgstr "¡Toca cada tecla! ¡Mantén las largas!"
+
+msgid "SHOW_CAPTION_ENDING"
+msgstr "¡Artista del rótulo del día!"
+
+msgid "SHOW_CAPTION_HELP"
+msgstr "Escribe los rótulos. ¡Mantén las teclas largas!"
+
+msgid "SHOW_CAPTION_SHORT"
+msgstr "Sala de rótulos"
+
+msgid "SHOW_CAPTION_TITLE"
+msgstr "Sala de rótulos: ¡clac, clac!"
+
+msgid "SHOW_CUTIN_CUE"
+msgstr "¿Calavera? ¡Toca! ¿Alma? ¡Mantén!"
+
+msgid "SHOW_CUTIN_ENDING"
+msgstr "¡Hasta la calavera se rio!"
+
+msgid "SHOW_CUTIN_HELP"
+msgstr "¿Chiste malo? Tira de la palanca y cae una calavera"
+
+msgid "SHOW_CUTIN_SHORT"
+msgstr "Sala de efectos"
+
+msgid "SHOW_CUTIN_TITLE"
+msgstr "Sala de efectos: ¡calavera va!"
+
+msgid "SHOW_CUTOFF_BANNER"
+msgstr "¡¡CANCELADO!!"
+
+msgid "SHOW_EDIT_CUE"
+msgstr "¡Corta! ¿Larga? ¡Agarra y lanza!"
+
+msgid "SHOW_EDIT_ENDING"
+msgstr "¡Salvado en el montaje!"
+
+msgid "SHOW_EDIT_HELP"
+msgstr "Desliza arriba o abajo para cortar las tomas malas"
+
+msgid "SHOW_EDIT_SHORT"
+msgstr "Sala de montaje"
+
+msgid "SHOW_EDIT_TITLE"
+msgstr "Sala de montaje: ¡corta la toma!"
+
+msgid "SHOW_EDIT_TOUCH"
+msgstr "Cortes"
+
+msgid "SHOW_EPISODE"
+msgstr "{name}"
+
+msgid "SHOW_GIMBAP_CUE"
+msgstr "¡Toca al bajar el cuchillo!"
+
+msgid "SHOW_GIMBAP_ENDING"
+msgstr "El último tren es de gimbap"
+
+msgid "SHOW_GIMBAP_HELP"
+msgstr "¡Toca al bajar el cuchillo! Si se tumba, descansa."
+
+msgid "SHOW_GIMBAP_SHORT"
+msgstr "Gimbap"
+
+msgid "SHOW_GIMBAP_TITLE"
+msgstr "Gimbap en serie"
+
+msgid "SHOW_MOCHI_CUE"
+msgstr "¡Pum al caer el mazo!"
+
+msgid "SHOW_MOCHI_ENDING"
+msgstr "Otra vez hasta la luna"
+
+msgid "SHOW_MOCHI_HELP"
+msgstr "¡Pum al caer el mazo! Si el mochi se estira, mantén y suelta."
+
+msgid "SHOW_MOCHI_SHORT"
+msgstr "Mochi"
+
+msgid "SHOW_MOCHI_TITLE"
+msgstr "Mochi a mazazos"
+
+msgid "SHOW_PENGUIN_CUE"
+msgstr "¡Toca al juntar las aletas!"
+
+msgid "SHOW_PENGUIN_ENDING"
+msgstr "Un bis sobre el hielo"
+
+msgid "SHOW_PENGUIN_HELP"
+msgstr "¡Toca como una palmada al juntar las aletas!"
+
+msgid "SHOW_PENGUIN_SHORT"
+msgstr "Pingüino"
+
+msgid "SHOW_PENGUIN_TITLE"
+msgstr "Pingüino gimnasta"
+
+msgid "SHOW_PUDDING_CUE"
+msgstr "Toca cuando baje la cuchara"
+
+msgid "SHOW_PUDDING_ENDING"
+msgstr "El rebote de una cucharada"
+
+msgid "SHOW_PUDDING_HELP"
+msgstr "Toca cuando la cuchara dé en el pudín"
+
+msgid "SHOW_PUDDING_SHORT"
+msgstr "Pudín"
+
+msgid "SHOW_PUDDING_TITLE"
+msgstr "Pudín a prueba de botes"
+
+msgid "SHOW_REMIX_CUE"
+msgstr "¡Toca según el canal!"
+
+msgid "SHOW_REMIX_ENDING"
+msgstr "¡Líder en todos los canales!"
+
+msgid "SHOW_REMIX_HELP"
+msgstr "¡Si cambia el canal, sigue el ritmo de ese programa!"
+
+msgid "SHOW_REMIX_SHORT"
+msgstr "Remix"
+
+msgid "SHOW_REMIX_TITLE"
+msgstr "¡Especial! Zapping total"
+
+msgid "SHOW_STUDIO_REMIX_CUE"
+msgstr "¡Toca! ¡Corta! ¡Desliza!"
+
+msgid "SHOW_STUDIO_REMIX_ENDING"
+msgstr "¡Montaje listo y a tiempo!"
+
+msgid "SHOW_STUDIO_REMIX_HELP"
+msgstr "Toca, corta y desliza por cinco salas"
+
+msgid "SHOW_STUDIO_REMIX_SHORT"
+msgstr "Remix de estudio"
+
+msgid "SHOW_STUDIO_REMIX_TITLE"
+msgstr "Caos en posproducción"
+
+msgid "SLOT_LUNCH"
+msgstr "Especial comida"
+
+msgid "SLOT_MORNING"
+msgstr "Directo matinal"
+
+msgid "SLOT_NIGHT"
+msgstr "Antojo nocturno"
+
+msgid "STORE_BUSY"
+msgstr "Procesando"
+
+msgid "STORE_CONNECTING"
+msgstr "Conectando con la tienda"
+
+msgid "STORE_FAILED"
+msgstr "El pago no se completó"
+
+msgid "STORE_NONE"
+msgstr "Esta cuenta no tiene compras"
+
+msgid "STORE_PENDING_PACK"
+msgstr "Al aprobarse el pago: {n} tickets"
+
+msgid "STORE_PENDING_PASS"
+msgstr "Al aprobarse el pago, adiós anuncios"
+
+msgid "STORE_RETRY"
+msgstr "Reconectar tienda"
+
+msgid "STORE_SAVE_FAIL"
+msgstr "No se guardó · inténtalo otra vez"
+
+msgid "STUDIO_PING_PONG"
+msgstr "¡Ping-pong a 2!"
+
+msgid "TAKE_BATTER_1A"
+msgstr "Bostezo"
+
+msgid "TAKE_BATTER_2A"
+msgstr "Bostezo|Ponche"
+
+msgid "TAKE_BATTER_2B"
+msgstr "Al aire|¡Pum!"
+
+msgid "TAKE_BATTER_3A"
+msgstr "Hip|Hip|Hip"
+
+msgid "TAKE_BATTER_3B"
+msgstr "Bostezo|Moco|Despiste"
+
+msgid "TAKE_BATTER_4A"
+msgstr "Fuera|Fuera|Y|Fuera"
+
+msgid "TAKE_BATTER_LONG_A"
+msgstr "Bronca del entrenador"
+
+msgid "TAKE_BATTER_LONG_B"
+msgstr "Presume de bate"
+
+msgid "TAKE_CUTTING"
+msgstr "Cortando…"
+
+msgid "TAKE_CUT_ALL"
+msgstr "¡Todo fuera!"
+
+msgid "TAKE_DONE"
+msgstr "¡Solo queda lo bueno!"
+
+msgid "TAKE_LAST"
+msgstr "Bostezo|Despiste|Hipo"
+
+msgid "TAKE_LEAKED"
+msgstr "¡¡Salió la toma mala!!"
+
+msgid "TAKE_LONG"
+msgstr "Todo"
+
+msgid "TAKE_LOST"
+msgstr "¡Ay!"
+
+msgid "TAKE_PENGUIN_1A"
+msgstr "¡Pum!"
+
+msgid "TAKE_PENGUIN_2A"
+msgstr "¡Pum!|¡Achís!"
+
+msgid "TAKE_PENGUIN_2B"
+msgstr "En Babia|Siesta"
+
+msgid "TAKE_PENGUIN_3A"
+msgstr "Tambaleo|Resbalón|¡Pum!"
+
+msgid "TAKE_PENGUIN_3B"
+msgstr "¡Achís!|¡Achís!|Snif"
+
+msgid "TAKE_PENGUIN_4A"
+msgstr "Palma|Palma|Fuera|ritmo"
+
+msgid "TAKE_PENGUIN_LONG_A"
+msgstr "Arreglando la cinta"
+
+msgid "TAKE_PENGUIN_LONG_B"
+msgstr "30 min hablando de peces"
+
+msgid "TAKE_RABBIT_1A"
+msgstr "¡Achís!"
+
+msgid "TAKE_RABBIT_2A"
+msgstr "Mochi|robado"
+
+msgid "TAKE_RABBIT_2B"
+msgstr "Al dedo|¡Au!"
+
+msgid "TAKE_RABBIT_3A"
+msgstr "Bocado|Otro|Y otro"
+
+msgid "TAKE_RABBIT_3B"
+msgstr "Texto|olvidado|Risa"
+
+msgid "TAKE_RABBIT_4A"
+msgstr "Mochi|en la|oreja|¡puaj!"
+
+msgid "TAKE_RABBIT_LONG_A"
+msgstr "Esperando a que se enfríe"
+
+msgid "TAKE_RABBIT_LONG_B"
+msgstr "Al teléfono con la abuela"
+
+msgid "TAKE_RULE"
+msgstr "¡Corta las tomas malas!"
+
+msgid "TAKE_SNIP"
+msgstr "¡Chas!"
+
+msgid "TEST_AD"
+msgstr "Anuncio de prueba"
+
+msgid "TEST_AD_CLOSE"
+msgstr "Cerrar  ×"
+
+msgid "TEST_AD_NOTE"
+msgstr "Aquí saldrá un anuncio real"
+
+msgid "TEST_AD_QUIT"
+msgstr "Dejar de ver {n}"
+
+msgid "TEST_AD_WAIT"
+msgstr "Cerrar en {n} s"
+
+msgid "TICKET_AD"
+msgstr "Ver anuncio: +{n}"
+
+msgid "TICKET_AFTER"
+msgstr "Tendrás {n} en total"
+
+msgid "TICKET_ASK"
+msgstr "¿Otra ronda?"
+
+msgid "TICKET_ASK_SHOW"
+msgstr "¿Otra de {name}?"
+
+msgid "TICKET_AUTO_FREE"
+msgstr "{cost} · ver es gratis"
+
+msgid "TICKET_CHARGING"
+msgstr "Ticket en camino"
+
+msgid "TICKET_COST"
+msgstr "Ticket −1"
+
+msgid "TICKET_COST_LEFT"
+msgstr "Ticket −1 · quedan {n}"
+
+msgid "TICKET_COUNT"
+msgstr "Quedan {n}"
+
+msgid "TICKET_FILLED"
+msgstr "¡+{n} ticket(s)!"
+
+msgid "TICKET_FREE_IN"
+msgstr "Gratis en {time}  ·  1 cada {min} min, máx. {max}"
+
+msgid "TICKET_FREE_RULE"
+msgstr "Con menos de {max}: 1 gratis cada {min} min"
+
+msgid "TICKET_MANAGE"
+msgstr "Mis tickets"
+
+msgid "TICKET_NEXT_A11Y"
+msgstr "Próximo ticket en {time}"
+
+msgid "TICKET_NEXT_REFILL"
+msgstr "{cost} · otro en {time}"
+
+msgid "TICKET_OWNED"
+msgstr "Tienes {n}"
+
+msgid "TICKET_PACK"
+msgstr "{n} tickets"
+
+msgid "TICKET_PASS"
+msgstr "Pase ilimitado"
+
+msgid "TICKET_PRACTICE"
+msgstr "Practicar parte {n} gratis"
+
+msgid "TICKET_REFILL"
+msgstr "Otro: {time}"
+
+msgid "TICKET_SAVE_FAIL"
+msgstr "No se guardó · toca otra vez"
+
+msgid "TICKET_SAVE_FAIL_SHORT"
+msgstr "No se guardó"
+
+msgid "TICKET_TOAST"
+msgstr "¡+{n} ticket!   ·   tienes {total}"
+
+msgid "TICKET_UNLIMITED"
+msgstr "Ilimitado"
+
+msgid "TICKET_ZERO_AFTER"
+msgstr "0 tickets  ·  otro en {time}"
+
+msgid "TICKET_ZERO_REFILL"
+msgstr "0 tickets · {time}"
+
+msgid "TICKET_ZERO_TAP"
+msgstr "0 tickets · toca y recarga"
+
+msgid "TICKET_ZERO_TAP_TIME"
+msgstr "0 tickets · toca y recarga · {time}"
+
+msgid "TICKET_ZERO_WAIT"
+msgstr "0 tickets · {time} (practicar es gratis)"
+
+msgid "TIMING_EARLY"
+msgstr "Antes"
+
+msgid "TIMING_EXACT"
+msgstr "Perfecto"
+
+msgid "TIMING_FIRST"
+msgstr "Inicio"
+
+msgid "TIMING_HITS"
+msgstr "Aciertos {n} / {total}"
+
+msgid "TIMING_LAST"
+msgstr "Final"
+
+msgid "TIMING_LATE"
+msgstr "Tarde"
+
+msgid "TIMING_LEGEND"
+msgstr "Amarillo: perfecto · rojo: fallo"
+
+msgid "TIMING_MEDIAN"
+msgstr "Mediana de tus aciertos"
+
+msgid "TIMING_MISSES"
+msgstr "Fallos {miss}  ·  Toques de más {extra}"
+
+msgid "TIMING_NONE"
+msgstr "Sin datos"
+
+msgid "TIMING_NOTE"
+msgstr ""
+"Perfecto: dentro de ±{exact} ms.\n"
+"La mediana ignora lo que pasa de ±{window} ms.\n"
+"Incluye tu reacción y el retraso del equipo."
+
+msgid "TIMING_PRESS"
+msgstr "Pulsar"
+
+msgctxt "camera"
+msgid "TIMING_PRESS"
+msgstr "Deslizar"
+
+msgctxt "edit"
+msgid "TIMING_PRESS"
+msgstr "Cortar"
+
+msgid "TIMING_RELEASE"
+msgstr "Soltar"
+
+msgctxt "camera"
+msgid "TIMING_RELEASE"
+msgstr "Otra vez"
+
+msgctxt "edit"
+msgid "TIMING_RELEASE"
+msgstr "Lanzar"
+
+msgid "TIMING_TIMES"
+msgstr "×{n}"
+
+msgid "TIMING_TITLE"
+msgstr "Informe"
+
+msgid "TITLE_BRAND"
+msgstr "R I T M O   E N   D I R E C T O"
+
+msgid "TITLE_ENTER_A11Y"
+msgstr "Ir a elegir programa"
+
+msgid "TITLE_LOADING"
+msgstr "Preparando…"
+
+msgid "TITLE_RETRY"
+msgstr "Toca otra vez"
+
+msgid "TITLE_TAP"
+msgstr "Toca para empezar"
+
+msgid "TOY_BEAR"
+msgstr "Osito"
+
+msgid "TOY_BEAR_FEEL"
+msgstr "Suavecito"
+
+msgid "TOY_BERRY"
+msgstr "Fresa"
+
+msgid "TOY_BERRY_FEEL"
+msgstr "pop pop"
+
+msgid "TOY_BREAD"
+msgstr "Pan de molde"
+
+msgid "TOY_BREAD_FEEL"
+msgstr "mullido"
+
+msgid "TOY_BUNNY"
+msgstr "Conejito"
+
+msgid "TOY_BUNNY_FEEL"
+msgstr "Saltarín"
+
+msgid "TOY_CHICK"
+msgstr "Pollito"
+
+msgid "TOY_CHICK_FEEL"
+msgstr "esponjoso"
+
+msgid "TOY_CLOUD"
+msgstr "Nube"
+
+msgid "TOY_CLOUD_FEEL"
+msgstr "algodonosa"
+
+msgid "TOY_DUMPLING"
+msgstr "Empanadilla"
+
+msgid "TOY_DUMPLING_FEEL"
+msgstr "elástica"
+
+msgid "TOY_FROG"
+msgstr "Rana"
+
+msgid "TOY_FROG_FEEL"
+msgstr "chapoteo"
+
+msgid "TOY_GIMBAP"
+msgstr "Gimbap"
+
+msgid "TOY_GIMBAP_FEEL"
+msgstr "Consistente"
+
+msgid "TOY_MACARON"
+msgstr "Macarón menta"
+
+msgid "TOY_MACARON_FEEL"
+msgstr "Crujiente"
+
+msgid "TOY_MOCHI"
+msgstr "Mochi"
+
+msgid "TOY_MOCHI_FEEL"
+msgstr "pegajosito"
+
+msgid "TOY_OCTOPUS"
+msgstr "Pulpo"
+
+msgid "TOY_OCTOPUS_FEEL"
+msgstr "flojo flojo"
+
+msgid "TOY_PAW"
+msgstr "Patita de gato"
+
+msgid "TOY_PAW_FEEL"
+msgstr "blandito"
+
+msgid "TOY_PEACH"
+msgstr "Durazno"
+
+msgid "TOY_PEACH_FEEL"
+msgstr "firme y saltarín"
+
+msgid "TOY_PENGUIN"
+msgstr "Pingüino"
+
+msgid "TOY_PENGUIN_FEEL"
+msgstr "Tambaleante"
+
+msgid "TOY_PUDDING"
+msgstr "Pudín"
+
+msgid "TOY_PUDDING_FEEL"
+msgstr "tembloroso"
+
+msgid "TOY_SEAL"
+msgstr "Foquita"
+
+msgid "TOY_SEAL_FEEL"
+msgstr "regordeta"
+
+msgid "TUNER_AGAIN"
+msgstr "Medir otra vez"
+
+msgid "TUNER_BIT_FAST"
+msgstr "Un poco antes"
+
+msgid "TUNER_BIT_SLOW"
+msgstr "Un poco tarde"
+
+msgid "TUNER_GUIDE"
+msgstr ""
+"Usa los audífonos o el altavoz de siempre.\n"
+"Toca la pantalla con cada «toc».\n"
+"Los 2 primeros son práctica; los otros 8 miden."
+
+msgid "TUNER_HINT"
+msgstr "Imagen antes: +  ·  después: −"
+
+msgid "TUNER_LISTEN"
+msgstr "¡Suena y toca!"
+
+msgid "TUNER_MANUAL"
+msgstr "Ajustar a mano"
+
+msgid "TUNER_MANUAL_UNMUTE"
+msgstr "Activar sonido y ajustar"
+
+msgid "TUNER_NOW"
+msgstr "Ajuste actual  {shift}"
+
+msgid "TUNER_OFF"
+msgstr "Muy desfasado. Mide otra vez o ajusta a mano."
+
+msgid "TUNER_SAVE"
+msgstr "Guardar así"
+
+msgid "TUNER_SHAKY"
+msgstr "Un poco irregular. ¿Otra vez?"
+
+msgid "TUNER_TAP"
+msgstr "Toca una vez con cada sonido."
+
+msgid "TUNER_TITLE"
+msgstr "Ajustar ritmo"
+
+msgid "TUNER_TOO_FAST"
+msgstr "Muy antes"
+
+msgid "TUNER_TOO_SLOW"
+msgstr "Muy tarde"
+
+msgid "TUNER_TRY"
+msgstr "Toca cuando baje la cuchara"
+
+msgid "TUNER_WARM"
+msgstr "Los 2 primeros: práctica"
+
+msgid "TUNER_ZERO"
+msgstr "Volver a 0"
+
+msgid "TOY_STAR"
+msgstr "Estrellita"
+
+msgid "TOY_STAR_FEEL"
+msgstr "Elástica"
+
+msgid "TOY_TANGERINE"
+msgstr "Mandarina"
+
+msgid "TOY_TANGERINE_FEEL"
+msgstr "Chispeante"
+
+msgid "TOY_WHALE"
+msgstr "Ballenita"
+
+msgid "TOY_WHALE_FEEL"
+msgstr "Ondulante"
+
+msgid "UI_AGAIN"
+msgstr "Otra vez"
+
+msgid "UI_AUTO_WATCH"
+msgstr "Ver demo"
+
+msgid "UI_CHANNELS"
+msgstr "Canales"
+
+msgid "UI_CLOSE"
+msgstr "Cerrar"
+
+msgid "UI_CLOSE_NAMED"
+msgstr "Cerrar {name}"
+
+msgid "UI_CONTINUE"
+msgstr "Continuar"
+
+msgid "UI_LATER"
+msgstr "Luego"
+
+msgid "UI_LOCKED"
+msgstr "Cerrado"
+
+msgid "UI_LOCKED_NAMED"
+msgstr "{name}, cerrado"
+
+msgid "UI_NICE"
+msgstr "Genial"
+
+msgid "UI_OFF"
+msgstr "No"
+
+msgid "UI_ON"
+msgstr "Sí"
+
+msgid "UI_PRO_CROWN"
+msgstr "CORONA PRO"
+
+msgid "UI_QUIT"
+msgstr "Salir"
+
+msgid "UI_RATING"
+msgstr "Audiencia"
+
+msgid "UI_RESTART"
+msgstr "Reiniciar"
+
+msgid "UI_RETRY"
+msgstr "Reintentar"
+
+msgid "UI_ROW_SELECTED"
+msgstr "{name}  seleccionado"
+
+msgid "UI_SELECTED_NAMED"
+msgstr "{name}, seleccionado"
+
+msgid "UI_SKIP"
+msgstr "Saltar"
+
+msgid "UI_SKIP_A11Y"
+msgstr "Saltar la práctica y empezar"
+
+msgid "UI_START"
+msgstr "Empezar"
+
+msgid "UI_START_UNMUTE"
+msgstr "Activar sonido y empezar"
+
+msgid "UI_TO_RESULT"
+msgstr "Volver"
+
+msgid "UNIT_BARS"
+msgstr "Parte {n}"
+
+msgid "WAX_APPLE"
+msgstr "Manzana verde"
+
+msgid "WAX_COOKIE"
+msgstr "Galleta Dubái"
+
+msgid "WAX_COTTON"
+msgstr "Algodón de azúcar"
+
+msgid "WAX_MINT"
+msgstr "Menta y choco"

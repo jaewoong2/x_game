@@ -1,0 +1,4525 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Telebeat 0.1.0\n"
+"POT-Creation-Date: 2027-01-01 00:00+0900\n"
+"PO-Revision-Date: 2027-01-01 00:00+0900\n"
+"Last-Translator: Telebeat\n"
+"Language-Team: Telebeat\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "A11Y_LIVES"
+msgid_plural "A11Y_LIVES"
+msgstr[0] "목숨 {n}개"
+
+msgid "A11Y_STARS"
+msgid_plural "A11Y_STARS"
+msgstr[0] "별 {n}개"
+
+msgid "A11Y_STARS_CROWN"
+msgstr "별 {n}개, 왕관"
+
+msgid "AD_BREAK"
+msgstr "잠시 광고"
+
+msgid "AD_BREAK_NEXT"
+msgstr "끝나면 {name} 이어져요"
+
+msgid "AD_DONE"
+msgstr "광고 끝 · 다음 방송"
+
+msgid "AD_LOAD_FAIL"
+msgstr "광고를 불러오지 못했어요 · 잠시 후 다시 해 주세요"
+
+msgid "AD_REMOVE"
+msgstr "광고 없애기"
+
+msgid "AD_REMOVE_PRICE"
+msgstr "광고 없이 계속하기  {price}  >"
+
+msgid "AD_THANKS"
+msgstr "기다려 줘서 고마워요!"
+
+msgid "AD_THEN"
+msgstr "광고 보고 {action}"
+
+msgid "AD_WATCH_ALL"
+msgstr "끝까지 봐야 이어 할 수 있어요"
+
+msgid "AD_WATCH_ALL_TICKET"
+msgstr "끝까지 봐야 시청권 {n}장을 받을 수 있어요"
+
+msgid "ALBUM_BACK"
+msgstr "앨범으로"
+
+msgid "ALBUM_BEST"
+msgstr "최고 시청률 {pct}%"
+
+msgid "ALBUM_BYE"
+msgstr "신입 PD님, 내일도 잘 부탁해요!"
+
+msgid "ALBUM_DONE"
+msgstr "완성"
+
+msgid "ALBUM_ENDING_OF"
+msgstr "{name} 엔딩"
+
+msgid "ALBUM_GROUP"
+msgstr "단체 사진"
+
+msgid "ALBUM_MORE"
+msgid_plural "ALBUM_MORE"
+msgstr[0] "스티커를 {n}장 더 모아 보세요."
+
+msgid "ALBUM_NEED_70"
+msgstr "시청률 70%"
+
+msgid "ALBUM_NEED_FIVE"
+msgstr "5장 모으기"
+
+msgid "ALBUM_NEXT_GOAL"
+msgstr "{best}  ·  다음 목표 {pct}%"
+
+msgid "ALBUM_SEE_ENDING"
+msgstr "엔딩 보기"
+
+msgid "ALBUM_STICKER"
+msgstr "스티커"
+
+msgid "ALBUM_TIP"
+msgstr ""
+"시청률 70%에 스티커, 90%에 특별 엔딩이 열려요.\n"
+"다섯 장을 모으면 단체 사진을 볼 수 있어요."
+
+msgid "ALBUM_TIP_FULL"
+msgstr "그림을 눌러 특별 엔딩과 단체 사진을 다시 보세요."
+
+msgid "ALBUM_TITLE"
+msgstr "방송 스티커   {n} / 5장"
+
+msgid "APP_NAME"
+msgstr "테레비트"
+
+msgid "APP_NAME_HALVES"
+msgstr "테레|비트"
+
+msgid "APP_PHOTO_USAGE"
+msgstr "업적 사진과 속보 이미지를 사진 앱에 저장할 때 사용해요."
+
+msgid "ARCADE_AGAIN"
+msgstr "한 번 더!"
+
+msgid "ARCADE_BACK"
+msgstr "오락실로"
+
+msgid "ARCADE_BEST"
+msgstr "최고 기록이에요!"
+
+msgid "ARCADE_BIRD_HELP"
+msgstr "화살표가 닿을 때 위·아래를 톡!"
+
+msgid "ARCADE_BIRD_TIP"
+msgstr "화살표 따라 위, 아래로"
+
+msgid "ARCADE_BIRD_TITLE_A"
+msgstr "날아라!"
+
+msgid "ARCADE_BIRD_TITLE_B"
+msgstr "김밥펭귄"
+
+msgid "ARCADE_BURGER_HELP"
+msgstr "빵 위에 왔을 때 톡! 이상한 건 보내요"
+
+msgid "ARCADE_BURGER_TIP"
+msgstr "빵 위에 재료를 쌓아요"
+
+msgid "ARCADE_BURGER_TITLE_A"
+msgstr "도전!"
+
+msgid "ARCADE_BURGER_TITLE_B"
+msgstr "한입 타워"
+
+msgid "ARCADE_CAPTION_MORE"
+msgstr "{caption} · 더보기"
+
+msgid "ARCADE_CAPTION_SPEED"
+msgstr "{caption} · 속도 {n}단"
+
+msgid "ARCADE_CLAW_HELP"
+msgstr "먼저 듣고, 같은 박자로 톡!"
+
+msgid "ARCADE_CLAW_TIP"
+msgstr "인형이 친 박자를 따라 쳐요"
+
+msgid "ARCADE_CLAW_TITLE_A"
+msgstr "아슬아슬!"
+
+msgid "ARCADE_CLAW_TITLE_B"
+msgstr "인형뽑기"
+
+msgid "ARCADE_COMBO"
+msgstr "{n}콤보"
+
+msgid "ARCADE_COMBO_WORD"
+msgstr "콤보"
+
+msgid "ARCADE_DELIVERED"
+msgstr "{total}개 가운데 {n}개 배달 성공!"
+
+msgid "ARCADE_DEMO_OVER"
+msgstr "시범 끝!"
+
+msgid "ARCADE_DIFFICULTY"
+msgstr "난이도"
+
+msgid "ARCADE_DIFFICULTY_NOTE"
+msgstr "누르면 다음 난이도로 바뀌어요"
+
+msgid "ARCADE_DOWN"
+msgstr "아래"
+
+msgid "ARCADE_FELL_DEMO"
+msgstr "NG 컷 · 시범 먼저 보기 >"
+
+msgid "ARCADE_FEVER"
+msgstr "피버"
+
+msgid "ARCADE_HINT_BIRD"
+msgstr "화살표 따라 위·아래!"
+
+msgid "ARCADE_HINT_BURGER"
+msgstr "빵 위에서 톡! 함정은 패스"
+
+msgid "ARCADE_HINT_KEYS"
+msgstr "노란 선에서 톡!"
+
+msgid "ARCADE_HINT_MAZE"
+msgstr "한 박에 한 동작!"
+
+msgid "ARCADE_HINT_WAX"
+msgstr "원이 겹칠 때 톡!"
+
+msgid "ARCADE_HOLD_MARK"
+msgstr "꾹"
+
+msgid "ARCADE_HOLD_ON"
+msgstr "끝까지 꾹~"
+
+msgid "ARCADE_KEYS_HELP"
+msgstr "노란 줄에 닿을 때 그 키캡을 톡!"
+
+msgid "ARCADE_KEYS_TIP"
+msgstr "키캡 여러 개로 연주해요"
+
+msgid "ARCADE_KEYS_TITLE_A"
+msgstr "키캡"
+
+msgid "ARCADE_KEYS_TITLE_B"
+msgstr "콘서트"
+
+msgid "ARCADE_LEVEL"
+msgstr "난이도 {level}"
+
+msgid "ARCADE_LEVEL_EASY"
+msgstr "쉬움"
+
+msgid "ARCADE_LEVEL_HARD"
+msgstr "어려움"
+
+msgid "ARCADE_LEVEL_NORMAL"
+msgstr "보통"
+
+msgid "ARCADE_LINK"
+msgstr "오락실"
+
+msgid "ARCADE_MAZE_HELP"
+msgstr "한 박에 한 동작!"
+
+msgid "ARCADE_MAZE_RECAP"
+msgstr "테이프 {n}/3  ·  {steps}걸음  ·  {turns}회전"
+
+msgid "ARCADE_MAZE_SECRET"
+msgstr "비밀 엔딩  ·  야근 탈출  ·  테이프 3/3"
+
+msgid "ARCADE_MAZE_TIMEOUT"
+msgstr "시간 끝!  ·  지하 {n}층까지 왔어요"
+
+msgid "ARCADE_MAZE_TIP"
+msgstr "지하 미로에서 탈출해요"
+
+msgid "ARCADE_MAZE_TITLE_A"
+msgstr "긴급탈출"
+
+msgid "ARCADE_MAZE_TITLE_B"
+msgstr "심야 방송국"
+
+msgid "ARCADE_MENU"
+msgstr "게임 메뉴"
+
+msgid "ARCADE_MIX_BIRD"
+msgstr "김밥펭귄"
+
+msgid "ARCADE_MIX_BURGER"
+msgstr "한입 타워"
+
+msgid "ARCADE_MIX_KEYS"
+msgstr "키캡"
+
+msgid "ARCADE_MIX_MAZE"
+msgstr "심야 방송국"
+
+msgid "ARCADE_MIX_MENU"
+msgstr "버전 · 빠르기"
+
+msgid "ARCADE_MIX_WAX"
+msgstr "말랑쇼"
+
+msgid "ARCADE_NEW_MAP"
+msgstr "새 맵 도전!"
+
+msgid "ARCADE_NEW_TOYS"
+msgstr "새 말랑이 {n}개를 꺼냈어요!"
+
+msgid "ARCADE_NEXT"
+msgstr "다음 게임"
+
+msgid "ARCADE_NEXT_MIX"
+msgstr "다음은 {name}!"
+
+msgid "ARCADE_NO_TOYS"
+msgstr "볼 하나를 다 맞히면 말랑이가 나와요"
+
+msgid "ARCADE_PAUSED"
+msgstr "잠깐 쉴까요?"
+
+msgid "ARCADE_PLAY_MYSELF"
+msgstr "직접 하기"
+
+msgid "ARCADE_PRACTICE"
+msgstr "박자 연습"
+
+msgid "ARCADE_REAL"
+msgstr "본게임 시작"
+
+msgid "ARCADE_RECAP"
+msgstr "최대 {n}콤보 · 딱 맞춤 {pct}%"
+
+msgid "ARCADE_REMIX_ALL_OPEN"
+msgstr "모든 빠르기가 열렸어요!"
+
+msgid "ARCADE_REMIX_GOAL_FIRST"
+msgstr "일반 120 BPM에서 50% 달성 시 ×1.08 해금"
+
+msgid "ARCADE_REMIX_GOAL_NEXT"
+msgstr "{from}에서 70% 한 번 또는 50% 세 번 → {to}"
+
+msgid "ARCADE_REMIX_HARD_HOW"
+msgstr "일반 120 BPM에서 70% 한 번 또는 50% 세 번"
+
+msgid "ARCADE_REMIX_PRO_HOW"
+msgstr "방송이나 오락실 리믹스에서 별 셋을 따세요"
+
+msgid "ARCADE_REMIX_PRO_SPEED"
+msgstr "프로 PD는 기본 빠르기로만 해요"
+
+msgid "ARCADE_REMIX_TIP"
+msgstr "여섯 게임을 한 곡에!"
+
+msgid "ARCADE_REMIX_TIP_NORMAL"
+msgstr "여섯 게임을 한 곡에 이어서 해요"
+
+msgid "ARCADE_REMIX_TIP_PRO"
+msgstr "일반 채보를 더 엄격하게 판정해요"
+
+msgid "ARCADE_REMIX_TITLE"
+msgstr "오락실 리믹스"
+
+msgid "ARCADE_REMIX_TITLE_A"
+msgstr "오락실"
+
+msgid "ARCADE_REMIX_TITLE_B"
+msgstr "리믹스"
+
+msgid "ARCADE_RESUME_MAZE"
+msgstr "멈춘 칸에서 이어져요"
+
+msgid "ARCADE_RESUME_TIP"
+msgstr "멈춘 자리 조금 앞에서 이어져요"
+
+msgid "ARCADE_SAME_MAP"
+msgstr "같은 맵 재도전"
+
+msgid "ARCADE_SAVE_FAIL"
+msgstr "기록을 저장하지 못했어요"
+
+msgid "ARCADE_SAY_DOWN"
+msgstr "아래였어요!"
+
+msgid "ARCADE_SAY_EARLY"
+msgstr "조금만 더 꾹!"
+
+msgid "ARCADE_SAY_EXACT"
+msgstr "딱 맞아요!"
+
+msgid "ARCADE_SAY_EXTRA"
+msgstr "엇!"
+
+msgid "ARCADE_SAY_FAST"
+msgstr "살짝 빨라요"
+
+msgid "ARCADE_SAY_FULL"
+msgstr "꾹 성공!"
+
+msgid "ARCADE_SAY_LATE"
+msgstr "조금 늦었어요"
+
+msgid "ARCADE_SAY_MISS"
+msgstr "놓쳤어요"
+
+msgid "ARCADE_SAY_SAVED"
+msgstr "구출 성공!"
+
+msgid "ARCADE_SAY_SLOW"
+msgstr "살짝 늦어요"
+
+msgid "ARCADE_SAY_SOON"
+msgstr "조금 빨랐어요"
+
+msgid "ARCADE_SAY_TRAP"
+msgstr "그건 아니에요!"
+
+msgid "ARCADE_SAY_UP"
+msgstr "위였어요!"
+
+msgid "ARCADE_SAY_WALL"
+msgstr "벽이에요!"
+
+msgid "ARCADE_SAY_WRONG"
+msgstr "다른 칸이에요!"
+
+msgid "ARCADE_SHOW_DEMO"
+msgstr "이 구간 시범 보기"
+
+msgid "ARCADE_SPEED"
+msgstr "속도"
+
+msgid "ARCADE_SPEED_NOTE"
+msgstr "누르면 다음 속도로 바뀌어요"
+
+msgid "ARCADE_SPEED_STEP"
+msgstr "{n}단"
+
+msgid "ARCADE_START"
+msgstr "게임 시작"
+
+msgid "ARCADE_SUPER"
+msgstr "슈퍼 피버"
+
+msgid "ARCADE_SURGE_COMBO"
+msgstr "{n}콤보!"
+
+msgid "ARCADE_SURGE_FEVER"
+msgstr "피버!"
+
+msgid "ARCADE_SURGE_SUPER"
+msgstr "슈퍼 피버!"
+
+msgid "ARCADE_TOUCH_TOY"
+msgstr "말랑이 만지기"
+
+msgid "ARCADE_TOY_COUNT"
+msgstr "모은 말랑이 {n} / {total}"
+
+msgid "ARCADE_TOY_HOW"
+msgstr "말랑 개봉쇼에서 공 하나를 다 맞혀요"
+
+msgid "ARCADE_TOY_NONE"
+msgstr "아직 없는 말랑이"
+
+msgid "ARCADE_TOY_PLAY"
+msgstr "누르고, 늘리고, 던져 보세요"
+
+msgid "ARCADE_TOY_POKES"
+msgstr "{n}번 조물조물"
+
+msgid "ARCADE_TOY_START"
+msgstr "조물조물 하기"
+
+msgid "ARCADE_TOY_TITLE_A"
+msgstr "말랑이"
+
+msgid "ARCADE_TOY_TITLE_B"
+msgstr "조물조물"
+
+msgid "ARCADE_TRY_IT"
+msgstr "이번엔 직접 해 볼까요?"
+
+msgid "ARCADE_UP"
+msgstr "위"
+
+msgid "ARCADE_WATCH_AGAIN"
+msgstr "다시 보기"
+
+msgid "ARCADE_WATCH_NOTE"
+msgstr "시청권 없이 시범을 봐요"
+
+msgid "ARCADE_WAX_HELP"
+msgstr "줄어드는 원이 겹칠 때 톡!"
+
+msgid "ARCADE_WAX_TIP"
+msgstr "왁스를 깨고 말랑이를 뽑아요"
+
+msgid "ARCADE_WAX_TITLE_A"
+msgstr "톡톡!"
+
+msgid "ARCADE_WAX_TITLE_B"
+msgstr "말랑 개봉쇼"
+
+msgid "BOARD_DUO"
+msgstr "{total}번 중 {hits}번"
+
+msgid "BOSS_ACTS_RESULT"
+msgstr "1막 {a}%     2막 {b}%     3막 {c}%"
+
+msgid "BOSS_ACT_1"
+msgstr "탐색"
+
+msgid "BOSS_ACT_2"
+msgstr "가로채기"
+
+msgid "BOSS_ACT_3"
+msgstr "최종 결전"
+
+msgid "BOSS_ACT_CLEAR"
+msgstr "{n}막 돌파!"
+
+msgid "BOSS_ACT_COUNT"
+msgstr "{n}막 {hits}/{goal}"
+
+msgid "BOSS_ACT_NAME"
+msgstr "{n}막 {name}"
+
+msgid "BOSS_DONE"
+msgstr "대왕 격파 완료!"
+
+msgid "BOSS_TIP"
+msgstr "리모컨 대왕의 막대를 채우면 이번 막 성공!"
+
+msgid "BURGER_BUN"
+msgstr "빵만 버거…"
+
+msgid "BURGER_DELUXE"
+msgstr "명품 버거!"
+
+msgid "BURGER_GAP"
+msgstr "허전 버거"
+
+msgid "BURGER_TASTY"
+msgstr "맛난 버거!"
+
+msgid "BURGER_TRAP_CLOCK"
+msgstr "자명종 버거?!"
+
+msgid "BURGER_TRAP_DUCK"
+msgstr "오리 버거?!"
+
+msgid "BURGER_TRAP_SOCK"
+msgstr "양말 버거?!"
+
+msgid "BURGER_WOBBLY"
+msgstr "비틀 버거!"
+
+msgid "CAMERA_DONE"
+msgstr "오늘의 명장면!"
+
+msgid "CAMERA_LEAKED"
+msgstr "화면 밖이에요!"
+
+msgid "CAMERA_RULE"
+msgstr "도망가면 휙! 얼면 가만히!"
+
+msgid "CAPTION_1A"
+msgstr "끝!"
+
+msgid "CAPTION_1B"
+msgstr "엥?"
+
+msgid "CAPTION_2A"
+msgstr "야|근"
+
+msgid "CAPTION_2B"
+msgstr "대|박"
+
+msgid "CAPTION_2C"
+msgstr "실화|냐?"
+
+msgid "CAPTION_2D"
+msgstr "칼|퇴"
+
+msgid "CAPTION_3A"
+msgstr "이|게|돼?"
+
+msgid "CAPTION_3B"
+msgstr "월|급|날"
+
+msgid "CAPTION_3C"
+msgstr "갓|P|D"
+
+msgid "CAPTION_3D"
+msgstr "퇴|근|각"
+
+msgid "CAPTION_4A"
+msgstr "시|청|률|쑥!"
+
+msgid "CAPTION_4B"
+msgstr "월|급|올|려"
+
+msgid "CAPTION_5A"
+msgstr "마|감|오|분|전!"
+
+msgid "CAPTION_CLACK"
+msgstr "도각!"
+
+msgid "CAPTION_CLACK_DOWN"
+msgstr "도"
+
+msgid "CAPTION_HOLD_KEY"
+msgstr "{key} 꾹"
+
+msgid "CAPTION_LAST"
+msgstr "홈|런|성|공!"
+
+msgid "CAPTION_LEAKED"
+msgstr "오타 났다!!"
+
+msgid "CAPTION_REPEAT"
+msgstr "ㅋ|ㅠ|아"
+
+msgid "CAPTION_RULE"
+msgstr "자막을 타자로 쳐 주세요!"
+
+msgid "CAPTION_TYPOS"
+msgstr "뷁|ㅔ?|ㅁㄴ|ㅇㅅ"
+
+msgid "CHAT_BASEBALL_1"
+msgstr "넘어갔다!!"
+
+msgid "CHAT_BASEBALL_2"
+msgstr "안타 가자!"
+
+msgid "CHAT_BASEBALL_3"
+msgstr "곰 투수 당황ㅋㅋ"
+
+msgid "CHAT_BASEBALL_4"
+msgstr "방망이 소리 시원하다"
+
+msgid "CHAT_BASEBALL_5"
+msgstr "치킨 시켰어요"
+
+msgid "CHAT_BLEEP_1"
+msgstr "음향 감독님 최고"
+
+msgid "CHAT_BLEEP_2"
+msgstr "심의 통과!"
+
+msgid "CHAT_BLEEP_3"
+msgstr "삐 소리 완벽ㅋㅋ"
+
+msgid "CHAT_CAPTION_1"
+msgstr "자막 센스 미쳤다"
+
+msgid "CHAT_CAPTION_2"
+msgstr "자막이 다 했다ㅋㅋ"
+
+msgid "CHAT_CAPTION_3"
+msgstr "캡처했어요!"
+
+msgid "CHAT_CUTIN_1"
+msgstr "해골 또 나왔다ㅋㅋ"
+
+msgid "CHAT_CUTIN_2"
+msgstr "편집 맛집"
+
+msgid "CHAT_CUTIN_3"
+msgstr "까마귀 출연료 줘라"
+
+msgid "CHAT_FEVER_1"
+msgstr "시청률 폭발!!"
+
+msgid "CHAT_FEVER_2"
+msgstr "채널 고정!!"
+
+msgid "CHAT_FEVER_3"
+msgstr "PD님 월급 올려줘"
+
+msgid "CHAT_FEVER_4"
+msgstr "오늘 방송 레전드"
+
+msgid "CHAT_FEVER_5"
+msgstr "실시간 1위!"
+
+msgid "CHAT_GIMBAP_1"
+msgstr "한 줄 포장요!"
+
+msgid "CHAT_GIMBAP_2"
+msgstr "칼질 리듬 최고"
+
+msgid "CHAT_GIMBAP_3"
+msgstr "김밥 막차 탄다!"
+
+msgid "CHAT_LUNCH_1"
+msgstr "점심 뭐 먹지ㅋㅋ"
+
+msgid "CHAT_LUNCH_2"
+msgstr "김밥 한 줄 땡긴다"
+
+msgid "CHAT_LUNCH_3"
+msgstr "디저트는 푸딩!"
+
+msgid "CHAT_MOCHI_1"
+msgstr "떡이 달까지!"
+
+msgid "CHAT_MOCHI_2"
+msgstr "토끼 귀 쫑긋"
+
+msgid "CHAT_MOCHI_3"
+msgstr "쫀득하다ㅋㅋ"
+
+msgid "CHAT_MORNING_1"
+msgstr "출근길 화이팅!"
+
+msgid "CHAT_MORNING_2"
+msgstr "모닝커피 한 잔!"
+
+msgid "CHAT_MORNING_3"
+msgstr "오늘도 칼퇴 기원!"
+
+msgid "CHAT_NIGHT_1"
+msgstr "이 시간에 푸딩 반칙ㅋㅋ"
+
+msgid "CHAT_NIGHT_2"
+msgstr "야식 시켰다!"
+
+msgid "CHAT_NIGHT_3"
+msgstr "잠 다 깼네ㅋㅋ"
+
+msgid "CHAT_OOPS_1"
+msgstr "어어?! 방송사고ㅋㅋ"
+
+msgid "CHAT_OOPS_2"
+msgstr "채팅창 난리남ㅋㅋ"
+
+msgid "CHAT_OOPS_3"
+msgstr "카메라맨 당황ㅋㅋ"
+
+msgid "CHAT_OOPS_4"
+msgstr "잠시 후 재개ㅋㅋ"
+
+msgid "CHAT_PENGUIN_1"
+msgstr "박수 짝짝!"
+
+msgid "CHAT_PENGUIN_2"
+msgstr "펭귄 센터 누구야"
+
+msgid "CHAT_PENGUIN_3"
+msgstr "빙판이 들썩!"
+
+msgid "CHAT_PUDDING_1"
+msgstr "푸딩 탄력 미쳤다ㅋㅋ"
+
+msgid "CHAT_PUDDING_2"
+msgstr "탱글탱글"
+
+msgid "CHAT_PUDDING_3"
+msgstr "숟가락 장인!"
+
+msgid "CHAT_PUDDING_4"
+msgstr "야식 땡긴다"
+
+msgid "CHAT_PUDDING_5"
+msgstr "요리사 표정ㅋㅋ"
+
+msgid "CHAT_STAY"
+msgstr "채널 고정!"
+
+msgid "CHERRY_AGAIN"
+msgstr "{n}구간 다시 연습하기  >"
+
+msgid "CHERRY_ALL"
+msgstr "체리를 모두 올렸어요!"
+
+msgid "CHERRY_ARROWS"
+msgstr "화살표대로 움직여요"
+
+msgid "CHERRY_CHECK"
+msgstr "동작을 확인해요"
+
+msgid "CHERRY_FLICK"
+msgstr "위로 휙"
+
+msgid "CHERRY_HEADER"
+msgstr "번외편 · 손짓 리듬"
+
+msgid "CHERRY_LAND_1"
+msgstr "옆 스튜디오로 굴러갔어요!"
+
+msgid "CHERRY_LAND_2"
+msgstr "요리사 모자까지 디저트가 됐어요!"
+
+msgid "CHERRY_LAND_3"
+msgstr "푸딩 탑 위에 체리가 착!"
+
+msgid "CHERRY_LEFT"
+msgstr "왼쪽"
+
+msgid "CHERRY_LESSON_DRAG"
+msgstr "끌기 연습"
+
+msgid "CHERRY_LESSON_SHAKE"
+msgstr "흔들기 연습"
+
+msgid "CHERRY_LESSON_TOSS"
+msgstr "던지기 연습"
+
+msgid "CHERRY_MOVES"
+msgstr "동작 연습"
+
+msgid "CHERRY_RIGHT"
+msgstr "오른쪽"
+
+msgid "CHERRY_SHAKE"
+msgstr "흔들기"
+
+msgid "CHERRY_SHOW"
+msgstr "체리 손짓쇼"
+
+msgid "CHERRY_SHOW_NOTE"
+msgstr "톡, 꾹, 밀기로 푸딩을 만나요"
+
+msgid "CHERRY_SPECIAL"
+msgstr "체리 특집"
+
+msgid "CHERRY_START"
+msgstr "체리 손짓쇼 시작"
+
+msgid "CHERRY_TAP"
+msgstr "톡"
+
+msgid "CHERRY_TIP_FLICK"
+msgstr "위로 휙 놓아요!"
+
+msgid "CHERRY_TIP_LEFT"
+msgstr "왼쪽으로 쓱!"
+
+msgid "CHERRY_TIP_RIGHT"
+msgstr "오른쪽으로 쓱!"
+
+msgid "CHERRY_TIP_SHAKE"
+msgstr "흔들거나 쓱싹!"
+
+msgid "CHERRY_TIP_TAP"
+msgstr "가볍게 톡!"
+
+msgid "CLAW_BOTH"
+msgstr "왼쪽 · 오른쪽"
+
+msgid "CLAW_COUNT"
+msgstr "인형 {n}개"
+
+msgid "CLAW_DOLL_CHICK"
+msgstr "병아리"
+
+msgid "CLAW_DOLL_OCTOPUS"
+msgstr "문어"
+
+msgid "CLAW_DOLL_PENGUIN"
+msgstr "김밥펭귄"
+
+msgid "CLAW_DOLL_RABBIT"
+msgstr "토끼"
+
+msgid "CLAW_DOLL_SEAL"
+msgstr "물범"
+
+msgid "CLAW_END_DOUBLE"
+msgstr "한 번에 두 마리!"
+
+msgid "CLAW_END_GOT"
+msgstr "인형 {n}개 뽑았어요!"
+
+msgid "CLAW_END_NONE"
+msgstr "한 번 더 도전!"
+
+msgid "CLAW_GOT"
+msgstr "뽑았다!"
+
+msgid "CLAW_GOT_DOLL"
+msgstr "{doll} 획득!"
+
+msgid "CLAW_HURRY"
+msgstr "떨어지기 전에!"
+
+msgid "CLAW_LEFT_MARK"
+msgstr "왼"
+
+msgid "CLAW_LISTEN"
+msgstr "잘 들어요"
+
+msgid "CLAW_LOST"
+msgstr "아깝다!"
+
+msgid "CLAW_NEWS_DOUBLE"
+msgstr "한 번에 두 마리! · 진열장 {total}/5"
+
+msgid "CLAW_NEWS_GOT"
+msgstr "인형 {n}개 · 진열장 {total}/5"
+
+msgid "CLAW_NEWS_NONE"
+msgstr "인형이 두드린 뒤에 따라 쳐요"
+
+msgid "CLAW_READY"
+msgstr "준비!"
+
+msgid "CLAW_RESCUE"
+msgstr "구출!"
+
+msgid "CLAW_RIGHT_MARK"
+msgstr "오"
+
+msgid "CLAW_SHELF"
+msgstr "진열장  {n} / 5"
+
+msgid "CLAW_TURN_DOLL"
+msgstr "인형 차례"
+
+msgid "CLAW_TURN_YOU"
+msgstr "내 차례"
+
+msgid "COIN_AFTER"
+msgstr "구매 후 총 {n}개"
+
+msgid "COIN_COUNT"
+msgstr "{n}개"
+
+msgid "COIN_FILLED"
+msgstr "코인 {n}개가 들어왔어요!"
+
+msgid "COIN_OWNED"
+msgstr "보유 {n}개"
+
+msgid "COIN_PACK"
+msgstr "코인 {n}개"
+
+msgid "COIN_PENDING"
+msgstr "결제가 승인되면 코인 {n}개가 들어와요"
+
+msgid "COIN_RULE"
+msgstr "틀린 구간부터 풀 목숨 · 한 판에 {n}번"
+
+msgid "COIN_SHOP"
+msgstr "코인 충전"
+
+msgid "COIN_TITLE"
+msgstr "이어하기 코인"
+
+msgid "COIN_TOAST"
+msgstr "코인 {n}개 충전!   ·   보유 {total}개"
+
+msgid "COUNT_GO"
+msgstr "시작!"
+
+msgid "COUNT_READY"
+msgstr "준비"
+
+msgid "CUTIN_LEAKED"
+msgstr "까악— 까악—"
+
+msgid "CUTIN_RULE"
+msgstr "썰렁하면 해골을 떨궈요!"
+
+msgid "CUTIN_SKULL"
+msgstr "해골!"
+
+msgid "CUT_AWKWARD"
+msgstr "갑분싸;;"
+
+msgid "CUT_BLANK"
+msgstr "멘붕..."
+
+msgid "CUT_COMBO_GONE"
+msgstr "콤보 증발!"
+
+msgid "CUT_LEAVING"
+msgstr "벌써 가요?"
+
+msgid "CUT_PANIC_AGAIN"
+msgstr "또 멘붕;;"
+
+msgid "CUT_SOUL"
+msgstr "영혼 가출"
+
+msgid "CUT_WAKE_UP"
+msgstr "PD님 정신차려"
+
+msgid "DESK_BLEEP_1"
+msgstr "길게 꾹!"
+
+msgid "DESK_BLEEP_2"
+msgstr "삐— 가리는 중"
+
+msgid "DESK_BLEEP_BUTTON_HOLD"
+msgstr "삐— 꾹!"
+
+msgid "DESK_CAMERA_1"
+msgstr "휙! 멈춰!"
+
+msgid "DESK_CAMERA_2"
+msgstr "가만히…"
+
+msgid "DESK_CAMERA_3"
+msgstr "곧 튄다!"
+
+msgid "DESK_CAMERA_4"
+msgstr "지금 휙!"
+
+msgid "DESK_CAPTION_1"
+msgstr "긴 키 꾹!"
+
+msgid "DESK_CAPTION_2"
+msgstr "계속 치는 중"
+
+msgid "DESK_CUTIN_1"
+msgstr "영혼 꾹!"
+
+msgid "DESK_CUTIN_2"
+msgstr "영혼 가출 중"
+
+msgid "DESK_EDIT_1"
+msgstr "꽉 잡아요!"
+
+msgid "DESK_EDIT_3"
+msgstr "던질 준비"
+
+msgid "DESK_EDIT_4"
+msgstr "휙 던져요!"
+
+msgid "DESK_READY_RELEASE"
+msgstr "떼기 준비"
+
+msgid "DIFF_1"
+msgstr "입문"
+
+msgid "DIFF_2"
+msgstr "보통"
+
+msgid "DIFF_3"
+msgstr "도전"
+
+msgid "DIFF_4"
+msgstr "긴장"
+
+msgid "DIFF_5"
+msgstr "특집"
+
+msgid "DIFF_TAG_BURST"
+msgstr "연타"
+
+msgid "DIFF_TAG_COVER"
+msgstr "가림"
+
+msgid "DIFF_TAG_GESTURE"
+msgstr "제스처"
+
+msgid "DIFF_TAG_HOLD"
+msgstr "홀드"
+
+msgid "DIFF_TAG_OFFBEAT"
+msgstr "엇박"
+
+msgid "DIFF_TAG_ONBEAT"
+msgstr "정박"
+
+msgid "DIFF_TAG_REST"
+msgstr "쉼표"
+
+msgid "DIFF_TAG_SWITCH"
+msgstr "전환"
+
+msgid "DL_AGAIN"
+msgstr "다시 받기"
+
+msgid "DL_CANCEL"
+msgstr "받는 중 {pct}%  ·  취소"
+
+msgid "DL_CHECK"
+msgstr "연결과 저장 공간을 확인해 주세요"
+
+msgid "DL_FAILED"
+msgstr "받지 못했어요"
+
+msgid "DL_GAME"
+msgstr "게임 받기"
+
+msgid "DL_KEYS"
+msgstr "키캡 콘서트 바로 하기"
+
+msgid "DL_OFFLINE"
+msgstr "받아 두면 인터넷 없이 즐겨요"
+
+msgid "DL_PREVIEW"
+msgstr "미리 보기 받기"
+
+msgid "DL_PREVIEW_ONLY"
+msgstr "지금은 미리 보기만 가능해요"
+
+msgid "DL_PROGRESS"
+msgstr "받는 중  {pct}%"
+
+msgid "DL_RECHECK"
+msgstr "다시 확인"
+
+msgid "DL_SHOW"
+msgstr "방송 받기"
+
+msgid "DL_SINGLE"
+msgstr "한 편만 하기"
+
+msgid "DL_STOP"
+msgstr "받기 취소"
+
+msgid "DL_TAG_ARCADE"
+msgstr "오락실  ·  {n}"
+
+msgid "DL_TAG_REGULAR"
+msgstr "정규 방송  ·  {n}"
+
+msgid "DL_TAG_STUDIO"
+msgstr "제작실  ·  {n}"
+
+msgid "DL_TO_REGULAR"
+msgstr "정규 방송으로"
+
+msgid "DL_VERIFY"
+msgstr "설치 확인"
+
+msgid "DL_ZERO"
+msgstr "받는 중  0%"
+
+msgid "EDITION_CHANGE_LEVEL"
+msgstr "난이도 바꾸기"
+
+msgid "EDITION_CHANGE_MODE"
+msgstr "방송 방식 바꾸기"
+
+msgid "EDITION_COST"
+msgstr "{name} · -1장"
+
+msgid "EDITION_FACTS"
+msgstr "{bpm} BPM · {sec}초"
+
+msgid "EDITION_FACTS_BEST"
+msgstr "{facts} · 최고 {pct}%"
+
+msgid "EDITION_FASTER"
+msgstr "더 빠르게 · {n} BPM"
+
+msgid "EDITION_FIXED_RELAY"
+msgstr "2인 교대는 기본 빠르기로 해요"
+
+msgid "EDITION_FIXED_SERIES"
+msgstr "5편 이어서는 기본 빠르기로 해요"
+
+msgid "EDITION_GOAL_ALL"
+msgstr "모든 빠르기와 하드가 열렸어요!"
+
+msgid "EDITION_GOAL_HARD"
+msgstr "{n} BPM에서 {ways} 하드가 열려요"
+
+msgid "EDITION_GOAL_NEXT"
+msgstr "{n} BPM에서 {ways} 다음 빠르기가 열려요"
+
+msgid "EDITION_GOAL_SPEED"
+msgstr "{n} BPM에서 50%면 더 빠르게 할 수 있어요"
+
+msgid "EDITION_HARD"
+msgstr "하드"
+
+msgid "EDITION_HARD_BPM"
+msgstr "하드 {n} BPM"
+
+msgid "EDITION_HARD_HOW"
+msgstr "70% 한 번이나 50% 세 번이면 열려요"
+
+msgid "EDITION_HARD_LOCKED"
+msgstr "하드 · 잠김"
+
+msgid "EDITION_HARD_MODE"
+msgstr "하드 모드"
+
+msgid "EDITION_HARD_OPEN"
+msgstr "하드가 열렸어요!"
+
+msgid "EDITION_HARD_RATE"
+msgstr "하드 ×{x}"
+
+msgid "EDITION_HARD_TIP"
+msgstr "엇박과 연타가 늘어나요"
+
+msgid "EDITION_LEVEL_UP"
+msgstr "레벨업"
+
+msgid "EDITION_LOCKED_SHOW"
+msgstr "방송 잠김"
+
+msgid "EDITION_NEED_BOSS"
+msgstr "정규 리믹스 시청률 50%에 열려요"
+
+msgid "EDITION_NEED_MOCHI"
+msgstr "찹쌀떡 시청률 50%에 열려요"
+
+msgid "EDITION_NEED_PUDDING"
+msgstr "푸딩 시청률 50%에 열려요"
+
+msgid "EDITION_NEED_REMIX"
+msgstr "제작실 리믹스를 먼저 내려받아 주세요"
+
+msgid "EDITION_NEED_SHOW"
+msgstr "본방을 먼저 열어 주세요"
+
+msgid "EDITION_NORMAL"
+msgstr "일반"
+
+msgid "EDITION_NORMAL_TIP"
+msgstr "기본 박자로 방송해요"
+
+msgid "EDITION_OPENED"
+msgstr "{name} 열림"
+
+msgid "EDITION_PRO"
+msgstr "프로 PD"
+
+msgid "EDITION_PRO_HOW"
+msgstr "아무 편 별 셋에 열려요"
+
+msgid "EDITION_PRO_LOCKED"
+msgstr "프로 · 잠김"
+
+msgid "EDITION_PRO_TIP"
+msgstr "판정이 엄격하고 박자 점이 꺼져요"
+
+msgid "EDITION_RATE_BASE"
+msgstr "기본"
+
+msgid "EDITION_RATE_LOCKED"
+msgstr "잠김"
+
+msgid "EDITION_RATE_SLOW"
+msgstr "느림"
+
+msgid "EDITION_SPEED"
+msgstr "빠르기"
+
+msgid "EDITION_SPEED_OPEN"
+msgstr "{n} BPM이 열렸어요!"
+
+msgid "EDITION_TITLE"
+msgstr "{name} 난이도"
+
+msgid "EDITION_WAY_MORE"
+msgstr "50% {n}번 더면"
+
+msgid "EDITION_WAY_ONCE"
+msgstr "70%면"
+
+msgid "ENCORE_LOCKED"
+msgstr "리믹스 혼자 하기 50%에 열려요"
+
+msgid "ENCORE_SOLO"
+msgstr "혼자 도전 · 목숨 3개로 시작"
+
+msgid "ENCORE_SOLO_BEST"
+msgstr "혼자 도전 · 최고 {n}구간 돌파"
+
+msgid "ENCORE_TITLE"
+msgstr "무한 앙코르"
+
+msgid "ENCORE_WAVE_1"
+msgstr "목숨 3개"
+
+msgid "ENCORE_WAVE_2"
+msgstr "워밍업 생략"
+
+msgid "ENCORE_WAVE_3"
+msgstr "박자 점 OFF"
+
+msgid "ENCORE_WAVE_4"
+msgstr "고속 구간"
+
+msgid "ENCORE_WAVE_5"
+msgstr "최고 속도"
+
+msgid "ENCORE_WAVE_STRICT"
+msgstr "엄격 판정 {n}단계"
+
+msgid "EXTRAS_BACKED_UP"
+msgstr "기록을 백업했어요"
+
+msgid "EXTRAS_BACKUP_FAIL"
+msgstr "백업 파일을 저장하지 못했어요"
+
+msgid "EXTRAS_BAD_BACKUP"
+msgstr "테레비트 백업 파일을 확인해 주세요"
+
+msgid "EXTRAS_DENIED"
+msgstr "설정에서 사진 추가를 허용해 주세요"
+
+msgid "EXTRAS_DIALOG_BACKUP"
+msgstr "기록 백업"
+
+msgid "EXTRAS_DIALOG_NEWS"
+msgstr "속보 저장"
+
+msgid "EXTRAS_DIALOG_PHOTO"
+msgstr "업적 사진 저장"
+
+msgid "EXTRAS_DIALOG_RESTORE"
+msgstr "기록 복원"
+
+msgid "EXTRAS_DISK_FAIL"
+msgstr "기기에 저장하지 못했어요"
+
+msgid "EXTRAS_IMAGE_FAIL"
+msgstr "이미지를 저장하지 못했어요"
+
+msgid "EXTRAS_NEWS_DONE"
+msgstr "속보 이미지를 저장했어요"
+
+msgid "EXTRAS_NO_PHOTOS"
+msgstr "이 버전에서는 사진을 저장할 수 없어요"
+
+msgid "EXTRAS_PHOTO_DONE"
+msgstr "사진을 저장했어요 · 사진 앱에서 공유해 보세요"
+
+msgid "EXTRAS_RESTORED"
+msgstr "더 높은 기록을 반영했어요"
+
+msgid "EXTRAS_SAVED"
+msgstr "사진 앱에 저장했어요"
+
+msgid "EXTRAS_SAVE_NEWS"
+msgstr "속보 이미지 저장"
+
+msgid "EXTRAS_SAVING"
+msgstr "사진 앱에 저장 중…"
+
+msgid "EXTRAS_SHARE_TIP"
+msgstr "이미지를 저장한 뒤 공유해 보세요"
+
+msgid "EXTRAS_TITLE"
+msgstr "번외편"
+
+msgid "EXTRA_BOSS"
+msgstr "보스전"
+
+msgid "EXTRA_BOSS_ENDING"
+msgstr "리모컨을 되찾았다!"
+
+msgid "EXTRA_BOSS_HELP"
+msgstr "각 막 성공률과 전체 시청률 70%에 승리!"
+
+msgid "EXTRA_BOSS_TIP"
+msgstr "리모컨 대왕과 세 막 승부"
+
+msgid "EXTRA_BOSS_TITLE"
+msgstr "보스전 · 리모컨 대왕"
+
+msgid "EXTRA_CHEER"
+msgstr "응원전"
+
+msgid "EXTRA_CHEER_ENDING"
+msgstr "관중석 대폭발!"
+
+msgid "EXTRA_CHEER_HELP"
+msgstr "타자의 한 방을 펭귄 박수로 받아요"
+
+msgid "EXTRA_CHEER_TIP"
+msgstr "타자의 한 방을 펭귄이 받아요"
+
+msgid "EXTRA_CHEER_TITLE"
+msgstr "홈런 응원전"
+
+msgid "EXTRA_DUB"
+msgstr "통역실"
+
+msgid "EXTRA_DUB_ENDING"
+msgstr "오늘도 무사히 통역 완료!"
+
+msgid "EXTRA_DUB_HELP"
+msgstr "삐 소리를 자막으로, 자막은 삐로 바꿔요"
+
+msgid "EXTRA_DUB_TIP"
+msgstr "소리는 자막으로, 자막은 소리로"
+
+msgid "EXTRA_DUB_TITLE"
+msgstr "통역실 말 바꾸기"
+
+msgid "GOAL_CROWN"
+msgstr "모두 딱 맞추면 왕관을 받아요"
+
+msgid "GOAL_CROWNED"
+msgstr "왕관까지 받았어요!"
+
+msgid "GOAL_CROWN_LEFT"
+msgstr "딱 맞춤 {hits}/{total} · 왕관까지 {left}번"
+
+msgid "GOAL_ENDING"
+msgstr "시청률 90%에 특별 엔딩이 열려요"
+
+msgid "GOAL_NEXT"
+msgstr "시청률 50%에 다음 방송이 열려요"
+
+msgid "GOAL_OPEN_SHOW"
+msgstr "{name} 편 시청률 50%로 열려요"
+
+msgid "GOAL_OPEN_SOLO"
+msgstr "{name} 혼자 50%에 열려요"
+
+msgid "GOAL_REMIX"
+msgstr "시청률 50%에 리믹스가 열려요"
+
+msgid "GOAL_STICKER"
+msgstr "시청률 70%에 기념 스티커를 받아요"
+
+msgid "GRAPH_ALL_EXACT"
+msgstr "모든 박 정확!"
+
+msgid "GRAPH_BAR"
+msgstr "{n}구간"
+
+msgid "GRAPH_BEST"
+msgstr "최고 {n}구간"
+
+msgid "GRAPH_PRACTICE"
+msgstr "{n}구간 연습 >"
+
+msgid "GUEST_CAMERA_BATTER"
+msgstr "찍지 마요!"
+
+msgid "GUEST_CAMERA_PENGUIN"
+msgstr "부끄러워요"
+
+msgid "GUEST_CAMERA_RABBIT"
+msgstr "세수 안 했어요"
+
+msgid "GUEST_CAPTION_BATTER"
+msgstr "삼진 아니에요"
+
+msgid "GUEST_CAPTION_PENGUIN"
+msgstr "박자 맞았죠?"
+
+msgid "GUEST_CAPTION_RABBIT"
+msgstr "팔 안 아파요"
+
+msgid "GUEST_EDIT_BATTER"
+msgstr "다시 할게요"
+
+msgid "GUEST_EDIT_PENGUIN"
+msgstr "NG 아니죠?"
+
+msgid "GUEST_EDIT_RABBIT"
+msgstr "한 번만 더요"
+
+msgid "GUEST_LAST_BLEEP"
+msgstr "진심이에요!"
+
+msgid "GUEST_LAST_CAMERA"
+msgstr "예쁘게 나왔죠?"
+
+msgid "GUEST_LAST_CAPTION"
+msgstr "담장 넘겼다!"
+
+msgid "GUEST_LAST_CUTIN"
+msgstr "푸하하하!"
+
+msgid "GUEST_LAST_EDIT"
+msgstr "저 잘했죠?"
+
+msgid "HARD_BASEBALL_SUBTITLE"
+msgstr "9회말 투아웃"
+
+msgid "HARD_BLEEP_SUBTITLE"
+msgstr "금칙어 폭주"
+
+msgid "HARD_CAMERA_SUBTITLE"
+msgstr "숨 막히는 추격전"
+
+msgid "HARD_CAPTION_SUBTITLE"
+msgstr "야근 속기사"
+
+msgid "HARD_CUTIN_SUBTITLE"
+msgstr "해골 연속 낙하"
+
+msgid "HARD_EDIT_SUBTITLE"
+msgstr "마감 십 분 전"
+
+msgid "HARD_GIMBAP_SUBTITLE"
+msgstr "야간 급행 열차"
+
+msgid "HARD_MOCHI_SUBTITLE"
+msgstr "떡메 두 번, 길게 한 번"
+
+msgid "HARD_PENGUIN_SUBTITLE"
+msgstr "빙판 엇박 행진"
+
+msgid "HARD_PUDDING_SUBTITLE"
+msgstr "두 번 튀는 푸딩"
+
+msgid "HARD_REMIX_SUBTITLE"
+msgstr "채널 쟁탈전"
+
+msgid "HARD_STUDIO_REMIX_SUBTITLE"
+msgstr "다섯 방 동시 마감"
+
+msgid "HEARTS_DOWN"
+msgstr "컷! NG!"
+
+msgid "HUD_AUTO"
+msgstr "자동 시범"
+
+msgid "HUD_COMBO"
+msgstr "콤보"
+
+msgid "HUD_COOP_READY"
+msgstr "{player} 준비!"
+
+msgid "HUD_COOP_START"
+msgstr "번갈아 따라 해요!"
+
+msgid "HUD_COOP_TURN"
+msgstr "{player} 차례!"
+
+msgid "HUD_COPY"
+msgstr "잘 보고 따라 해요!"
+
+msgid "HUD_CUE_LONG"
+msgstr "낮은 톡에 준비, 높은 딱에 눌러요"
+
+msgctxt "camera"
+msgid "HUD_CUE_LONG"
+msgstr "낮은 톡에 준비, 높은 딱에 휙 밀어요"
+
+msgctxt "edit"
+msgid "HUD_CUE_LONG"
+msgstr "낮은 톡에 준비, 높은 딱에 쓱 그어요"
+
+msgid "HUD_CUE_SHORT"
+msgstr "톡에 준비, 딱에 눌러요!"
+
+msgctxt "camera"
+msgid "HUD_CUE_SHORT"
+msgstr "톡에 준비, 딱에 휙!"
+
+msgctxt "edit"
+msgid "HUD_CUE_SHORT"
+msgstr "톡에 준비, 딱에 쓱!"
+
+msgid "HUD_DOT_LINE"
+msgstr "점은 쿵! 선은 꾹!"
+
+msgctxt "camera"
+msgid "HUD_DOT_LINE"
+msgstr "점은 휙! 선은 가만히!"
+
+msgctxt "edit"
+msgid "HUD_DOT_LINE"
+msgstr "점은 쓱! 선은 잡기!"
+
+msgid "HUD_FEVER"
+msgstr "피버"
+
+msgid "HUD_FIRST_ANYWHERE"
+msgstr "숟가락이 닿을 때 화면 어디든 눌러요"
+
+msgid "HUD_FIRST_NOD_HELP"
+msgstr "손을 펴면 기다려요. 끄덕일 때 톡!"
+
+msgid "HUD_FIRST_SPOON"
+msgstr "숟가락이 닿을 때 눌러요"
+
+msgid "HUD_FIRST_TAP_HELP"
+msgstr "화면 아무 곳이나 톡! 숟가락이 닿을 때 눌러요"
+
+msgid "HUD_GOOD_WORK"
+msgstr "수고했어요!"
+
+msgid "HUD_HOLD_EARS"
+msgstr "귀를 모으면 준비! 쿵에 꾹, 귀를 펴면 떼요!"
+
+msgid "HUD_HOLD_HELP"
+msgstr "길게 꾹, 말풍선에 맞춰 떼요!"
+
+msgctxt "camera"
+msgid "HUD_HOLD_HELP"
+msgstr "휙 밀고 가만히, 튀면 다시 휙!"
+
+msgctxt "edit"
+msgid "HUD_HOLD_HELP"
+msgstr "손가락으로 잡았다가 휙 던져요!"
+
+msgid "HUD_HOLD_RING"
+msgstr "길게 꾹, 빈 원에서 떼요!"
+
+msgid "HUD_LEGEND_HOLD"
+msgstr "● 누르기  ─ 꾹 유지  ○ 떼기"
+
+msgctxt "camera"
+msgid "HUD_LEGEND_HOLD"
+msgstr "● 밀기  ─ 멈추기  ○ 다시 밀기"
+
+msgctxt "edit"
+msgid "HUD_LEGEND_HOLD"
+msgstr "● 긋기  ─ 잡기  ○ 던지기"
+
+msgid "HUD_LEGEND_TAP"
+msgstr "● 맞출 박   | 쉬는 박"
+
+msgid "HUD_LESSON"
+msgstr "박자 연습"
+
+msgid "HUD_LESSON_COUNT"
+msgstr "연습 {i} / {n}"
+
+msgid "HUD_LESSON_THEN_LIVE"
+msgstr "연습 후 본방 시작"
+
+msgid "HUD_LIVE_NOW"
+msgstr "본방 시작!"
+
+msgid "HUD_OFF_AIR"
+msgstr "방송 끝!"
+
+msgid "HUD_PRACTICE_BAR"
+msgstr "{n}구간 연습"
+
+msgid "HUD_PRACTICE_COUNT"
+msgstr "연습   {i} / {n}"
+
+msgid "HUD_REST_1"
+msgstr "한 박 쉬고"
+
+msgid "HUD_REST_1_HALF"
+msgstr "한 박 반 쉬고"
+
+msgid "HUD_REST_2"
+msgstr "두 박 쉬고"
+
+msgid "HUD_REST_HALF"
+msgstr "반 박 쉬고"
+
+msgid "HUD_RESUME_BAR"
+msgstr "구간 처음부터"
+
+msgid "HUD_RESUME_DEMO"
+msgstr "시범부터 이어서"
+
+msgid "HUD_RING_IF"
+msgstr "원이 겹치면 눌러요!"
+
+msgctxt "camera"
+msgid "HUD_RING_IF"
+msgstr "원이 겹치면 휙 밀어요!"
+
+msgctxt "edit"
+msgid "HUD_RING_IF"
+msgstr "원이 겹치면 쓱 그어요!"
+
+msgid "HUD_RING_WHEN"
+msgstr "원이 겹칠 때 눌러요!"
+
+msgctxt "camera"
+msgid "HUD_RING_WHEN"
+msgstr "원이 겹칠 때 휙 밀어요!"
+
+msgctxt "edit"
+msgid "HUD_RING_WHEN"
+msgstr "원이 겹칠 때 쓱 그어요!"
+
+msgid "HUD_ROOM_CAMERA"
+msgstr "카메라실  ·  좌우로 휙!"
+
+msgid "HUD_ROOM_EDIT"
+msgstr "편집실  ·  위아래로 쓱!"
+
+msgid "HUD_ROOM_HOLD"
+msgstr "{name}  ·  길게 꾹!"
+
+msgid "HUD_ROOM_TAP"
+msgstr "{name}  ·  화면을 톡!"
+
+msgid "HUD_WATCH"
+msgstr "잘 봐요"
+
+msgid "HUD_WATCH_DEMO"
+msgstr "시범 보기"
+
+msgid "HUD_WATCH_FIRST"
+msgstr "먼저 보고 따라 해요"
+
+msgid "HUD_YOUR_TURN"
+msgstr "내 차례!"
+
+msgid "ICON_ALBUM"
+msgstr "스티커 앨범"
+
+msgid "ICON_LIKE"
+msgstr "좋아요"
+
+msgid "ICON_MUTE"
+msgstr "소리 끄기"
+
+msgid "ICON_PAUSE"
+msgstr "일시정지"
+
+msgid "ICON_RESTART"
+msgstr "처음부터"
+
+msgid "ICON_RESUME"
+msgstr "계속하기"
+
+msgid "ICON_SETTINGS"
+msgstr "설정"
+
+msgid "ICON_SHARE"
+msgstr "속보 이미지 만들기"
+
+msgid "ICON_TODAY"
+msgstr "오늘의 방송"
+
+msgid "ICON_UNMUTE"
+msgstr "소리 켜기"
+
+msgid "JOKE_1"
+msgstr "왕이 넘어지면?|킹콩!"
+
+msgid "JOKE_2"
+msgstr "얼음이 죽으면?|다이빙!"
+
+msgid "JOKE_3"
+msgstr "소가 웃으면?|우하하!"
+
+msgid "JOKE_4"
+msgstr "오리가 얼면?|언덕!"
+
+msgid "JOKE_5"
+msgstr "세균 중 대장은?|대장균!"
+
+msgid "JOKE_6"
+msgstr "바나나가 웃으면?|바나나킥!"
+
+msgid "JOKE_LAST"
+msgstr "김밥이 죽으면?|김밥천국!"
+
+msgid "JOSA_SUBJECT"
+msgstr "이|가"
+
+msgid "JUDGE_COMBO_LOST"
+msgstr "콤보 끊김"
+
+msgid "JUDGE_EARLY"
+msgstr "일찍 뗐어요"
+
+msgctxt "camera"
+msgid "JUDGE_EARLY"
+msgstr "너무 일찍 움직였어요"
+
+msgctxt "edit"
+msgid "JUDGE_EARLY"
+msgstr "일찍 던졌어요"
+
+msgid "JUDGE_EXACT"
+msgstr "딱 맞아요!"
+
+msgid "JUDGE_EXTRA"
+msgstr "엇!"
+
+msgid "JUDGE_FAST"
+msgstr "살짝 빨라요"
+
+msgid "JUDGE_HOLDING"
+msgstr "꾹…"
+
+msgctxt "camera"
+msgid "JUDGE_HOLDING"
+msgstr "가만히…"
+
+msgctxt "edit"
+msgid "JUDGE_HOLDING"
+msgstr "꽉 잡고…"
+
+msgid "JUDGE_HOLDING_EARS"
+msgstr "꾹… 귀 펴면 떼요!"
+
+msgid "JUDGE_HOLDING_RING"
+msgstr "꾹… 빈 원에서 떼요!"
+
+msgctxt "camera"
+msgid "JUDGE_HOLDING_RING"
+msgstr "가만히… 빈 원에서 휙!"
+
+msgctxt "edit"
+msgid "JUDGE_HOLDING_RING"
+msgstr "꽉 잡고… 빈 원에서 휙!"
+
+msgid "JUDGE_HOLD_NEXT"
+msgstr "이번엔 꾹!"
+
+msgctxt "camera"
+msgid "JUDGE_HOLD_NEXT"
+msgstr "휙 하고 멈춰요!"
+
+msgctxt "edit"
+msgid "JUDGE_HOLD_NEXT"
+msgstr "이번엔 잡아요!"
+
+msgid "JUDGE_HOLD_SOON"
+msgstr "곧 꾹! 귀 펴면 떼요"
+
+msgid "JUDGE_LATE"
+msgstr "조금 늦었어요"
+
+msgid "JUDGE_MISS"
+msgstr "아차!"
+
+msgid "JUDGE_RELEASE"
+msgstr "톡! 떼요"
+
+msgctxt "camera"
+msgid "JUDGE_RELEASE"
+msgstr "지금 휙!"
+
+msgctxt "edit"
+msgid "JUDGE_RELEASE"
+msgstr "휙! 던져요"
+
+msgid "JUDGE_RELEASE_EXACT"
+msgstr "톡! 딱 맞아요!"
+
+msgctxt "camera"
+msgid "JUDGE_RELEASE_EXACT"
+msgstr "휙! 딱 맞아요!"
+
+msgctxt "edit"
+msgid "JUDGE_RELEASE_EXACT"
+msgstr "휙! 딱 맞아요!"
+
+msgid "JUDGE_RELEASE_NOW"
+msgstr "지금 떼요!"
+
+msgid "JUDGE_RESTING"
+msgstr "아직 쉬는 박이에요"
+
+msgid "JUDGE_SLOW"
+msgstr "살짝 늦어요"
+
+msgid "JUDGE_SOON"
+msgstr "조금 빨랐어요"
+
+msgid "JUDGE_STREAK"
+msgstr "{n}연속!"
+
+msgid "JUDGE_TAP_NOW"
+msgstr "톡!"
+
+msgid "JUDGE_TIMEOUT"
+msgstr "너무 오래 눌렀어요"
+
+msgctxt "camera"
+msgid "JUDGE_TIMEOUT"
+msgstr "놓쳤어요"
+
+msgctxt "edit"
+msgid "JUDGE_TIMEOUT"
+msgstr "너무 오래 잡았어요"
+
+msgid "JUDGE_WRONG"
+msgstr "반대쪽이에요"
+
+msgid "LEVEL_A11Y"
+msgstr "난이도 {name}"
+
+msgid "LINEUP_BEST"
+msgstr "최고 시청률 {pct}%"
+
+msgid "LINEUP_FIRST"
+msgstr "첫 방송에 도전해 보세요"
+
+msgid "LINEUP_LOCKED"
+msgstr "잠김  ·  {name} 시청률 50% 필요"
+
+msgid "LINEUP_PICK_GAME"
+msgstr "게임을 고르면 TV에서 미리 볼 수 있어요"
+
+msgid "LINEUP_PICK_SHOW"
+msgstr "방송을 고르면 TV에서 미리 볼 수 있어요"
+
+msgid "LINEUP_ROW_A11Y"
+msgstr "{n}번 {name} · {hint}"
+
+msgid "LINEUP_TITLE"
+msgstr "편성표"
+
+msgid "LINEUP_TOYS_HINT"
+msgstr "모은 말랑이를 만져 보세요"
+
+msgid "MAZE_BOTH_OUT"
+msgstr "동반 탈출!"
+
+msgid "MAZE_ESCAPED"
+msgstr "탈출 성공!"
+
+msgid "MAZE_EXIT_HINT"
+msgstr "출구 힌트  ·  {way}"
+
+msgid "MAZE_FAILED"
+msgstr "탈출 실패"
+
+msgid "MAZE_FORK"
+msgstr "출구 {exit}  /  테이프 {tape}"
+
+msgid "MAZE_FORK_AHEAD"
+msgstr "{n}칸 앞  ·  테이프는 {side}"
+
+msgid "MAZE_FORWARD"
+msgstr "전진"
+
+msgid "MAZE_LEFT"
+msgstr "좌회전"
+
+msgid "MAZE_LEFT_BEATS"
+msgid_plural "MAZE_LEFT_BEATS"
+msgstr[0] "남은 {n}박"
+
+msgid "MAZE_NEXT_FLOOR"
+msgstr "다음 층으로!"
+
+msgid "MAZE_PRACTICE_DONE"
+msgstr "연습 끝!"
+
+msgid "MAZE_RADIO_1"
+msgstr "“거기… 들리세요?”"
+
+msgid "MAZE_RADIO_2"
+msgstr "“저도 퇴근하고 싶어요.”"
+
+msgid "MAZE_RADIO_3"
+msgstr "“문 앞에서 기다릴게요.”"
+
+msgid "MAZE_RIGHT"
+msgstr "우회전"
+
+msgid "MAZE_SIGN"
+msgstr "심야 방송국"
+
+msgid "MAZE_TAP"
+msgstr "톡"
+
+msgid "MAZE_TAPE_AHEAD"
+msgstr "직진"
+
+msgid "MAZE_TAPE_LEFT"
+msgstr "왼쪽"
+
+msgid "MAZE_TAPE_RIGHT"
+msgstr "오른쪽"
+
+msgid "MAZE_TIME_UP"
+msgstr "시간 끝!"
+
+msgid "MAZE_TIP_COMBO"
+msgstr "4콤보로 발자국 찾기"
+
+msgid "MAZE_TIP_EXIT"
+msgstr "함께 출구까지!"
+
+msgid "MAZE_TIP_TAPES"
+msgstr "테이프 3개로 비밀 엔딩"
+
+msgid "MAZE_TIP_TRAIL"
+msgstr "보라색 발자국을 따라가요"
+
+msgid "MAZE_TOGETHER"
+msgstr "같이 퇴근 성공!"
+
+msgid "MAZE_TURN"
+msgstr "방향을 돌려요"
+
+msgid "MENU_BADGE_A11Y"
+msgstr "{name}, 바꾸기"
+
+msgid "MENU_BAND_ARCADE"
+msgstr "오락실"
+
+msgid "MENU_BAND_REGULAR"
+msgstr "정규 방송"
+
+msgid "MENU_BAND_STUDIO"
+msgstr "제작실"
+
+msgid "MENU_DEMO"
+msgstr "시범 보기"
+
+msgid "MENU_DEMO_NOTE"
+msgstr "시청권 없이 방송을 끝까지 봐요"
+
+msgid "MENU_DUO_PREFIX"
+msgstr "2인 "
+
+msgid "MENU_ENCORE"
+msgstr "앙코르"
+
+msgid "MENU_ENCORE_NOTE"
+msgstr "목숨 3개로 끝없이 도전해요"
+
+msgid "MENU_EXTRAS"
+msgstr "번외편"
+
+msgid "MENU_EXTRAS_NOTE"
+msgstr "색다른 규칙으로 도전해요"
+
+msgid "MENU_FIRST_GOAL"
+msgstr "시청률 50%면 야구가 열려요"
+
+msgid "MENU_GOTO"
+msgstr "{name} 하러 가기"
+
+msgid "MENU_GOTO_SHOW"
+msgstr "{name} 편 하러 가기"
+
+msgid "MENU_IN_ORDER"
+msgstr "앞 방송부터 차례로 열려요"
+
+msgid "MENU_MORE"
+msgstr "{name} · 더보기"
+
+msgid "MENU_MORE_A11Y"
+msgstr "방송 메뉴 열기 · {name}"
+
+msgid "MENU_MORE_PRACTICE"
+msgstr "무료 연습 · 더보기"
+
+msgid "MENU_OPTIONS"
+msgstr "방송 방식"
+
+msgid "MENU_OPTIONS_NOTE"
+msgstr "혼자 또는 둘이 번갈아 플레이해요"
+
+msgid "MENU_PRACTICE"
+msgstr "무료 연습"
+
+msgid "MENU_PRACTICE_NOTE"
+msgstr "시청권 없이 첫 구간부터 연습해요"
+
+msgid "MENU_PREVIEW"
+msgstr "미리 보기"
+
+msgid "MENU_REMIX_OPTIONS"
+msgstr "특집 메뉴"
+
+msgid "MENU_START"
+msgstr "방송 시작"
+
+msgid "MENU_START_SERIES"
+msgstr "5편 시작"
+
+msgid "MENU_TAB_A11Y"
+msgstr "{name} 선택됨 · 편성표 열기"
+
+msgid "MENU_TOOLS"
+msgstr "방송 메뉴"
+
+msgid "MENU_TOOLS_A11Y"
+msgstr "{title} 열기 · {name}"
+
+msgid "NEWS_ALL_EXACT"
+msgstr "{name}의 모든 박자를 정확히 맞혔어요!"
+
+msgid "NEWS_AVERAGE"
+msgstr "평균 시청률 {pct}%"
+
+msgid "NEWS_COOP"
+msgstr "[2인 생방송] 1P {a}/{b} · 2P {c}/{d}"
+
+msgid "NEWS_ENCORE_BARS"
+msgid_plural "NEWS_ENCORE_BARS"
+msgstr[0] "{n}구간 돌파"
+
+msgid "NEWS_ENCORE_BEST"
+msgstr "내 최고 기록  {n}구간"
+
+msgid "NEWS_ENCORE_OPEN"
+msgstr "무한 앙코르가 열렸어요!"
+
+msgid "NEWS_ENCORE_SUB"
+msgstr "웨이브 {wave}     누적 성공 {n}회"
+
+msgid "NEWS_ENDING_OPEN"
+msgstr "{name} 특별 엔딩을 열었어요!"
+
+msgid "NEWS_ENDING_SEEN"
+msgstr "{name} 특별 엔딩을 봤어요!"
+
+msgid "NEWS_FIELD"
+msgstr "현장 기록"
+
+msgid "NEWS_FIRST_BAR_OUT"
+msgstr "첫 구간에서 종영"
+
+msgid "NEWS_LAST_WAVE"
+msgstr "마지막 웨이브"
+
+msgid "NEWS_MOCHI_OPEN"
+msgstr "펭귄 편과 예능 제작실이 열렸어요!"
+
+msgid "NEWS_OFFBEAT"
+msgstr "박자가 계속 어긋나면 소리에 맞춰 보세요"
+
+msgid "NEWS_PRACTICE_BAR"
+msgstr "기록 보기에서 {n}구간을 연습해 보세요"
+
+msgid "NEWS_RATING"
+msgstr "시청률 {pct}%"
+
+msgid "NEWS_REMIX_DONE"
+msgstr "특집 리믹스 완료! 시청률 {pct}%"
+
+msgid "NEWS_REMIX_OPEN"
+msgstr "특집 리믹스가 열렸어요!"
+
+msgid "NEWS_ROOM_OPEN"
+msgstr "{name} 방이 열렸어요!"
+
+msgid "NEWS_SAVE_FAIL"
+msgstr "저장 실패 · 설정에서 기록을 백업해 주세요"
+
+msgid "NEWS_SAVE_FAIL_RECORD"
+msgstr "기록 저장 실패 · 설정에서 백업해 주세요"
+
+msgid "NEWS_SERIES_DONE"
+msgstr "다섯 편의 방송을 마쳤어요!"
+
+msgid "NEWS_SERIES_SUB"
+msgstr "다섯 편 통합     딱 맞춘 비율 {pct}%"
+
+msgid "NEWS_SHOW_CHART"
+msgstr "방송별 시청률"
+
+msgid "NEWS_SHOW_DONE"
+msgstr "{name} 방송을 마쳤어요"
+
+msgid "NEWS_SHOW_OPEN"
+msgstr "{name} 편이 열렸어요!"
+
+msgid "NEWS_STICKER_GOT"
+msgstr "{name} 스티커를 받았어요!"
+
+msgid "NEWS_SUB"
+msgstr "성공 {hits} / {total}     최대 {n}콤보"
+
+msgid "NEWS_TAG_EXCLUSIVE"
+msgstr "단독"
+
+msgid "NEWS_TAG_FLASH"
+msgstr "속보"
+
+msgid "NEWS_TAG_SPECIAL"
+msgstr "특집"
+
+msgid "NEWS_TRY_IT"
+msgstr "이번엔 직접 따라 해 볼까요?"
+
+msgid "OFFER_AD"
+msgstr "광고 보고 이어하기"
+
+msgid "OFFER_BEST"
+msgstr "지금 끝내도 최고 기록이에요!"
+
+msgid "OFFER_COIN"
+msgstr "{n}코인으로 이어하기"
+
+msgid "OFFER_COIN_EMPTY"
+msgstr "코인 0개 · 눌러서 충전"
+
+msgid "OFFER_COIN_LEFT"
+msgstr "한 판에 {max}번까지 · {n}번 남음"
+
+msgid "OFFER_COIN_NOTE"
+msgstr "목숨 가득 · 보유 {n}개"
+
+msgid "OFFER_END"
+msgstr "여기서 끝내기"
+
+msgid "OFFER_FROM"
+msgstr "틀린 구간부터 목숨 {n}개로 다시!"
+
+msgid "OFFER_FROM_HERE"
+msgstr "멈춘 자리부터 목숨 {n}개로 다시!"
+
+msgid "OFFER_GO"
+msgstr "바로 이어하기"
+
+msgid "OFFER_NOTE"
+msgstr "목숨 하나로, 틀린 구간부터 한 번만"
+
+msgid "OFFER_ONE"
+msgstr "한 구간만 더 넘기면 최고 기록!"
+
+msgid "OFFER_PART"
+msgstr "{i}/{n}구간"
+
+msgid "OFFER_RETAKE"
+msgstr "이어서 할까요?"
+
+msgid "OFFER_ROOM"
+msgstr "{i}/{n}번째 방"
+
+msgid "OFFER_SHORT"
+msgid_plural "OFFER_SHORT"
+msgstr[0] "최고 기록까지 {n}구간 남았어요"
+
+msgid "OFFER_TITLE"
+msgstr "강제 종영 위기!"
+
+msgid "OPTIONS_DUO"
+msgstr "2인 교대"
+
+msgid "OPTIONS_DUO_CALL_TIP"
+msgstr "1P 원·투 / 2P 호·이 다음에 쳐요"
+
+msgid "OPTIONS_DUO_TIP"
+msgstr "둘이 한 구간씩 번갈아 해요"
+
+msgid "OPTIONS_FIXED"
+msgstr "기본 속도 고정"
+
+msgid "OPTIONS_LEVEL"
+msgstr "난이도 · 빠르기"
+
+msgid "OPTIONS_NORMAL"
+msgstr "일반 · 기본"
+
+msgid "OPTIONS_REMIX_LOCKED"
+msgstr "김밥 편 50%에 열려요"
+
+msgid "OPTIONS_REMIX_START"
+msgstr "리믹스 시작"
+
+msgid "OPTIONS_SOLO"
+msgstr "혼자 하기"
+
+msgid "OPTIONS_SOLO_CALL_TIP"
+msgstr "원·투나 호·이 다음 박에 쳐요"
+
+msgid "OPTIONS_SOLO_TIP"
+msgstr "모든 구간을 혼자 해요"
+
+msgid "OPTIONS_WATCH"
+msgstr "자동 보기"
+
+msgid "OPTIONS_WATCH_REMIX"
+msgstr "리믹스 자동 보기"
+
+msgid "PASS_A11Y"
+msgstr "무제한 시청권 · 광고 없이 몇 판이든 · 한 번만 결제 · {price} 자세히 보기"
+
+msgid "PASS_ACTIVE"
+msgstr "무제한 이용 중"
+
+msgid "PASS_ENDLESS"
+msgstr "몇 판이든!"
+
+msgid "PASS_MORE"
+msgstr "자세히 보기"
+
+msgid "PASS_NO_ADS"
+msgstr "광고 없이"
+
+msgid "PASS_ONCE"
+msgstr "한 번만 결제"
+
+msgid "PAUSE_DEMO"
+msgstr "이 구간 시범 보기"
+
+msgid "PAUSE_DONE_PRACTICE"
+msgstr "연습 마치기"
+
+msgid "PAUSE_END_PRACTICE"
+msgstr "연습 종료"
+
+msgid "PAUSE_END_SHORTS"
+msgstr "특집 종료"
+
+msgid "PAUSE_FROM_DEMO"
+msgstr "방금 본 시범부터 이어져요"
+
+msgid "PAUSE_FROM_PART"
+msgstr "이 구간 처음부터 이어져요"
+
+msgid "PAUSE_GO_LIVE"
+msgstr "본방 바로 시작"
+
+msgid "PAUSE_TITLE"
+msgstr "잠깐 쉴까요?"
+
+msgid "PHOTO_10_GOAL"
+msgstr "방송 시청률 100%와 모든 박자 딱 맞춤"
+
+msgid "PHOTO_10_MEMO"
+msgstr "단 1프레임의 오차도 없었다."
+
+msgid "PHOTO_10_SHORT"
+msgstr "완벽한 방송"
+
+msgid "PHOTO_10_TITLE"
+msgstr "완벽한 생방송"
+
+msgid "PHOTO_11_GOAL"
+msgstr "시청률 20% 미만 또는 목숨 소진"
+
+msgid "PHOTO_11_HINT"
+msgstr "시청률 바닥?"
+
+msgid "PHOTO_11_MEMO"
+msgstr "죄송합니다, 잠시 화면 조정 시간입니다."
+
+msgid "PHOTO_11_SHORT"
+msgstr "방송사고"
+
+msgid "PHOTO_11_TITLE"
+msgstr "역대급 방송사고"
+
+msgid "PHOTO_12_GOAL"
+msgstr "시청률 48~49.9% 또는 88~89.9%로 종료"
+
+msgid "PHOTO_12_HINT"
+msgstr "별이 눈앞에…"
+
+msgid "PHOTO_12_MEMO"
+msgstr "방금 그 한 박자만 맞았어도…!"
+
+msgid "PHOTO_12_SHORT"
+msgstr "딱 한 끗!"
+
+msgid "PHOTO_12_TITLE"
+msgstr "아차, 딱 한 끗!"
+
+msgid "PHOTO_13_GOAL"
+msgstr "프로 PD 방송에서 시청률 90% 달성"
+
+msgid "PHOTO_13_MEMO"
+msgstr "안경을 쓰니 대본이 보인다."
+
+msgid "PHOTO_13_SHORT"
+msgstr "프로 PD"
+
+msgid "PHOTO_13_TITLE"
+msgstr "프로 PD 임명장"
+
+msgid "PHOTO_14_GOAL"
+msgstr "무한 앙코르 20구간 돌파"
+
+msgid "PHOTO_14_MEMO"
+msgstr "박수는 계속된다. 날개가 떨려도."
+
+msgid "PHOTO_14_SHORT"
+msgstr "앙코르 생존자"
+
+msgid "PHOTO_14_TITLE"
+msgstr "무한 앙코르 생존자"
+
+msgid "PHOTO_15_GOAL"
+msgstr "5편 연속 방송 평균 시청률 80% 달성"
+
+msgid "PHOTO_15_MEMO"
+msgstr "소품도 한꺼번에 퇴근합니다."
+
+msgid "PHOTO_15_SHORT"
+msgstr "다섯 탕 연근"
+
+msgid "PHOTO_15_TITLE"
+msgstr "다섯 탕 연근"
+
+msgid "PHOTO_16_GOAL"
+msgstr "2인 교대 방송에서 합산 시청률 85% 달성"
+
+msgid "PHOTO_16_MEMO"
+msgstr "손발은 맞았는데 숟가락이…"
+
+msgid "PHOTO_16_SHORT"
+msgstr "PD 듀오"
+
+msgid "PHOTO_16_TITLE"
+msgstr "환상의 PD 듀오"
+
+msgid "PHOTO_17_GOAL"
+msgstr "말랑이 20종 모두 수집"
+
+msgid "PHOTO_17_MEMO"
+msgstr "소파에 제 자리는 없나요?"
+
+msgid "PHOTO_17_SHORT"
+msgstr "말랑이 수집"
+
+msgid "PHOTO_17_TITLE"
+msgstr "말랑이 컬렉터"
+
+msgid "PHOTO_18_GOAL"
+msgstr "심야 방송국에서 테이프 3개를 모아 탈출"
+
+msgid "PHOTO_18_MEMO"
+msgstr "야근의 증거를 확보했다."
+
+msgid "PHOTO_18_SHORT"
+msgstr "심야의 진실"
+
+msgid "PHOTO_18_TITLE"
+msgstr "심야의 진실"
+
+msgid "PHOTO_19_GOAL"
+msgstr "한입 타워에서 함정을 피해 시청률 90% 달성"
+
+msgid "PHOTO_19_MEMO"
+msgstr "한입에 먹으려면 사다리가 필요해요."
+
+msgid "PHOTO_19_SHORT"
+msgstr "한입 타워"
+
+msgid "PHOTO_19_TITLE"
+msgstr "전설의 한입 타워"
+
+msgid "PHOTO_1_GOAL"
+msgstr "정규 방송 한 편에서 시청률 50% 달성"
+
+msgid "PHOTO_1_MEMO"
+msgstr "입사 첫날, 숟가락이 떨렸다."
+
+msgid "PHOTO_1_SHORT"
+msgstr "첫 생방송"
+
+msgid "PHOTO_1_TITLE"
+msgstr "첫 생방송 무사 종료"
+
+msgid "PHOTO_20_GOAL"
+msgstr "김밥펭귄 어려움 70% 또는 50콤보 달성"
+
+msgid "PHOTO_20_MEMO"
+msgstr "구름 위에도 김밥 배달이 됩니다."
+
+msgid "PHOTO_20_SHORT"
+msgstr "날아라 펭귄"
+
+msgid "PHOTO_20_TITLE"
+msgstr "하늘을 난 펭귄"
+
+msgid "PHOTO_21_GOAL"
+msgstr "정규 방송 다섯 편 모두 왕관 획득"
+
+msgid "PHOTO_21_MEMO"
+msgstr "오늘은 모두가 주인공!"
+
+msgid "PHOTO_21_SHORT"
+msgstr "왕관 수집가"
+
+msgid "PHOTO_21_TITLE"
+msgstr "전 채널 왕관 수집가"
+
+msgid "PHOTO_22_GOAL"
+msgstr "오늘의 방송 1화에서 체리를 모자에 착지"
+
+msgid "PHOTO_22_HINT"
+msgstr "체리는 어디?"
+
+msgid "PHOTO_22_MEMO"
+msgstr "정작 요리사만 눈치채지 못했다."
+
+msgid "PHOTO_22_SHORT"
+msgstr "체리 모자"
+
+msgid "PHOTO_22_TITLE"
+msgstr "체리 모자 패션"
+
+msgid "PHOTO_23_GOAL"
+msgstr "조물조물 방에서 말랑이 50번 누르기"
+
+msgid "PHOTO_23_HINT"
+msgstr "조물조물…"
+
+msgid "PHOTO_23_MEMO"
+msgstr "손자국도 기념으로 남겨 둘까요?"
+
+msgid "PHOTO_23_SHORT"
+msgstr "말랑이 애호가"
+
+msgid "PHOTO_23_TITLE"
+msgstr "말랑이 애호가"
+
+msgid "PHOTO_24_GOAL"
+msgstr "앱을 켠 뒤 홈에서 다이얼 20번 돌리기"
+
+msgid "PHOTO_24_HINT"
+msgstr "채널을 빙글"
+
+msgid "PHOTO_24_MEMO"
+msgstr "잠깐만요, 안테나부터 풀고요!"
+
+msgid "PHOTO_24_SHORT"
+msgstr "다이얼 중독"
+
+msgid "PHOTO_24_TITLE"
+msgstr "다이얼 손맛 중독"
+
+msgid "PHOTO_25_GOAL"
+msgstr "기본 사진 1~12번을 모두 모으기"
+
+msgid "PHOTO_25_MEMO"
+msgstr "내일도 이 멤버로 부탁해요!"
+
+msgid "PHOTO_25_SHORT"
+msgstr "퇴근길 스냅"
+
+msgid "PHOTO_25_TITLE"
+msgstr "PD의 퇴근길 단체 스냅"
+
+msgid "PHOTO_26_GOAL"
+msgstr "92% 속도로 방송 시청률 70% 달성"
+
+msgid "PHOTO_26_MEMO"
+msgstr "거북이도 제 박자에 도착했다."
+
+msgid "PHOTO_26_SHORT"
+msgstr "거북이 박자"
+
+msgid "PHOTO_26_TITLE"
+msgstr "느긋한 첫 박"
+
+msgid "PHOTO_27_GOAL"
+msgstr "서로 다른 방송 3편에서 하드 70% 달성"
+
+msgid "PHOTO_27_MEMO"
+msgstr "빙산도 세 번 오르면 출근길이다."
+
+msgid "PHOTO_27_SHORT"
+msgstr "하드 삼봉"
+
+msgid "PHOTO_27_TITLE"
+msgstr "하드 삼봉 등정"
+
+msgid "PHOTO_28_GOAL"
+msgstr "하드와 124% 속도를 함께 켜고 90% 달성"
+
+msgid "PHOTO_28_MEMO"
+msgstr "대본보다 먼저 도착했습니다."
+
+msgid "PHOTO_28_SHORT"
+msgstr "로켓 방송"
+
+msgid "PHOTO_28_TITLE"
+msgstr "로켓 생방송"
+
+msgid "PHOTO_29_GOAL"
+msgstr "오락실 3종에서 어려움 70% 달성"
+
+msgid "PHOTO_29_MEMO"
+msgstr "동전 세 닢인 줄 알고 쓸 뻔했다."
+
+msgid "PHOTO_29_SHORT"
+msgstr "금메달 3종"
+
+msgid "PHOTO_29_TITLE"
+msgstr "오락실 금메달"
+
+msgid "PHOTO_2_GOAL"
+msgstr "방송에서 30콤보 달성"
+
+msgid "PHOTO_2_MEMO"
+msgstr "방청객들이 박수를 멈추지 않는다."
+
+msgid "PHOTO_2_SHORT"
+msgstr "황금손"
+
+msgid "PHOTO_2_TITLE"
+msgstr "스튜디오 황금손"
+
+msgid "PHOTO_30_GOAL"
+msgstr "방송에서 헛탭 없이 딱 한 박만 놓치기"
+
+msgid "PHOTO_30_MEMO"
+msgstr "한 알이 어디로 굴러갔더라?"
+
+msgid "PHOTO_30_SHORT"
+msgstr "한 박 놓침"
+
+msgid "PHOTO_30_TITLE"
+msgstr "체리 하나만 쏙"
+
+msgid "PHOTO_31_GOAL"
+msgstr "방송에서 모든 박을 맞히고 헛탭 딱 한 번"
+
+msgid "PHOTO_31_MEMO"
+msgstr "그건 축포 버튼인데요!"
+
+msgid "PHOTO_31_SHORT"
+msgstr "한 번 더"
+
+msgid "PHOTO_31_TITLE"
+msgstr "한 번 더 눌렀을 뿐"
+
+msgid "PHOTO_32_GOAL"
+msgstr "방송에서 피버로 하트를 회복하고 완주"
+
+msgid "PHOTO_32_MEMO"
+msgstr "반창고 한 장에 열다섯 박."
+
+msgid "PHOTO_32_SHORT"
+msgstr "하트 응급실"
+
+msgid "PHOTO_32_TITLE"
+msgstr "하트 응급실"
+
+msgid "PHOTO_33_GOAL"
+msgstr "방송에서 하트 하나를 남기고 50% 달성"
+
+msgid "PHOTO_33_MEMO"
+msgstr "심장 소리도 반주에 넣을까요?"
+
+msgid "PHOTO_33_SHORT"
+msgstr "마지막 하트"
+
+msgid "PHOTO_33_TITLE"
+msgstr "마지막 심장 박동"
+
+msgid "PHOTO_34_GOAL"
+msgstr "안내 ‘많이’와 판정 ‘넉넉히’로 정규 50%"
+
+msgid "PHOTO_34_MEMO"
+msgstr "병아리 조명팀, 오늘도 수고했어요."
+
+msgid "PHOTO_34_SHORT"
+msgstr "불빛 안내"
+
+msgid "PHOTO_34_TITLE"
+msgstr "불빛을 따라서"
+
+msgid "PHOTO_35_GOAL"
+msgstr "안내 ‘없음’과 판정 ‘보통’으로 정규 70%"
+
+msgid "PHOTO_35_MEMO"
+msgstr "날개가 먼저 박자를 기억했다."
+
+msgid "PHOTO_35_SHORT"
+msgstr "내 안의 박자"
+
+msgid "PHOTO_35_TITLE"
+msgstr "내 안의 메트로놈"
+
+msgid "PHOTO_36_GOAL"
+msgstr "홈에서 소리를 끄고 정규 방송 50% 달성"
+
+msgid "PHOTO_36_MEMO"
+msgstr "병아리가 잠들어서 자막만 내보냈다."
+
+msgid "PHOTO_36_SHORT"
+msgstr "무음 방송"
+
+msgid "PHOTO_36_TITLE"
+msgstr "쉿, 녹화 중"
+
+msgid "PHOTO_37_GOAL"
+msgstr "화면 효과 ‘줄임’으로 정규 방송 50% 달성"
+
+msgid "PHOTO_37_MEMO"
+msgstr "오늘은 찻잔 속 물결도 잔잔하다."
+
+msgid "PHOTO_37_SHORT"
+msgstr "고요한 오후"
+
+msgid "PHOTO_37_TITLE"
+msgstr "고요한 스튜디오"
+
+msgid "PHOTO_38_GOAL"
+msgstr "인형뽑기 마지막 박자를 모두 맞혀 두 마리 뽑기"
+
+msgid "PHOTO_38_HINT"
+msgstr "집게 하나에 둘?"
+
+msgid "PHOTO_38_MEMO"
+msgstr "펭귄의 빨간 띠를 끝까지 놓지 않은 병아리."
+
+msgid "PHOTO_38_SHORT"
+msgstr "두 마리!"
+
+msgid "PHOTO_38_TITLE"
+msgstr "거기서 왜 나와?"
+
+msgid "PHOTO_3_GOAL"
+msgstr "정규 방송 다섯 편 모두 시청률 50% 달성"
+
+msgid "PHOTO_3_MEMO"
+msgstr "이제 우리 방송국 얼굴 다 알아요."
+
+msgid "PHOTO_3_SHORT"
+msgstr "채널 완주"
+
+msgid "PHOTO_3_TITLE"
+msgstr "채널 완주"
+
+msgid "PHOTO_4_GOAL"
+msgstr "예능 제작실 한 편에서 시청률 50% 달성"
+
+msgid "PHOTO_4_MEMO"
+msgstr "삐 소리 넣다가 밤을 새웠다."
+
+msgid "PHOTO_4_SHORT"
+msgstr "제작실 야근조"
+
+msgid "PHOTO_4_TITLE"
+msgstr "제작실 야근조"
+
+msgid "PHOTO_5_GOAL"
+msgstr "오락실 3종 플레이 또는 말랑이 6개 수집"
+
+msgid "PHOTO_5_MEMO"
+msgstr "녹화 쉬는 시간엔 조물조물."
+
+msgid "PHOTO_5_SHORT"
+msgstr "오락실 단골"
+
+msgid "PHOTO_5_TITLE"
+msgstr "오락실 단골"
+
+msgid "PHOTO_6_GOAL"
+msgstr "오늘의 방송 세 회차에서 시청률 50% 달성"
+
+msgid "PHOTO_6_MEMO"
+msgstr "체리는 언제나 다른 스튜디오에 있다."
+
+msgid "PHOTO_6_SHORT"
+msgstr "체리 수색대"
+
+msgid "PHOTO_6_TITLE"
+msgstr "체리 수색대"
+
+msgid "PHOTO_7_GOAL"
+msgstr "하드 방송에서 시청률 70% 달성"
+
+msgid "PHOTO_7_MEMO"
+msgstr "잠깐, 악보가 두 배로 늘었는데요?"
+
+msgid "PHOTO_7_SHORT"
+msgstr "하드 데뷔"
+
+msgid "PHOTO_7_TITLE"
+msgstr "하드 모드 데뷔"
+
+msgid "PHOTO_8_GOAL"
+msgstr "124% 속도 방송에서 시청률 70% 달성"
+
+msgid "PHOTO_8_MEMO"
+msgstr "시청자 여러분, 배속 버튼 안 눌렀습니다."
+
+msgid "PHOTO_8_SHORT"
+msgstr "빨리감기"
+
+msgid "PHOTO_8_TITLE"
+msgstr "빨리감기 장인"
+
+msgid "PHOTO_9_GOAL"
+msgstr "번외편 보스전에서 리모컨 대왕에게 승리"
+
+msgid "PHOTO_9_MEMO"
+msgstr "채널권은 끝내 방송국이 지켰다."
+
+msgid "PHOTO_9_SHORT"
+msgstr "리모컨 대왕"
+
+msgid "PHOTO_9_TITLE"
+msgstr "리모컨 대왕 격파"
+
+msgid "PHOTO_ARCADE_GOAL"
+msgstr "게임 {n} / 3종   ·   말랑이 {squishy}개"
+
+msgid "PHOTO_BASIC"
+msgstr "기본 사진 {n} / 12장"
+
+msgid "PHOTO_GROUP_ALL"
+msgstr "전체"
+
+msgid "PHOTO_GROUP_ARCADE"
+msgstr "오락실"
+
+msgid "PHOTO_GROUP_COUNT"
+msgstr "{group} 사진  {n} / {total}장"
+
+msgid "PHOTO_GROUP_DARE"
+msgstr "도전"
+
+msgid "PHOTO_GROUP_OOPS"
+msgstr "실수"
+
+msgid "PHOTO_GROUP_SECRET"
+msgstr "비밀"
+
+msgid "PHOTO_GROUP_SETUP"
+msgstr "설정"
+
+msgid "PHOTO_GROUP_SHOW"
+msgstr "방송"
+
+msgid "PHOTO_LIST"
+msgstr "목록으로"
+
+msgid "PHOTO_MEMO"
+msgstr "PD 메모  ·  {group}"
+
+msgid "PHOTO_MINI_1"
+msgstr "정규 50%"
+
+msgid "PHOTO_MINI_10"
+msgstr "왕관 획득"
+
+msgid "PHOTO_MINI_13"
+msgstr "프로 90%"
+
+msgid "PHOTO_MINI_19"
+msgstr "함정 피하기"
+
+msgid "PHOTO_MINI_20"
+msgstr "어려움 70%"
+
+msgid "PHOTO_MINI_26"
+msgstr "92% 속도"
+
+msgid "PHOTO_MINI_28"
+msgstr "하드 124%"
+
+msgid "PHOTO_MINI_30"
+msgstr "한 박만"
+
+msgid "PHOTO_MINI_31"
+msgstr "헛탭 1회"
+
+msgid "PHOTO_MINI_32"
+msgstr "피버 회복"
+
+msgid "PHOTO_MINI_33"
+msgstr "하트 1개"
+
+msgid "PHOTO_MINI_34"
+msgstr "안내 많이"
+
+msgid "PHOTO_MINI_35"
+msgstr "안내 없음"
+
+msgid "PHOTO_MINI_36"
+msgstr "소리 끄기"
+
+msgid "PHOTO_MINI_37"
+msgstr "효과 줄임"
+
+msgid "PHOTO_MINI_38"
+msgstr "한 번에 둘"
+
+msgid "PHOTO_MINI_4"
+msgstr "제작실 50%"
+
+msgid "PHOTO_MINI_7"
+msgstr "하드 70%"
+
+msgid "PHOTO_MINI_8"
+msgstr "124% 속도"
+
+msgid "PHOTO_MINI_9"
+msgstr "보스 승리"
+
+msgid "PHOTO_NEW"
+msgstr "{name} · 새 사진"
+
+msgid "PHOTO_NEW_A11Y"
+msgid_plural "PHOTO_NEW_A11Y"
+msgstr[0] "{name}, 새 업적 사진 {n}장"
+
+msgid "PHOTO_NEXT"
+msgstr "다음"
+
+msgid "PHOTO_OPEN_TIP"
+msgstr "사진을 눌러 PD 메모 보기"
+
+msgid "PHOTO_PAGE"
+msgstr "{n} / {total}쪽"
+
+msgid "PHOTO_PREV"
+msgstr "이전"
+
+msgid "PHOTO_SAVE"
+msgstr "사진 저장"
+
+msgid "PHOTO_SECRET_11"
+msgstr "시청률이 바닥을 찍으면 무슨 일이?"
+
+msgid "PHOTO_SECRET_12"
+msgstr "별 하나에 한 끗 모자란 순간"
+
+msgid "PHOTO_SECRET_22"
+msgstr "1화의 체리가 엉뚱한 곳에?"
+
+msgid "PHOTO_SECRET_23"
+msgstr "말랑이를 자주 조물조물해 보세요"
+
+msgid "PHOTO_SECRET_24"
+msgstr "홈에서 채널을 계속 돌리면?"
+
+msgid "PHOTO_STICKER_TAB"
+msgstr "스티커 {n}/5"
+
+msgid "PHOTO_TAB"
+msgstr "업적 사진 {n}/{total}"
+
+msgid "PHOTO_TIP_FASTEST"
+msgstr "난이도에서 빠르기 맨 오른쪽 칸을 골라요"
+
+msgid "PHOTO_TIP_SETUP"
+msgstr "일반 난이도와 기본 빠르기로 끝까지 유지해요"
+
+msgid "PHOTO_TIP_SLOWEST"
+msgstr "난이도에서 빠르기 맨 왼쪽 칸을 골라요"
+
+msgid "PHOTO_TITLE"
+msgstr "업적 사진"
+
+msgid "PHOTO_TOAST_A11Y"
+msgstr "{name} · 업적 사진 보기"
+
+msgid "PHOTO_TOAST_MANY"
+msgstr "새 업적 사진 {n}장이 현상됐어요!"
+
+msgid "PHOTO_TOAST_ONE"
+msgstr "찰칵!  {name}"
+
+msgid "PHOTO_UNDEVELOPED"
+msgstr "미현상   ·   {group}"
+
+msgid "RESULT_ACCURACY"
+msgstr "딱 맞춘 비율"
+
+msgid "RESULT_ALBUM"
+msgstr "기념 앨범"
+
+msgid "RESULT_AVERAGE"
+msgstr "평균 시청률"
+
+msgid "RESULT_BACK_A11Y"
+msgstr "방송 선택으로 돌아가기"
+
+msgid "RESULT_BARS"
+msgstr "구간"
+
+msgid "RESULT_BAR_CHART"
+msgstr "구간 성공률"
+
+msgid "RESULT_BEST_COMBO"
+msgstr "최고  {n}콤보"
+
+msgid "RESULT_BEST_COMBO_SHORT"
+msgstr "최고 {n}콤보"
+
+msgid "RESULT_CROWN_CLEAN"
+msgstr "헛치지 않고 모두 딱 맞추면 왕관!"
+
+msgid "RESULT_DEMO_FIRST"
+msgstr "시범 먼저 보기 >"
+
+msgid "RESULT_DEMO_OVER"
+msgstr "시범 끝!"
+
+msgid "RESULT_DETAILS"
+msgstr "기록 보기"
+
+msgid "RESULT_DUO_TIE"
+msgstr "막상막하예요!"
+
+msgid "RESULT_DUO_WIN"
+msgstr "{player}P가 앞섰어요!"
+
+msgid "RESULT_EASY_RETRY"
+msgstr "박자 넉넉히 다시 하기 >"
+
+msgid "RESULT_ENCORE_RETRY"
+msgstr "앙코르 재도전"
+
+msgid "RESULT_ENCORE_TRY"
+msgstr "무한 앙코르 도전"
+
+msgid "RESULT_FELL"
+msgstr "NG로 컷됐어요. 다시 찍어 봐요!"
+
+msgid "RESULT_FINALE"
+msgstr "단체 사진이 열렸어요! 보러 가기  >"
+
+msgid "RESULT_FINALE_LINE"
+msgstr "우리 방송, 계속됩니다"
+
+msgid "RESULT_FLOP_RIBBON"
+msgstr "생방송 대참사"
+
+msgid "RESULT_GRAPH_TIP"
+msgstr "그래프에서 연습할 구간을 눌러요"
+
+msgid "RESULT_HARD_NAME"
+msgstr "{name} 하드"
+
+msgid "RESULT_HARD_TRY"
+msgstr "하드 도전"
+
+msgid "RESULT_HITS"
+msgstr "성공  {hits} / {total}"
+
+msgid "RESULT_LEAN"
+msgstr "{sec}초 {side} 쳐요 · 내 손에 맞추기  >"
+
+msgid "RESULT_LEANED"
+msgstr "맞췄어요! 다음 판부터예요 · 되돌리기  >"
+
+msgid "RESULT_LEAN_EARLY"
+msgstr "빨리"
+
+msgid "RESULT_LEAN_LATE"
+msgstr "늦게"
+
+msgid "RESULT_MARK_STAR"
+msgstr "시청률 {pct}%에 별 하나 더!"
+
+msgid "RESULT_MORE_CROWN"
+msgid_plural "RESULT_MORE_CROWN"
+msgstr[0] "{n}번만 더 딱 맞추면 왕관!"
+
+msgid "RESULT_MORE_OPEN"
+msgid_plural "RESULT_MORE_OPEN"
+msgstr[0] "{n}번 더 맞히면 {name} 편이 열려요"
+
+msgid "RESULT_MORE_STAR"
+msgid_plural "RESULT_MORE_STAR"
+msgstr[0] "{n}번 더 맞히면 별 하나 더!"
+
+msgid "RESULT_NEXT"
+msgstr "다음 방송"
+
+msgid "RESULT_ONE_MORE"
+msgstr "한 번 더!"
+
+msgid "RESULT_PEEK"
+msgstr "{name}   미리 보기  >"
+
+msgid "RESULT_PEEK_A11Y"
+msgstr "{name} 무료 미리 보기"
+
+msgid "RESULT_PLAY_MYSELF"
+msgstr "직접 하기"
+
+msgid "RESULT_RECORD_TITLE"
+msgstr "{name} 방송 기록"
+
+msgid "RESULT_REPLAY"
+msgstr "다시 하기"
+
+msgid "RESULT_REPORT"
+msgstr "박자 리포트"
+
+msgid "RESULT_SAVE_FAIL"
+msgstr "기록 저장 실패"
+
+msgid "RESULT_SEE_ENDING"
+msgstr "특별 엔딩 보기"
+
+msgid "RESULT_SEE_STICKER"
+msgstr "스티커 보기"
+
+msgid "RESULT_SERIES"
+msgstr "다섯 편 연속 방송"
+
+msgid "RESULT_SERIES_DONE"
+msgstr "다섯 편을 모두 마쳤어요!"
+
+msgid "RESULT_SPECIAL_ENDING"
+msgstr "특별 엔딩"
+
+msgid "RESULT_SPEED_TRY"
+msgstr "속도 도전"
+
+msgid "RESULT_TO_OPEN"
+msgstr "열린 방송으로"
+
+msgid "RESULT_TO_SPECIAL"
+msgstr "특집 메뉴로"
+
+msgid "RESULT_TRY_IT"
+msgstr "이번엔 직접 해 볼까요?"
+
+msgid "RESULT_TUNE"
+msgstr "박자가 밀리나요? 맞추러 가기  >"
+
+msgid "RESULT_WATCH_AGAIN"
+msgstr "다시 보기"
+
+msgid "REVIEW_COUNT_EXACT"
+msgstr "정확 {n}회"
+
+msgid "REVIEW_COUNT_MISS"
+msgstr "{exact} · 놓침 {n}회"
+
+msgid "REVIEW_EARLY"
+msgstr "일찍 뗌"
+
+msgctxt "camera"
+msgid "REVIEW_EARLY"
+msgstr "일찍 움직임"
+
+msgctxt "edit"
+msgid "REVIEW_EARLY"
+msgstr "일찍 놓음"
+
+msgid "REVIEW_EARLY_SHORT"
+msgstr "일찍"
+
+msgid "REVIEW_EXACT"
+msgstr "정확"
+
+msgid "REVIEW_EXTRAS"
+msgid_plural "REVIEW_EXTRAS"
+msgstr[0] "추가 탭 {n}회  ·  {note}"
+
+msgid "REVIEW_FAST"
+msgstr "빠름"
+
+msgid "REVIEW_FIRST"
+msgstr "첫 구간"
+
+msgid "REVIEW_HITS"
+msgstr "성공"
+
+msgid "REVIEW_HOLD"
+msgstr "꾹"
+
+msgctxt "camera"
+msgid "REVIEW_HOLD"
+msgstr "멈춤"
+
+msgctxt "edit"
+msgid "REVIEW_HOLD"
+msgstr "잡기"
+
+msgid "REVIEW_MISS"
+msgstr "놓침"
+
+msgid "REVIEW_NEXT"
+msgstr "다음 구간"
+
+msgid "REVIEW_NOT_SAVED"
+msgstr "연습 기록은 저장하지 않아요"
+
+msgid "REVIEW_NTH"
+msgstr "{n}번째"
+
+msgid "REVIEW_OVER"
+msgstr "시간 초과"
+
+msgid "REVIEW_OVER_SHORT"
+msgstr "초과"
+
+msgid "REVIEW_RELEASE"
+msgstr "떼기"
+
+msgctxt "camera"
+msgid "REVIEW_RELEASE"
+msgstr "다시 휙"
+
+msgctxt "edit"
+msgid "REVIEW_RELEASE"
+msgstr "던지기"
+
+msgid "REVIEW_SLOW"
+msgstr "늦음"
+
+msgid "REVIEW_TAP"
+msgstr "쿵"
+
+msgctxt "camera"
+msgid "REVIEW_TAP"
+msgstr "휙"
+
+msgctxt "edit"
+msgid "REVIEW_TAP"
+msgstr "쓱"
+
+msgid "REVIEW_TIP_BIG"
+msgstr "큰 점에만 맞춰 보세요"
+
+msgid "REVIEW_TIP_COPY"
+msgstr "시범의 간격을 따라 해 봐요"
+
+msgid "REVIEW_TIP_LATER"
+msgstr "조금만 더 늦게 해 봐요"
+
+msgid "REVIEW_TIP_LINE"
+msgstr "선을 따라 꾹, 빈 원에서 떼요"
+
+msgctxt "camera"
+msgid "REVIEW_TIP_LINE"
+msgstr "선 동안 가만히, 빈 원에서 휙!"
+
+msgctxt "edit"
+msgid "REVIEW_TIP_LINE"
+msgstr "선을 따라 잡고, 빈 원에서 휙!"
+
+msgid "REVIEW_TIP_LONGER"
+msgstr "빈 원까지 조금 더 길게 눌러요"
+
+msgctxt "camera"
+msgid "REVIEW_TIP_LONGER"
+msgstr "빈 원까지 손을 가만히 둬요"
+
+msgctxt "edit"
+msgid "REVIEW_TIP_LONGER"
+msgstr "빈 원까지 조금 더 잡고 있어요"
+
+msgid "REVIEW_TIP_PERFECT"
+msgstr "모든 박자가 딱 맞았어요!"
+
+msgid "REVIEW_TIP_RELEASE"
+msgstr "빈 원에 닿으면 바로 떼요"
+
+msgctxt "camera"
+msgid "REVIEW_TIP_RELEASE"
+msgstr "빈 원에 닿으면 바로 밀어요"
+
+msgctxt "edit"
+msgid "REVIEW_TIP_RELEASE"
+msgstr "빈 원에 닿으면 바로 던져요"
+
+msgid "REVIEW_TIP_SOONER"
+msgstr "조금만 더 일찍 해 봐요"
+
+msgid "REVIEW_TITLE"
+msgstr "{name}  ·  연습 {i} / {n}"
+
+msgid "REVIEW_TO_RESULT"
+msgstr "결과로"
+
+msgid "RING_FREEZE"
+msgstr "얼음"
+
+msgid "RING_GRAB"
+msgstr "잡기"
+
+msgid "RING_HOLD"
+msgstr "꾹"
+
+msgid "RING_RELEASE"
+msgstr "떼!"
+
+msgid "RING_TAP"
+msgstr "딱!"
+
+msgid "SCOOP_BASEBALL"
+msgstr "담장 넘긴 한 방, 관중석 들썩"
+
+msgid "SCOOP_BLEEP"
+msgstr "비밀 지킨 삐 소리, 몸값 껑충"
+
+msgid "SCOOP_CANCELED"
+msgstr "전격 종영… 리모컨은 무사한가"
+
+msgid "SCOOP_CAPTION"
+msgstr "자막 한 줄에 온 가족 빵 터져"
+
+msgid "SCOOP_CUTIN"
+msgstr "해골 출연료, 주인공 추월"
+
+msgid "SCOOP_DUO_BLAME"
+msgstr "방송사고 주범은 {player}P… “손이 미끄러져”"
+
+msgid "SCOOP_DUO_EVEN"
+msgstr "사고도 반반… 공동 책임 선언"
+
+msgid "SCOOP_DUO_PERFECT"
+msgstr "환상의 호흡! PD 듀오 결성"
+
+msgid "SCOOP_EXTENDED"
+msgstr "방송 연장 요청에 PD 식은땀"
+
+msgid "SCOOP_GIMBAP"
+msgstr "김밥 꼬다리까지 매진 행렬"
+
+msgid "SCOOP_MISSING"
+msgstr "생방송 직후 PD 행방불명"
+
+msgid "SCOOP_MOCHI"
+msgstr "떡 한 덩이, 달 궤도 진입"
+
+msgid "SCOOP_PENGUIN"
+msgstr "남극 전역에 박수 주의보"
+
+msgid "SCOOP_PUDDING"
+msgstr "숟가락 하나로 전국을 흔들다"
+
+msgid "SCOOP_REMIX"
+msgstr "채널 돌릴 때마다 대박"
+
+msgid "SCOOP_SERIES"
+msgstr "다섯 탕 뛴 PD, 드디어 퇴근"
+
+msgid "SCOOP_STUDIO"
+msgstr "마감 지킨 PD, 전설이 되다"
+
+msgid "SCOOP_SURVIVED"
+msgstr "아슬아슬 생존… 다음 주도 방송"
+
+msgid "SECRET_BATTER_1A"
+msgstr "몰래"
+
+msgid "SECRET_BATTER_2A"
+msgstr "매일|지각해요"
+
+msgid "SECRET_BATTER_2B"
+msgstr "가발|이에요"
+
+msgid "SECRET_BATTER_2C"
+msgstr "치킨|도둑"
+
+msgid "SECRET_BATTER_3A"
+msgstr "경기|때|자요"
+
+msgid "SECRET_BATTER_3B"
+msgstr "저보다|공을|못 쳐요"
+
+msgid "SECRET_BATTER_4A"
+msgstr "도시락|두 개|혼자|먹어요"
+
+msgid "SECRET_BATTER_LONG_A"
+msgstr "코를 골면서 자요"
+
+msgid "SECRET_BATTER_LONG_B"
+msgstr "제 과자를 먹어요"
+
+msgid "SECRET_BLEEP"
+msgstr "삐!"
+
+msgid "SECRET_BLEEP_LONG"
+msgstr "삐"
+
+msgid "SECRET_LEAKED"
+msgstr "방송 나갔다!!"
+
+msgid "SECRET_OPEN_BATTER"
+msgstr "감독님은요…"
+
+msgid "SECRET_OPEN_PENGUIN"
+msgstr "저 사실은요…"
+
+msgid "SECRET_OPEN_RABBIT"
+msgstr "떡 비법은요…"
+
+msgid "SECRET_PENGUIN_1A"
+msgstr "진짜"
+
+msgid "SECRET_PENGUIN_2A"
+msgstr "수영|못해요"
+
+msgid "SECRET_PENGUIN_2B"
+msgstr "추위|타요"
+
+msgid "SECRET_PENGUIN_2C"
+msgstr "운동|싫어요"
+
+msgid "SECRET_PENGUIN_3A"
+msgstr "춤도|다|틀려요"
+
+msgid "SECRET_PENGUIN_3B"
+msgstr "물이|좀|무서워요"
+
+msgid "SECRET_PENGUIN_4A"
+msgstr "아직|엄마랑|같이|자요"
+
+msgid "SECRET_PENGUIN_LONG_A"
+msgstr "빙판이 무서워요"
+
+msgid "SECRET_PENGUIN_LONG_B"
+msgstr "집에서 난로 켜요"
+
+msgid "SECRET_PRAISE"
+msgstr "감독님|진짜|최고!"
+
+msgid "SECRET_RABBIT_1A"
+msgstr "그냥"
+
+msgid "SECRET_RABBIT_2A"
+msgstr "마트|떡이에요"
+
+msgid "SECRET_RABBIT_2B"
+msgstr "전자|레인지"
+
+msgid "SECRET_RABBIT_2C"
+msgstr "사 온|거예요"
+
+msgid "SECRET_RABBIT_3A"
+msgstr "옆집|떡을|샀어요"
+
+msgid "SECRET_RABBIT_3B"
+msgstr "안|쳐도|똑같아요"
+
+msgid "SECRET_RABBIT_4A"
+msgstr "사실|빵을|더|좋아해요"
+
+msgid "SECRET_RABBIT_LONG_A"
+msgstr "할머니가 다 했어요"
+
+msgid "SECRET_RABBIT_LONG_B"
+msgstr "방망이는 소품이에요"
+
+msgid "SECRET_RULE"
+msgstr "말실수를 삐—로 가려요!"
+
+msgid "SERIES_NOTE"
+msgstr "고른 채널부터 다섯 편을 차례로 해요"
+
+msgid "SERIES_TITLE"
+msgstr "5편 이어서"
+
+msgid "SET_ADS_NONE"
+msgstr "광고 없음"
+
+msgid "SET_ADS_ON"
+msgstr "켜짐"
+
+msgid "SET_BACKUP"
+msgstr "백업하기"
+
+msgid "SET_BACKUP_NOTE"
+msgstr "기록을 파일로 저장해요"
+
+msgid "SET_CALLS"
+msgstr "차례 소리"
+
+msgid "SET_CALLS_NOTE"
+msgstr "띵은 박자 변화 · 딱딱은 연타 예고"
+
+msgid "SET_CREDITS_FONT"
+msgstr "글꼴"
+
+msgid "SET_CREDITS_VOICE"
+msgstr "AI 음성"
+
+msgid "SET_CUES"
+msgstr "박자 안내"
+
+msgid "SET_CUES_MORE"
+msgstr "많이"
+
+msgid "SET_CUES_MORE_NOTE"
+msgstr "위쪽 박자 점과 출연자 힌트가 끝까지 보여요"
+
+msgid "SET_CUES_OFF"
+msgstr "없음"
+
+msgid "SET_CUES_OFF_NOTE"
+msgstr "소리와 동작만 보고 쳐요"
+
+msgid "SET_CUES_ON"
+msgstr "기본"
+
+msgid "SET_CUES_ON_NOTE"
+msgstr "원이 겹칠 때 눌러요"
+
+msgid "SET_FILES"
+msgstr "기록 백업·복원"
+
+msgid "SET_FX"
+msgstr "화면 효과"
+
+msgid "SET_FX_ALL"
+msgstr "모두"
+
+msgid "SET_FX_ALL_NOTE"
+msgstr "효과를 다 보여요"
+
+msgid "SET_FX_AUTO"
+msgstr "자동"
+
+msgid "SET_FX_AUTO_NOTE"
+msgstr "기기 설정을 따라요"
+
+msgid "SET_FX_AUTO_NOW"
+msgstr "자동 · {now}"
+
+msgid "SET_FX_LESS"
+msgstr "줄임"
+
+msgid "SET_FX_LESS_NOTE"
+msgstr "움직임을 줄여요"
+
+msgid "SET_LANGUAGE"
+msgstr "언어 / Language"
+
+msgid "SET_LANGUAGE_AUTO"
+msgstr "자동 (Auto)"
+
+msgid "SET_LANGUAGE_AUTO_NOTE"
+msgstr "기기 언어를 따라요"
+
+msgid "SET_RESTORE"
+msgstr "복원하기"
+
+msgid "SET_RESTORE_NOTE"
+msgstr "지금과 비교해 더 높은 기록이 남아요"
+
+msgid "SET_SAVE_FAIL"
+msgstr "설정을 저장하지 못했어요"
+
+msgid "SET_TIMING"
+msgstr "박자 판정"
+
+msgid "SET_TIMING_EASY"
+msgstr "넉넉히"
+
+msgid "SET_TIMING_EASY_NOTE"
+msgstr "정규·제작실에서 조금 어긋나도 맞아요"
+
+msgid "SET_TIMING_NORMAL"
+msgstr "보통"
+
+msgid "SET_TIMING_NORMAL_NOTE"
+msgstr "원래 판정이에요"
+
+msgid "SET_TITLE"
+msgstr "설정"
+
+msgid "SHOP_BUY"
+msgstr "{price}  ·  한 번만 결제"
+
+msgid "SHOP_ENCORE"
+msgstr "앙코르 {n}구간을 넘기면 한 번 더 이어가요"
+
+msgid "SHOP_PITCH"
+msgstr "방송도 오락실도 광고 없이 몇 판이든!"
+
+msgid "SHOP_RESTORE"
+msgstr "구매 복원"
+
+msgid "SHOP_THANKS"
+msgstr "고마워요!"
+
+msgid "SHORTS_ALL_HANDS"
+msgstr "전원 출동!"
+
+msgid "SHORTS_ALL_HIT"
+msgstr "전부 성공!  다음 회차도 도전해 봐요"
+
+msgid "SHORTS_BEST"
+msgstr "최고 {pct}%"
+
+msgid "SHORTS_BONUS"
+msgstr "보너스 방송"
+
+msgid "SHORTS_BONUS_BUTTON"
+msgstr "전원 출동  ·  5편 연속     최고 {pct}%"
+
+msgid "SHORTS_BONUS_START"
+msgstr "보너스 방송 시작"
+
+msgid "SHORTS_DAILY"
+msgstr "오늘의 {n}화 보기"
+
+msgid "SHORTS_DAILY_STAMP"
+msgstr "오늘의 {n}화 · 금도장 도전"
+
+msgid "SHORTS_FACTS"
+msgstr "{n}장면  ·  약 {sec}초  ·  {rec}"
+
+msgid "SHORTS_GET"
+msgstr "{name} 받으러 가기"
+
+msgid "SHORTS_HOME"
+msgstr "방송 선택으로"
+
+msgid "SHORTS_ICON_A11Y"
+msgstr "오늘의 방송 · 체리의 행방"
+
+msgid "SHORTS_LAND_1"
+msgstr "마지막은 둘, 넷에 톡!"
+
+msgid "SHORTS_LAND_2"
+msgstr "끝에서 하나, 셋은 쉬어요"
+
+msgid "SHORTS_LAND_3"
+msgstr "착지 성공! 앞쪽 연타를 노려요"
+
+msgid "SHORTS_MORE_STARS"
+msgid_plural "SHORTS_MORE_STARS"
+msgstr[0] "별 {n}개 더 모으면 5편 연속 도전!"
+
+msgid "SHORTS_NEW_RECORD"
+msgstr "시청률 · 새 기록!"
+
+msgid "SHORTS_PICKED"
+msgstr "{n}화 선택 중"
+
+msgid "SHORTS_RECAP"
+msgstr "성공 {hits} / {total}    ·    헛탭 {n}회"
+
+msgid "SHORTS_RETAKE"
+msgstr "다시 찍기"
+
+msgid "SHORTS_SEE"
+msgstr "{n}화 보기"
+
+msgid "SHORTS_STAMPED"
+msgstr "오늘의 금도장을 받았어요!"
+
+msgid "SHORTS_STAMP_GOAL"
+msgstr "시청률 70%면 금도장!"
+
+msgid "SHORTS_STAMP_GOT"
+msgstr "금도장 획득!"
+
+msgid "SHORTS_START"
+msgstr "{n}화 시작"
+
+msgid "SHORTS_START_1"
+msgstr "처음이라면 1화부터"
+
+msgid "SHORTS_TAB"
+msgstr "{n}화"
+
+msgid "SHORTS_TAB_A11Y"
+msgstr "{n}화 {name} 별 {stars}개"
+
+msgid "SHORTS_TAB_TODAY"
+msgstr "{name} · 오늘의 방송"
+
+msgid "SHORTS_TIP_RELAY"
+msgstr "각 방송의 마지막 네 구간을 이어서 쳐요"
+
+msgid "SHORTS_TITLE"
+msgstr "체리의 행방"
+
+msgid "SHORTS_TODAY"
+msgstr "오늘 {n}화  ·  "
+
+msgid "SHORTS_TODAY_TAG"
+msgstr "오늘"
+
+msgid "SHORTS_UNLOCKED"
+msgstr "별 14개 달성! 전원 출동이 열렸어요"
+
+msgid "SHORTS_UNTRIED"
+msgstr "도전 전"
+
+msgid "SHORT_ARRIVAL_1"
+msgstr "옆 경기장에서 체리를 찾았어요."
+
+msgid "SHORT_ARRIVAL_2"
+msgstr "요리사 모자에서 체리를 찾았어요."
+
+msgid "SHORT_ARRIVAL_3"
+msgstr "푸딩 탑에서 시구공으로 이직했어요."
+
+msgid "SHORT_CUT_END"
+msgstr "촬영 끝!"
+
+msgid "SHORT_CUT_GREAT"
+msgstr "멋진 마무리!"
+
+msgid "SHORT_CUT_NEXT"
+msgstr "다음 장면 준비!"
+
+msgid "SHORT_GOOD_2"
+msgstr "외야 관중석까지 넘어갔어요!"
+
+msgid "SHORT_GOOD_3"
+msgstr "체리는 빼서 달로 보냈어요."
+
+msgid "SHORT_GOOD_4"
+msgstr "찹쌀떡 속에 체리가 쏙!"
+
+msgid "SHORT_GOOD_5"
+msgstr "토끼는 목격자였어요!"
+
+msgid "SHORT_GOOD_6"
+msgstr "범인은 리모컨 전원 버튼!"
+
+msgid "SHORT_GOOD_7"
+msgstr "푸딩 한 접시로 합의했어요."
+
+msgid "SHORT_GOOD_8"
+msgstr "전국 생방송 섭외가 왔어요!"
+
+msgid "SHORT_HOOK_1"
+msgstr "푸딩 탑에 체리를 올려 주세요."
+
+msgid "SHORT_HOOK_2"
+msgstr "마운드의 야구공이 좀 물렁하네요."
+
+msgid "SHORT_HOOK_3"
+msgstr "경기 뒤 선수단 도시락 주문이에요."
+
+msgid "SHORT_HOOK_4"
+msgstr "달나라 떡집으로 잘못 배송됐어요."
+
+msgid "SHORT_HOOK_5"
+msgstr "떡에 체리를 넣은 건 누굴까요?"
+
+msgid "SHORT_HOOK_6"
+msgstr "빨간 버튼이 채널을 멋대로 돌려요."
+
+msgid "SHORT_HOOK_7"
+msgstr "체리가 출연료를 요구합니다."
+
+msgid "SHORT_HOOK_8"
+msgstr "다섯 팀을 한 번에 지휘해 주세요!"
+
+msgid "SHORT_OOPS_2"
+msgstr "홈런볼을 놓쳐 펭귄도 어리둥절!"
+
+msgid "SHORT_OOPS_3"
+msgstr "김밥 한 줄에 상자만 세 개예요."
+
+msgid "SHORT_OOPS_4"
+msgstr "떡이 달까지 늘어났어요."
+
+msgid "SHORT_OOPS_5"
+msgstr "토끼가 체리라고 보도됐어요."
+
+msgid "SHORT_OOPS_6"
+msgstr "또 굴러갔어요. 생방송인데!"
+
+msgid "SHORT_OOPS_7"
+msgstr "정산하러 모자만 나왔어요."
+
+msgid "SHORT_OOPS_8"
+msgstr "시청자들이 재방송을 원해요!"
+
+msgid "SHORT_TIP_BASEBALL"
+msgstr "공이 닿을 때 딱! 끝에 짧게 두 번"
+
+msgid "SHORT_TIP_GIMBAP"
+msgstr "칼이 내려오면 톡! 세 번씩 빠르게"
+
+msgid "SHORT_TIP_MOCHI"
+msgstr "떡메가 닿으면 꾹, 귀가 펴지면 떼요"
+
+msgid "SHORT_TIP_PENGUIN"
+msgstr "날개를 모을 때 톡! 연속 박수 주의"
+
+msgid "SHORT_TIP_PUDDING"
+msgstr "여덟 번 톡! 끝 마디는 둘째·넷째 박만"
+
+msgid "SHORT_TITLE_1"
+msgstr "체리가 어디로 갔지?"
+
+msgid "SHORT_TITLE_2"
+msgstr "빨간 야구공의 정체"
+
+msgid "SHORT_TITLE_3"
+msgstr "도시락에 체리 빼 주세요"
+
+msgid "SHORT_TITLE_4"
+msgstr "체리 한 알에 떡 하나"
+
+msgid "SHORT_TITLE_5"
+msgstr "토끼의 해명 방송"
+
+msgid "SHORT_TITLE_6"
+msgstr "리모컨 압수 작전"
+
+msgid "SHORT_TITLE_7"
+msgstr "한 알의 출연료"
+
+msgid "SHORT_TITLE_8"
+msgstr "전원 출동! 체리 생방송"
+
+msgid "SHOW_BASEBALL_CUE"
+msgstr "공이 닿을 때 딱!"
+
+msgid "SHOW_BASEBALL_ENDING"
+msgstr "끝내기 만루 홈런"
+
+msgid "SHOW_BASEBALL_HELP"
+msgstr "공이 방망이에 닿을 때 딱!"
+
+msgid "SHOW_BASEBALL_SHORT"
+msgstr "야구"
+
+msgid "SHOW_BASEBALL_TITLE"
+msgstr "야구 생중계"
+
+msgid "SHOW_BLEEP_CUE"
+msgstr "짧으면 톡! 길면 꾹!"
+
+msgid "SHOW_BLEEP_ENDING"
+msgstr "비밀 전부 지켰다!"
+
+msgid "SHOW_BLEEP_HELP"
+msgstr "비밀이 방송에 나가지 않게 삐—로 가려요"
+
+msgid "SHOW_BLEEP_SHORT"
+msgstr "음향실"
+
+msgid "SHOW_BLEEP_TITLE"
+msgstr "음향실 삐— 처리!"
+
+msgid "SHOW_CAMERA_CUE"
+msgstr "튀면 휙! 얼면 가만히!"
+
+msgid "SHOW_CAMERA_ENDING"
+msgstr "오늘의 명장면 탄생!"
+
+msgid "SHOW_CAMERA_HELP"
+msgstr "도망 다니는 출연자를 좌우로 밀어 따라가요"
+
+msgid "SHOW_CAMERA_SHORT"
+msgstr "카메라실"
+
+msgid "SHOW_CAMERA_TITLE"
+msgstr "도망가면 휙휙 따라가!"
+
+msgid "SHOW_CAMERA_TOUCH"
+msgstr "따라가기"
+
+msgid "SHOW_CAPTION_CUE"
+msgstr "키마다 톡! 긴 키는 꾹!"
+
+msgid "SHOW_CAPTION_ENDING"
+msgstr "오늘의 자막 장인!"
+
+msgid "SHOW_CAPTION_HELP"
+msgstr "키보드로 자막을 쳐요. 긴 키는 꾹!"
+
+msgid "SHOW_CAPTION_SHORT"
+msgstr "자막실"
+
+msgid "SHOW_CAPTION_TITLE"
+msgstr "자막 도각도각!"
+
+msgid "SHOW_CUTIN_CUE"
+msgstr "해골은 톡! 영혼은 꾹!"
+
+msgid "SHOW_CUTIN_ENDING"
+msgstr "해골도 웃고 갔어요!"
+
+msgid "SHOW_CUTIN_HELP"
+msgstr "썰렁한 개그엔 레버를 당겨 해골을 떨궈요"
+
+msgid "SHOW_CUTIN_SHORT"
+msgstr "컷인실"
+
+msgid "SHOW_CUTIN_TITLE"
+msgstr "썰렁하면 해골 쾅!"
+
+msgid "SHOW_CUTOFF_BANNER"
+msgstr "강제 종영!!"
+
+msgid "SHOW_EDIT_CUE"
+msgstr "NG는 쓱! 길면 잡아 휙!"
+
+msgid "SHOW_EDIT_ENDING"
+msgstr "편집으로 살렸다!"
+
+msgid "SHOW_EDIT_HELP"
+msgstr "NG 장면을 위아래로 쓱 그어 잘라요"
+
+msgid "SHOW_EDIT_SHORT"
+msgstr "편집실"
+
+msgid "SHOW_EDIT_TITLE"
+msgstr "틀리면 NG 싹둑!"
+
+msgid "SHOW_EDIT_TOUCH"
+msgstr "긋기"
+
+msgid "SHOW_EPISODE"
+msgstr "{name} 편"
+
+msgid "SHOW_GIMBAP_CUE"
+msgstr "칼이 내려올 때 톡!"
+
+msgid "SHOW_GIMBAP_ENDING"
+msgstr "막차는 김밥 열차"
+
+msgid "SHOW_GIMBAP_HELP"
+msgstr "칼이 내려오면 톡! 칼을 눕히면 쉬어요."
+
+msgid "SHOW_GIMBAP_SHORT"
+msgstr "김밥"
+
+msgid "SHOW_GIMBAP_TITLE"
+msgstr "김밥 공장"
+
+msgid "SHOW_MOCHI_CUE"
+msgstr "떡메가 닿을 때 쿵!"
+
+msgid "SHOW_MOCHI_ENDING"
+msgstr "달까지 한 번 더"
+
+msgid "SHOW_MOCHI_HELP"
+msgstr "떡메가 닿을 때 쿵! 떡이 늘어나면 꾹 눌렀다 떼요."
+
+msgid "SHOW_MOCHI_SHORT"
+msgstr "찹쌀떡"
+
+msgid "SHOW_MOCHI_TITLE"
+msgstr "찹쌀떡 떡메치기"
+
+msgid "SHOW_PENGUIN_CUE"
+msgstr "날개를 모을 때 톡!"
+
+msgid "SHOW_PENGUIN_ENDING"
+msgstr "빙판 위의 앙코르"
+
+msgid "SHOW_PENGUIN_HELP"
+msgstr "펭귄이 날개를 모을 때 박수 치듯 톡!"
+
+msgid "SHOW_PENGUIN_SHORT"
+msgstr "펭귄"
+
+msgid "SHOW_PENGUIN_TITLE"
+msgstr "펭귄 국민체조"
+
+msgid "SHOW_PUDDING_CUE"
+msgstr "숟가락이 닿을 때 눌러요"
+
+msgid "SHOW_PUDDING_ENDING"
+msgstr "한 숟갈의 반동"
+
+msgid "SHOW_PUDDING_HELP"
+msgstr "숟가락이 푸딩에 닿을 때 눌러요"
+
+msgid "SHOW_PUDDING_SHORT"
+msgstr "푸딩"
+
+msgid "SHOW_PUDDING_TITLE"
+msgstr "푸딩 탄력 검사"
+
+msgid "SHOW_REMIX_CUE"
+msgstr "채널에 맞춰 톡!"
+
+msgid "SHOW_REMIX_ENDING"
+msgstr "전 채널 시청률 1위!"
+
+msgid "SHOW_REMIX_HELP"
+msgstr "채널이 바뀔 때마다 그 방송 박자를 따라 해요!"
+
+msgid "SHOW_REMIX_SHORT"
+msgstr "리믹스"
+
+msgid "SHOW_REMIX_TITLE"
+msgstr "특집! 채널 돌리기"
+
+msgid "SHOW_STUDIO_REMIX_CUE"
+msgstr "톡! 쓱! 좌우로 휙!"
+
+msgid "SHOW_STUDIO_REMIX_ENDING"
+msgstr "오늘 편집, 마감 성공!"
+
+msgid "SHOW_STUDIO_REMIX_HELP"
+msgstr "다섯 방을 돌며 누르고, 긋고, 밀어요"
+
+msgid "SHOW_STUDIO_REMIX_SHORT"
+msgstr "제작실 리믹스"
+
+msgid "SHOW_STUDIO_REMIX_TITLE"
+msgstr "후반작업 대소동"
+
+msgid "SLOT_LUNCH"
+msgstr "점심 특선"
+
+msgid "SLOT_MORNING"
+msgstr "모닝 생방송"
+
+msgid "SLOT_NIGHT"
+msgstr "심야 야식 방송"
+
+msgid "STORE_BUSY"
+msgstr "처리하고 있어요"
+
+msgid "STORE_CONNECTING"
+msgstr "스토어에 연결하고 있어요"
+
+msgid "STORE_FAILED"
+msgstr "결제를 마치지 못했어요"
+
+msgid "STORE_NONE"
+msgstr "이 계정에는 구매 기록이 없어요"
+
+msgid "STORE_PENDING_PACK"
+msgstr "결제가 승인되면 시청권 {n}장이 들어와요"
+
+msgid "STORE_PENDING_PASS"
+msgstr "결제가 승인되면 바로 광고가 사라져요"
+
+msgid "STORE_RETRY"
+msgstr "스토어 다시 연결"
+
+msgid "STORE_SAVE_FAIL"
+msgstr "저장에 실패했어요 · 다시 시도해 주세요"
+
+msgid "STUDIO_PING_PONG"
+msgstr "2박 핑퐁 앙코르!"
+
+msgid "TAKE_BATTER_1A"
+msgstr "하품"
+
+msgid "TAKE_BATTER_2A"
+msgstr "하품|삼진"
+
+msgid "TAKE_BATTER_2B"
+msgstr "헛스윙|꽈당"
+
+msgid "TAKE_BATTER_3A"
+msgstr "딸꾹|딸꾹|딸꾹"
+
+msgid "TAKE_BATTER_3B"
+msgstr "하품|코 파기|딴짓"
+
+msgid "TAKE_BATTER_4A"
+msgstr "삼진|삼진|또|삼진"
+
+msgid "TAKE_BATTER_LONG_A"
+msgstr "감독님 잔소리 10분"
+
+msgid "TAKE_BATTER_LONG_B"
+msgstr "방망이 자랑 한참"
+
+msgid "TAKE_CUTTING"
+msgstr "통편집 중"
+
+msgid "TAKE_CUT_ALL"
+msgstr "통편집!"
+
+msgid "TAKE_DONE"
+msgstr "좋은 장면만 남았다!"
+
+msgid "TAKE_LAST"
+msgstr "하품|딴짓|딸꾹"
+
+msgid "TAKE_LEAKED"
+msgstr "NG 나갔다!!"
+
+msgid "TAKE_LONG"
+msgstr "통편집"
+
+msgid "TAKE_LOST"
+msgstr "앗!"
+
+msgid "TAKE_PENGUIN_1A"
+msgstr "꽈당"
+
+msgid "TAKE_PENGUIN_2A"
+msgstr "꽈당|에취!"
+
+msgid "TAKE_PENGUIN_2B"
+msgstr "딴청|낮잠"
+
+msgid "TAKE_PENGUIN_3A"
+msgstr "뒤뚱|미끌|꽈당"
+
+msgid "TAKE_PENGUIN_3B"
+msgstr "에취!|에취!|훌쩍"
+
+msgid "TAKE_PENGUIN_4A"
+msgstr "박수|박수|박자|놓침"
+
+msgid "TAKE_PENGUIN_LONG_A"
+msgstr "머리띠 고쳐 매는 중"
+
+msgid "TAKE_PENGUIN_LONG_B"
+msgstr "생선 이야기 30분"
+
+msgid "TAKE_RABBIT_1A"
+msgstr "에취!"
+
+msgid "TAKE_RABBIT_2A"
+msgstr "떡|몰래"
+
+msgid "TAKE_RABBIT_2B"
+msgstr "헛방망이|아야!"
+
+msgid "TAKE_RABBIT_3A"
+msgstr "한 입|두 입|세 입"
+
+msgid "TAKE_RABBIT_3B"
+msgstr "대사|까먹고|웃음"
+
+msgid "TAKE_RABBIT_4A"
+msgstr "떡이|귀에|붙어|버림"
+
+msgid "TAKE_RABBIT_LONG_A"
+msgstr "떡 식을 때까지 대기"
+
+msgid "TAKE_RABBIT_LONG_B"
+msgstr "할머니와 통화 중"
+
+msgid "TAKE_RULE"
+msgstr "NG를 쓱 그어 잘라요!"
+
+msgid "TAKE_SNIP"
+msgstr "싹둑!"
+
+msgid "TEST_AD"
+msgstr "시험 광고"
+
+msgid "TEST_AD_CLOSE"
+msgstr "닫기  ×"
+
+msgid "TEST_AD_NOTE"
+msgstr "출시하면 여기에 진짜 광고가 나와요"
+
+msgid "TEST_AD_QUIT"
+msgstr "그만 보기 {n}"
+
+msgid "TEST_AD_WAIT"
+msgstr "{n}초 뒤 닫기"
+
+msgid "TICKET_AD"
+msgstr "광고 끝까지 보고 {n}장 받기"
+
+msgid "TICKET_AFTER"
+msgstr "구매 후 총 {n}장"
+
+msgid "TICKET_ASK"
+msgstr "한 판 더 할까요?"
+
+msgid "TICKET_ASK_SHOW"
+msgstr "{name} 편, 한 판 더?"
+
+msgid "TICKET_AUTO_FREE"
+msgstr "{cost} · 자동 보기는 무료"
+
+msgid "TICKET_CHARGING"
+msgstr "시청권 충전 중"
+
+msgid "TICKET_COST"
+msgstr "시청권 -1"
+
+msgid "TICKET_COST_LEFT"
+msgstr "시청권 -1 · 보유 {n}장"
+
+msgid "TICKET_COUNT"
+msgstr "{n}장"
+
+msgid "TICKET_FILLED"
+msgstr "시청권 {n}장이 충전됐어요!"
+
+msgid "TICKET_FREE_IN"
+msgstr "{time} 뒤 무료 충전  ·  {min}분마다 1장씩 {max}장까지"
+
+msgid "TICKET_FREE_RULE"
+msgstr "{max}장 미만일 때 {min}분마다 1장 무료 충전"
+
+msgid "TICKET_MANAGE"
+msgstr "시청권 관리"
+
+msgid "TICKET_NEXT_A11Y"
+msgstr "다음 시청권 충전까지 {time}"
+
+msgid "TICKET_NEXT_REFILL"
+msgstr "{cost} · 다음 충전 {time}"
+
+msgid "TICKET_OWNED"
+msgstr "보유 {n}장"
+
+msgid "TICKET_PACK"
+msgstr "시청권 {n}장"
+
+msgid "TICKET_PASS"
+msgstr "무제한 시청권"
+
+msgid "TICKET_PRACTICE"
+msgstr "{n}구간 무료 연습"
+
+msgid "TICKET_REFILL"
+msgstr "충전 {time}"
+
+msgid "TICKET_SAVE_FAIL"
+msgstr "저장 실패 · 다시 눌러요"
+
+msgid "TICKET_SAVE_FAIL_SHORT"
+msgstr "저장 실패"
+
+msgid "TICKET_TOAST"
+msgstr "시청권 {n}장 충전!   ·   보유 {total}장"
+
+msgid "TICKET_UNLIMITED"
+msgstr "무제한"
+
+msgid "TICKET_ZERO_AFTER"
+msgstr "시청권 0장  ·  {time} 뒤 충전"
+
+msgid "TICKET_ZERO_REFILL"
+msgstr "시청권 0장 · 충전 {time}"
+
+msgid "TICKET_ZERO_TAP"
+msgstr "시청권 0장 · 눌러서 충전"
+
+msgid "TICKET_ZERO_TAP_TIME"
+msgstr "시청권 0장 · 눌러서 충전 · {time}"
+
+msgid "TICKET_ZERO_WAIT"
+msgstr "시청권 0장 · {time} 뒤 충전 (연습 무료)"
+
+msgid "TIMING_EARLY"
+msgstr "빠름"
+
+msgid "TIMING_EXACT"
+msgstr "정확"
+
+msgid "TIMING_FIRST"
+msgstr "첫 박"
+
+msgid "TIMING_HITS"
+msgstr "성공 {n} / {total}회"
+
+msgid "TIMING_LAST"
+msgstr "마지막"
+
+msgid "TIMING_LATE"
+msgstr "늦음"
+
+msgid "TIMING_LEGEND"
+msgstr "노란 띠는 정확, 빨간 선은 놓침"
+
+msgid "TIMING_MEDIAN"
+msgstr "성공한 입력의 중앙값"
+
+msgid "TIMING_MISSES"
+msgstr "놓침 {miss}회  ·  추가 탭 {extra}회"
+
+msgid "TIMING_NONE"
+msgstr "기록 없음"
+
+msgid "TIMING_NOTE"
+msgstr ""
+"정확은 ±{exact} ms 이내예요.\n"
+"성공 범위(±{window} ms) 밖의 입력은 중앙값에서 빠져요.\n"
+"손의 반응과 기기 지연이 함께 반영돼요."
+
+msgid "TIMING_PRESS"
+msgstr "누르기"
+
+msgctxt "camera"
+msgid "TIMING_PRESS"
+msgstr "밀기"
+
+msgctxt "edit"
+msgid "TIMING_PRESS"
+msgstr "긋기"
+
+msgid "TIMING_RELEASE"
+msgstr "떼기"
+
+msgctxt "camera"
+msgid "TIMING_RELEASE"
+msgstr "다시 휙"
+
+msgctxt "edit"
+msgid "TIMING_RELEASE"
+msgstr "던지기"
+
+msgid "TIMING_TIMES"
+msgstr "{n}회"
+
+msgid "TIMING_TITLE"
+msgstr "박자 리포트"
+
+msgid "TITLE_BRAND"
+msgstr "T E L E B E A T"
+
+msgid "TITLE_ENTER_A11Y"
+msgstr "방송 선택으로"
+
+msgid "TITLE_LOADING"
+msgstr "방송 준비 중"
+
+msgid "TITLE_RETRY"
+msgstr "다시 눌러 시작"
+
+msgid "TITLE_TAP"
+msgstr "화면을 눌러 시작"
+
+msgid "TOY_BEAR"
+msgstr "아기 곰"
+
+msgid "TOY_BEAR_FEEL"
+msgstr "포근포근"
+
+msgid "TOY_BERRY"
+msgstr "딸기"
+
+msgid "TOY_BERRY_FEEL"
+msgstr "톡톡"
+
+msgid "TOY_BREAD"
+msgstr "식빵"
+
+msgid "TOY_BREAD_FEEL"
+msgstr "푹신푹신"
+
+msgid "TOY_BUNNY"
+msgstr "토끼"
+
+msgid "TOY_BUNNY_FEEL"
+msgstr "폴짝폴짝"
+
+msgid "TOY_CHICK"
+msgstr "병아리"
+
+msgid "TOY_CHICK_FEEL"
+msgstr "폭신폭신"
+
+msgid "TOY_CLOUD"
+msgstr "구름"
+
+msgid "TOY_CLOUD_FEEL"
+msgstr "몽실몽실"
+
+msgid "TOY_DUMPLING"
+msgstr "만두"
+
+msgid "TOY_DUMPLING_FEEL"
+msgstr "쫄깃쫄깃"
+
+msgid "TOY_FROG"
+msgstr "개구리"
+
+msgid "TOY_FROG_FEEL"
+msgstr "찰랑찰랑"
+
+msgid "TOY_GIMBAP"
+msgstr "김밥"
+
+msgid "TOY_GIMBAP_FEEL"
+msgstr "꼬들꼬들"
+
+msgid "TOY_MACARON"
+msgstr "민트 마카롱"
+
+msgid "TOY_MACARON_FEEL"
+msgstr "사각사각"
+
+msgid "TOY_MOCHI"
+msgstr "찹쌀떡"
+
+msgid "TOY_MOCHI_FEEL"
+msgstr "쫀득쫀득"
+
+msgid "TOY_OCTOPUS"
+msgstr "문어"
+
+msgid "TOY_OCTOPUS_FEEL"
+msgstr "흐물흐물"
+
+msgid "TOY_PAW"
+msgstr "고양이 발"
+
+msgid "TOY_PAW_FEEL"
+msgstr "말랑말랑"
+
+msgid "TOY_PEACH"
+msgstr "복숭아"
+
+msgid "TOY_PEACH_FEEL"
+msgstr "탱글탱글"
+
+msgid "TOY_PENGUIN"
+msgstr "펭귄"
+
+msgid "TOY_PENGUIN_FEEL"
+msgstr "뒤뚱뒤뚱"
+
+msgid "TOY_PUDDING"
+msgstr "푸딩"
+
+msgid "TOY_PUDDING_FEEL"
+msgstr "출렁출렁"
+
+msgid "TOY_SEAL"
+msgstr "아기 물범"
+
+msgid "TOY_SEAL_FEEL"
+msgstr "통통"
+
+msgid "TUNER_AGAIN"
+msgstr "다시 재기"
+
+msgid "TUNER_BIT_FAST"
+msgstr "살짝 빨라요"
+
+msgid "TUNER_BIT_SLOW"
+msgstr "살짝 늦어요"
+
+msgid "TUNER_GUIDE"
+msgstr ""
+"쓰려는 이어폰이나 스피커로 들으면서\n"
+"‘똑’ 소리가 날 때마다 화면을 눌러 주세요.\n"
+"처음 두 번은 연습, 다음 여덟 번은 측정이에요."
+
+msgid "TUNER_HINT"
+msgstr "그림이 빠르면 +(늦추기) · 늦으면 −(당기기)"
+
+msgid "TUNER_LISTEN"
+msgstr "소리가 나면 톡!"
+
+msgid "TUNER_MANUAL"
+msgstr "직접 조절"
+
+msgid "TUNER_MANUAL_UNMUTE"
+msgstr "소리 켜고 직접 조절"
+
+msgid "TUNER_NOW"
+msgstr "지금 보정  {shift}"
+
+msgid "TUNER_OFF"
+msgstr "소리가 너무 어긋나요. 다시 재거나 직접 조절해 주세요."
+
+msgid "TUNER_SAVE"
+msgstr "이대로 저장"
+
+msgid "TUNER_SHAKY"
+msgstr "박자가 조금 흔들렸어요. 한 번 더 해 볼까요?"
+
+msgid "TUNER_TAP"
+msgstr "소리가 날 때마다 한 번씩 눌러 주세요."
+
+msgid "TUNER_TITLE"
+msgstr "박자 맞추기"
+
+msgid "TUNER_TOO_FAST"
+msgstr "많이 빨라요"
+
+msgid "TUNER_TOO_SLOW"
+msgstr "많이 늦어요"
+
+msgid "TUNER_TRY"
+msgstr "숟가락이 닿을 때 눌러 보세요"
+
+msgid "TUNER_WARM"
+msgstr "먼저 두 번은 연습"
+
+msgid "TUNER_ZERO"
+msgstr "0으로"
+
+msgid "TOY_STAR"
+msgstr "별 젤리"
+
+msgid "TOY_STAR_FEEL"
+msgstr "쭈욱쭈욱"
+
+msgid "TOY_TANGERINE"
+msgstr "귤"
+
+msgid "TOY_TANGERINE_FEEL"
+msgstr "톡톡톡"
+
+msgid "TOY_WHALE"
+msgstr "아기 고래"
+
+msgid "TOY_WHALE_FEEL"
+msgstr "울렁울렁"
+
+msgid "UI_AGAIN"
+msgstr "한 번 더"
+
+msgid "UI_AUTO_WATCH"
+msgstr "자동 보기"
+
+msgid "UI_CHANNELS"
+msgstr "방송 선택"
+
+msgid "UI_CLOSE"
+msgstr "닫기"
+
+msgid "UI_CLOSE_NAMED"
+msgstr "{name} 닫기"
+
+msgid "UI_CONTINUE"
+msgstr "계속하기"
+
+msgid "UI_LATER"
+msgstr "다음에"
+
+msgid "UI_LOCKED"
+msgstr "잠김"
+
+msgid "UI_LOCKED_NAMED"
+msgstr "{name} 잠김"
+
+msgid "UI_NICE"
+msgstr "좋아요"
+
+msgid "UI_OFF"
+msgstr "끔"
+
+msgid "UI_ON"
+msgstr "켬"
+
+msgid "UI_PRO_CROWN"
+msgstr "PRO 왕관"
+
+msgid "UI_QUIT"
+msgstr "그만두기"
+
+msgid "UI_RATING"
+msgstr "시청률"
+
+msgid "UI_RESTART"
+msgstr "처음부터"
+
+msgid "UI_RETRY"
+msgstr "다시 도전"
+
+msgid "UI_ROW_SELECTED"
+msgstr "{name}  선택됨"
+
+msgid "UI_SELECTED_NAMED"
+msgstr "{name} 선택됨"
+
+msgid "UI_SKIP"
+msgstr "건너뛰기"
+
+msgid "UI_SKIP_A11Y"
+msgstr "연습 건너뛰고 바로 시작"
+
+msgid "UI_START"
+msgstr "시작하기"
+
+msgid "UI_START_UNMUTE"
+msgstr "소리 켜고 시작"
+
+msgid "UI_TO_RESULT"
+msgstr "결과로"
+
+msgid "UNIT_BARS"
+msgstr "{n}구간"
+
+msgid "WAX_APPLE"
+msgstr "청사과"
+
+msgid "WAX_COOKIE"
+msgstr "두쫀쿠"
+
+msgid "WAX_COTTON"
+msgstr "솜사탕"
+
+msgid "WAX_MINT"
+msgstr "민초"

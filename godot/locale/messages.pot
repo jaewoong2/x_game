@@ -1,0 +1,4517 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Telebeat 0.1.0\n"
+"POT-Creation-Date: 2027-01-01 00:00+0900\n"
+"PO-Revision-Date: 2027-01-01 00:00+0900\n"
+"Last-Translator: Telebeat\n"
+"Language-Team: Telebeat\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "A11Y_LIVES"
+msgid_plural "A11Y_LIVES"
+msgstr[0] ""
+
+msgid "A11Y_STARS"
+msgid_plural "A11Y_STARS"
+msgstr[0] ""
+
+msgid "A11Y_STARS_CROWN"
+msgstr ""
+
+msgid "AD_BREAK"
+msgstr ""
+
+msgid "AD_BREAK_NEXT"
+msgstr ""
+
+msgid "AD_DONE"
+msgstr ""
+
+msgid "AD_LOAD_FAIL"
+msgstr ""
+
+msgid "AD_REMOVE"
+msgstr ""
+
+msgid "AD_REMOVE_PRICE"
+msgstr ""
+
+msgid "AD_THANKS"
+msgstr ""
+
+msgid "AD_THEN"
+msgstr ""
+
+msgid "AD_WATCH_ALL"
+msgstr ""
+
+msgid "AD_WATCH_ALL_TICKET"
+msgstr ""
+
+msgid "ALBUM_BACK"
+msgstr ""
+
+msgid "ALBUM_BEST"
+msgstr ""
+
+msgid "ALBUM_BYE"
+msgstr ""
+
+msgid "ALBUM_DONE"
+msgstr ""
+
+msgid "ALBUM_ENDING_OF"
+msgstr ""
+
+msgid "ALBUM_GROUP"
+msgstr ""
+
+msgid "ALBUM_MORE"
+msgid_plural "ALBUM_MORE"
+msgstr[0] ""
+
+msgid "ALBUM_NEED_70"
+msgstr ""
+
+msgid "ALBUM_NEED_FIVE"
+msgstr ""
+
+msgid "ALBUM_NEXT_GOAL"
+msgstr ""
+
+msgid "ALBUM_SEE_ENDING"
+msgstr ""
+
+msgid "ALBUM_STICKER"
+msgstr ""
+
+msgid "ALBUM_TIP"
+msgstr ""
+
+msgid "ALBUM_TIP_FULL"
+msgstr ""
+
+msgid "ALBUM_TITLE"
+msgstr ""
+
+msgid "APP_NAME"
+msgstr ""
+
+msgid "APP_NAME_HALVES"
+msgstr ""
+
+msgid "APP_PHOTO_USAGE"
+msgstr ""
+
+msgid "ARCADE_AGAIN"
+msgstr ""
+
+msgid "ARCADE_BACK"
+msgstr ""
+
+msgid "ARCADE_BEST"
+msgstr ""
+
+msgid "ARCADE_BIRD_HELP"
+msgstr ""
+
+msgid "ARCADE_BIRD_TIP"
+msgstr ""
+
+msgid "ARCADE_BIRD_TITLE_A"
+msgstr ""
+
+msgid "ARCADE_BIRD_TITLE_B"
+msgstr ""
+
+msgid "ARCADE_BURGER_HELP"
+msgstr ""
+
+msgid "ARCADE_BURGER_TIP"
+msgstr ""
+
+msgid "ARCADE_BURGER_TITLE_A"
+msgstr ""
+
+msgid "ARCADE_BURGER_TITLE_B"
+msgstr ""
+
+msgid "ARCADE_CAPTION_MORE"
+msgstr ""
+
+msgid "ARCADE_CAPTION_SPEED"
+msgstr ""
+
+msgid "ARCADE_CLAW_HELP"
+msgstr ""
+
+msgid "ARCADE_CLAW_TIP"
+msgstr ""
+
+msgid "ARCADE_CLAW_TITLE_A"
+msgstr ""
+
+msgid "ARCADE_CLAW_TITLE_B"
+msgstr ""
+
+msgid "ARCADE_COMBO"
+msgstr ""
+
+msgid "ARCADE_COMBO_WORD"
+msgstr ""
+
+msgid "ARCADE_DELIVERED"
+msgstr ""
+
+msgid "ARCADE_DEMO_OVER"
+msgstr ""
+
+msgid "ARCADE_DIFFICULTY"
+msgstr ""
+
+msgid "ARCADE_DIFFICULTY_NOTE"
+msgstr ""
+
+msgid "ARCADE_DOWN"
+msgstr ""
+
+msgid "ARCADE_FELL_DEMO"
+msgstr ""
+
+msgid "ARCADE_FEVER"
+msgstr ""
+
+msgid "ARCADE_HINT_BIRD"
+msgstr ""
+
+msgid "ARCADE_HINT_BURGER"
+msgstr ""
+
+msgid "ARCADE_HINT_KEYS"
+msgstr ""
+
+msgid "ARCADE_HINT_MAZE"
+msgstr ""
+
+msgid "ARCADE_HINT_WAX"
+msgstr ""
+
+msgid "ARCADE_HOLD_MARK"
+msgstr ""
+
+msgid "ARCADE_HOLD_ON"
+msgstr ""
+
+msgid "ARCADE_KEYS_HELP"
+msgstr ""
+
+msgid "ARCADE_KEYS_TIP"
+msgstr ""
+
+msgid "ARCADE_KEYS_TITLE_A"
+msgstr ""
+
+msgid "ARCADE_KEYS_TITLE_B"
+msgstr ""
+
+msgid "ARCADE_LEVEL"
+msgstr ""
+
+msgid "ARCADE_LEVEL_EASY"
+msgstr ""
+
+msgid "ARCADE_LEVEL_HARD"
+msgstr ""
+
+msgid "ARCADE_LEVEL_NORMAL"
+msgstr ""
+
+msgid "ARCADE_LINK"
+msgstr ""
+
+msgid "ARCADE_MAZE_HELP"
+msgstr ""
+
+msgid "ARCADE_MAZE_RECAP"
+msgstr ""
+
+msgid "ARCADE_MAZE_SECRET"
+msgstr ""
+
+msgid "ARCADE_MAZE_TIMEOUT"
+msgstr ""
+
+msgid "ARCADE_MAZE_TIP"
+msgstr ""
+
+msgid "ARCADE_MAZE_TITLE_A"
+msgstr ""
+
+msgid "ARCADE_MAZE_TITLE_B"
+msgstr ""
+
+msgid "ARCADE_MENU"
+msgstr ""
+
+msgid "ARCADE_MIX_BIRD"
+msgstr ""
+
+msgid "ARCADE_MIX_BURGER"
+msgstr ""
+
+msgid "ARCADE_MIX_KEYS"
+msgstr ""
+
+msgid "ARCADE_MIX_MAZE"
+msgstr ""
+
+msgid "ARCADE_MIX_MENU"
+msgstr ""
+
+msgid "ARCADE_MIX_WAX"
+msgstr ""
+
+msgid "ARCADE_NEW_MAP"
+msgstr ""
+
+msgid "ARCADE_NEW_TOYS"
+msgstr ""
+
+msgid "ARCADE_NEXT"
+msgstr ""
+
+msgid "ARCADE_NEXT_MIX"
+msgstr ""
+
+msgid "ARCADE_NO_TOYS"
+msgstr ""
+
+msgid "ARCADE_PAUSED"
+msgstr ""
+
+msgid "ARCADE_PLAY_MYSELF"
+msgstr ""
+
+msgid "ARCADE_PRACTICE"
+msgstr ""
+
+msgid "ARCADE_REAL"
+msgstr ""
+
+msgid "ARCADE_RECAP"
+msgstr ""
+
+msgid "ARCADE_REMIX_ALL_OPEN"
+msgstr ""
+
+msgid "ARCADE_REMIX_GOAL_FIRST"
+msgstr ""
+
+msgid "ARCADE_REMIX_GOAL_NEXT"
+msgstr ""
+
+msgid "ARCADE_REMIX_HARD_HOW"
+msgstr ""
+
+msgid "ARCADE_REMIX_PRO_HOW"
+msgstr ""
+
+msgid "ARCADE_REMIX_PRO_SPEED"
+msgstr ""
+
+msgid "ARCADE_REMIX_TIP"
+msgstr ""
+
+msgid "ARCADE_REMIX_TIP_NORMAL"
+msgstr ""
+
+msgid "ARCADE_REMIX_TIP_PRO"
+msgstr ""
+
+msgid "ARCADE_REMIX_TITLE"
+msgstr ""
+
+msgid "ARCADE_REMIX_TITLE_A"
+msgstr ""
+
+msgid "ARCADE_REMIX_TITLE_B"
+msgstr ""
+
+msgid "ARCADE_RESUME_MAZE"
+msgstr ""
+
+msgid "ARCADE_RESUME_TIP"
+msgstr ""
+
+msgid "ARCADE_SAME_MAP"
+msgstr ""
+
+msgid "ARCADE_SAVE_FAIL"
+msgstr ""
+
+msgid "ARCADE_SAY_DOWN"
+msgstr ""
+
+msgid "ARCADE_SAY_EARLY"
+msgstr ""
+
+msgid "ARCADE_SAY_EXACT"
+msgstr ""
+
+msgid "ARCADE_SAY_EXTRA"
+msgstr ""
+
+msgid "ARCADE_SAY_FAST"
+msgstr ""
+
+msgid "ARCADE_SAY_FULL"
+msgstr ""
+
+msgid "ARCADE_SAY_LATE"
+msgstr ""
+
+msgid "ARCADE_SAY_MISS"
+msgstr ""
+
+msgid "ARCADE_SAY_SAVED"
+msgstr ""
+
+msgid "ARCADE_SAY_SLOW"
+msgstr ""
+
+msgid "ARCADE_SAY_SOON"
+msgstr ""
+
+msgid "ARCADE_SAY_TRAP"
+msgstr ""
+
+msgid "ARCADE_SAY_UP"
+msgstr ""
+
+msgid "ARCADE_SAY_WALL"
+msgstr ""
+
+msgid "ARCADE_SAY_WRONG"
+msgstr ""
+
+msgid "ARCADE_SHOW_DEMO"
+msgstr ""
+
+msgid "ARCADE_SPEED"
+msgstr ""
+
+msgid "ARCADE_SPEED_NOTE"
+msgstr ""
+
+msgid "ARCADE_SPEED_STEP"
+msgstr ""
+
+msgid "ARCADE_START"
+msgstr ""
+
+msgid "ARCADE_SUPER"
+msgstr ""
+
+msgid "ARCADE_SURGE_COMBO"
+msgstr ""
+
+msgid "ARCADE_SURGE_FEVER"
+msgstr ""
+
+msgid "ARCADE_SURGE_SUPER"
+msgstr ""
+
+msgid "ARCADE_TOUCH_TOY"
+msgstr ""
+
+msgid "ARCADE_TOY_COUNT"
+msgstr ""
+
+msgid "ARCADE_TOY_HOW"
+msgstr ""
+
+msgid "ARCADE_TOY_NONE"
+msgstr ""
+
+msgid "ARCADE_TOY_PLAY"
+msgstr ""
+
+msgid "ARCADE_TOY_POKES"
+msgstr ""
+
+msgid "ARCADE_TOY_START"
+msgstr ""
+
+msgid "ARCADE_TOY_TITLE_A"
+msgstr ""
+
+msgid "ARCADE_TOY_TITLE_B"
+msgstr ""
+
+msgid "ARCADE_TRY_IT"
+msgstr ""
+
+msgid "ARCADE_UP"
+msgstr ""
+
+msgid "ARCADE_WATCH_AGAIN"
+msgstr ""
+
+msgid "ARCADE_WATCH_NOTE"
+msgstr ""
+
+msgid "ARCADE_WAX_HELP"
+msgstr ""
+
+msgid "ARCADE_WAX_TIP"
+msgstr ""
+
+msgid "ARCADE_WAX_TITLE_A"
+msgstr ""
+
+msgid "ARCADE_WAX_TITLE_B"
+msgstr ""
+
+msgid "BOARD_DUO"
+msgstr ""
+
+msgid "BOSS_ACTS_RESULT"
+msgstr ""
+
+msgid "BOSS_ACT_1"
+msgstr ""
+
+msgid "BOSS_ACT_2"
+msgstr ""
+
+msgid "BOSS_ACT_3"
+msgstr ""
+
+msgid "BOSS_ACT_CLEAR"
+msgstr ""
+
+msgid "BOSS_ACT_COUNT"
+msgstr ""
+
+msgid "BOSS_ACT_NAME"
+msgstr ""
+
+msgid "BOSS_DONE"
+msgstr ""
+
+msgid "BOSS_TIP"
+msgstr ""
+
+msgid "BURGER_BUN"
+msgstr ""
+
+msgid "BURGER_DELUXE"
+msgstr ""
+
+msgid "BURGER_GAP"
+msgstr ""
+
+msgid "BURGER_TASTY"
+msgstr ""
+
+msgid "BURGER_TRAP_CLOCK"
+msgstr ""
+
+msgid "BURGER_TRAP_DUCK"
+msgstr ""
+
+msgid "BURGER_TRAP_SOCK"
+msgstr ""
+
+msgid "BURGER_WOBBLY"
+msgstr ""
+
+msgid "CAMERA_DONE"
+msgstr ""
+
+msgid "CAMERA_LEAKED"
+msgstr ""
+
+msgid "CAMERA_RULE"
+msgstr ""
+
+msgid "CAPTION_1A"
+msgstr ""
+
+msgid "CAPTION_1B"
+msgstr ""
+
+msgid "CAPTION_2A"
+msgstr ""
+
+msgid "CAPTION_2B"
+msgstr ""
+
+msgid "CAPTION_2C"
+msgstr ""
+
+msgid "CAPTION_2D"
+msgstr ""
+
+msgid "CAPTION_3A"
+msgstr ""
+
+msgid "CAPTION_3B"
+msgstr ""
+
+msgid "CAPTION_3C"
+msgstr ""
+
+msgid "CAPTION_3D"
+msgstr ""
+
+msgid "CAPTION_4A"
+msgstr ""
+
+msgid "CAPTION_4B"
+msgstr ""
+
+msgid "CAPTION_5A"
+msgstr ""
+
+msgid "CAPTION_CLACK"
+msgstr ""
+
+msgid "CAPTION_CLACK_DOWN"
+msgstr ""
+
+msgid "CAPTION_HOLD_KEY"
+msgstr ""
+
+msgid "CAPTION_LAST"
+msgstr ""
+
+msgid "CAPTION_LEAKED"
+msgstr ""
+
+msgid "CAPTION_REPEAT"
+msgstr ""
+
+msgid "CAPTION_RULE"
+msgstr ""
+
+msgid "CAPTION_TYPOS"
+msgstr ""
+
+msgid "CHAT_BASEBALL_1"
+msgstr ""
+
+msgid "CHAT_BASEBALL_2"
+msgstr ""
+
+msgid "CHAT_BASEBALL_3"
+msgstr ""
+
+msgid "CHAT_BASEBALL_4"
+msgstr ""
+
+msgid "CHAT_BASEBALL_5"
+msgstr ""
+
+msgid "CHAT_BLEEP_1"
+msgstr ""
+
+msgid "CHAT_BLEEP_2"
+msgstr ""
+
+msgid "CHAT_BLEEP_3"
+msgstr ""
+
+msgid "CHAT_CAPTION_1"
+msgstr ""
+
+msgid "CHAT_CAPTION_2"
+msgstr ""
+
+msgid "CHAT_CAPTION_3"
+msgstr ""
+
+msgid "CHAT_CUTIN_1"
+msgstr ""
+
+msgid "CHAT_CUTIN_2"
+msgstr ""
+
+msgid "CHAT_CUTIN_3"
+msgstr ""
+
+msgid "CHAT_FEVER_1"
+msgstr ""
+
+msgid "CHAT_FEVER_2"
+msgstr ""
+
+msgid "CHAT_FEVER_3"
+msgstr ""
+
+msgid "CHAT_FEVER_4"
+msgstr ""
+
+msgid "CHAT_FEVER_5"
+msgstr ""
+
+msgid "CHAT_GIMBAP_1"
+msgstr ""
+
+msgid "CHAT_GIMBAP_2"
+msgstr ""
+
+msgid "CHAT_GIMBAP_3"
+msgstr ""
+
+msgid "CHAT_LUNCH_1"
+msgstr ""
+
+msgid "CHAT_LUNCH_2"
+msgstr ""
+
+msgid "CHAT_LUNCH_3"
+msgstr ""
+
+msgid "CHAT_MOCHI_1"
+msgstr ""
+
+msgid "CHAT_MOCHI_2"
+msgstr ""
+
+msgid "CHAT_MOCHI_3"
+msgstr ""
+
+msgid "CHAT_MORNING_1"
+msgstr ""
+
+msgid "CHAT_MORNING_2"
+msgstr ""
+
+msgid "CHAT_MORNING_3"
+msgstr ""
+
+msgid "CHAT_NIGHT_1"
+msgstr ""
+
+msgid "CHAT_NIGHT_2"
+msgstr ""
+
+msgid "CHAT_NIGHT_3"
+msgstr ""
+
+msgid "CHAT_OOPS_1"
+msgstr ""
+
+msgid "CHAT_OOPS_2"
+msgstr ""
+
+msgid "CHAT_OOPS_3"
+msgstr ""
+
+msgid "CHAT_OOPS_4"
+msgstr ""
+
+msgid "CHAT_PENGUIN_1"
+msgstr ""
+
+msgid "CHAT_PENGUIN_2"
+msgstr ""
+
+msgid "CHAT_PENGUIN_3"
+msgstr ""
+
+msgid "CHAT_PUDDING_1"
+msgstr ""
+
+msgid "CHAT_PUDDING_2"
+msgstr ""
+
+msgid "CHAT_PUDDING_3"
+msgstr ""
+
+msgid "CHAT_PUDDING_4"
+msgstr ""
+
+msgid "CHAT_PUDDING_5"
+msgstr ""
+
+msgid "CHAT_STAY"
+msgstr ""
+
+msgid "CHERRY_AGAIN"
+msgstr ""
+
+msgid "CHERRY_ALL"
+msgstr ""
+
+msgid "CHERRY_ARROWS"
+msgstr ""
+
+msgid "CHERRY_CHECK"
+msgstr ""
+
+msgid "CHERRY_FLICK"
+msgstr ""
+
+msgid "CHERRY_HEADER"
+msgstr ""
+
+msgid "CHERRY_LAND_1"
+msgstr ""
+
+msgid "CHERRY_LAND_2"
+msgstr ""
+
+msgid "CHERRY_LAND_3"
+msgstr ""
+
+msgid "CHERRY_LEFT"
+msgstr ""
+
+msgid "CHERRY_LESSON_DRAG"
+msgstr ""
+
+msgid "CHERRY_LESSON_SHAKE"
+msgstr ""
+
+msgid "CHERRY_LESSON_TOSS"
+msgstr ""
+
+msgid "CHERRY_MOVES"
+msgstr ""
+
+msgid "CHERRY_RIGHT"
+msgstr ""
+
+msgid "CHERRY_SHAKE"
+msgstr ""
+
+msgid "CHERRY_SHOW"
+msgstr ""
+
+msgid "CHERRY_SHOW_NOTE"
+msgstr ""
+
+msgid "CHERRY_SPECIAL"
+msgstr ""
+
+msgid "CHERRY_START"
+msgstr ""
+
+msgid "CHERRY_TAP"
+msgstr ""
+
+msgid "CHERRY_TIP_FLICK"
+msgstr ""
+
+msgid "CHERRY_TIP_LEFT"
+msgstr ""
+
+msgid "CHERRY_TIP_RIGHT"
+msgstr ""
+
+msgid "CHERRY_TIP_SHAKE"
+msgstr ""
+
+msgid "CHERRY_TIP_TAP"
+msgstr ""
+
+msgid "CLAW_BOTH"
+msgstr ""
+
+msgid "CLAW_COUNT"
+msgstr ""
+
+msgid "CLAW_DOLL_CHICK"
+msgstr ""
+
+msgid "CLAW_DOLL_OCTOPUS"
+msgstr ""
+
+msgid "CLAW_DOLL_PENGUIN"
+msgstr ""
+
+msgid "CLAW_DOLL_RABBIT"
+msgstr ""
+
+msgid "CLAW_DOLL_SEAL"
+msgstr ""
+
+msgid "CLAW_END_DOUBLE"
+msgstr ""
+
+msgid "CLAW_END_GOT"
+msgstr ""
+
+msgid "CLAW_END_NONE"
+msgstr ""
+
+msgid "CLAW_GOT"
+msgstr ""
+
+msgid "CLAW_GOT_DOLL"
+msgstr ""
+
+msgid "CLAW_HURRY"
+msgstr ""
+
+msgid "CLAW_LEFT_MARK"
+msgstr ""
+
+msgid "CLAW_LISTEN"
+msgstr ""
+
+msgid "CLAW_LOST"
+msgstr ""
+
+msgid "CLAW_NEWS_DOUBLE"
+msgstr ""
+
+msgid "CLAW_NEWS_GOT"
+msgstr ""
+
+msgid "CLAW_NEWS_NONE"
+msgstr ""
+
+msgid "CLAW_READY"
+msgstr ""
+
+msgid "CLAW_RESCUE"
+msgstr ""
+
+msgid "CLAW_RIGHT_MARK"
+msgstr ""
+
+msgid "CLAW_SHELF"
+msgstr ""
+
+msgid "CLAW_TURN_DOLL"
+msgstr ""
+
+msgid "CLAW_TURN_YOU"
+msgstr ""
+
+msgid "COIN_AFTER"
+msgstr ""
+
+msgid "COIN_COUNT"
+msgstr ""
+
+msgid "COIN_FILLED"
+msgstr ""
+
+msgid "COIN_OWNED"
+msgstr ""
+
+msgid "COIN_PACK"
+msgstr ""
+
+msgid "COIN_PENDING"
+msgstr ""
+
+msgid "COIN_RULE"
+msgstr ""
+
+msgid "COIN_SHOP"
+msgstr ""
+
+msgid "COIN_TITLE"
+msgstr ""
+
+msgid "COIN_TOAST"
+msgstr ""
+
+msgid "COUNT_GO"
+msgstr ""
+
+msgid "COUNT_READY"
+msgstr ""
+
+msgid "CUTIN_LEAKED"
+msgstr ""
+
+msgid "CUTIN_RULE"
+msgstr ""
+
+msgid "CUTIN_SKULL"
+msgstr ""
+
+msgid "CUT_AWKWARD"
+msgstr ""
+
+msgid "CUT_BLANK"
+msgstr ""
+
+msgid "CUT_COMBO_GONE"
+msgstr ""
+
+msgid "CUT_LEAVING"
+msgstr ""
+
+msgid "CUT_PANIC_AGAIN"
+msgstr ""
+
+msgid "CUT_SOUL"
+msgstr ""
+
+msgid "CUT_WAKE_UP"
+msgstr ""
+
+msgid "DESK_BLEEP_1"
+msgstr ""
+
+msgid "DESK_BLEEP_2"
+msgstr ""
+
+msgid "DESK_BLEEP_BUTTON_HOLD"
+msgstr ""
+
+msgid "DESK_CAMERA_1"
+msgstr ""
+
+msgid "DESK_CAMERA_2"
+msgstr ""
+
+msgid "DESK_CAMERA_3"
+msgstr ""
+
+msgid "DESK_CAMERA_4"
+msgstr ""
+
+msgid "DESK_CAPTION_1"
+msgstr ""
+
+msgid "DESK_CAPTION_2"
+msgstr ""
+
+msgid "DESK_CUTIN_1"
+msgstr ""
+
+msgid "DESK_CUTIN_2"
+msgstr ""
+
+msgid "DESK_EDIT_1"
+msgstr ""
+
+msgid "DESK_EDIT_3"
+msgstr ""
+
+msgid "DESK_EDIT_4"
+msgstr ""
+
+msgid "DESK_READY_RELEASE"
+msgstr ""
+
+msgid "DIFF_1"
+msgstr ""
+
+msgid "DIFF_2"
+msgstr ""
+
+msgid "DIFF_3"
+msgstr ""
+
+msgid "DIFF_4"
+msgstr ""
+
+msgid "DIFF_5"
+msgstr ""
+
+msgid "DIFF_TAG_BURST"
+msgstr ""
+
+msgid "DIFF_TAG_COVER"
+msgstr ""
+
+msgid "DIFF_TAG_GESTURE"
+msgstr ""
+
+msgid "DIFF_TAG_HOLD"
+msgstr ""
+
+msgid "DIFF_TAG_OFFBEAT"
+msgstr ""
+
+msgid "DIFF_TAG_ONBEAT"
+msgstr ""
+
+msgid "DIFF_TAG_REST"
+msgstr ""
+
+msgid "DIFF_TAG_SWITCH"
+msgstr ""
+
+msgid "DL_AGAIN"
+msgstr ""
+
+msgid "DL_CANCEL"
+msgstr ""
+
+msgid "DL_CHECK"
+msgstr ""
+
+msgid "DL_FAILED"
+msgstr ""
+
+msgid "DL_GAME"
+msgstr ""
+
+msgid "DL_KEYS"
+msgstr ""
+
+msgid "DL_OFFLINE"
+msgstr ""
+
+msgid "DL_PREVIEW"
+msgstr ""
+
+msgid "DL_PREVIEW_ONLY"
+msgstr ""
+
+msgid "DL_PROGRESS"
+msgstr ""
+
+msgid "DL_RECHECK"
+msgstr ""
+
+msgid "DL_SHOW"
+msgstr ""
+
+msgid "DL_SINGLE"
+msgstr ""
+
+msgid "DL_STOP"
+msgstr ""
+
+msgid "DL_TAG_ARCADE"
+msgstr ""
+
+msgid "DL_TAG_REGULAR"
+msgstr ""
+
+msgid "DL_TAG_STUDIO"
+msgstr ""
+
+msgid "DL_TO_REGULAR"
+msgstr ""
+
+msgid "DL_VERIFY"
+msgstr ""
+
+msgid "DL_ZERO"
+msgstr ""
+
+msgid "EDITION_CHANGE_LEVEL"
+msgstr ""
+
+msgid "EDITION_CHANGE_MODE"
+msgstr ""
+
+msgid "EDITION_COST"
+msgstr ""
+
+msgid "EDITION_FACTS"
+msgstr ""
+
+msgid "EDITION_FACTS_BEST"
+msgstr ""
+
+msgid "EDITION_FASTER"
+msgstr ""
+
+msgid "EDITION_FIXED_RELAY"
+msgstr ""
+
+msgid "EDITION_FIXED_SERIES"
+msgstr ""
+
+msgid "EDITION_GOAL_ALL"
+msgstr ""
+
+msgid "EDITION_GOAL_HARD"
+msgstr ""
+
+msgid "EDITION_GOAL_NEXT"
+msgstr ""
+
+msgid "EDITION_GOAL_SPEED"
+msgstr ""
+
+msgid "EDITION_HARD"
+msgstr ""
+
+msgid "EDITION_HARD_BPM"
+msgstr ""
+
+msgid "EDITION_HARD_HOW"
+msgstr ""
+
+msgid "EDITION_HARD_LOCKED"
+msgstr ""
+
+msgid "EDITION_HARD_MODE"
+msgstr ""
+
+msgid "EDITION_HARD_OPEN"
+msgstr ""
+
+msgid "EDITION_HARD_RATE"
+msgstr ""
+
+msgid "EDITION_HARD_TIP"
+msgstr ""
+
+msgid "EDITION_LEVEL_UP"
+msgstr ""
+
+msgid "EDITION_LOCKED_SHOW"
+msgstr ""
+
+msgid "EDITION_NEED_BOSS"
+msgstr ""
+
+msgid "EDITION_NEED_MOCHI"
+msgstr ""
+
+msgid "EDITION_NEED_PUDDING"
+msgstr ""
+
+msgid "EDITION_NEED_REMIX"
+msgstr ""
+
+msgid "EDITION_NEED_SHOW"
+msgstr ""
+
+msgid "EDITION_NORMAL"
+msgstr ""
+
+msgid "EDITION_NORMAL_TIP"
+msgstr ""
+
+msgid "EDITION_OPENED"
+msgstr ""
+
+msgid "EDITION_PRO"
+msgstr ""
+
+msgid "EDITION_PRO_HOW"
+msgstr ""
+
+msgid "EDITION_PRO_LOCKED"
+msgstr ""
+
+msgid "EDITION_PRO_TIP"
+msgstr ""
+
+msgid "EDITION_RATE_BASE"
+msgstr ""
+
+msgid "EDITION_RATE_LOCKED"
+msgstr ""
+
+msgid "EDITION_RATE_SLOW"
+msgstr ""
+
+msgid "EDITION_SPEED"
+msgstr ""
+
+msgid "EDITION_SPEED_OPEN"
+msgstr ""
+
+msgid "EDITION_TITLE"
+msgstr ""
+
+msgid "EDITION_WAY_MORE"
+msgstr ""
+
+msgid "EDITION_WAY_ONCE"
+msgstr ""
+
+msgid "ENCORE_LOCKED"
+msgstr ""
+
+msgid "ENCORE_SOLO"
+msgstr ""
+
+msgid "ENCORE_SOLO_BEST"
+msgstr ""
+
+msgid "ENCORE_TITLE"
+msgstr ""
+
+msgid "ENCORE_WAVE_1"
+msgstr ""
+
+msgid "ENCORE_WAVE_2"
+msgstr ""
+
+msgid "ENCORE_WAVE_3"
+msgstr ""
+
+msgid "ENCORE_WAVE_4"
+msgstr ""
+
+msgid "ENCORE_WAVE_5"
+msgstr ""
+
+msgid "ENCORE_WAVE_STRICT"
+msgstr ""
+
+msgid "EXTRAS_BACKED_UP"
+msgstr ""
+
+msgid "EXTRAS_BACKUP_FAIL"
+msgstr ""
+
+msgid "EXTRAS_BAD_BACKUP"
+msgstr ""
+
+msgid "EXTRAS_DENIED"
+msgstr ""
+
+msgid "EXTRAS_DIALOG_BACKUP"
+msgstr ""
+
+msgid "EXTRAS_DIALOG_NEWS"
+msgstr ""
+
+msgid "EXTRAS_DIALOG_PHOTO"
+msgstr ""
+
+msgid "EXTRAS_DIALOG_RESTORE"
+msgstr ""
+
+msgid "EXTRAS_DISK_FAIL"
+msgstr ""
+
+msgid "EXTRAS_IMAGE_FAIL"
+msgstr ""
+
+msgid "EXTRAS_NEWS_DONE"
+msgstr ""
+
+msgid "EXTRAS_NO_PHOTOS"
+msgstr ""
+
+msgid "EXTRAS_PHOTO_DONE"
+msgstr ""
+
+msgid "EXTRAS_RESTORED"
+msgstr ""
+
+msgid "EXTRAS_SAVED"
+msgstr ""
+
+msgid "EXTRAS_SAVE_NEWS"
+msgstr ""
+
+msgid "EXTRAS_SAVING"
+msgstr ""
+
+msgid "EXTRAS_SHARE_TIP"
+msgstr ""
+
+msgid "EXTRAS_TITLE"
+msgstr ""
+
+msgid "EXTRA_BOSS"
+msgstr ""
+
+msgid "EXTRA_BOSS_ENDING"
+msgstr ""
+
+msgid "EXTRA_BOSS_HELP"
+msgstr ""
+
+msgid "EXTRA_BOSS_TIP"
+msgstr ""
+
+msgid "EXTRA_BOSS_TITLE"
+msgstr ""
+
+msgid "EXTRA_CHEER"
+msgstr ""
+
+msgid "EXTRA_CHEER_ENDING"
+msgstr ""
+
+msgid "EXTRA_CHEER_HELP"
+msgstr ""
+
+msgid "EXTRA_CHEER_TIP"
+msgstr ""
+
+msgid "EXTRA_CHEER_TITLE"
+msgstr ""
+
+msgid "EXTRA_DUB"
+msgstr ""
+
+msgid "EXTRA_DUB_ENDING"
+msgstr ""
+
+msgid "EXTRA_DUB_HELP"
+msgstr ""
+
+msgid "EXTRA_DUB_TIP"
+msgstr ""
+
+msgid "EXTRA_DUB_TITLE"
+msgstr ""
+
+msgid "GOAL_CROWN"
+msgstr ""
+
+msgid "GOAL_CROWNED"
+msgstr ""
+
+msgid "GOAL_CROWN_LEFT"
+msgstr ""
+
+msgid "GOAL_ENDING"
+msgstr ""
+
+msgid "GOAL_NEXT"
+msgstr ""
+
+msgid "GOAL_OPEN_SHOW"
+msgstr ""
+
+msgid "GOAL_OPEN_SOLO"
+msgstr ""
+
+msgid "GOAL_REMIX"
+msgstr ""
+
+msgid "GOAL_STICKER"
+msgstr ""
+
+msgid "GRAPH_ALL_EXACT"
+msgstr ""
+
+msgid "GRAPH_BAR"
+msgstr ""
+
+msgid "GRAPH_BEST"
+msgstr ""
+
+msgid "GRAPH_PRACTICE"
+msgstr ""
+
+msgid "GUEST_CAMERA_BATTER"
+msgstr ""
+
+msgid "GUEST_CAMERA_PENGUIN"
+msgstr ""
+
+msgid "GUEST_CAMERA_RABBIT"
+msgstr ""
+
+msgid "GUEST_CAPTION_BATTER"
+msgstr ""
+
+msgid "GUEST_CAPTION_PENGUIN"
+msgstr ""
+
+msgid "GUEST_CAPTION_RABBIT"
+msgstr ""
+
+msgid "GUEST_EDIT_BATTER"
+msgstr ""
+
+msgid "GUEST_EDIT_PENGUIN"
+msgstr ""
+
+msgid "GUEST_EDIT_RABBIT"
+msgstr ""
+
+msgid "GUEST_LAST_BLEEP"
+msgstr ""
+
+msgid "GUEST_LAST_CAMERA"
+msgstr ""
+
+msgid "GUEST_LAST_CAPTION"
+msgstr ""
+
+msgid "GUEST_LAST_CUTIN"
+msgstr ""
+
+msgid "GUEST_LAST_EDIT"
+msgstr ""
+
+msgid "HARD_BASEBALL_SUBTITLE"
+msgstr ""
+
+msgid "HARD_BLEEP_SUBTITLE"
+msgstr ""
+
+msgid "HARD_CAMERA_SUBTITLE"
+msgstr ""
+
+msgid "HARD_CAPTION_SUBTITLE"
+msgstr ""
+
+msgid "HARD_CUTIN_SUBTITLE"
+msgstr ""
+
+msgid "HARD_EDIT_SUBTITLE"
+msgstr ""
+
+msgid "HARD_GIMBAP_SUBTITLE"
+msgstr ""
+
+msgid "HARD_MOCHI_SUBTITLE"
+msgstr ""
+
+msgid "HARD_PENGUIN_SUBTITLE"
+msgstr ""
+
+msgid "HARD_PUDDING_SUBTITLE"
+msgstr ""
+
+msgid "HARD_REMIX_SUBTITLE"
+msgstr ""
+
+msgid "HARD_STUDIO_REMIX_SUBTITLE"
+msgstr ""
+
+msgid "HEARTS_DOWN"
+msgstr ""
+
+msgid "HUD_AUTO"
+msgstr ""
+
+msgid "HUD_COMBO"
+msgstr ""
+
+msgid "HUD_COOP_READY"
+msgstr ""
+
+msgid "HUD_COOP_START"
+msgstr ""
+
+msgid "HUD_COOP_TURN"
+msgstr ""
+
+msgid "HUD_COPY"
+msgstr ""
+
+msgid "HUD_CUE_LONG"
+msgstr ""
+
+msgctxt "camera"
+msgid "HUD_CUE_LONG"
+msgstr ""
+
+msgctxt "edit"
+msgid "HUD_CUE_LONG"
+msgstr ""
+
+msgid "HUD_CUE_SHORT"
+msgstr ""
+
+msgctxt "camera"
+msgid "HUD_CUE_SHORT"
+msgstr ""
+
+msgctxt "edit"
+msgid "HUD_CUE_SHORT"
+msgstr ""
+
+msgid "HUD_DOT_LINE"
+msgstr ""
+
+msgctxt "camera"
+msgid "HUD_DOT_LINE"
+msgstr ""
+
+msgctxt "edit"
+msgid "HUD_DOT_LINE"
+msgstr ""
+
+msgid "HUD_FEVER"
+msgstr ""
+
+msgid "HUD_FIRST_ANYWHERE"
+msgstr ""
+
+msgid "HUD_FIRST_NOD_HELP"
+msgstr ""
+
+msgid "HUD_FIRST_SPOON"
+msgstr ""
+
+msgid "HUD_FIRST_TAP_HELP"
+msgstr ""
+
+msgid "HUD_GOOD_WORK"
+msgstr ""
+
+msgid "HUD_HOLD_EARS"
+msgstr ""
+
+msgid "HUD_HOLD_HELP"
+msgstr ""
+
+msgctxt "camera"
+msgid "HUD_HOLD_HELP"
+msgstr ""
+
+msgctxt "edit"
+msgid "HUD_HOLD_HELP"
+msgstr ""
+
+msgid "HUD_HOLD_RING"
+msgstr ""
+
+msgid "HUD_LEGEND_HOLD"
+msgstr ""
+
+msgctxt "camera"
+msgid "HUD_LEGEND_HOLD"
+msgstr ""
+
+msgctxt "edit"
+msgid "HUD_LEGEND_HOLD"
+msgstr ""
+
+msgid "HUD_LEGEND_TAP"
+msgstr ""
+
+msgid "HUD_LESSON"
+msgstr ""
+
+msgid "HUD_LESSON_COUNT"
+msgstr ""
+
+msgid "HUD_LESSON_THEN_LIVE"
+msgstr ""
+
+msgid "HUD_LIVE_NOW"
+msgstr ""
+
+msgid "HUD_OFF_AIR"
+msgstr ""
+
+msgid "HUD_PRACTICE_BAR"
+msgstr ""
+
+msgid "HUD_PRACTICE_COUNT"
+msgstr ""
+
+msgid "HUD_REST_1"
+msgstr ""
+
+msgid "HUD_REST_1_HALF"
+msgstr ""
+
+msgid "HUD_REST_2"
+msgstr ""
+
+msgid "HUD_REST_HALF"
+msgstr ""
+
+msgid "HUD_RESUME_BAR"
+msgstr ""
+
+msgid "HUD_RESUME_DEMO"
+msgstr ""
+
+msgid "HUD_RING_IF"
+msgstr ""
+
+msgctxt "camera"
+msgid "HUD_RING_IF"
+msgstr ""
+
+msgctxt "edit"
+msgid "HUD_RING_IF"
+msgstr ""
+
+msgid "HUD_RING_WHEN"
+msgstr ""
+
+msgctxt "camera"
+msgid "HUD_RING_WHEN"
+msgstr ""
+
+msgctxt "edit"
+msgid "HUD_RING_WHEN"
+msgstr ""
+
+msgid "HUD_ROOM_CAMERA"
+msgstr ""
+
+msgid "HUD_ROOM_EDIT"
+msgstr ""
+
+msgid "HUD_ROOM_HOLD"
+msgstr ""
+
+msgid "HUD_ROOM_TAP"
+msgstr ""
+
+msgid "HUD_WATCH"
+msgstr ""
+
+msgid "HUD_WATCH_DEMO"
+msgstr ""
+
+msgid "HUD_WATCH_FIRST"
+msgstr ""
+
+msgid "HUD_YOUR_TURN"
+msgstr ""
+
+msgid "ICON_ALBUM"
+msgstr ""
+
+msgid "ICON_LIKE"
+msgstr ""
+
+msgid "ICON_MUTE"
+msgstr ""
+
+msgid "ICON_PAUSE"
+msgstr ""
+
+msgid "ICON_RESTART"
+msgstr ""
+
+msgid "ICON_RESUME"
+msgstr ""
+
+msgid "ICON_SETTINGS"
+msgstr ""
+
+msgid "ICON_SHARE"
+msgstr ""
+
+msgid "ICON_TODAY"
+msgstr ""
+
+msgid "ICON_UNMUTE"
+msgstr ""
+
+msgid "JOKE_1"
+msgstr ""
+
+msgid "JOKE_2"
+msgstr ""
+
+msgid "JOKE_3"
+msgstr ""
+
+msgid "JOKE_4"
+msgstr ""
+
+msgid "JOKE_5"
+msgstr ""
+
+msgid "JOKE_6"
+msgstr ""
+
+msgid "JOKE_LAST"
+msgstr ""
+
+msgid "JOSA_SUBJECT"
+msgstr ""
+
+msgid "JUDGE_COMBO_LOST"
+msgstr ""
+
+msgid "JUDGE_EARLY"
+msgstr ""
+
+msgctxt "camera"
+msgid "JUDGE_EARLY"
+msgstr ""
+
+msgctxt "edit"
+msgid "JUDGE_EARLY"
+msgstr ""
+
+msgid "JUDGE_EXACT"
+msgstr ""
+
+msgid "JUDGE_EXTRA"
+msgstr ""
+
+msgid "JUDGE_FAST"
+msgstr ""
+
+msgid "JUDGE_HOLDING"
+msgstr ""
+
+msgctxt "camera"
+msgid "JUDGE_HOLDING"
+msgstr ""
+
+msgctxt "edit"
+msgid "JUDGE_HOLDING"
+msgstr ""
+
+msgid "JUDGE_HOLDING_EARS"
+msgstr ""
+
+msgid "JUDGE_HOLDING_RING"
+msgstr ""
+
+msgctxt "camera"
+msgid "JUDGE_HOLDING_RING"
+msgstr ""
+
+msgctxt "edit"
+msgid "JUDGE_HOLDING_RING"
+msgstr ""
+
+msgid "JUDGE_HOLD_NEXT"
+msgstr ""
+
+msgctxt "camera"
+msgid "JUDGE_HOLD_NEXT"
+msgstr ""
+
+msgctxt "edit"
+msgid "JUDGE_HOLD_NEXT"
+msgstr ""
+
+msgid "JUDGE_HOLD_SOON"
+msgstr ""
+
+msgid "JUDGE_LATE"
+msgstr ""
+
+msgid "JUDGE_MISS"
+msgstr ""
+
+msgid "JUDGE_RELEASE"
+msgstr ""
+
+msgctxt "camera"
+msgid "JUDGE_RELEASE"
+msgstr ""
+
+msgctxt "edit"
+msgid "JUDGE_RELEASE"
+msgstr ""
+
+msgid "JUDGE_RELEASE_EXACT"
+msgstr ""
+
+msgctxt "camera"
+msgid "JUDGE_RELEASE_EXACT"
+msgstr ""
+
+msgctxt "edit"
+msgid "JUDGE_RELEASE_EXACT"
+msgstr ""
+
+msgid "JUDGE_RELEASE_NOW"
+msgstr ""
+
+msgid "JUDGE_RESTING"
+msgstr ""
+
+msgid "JUDGE_SLOW"
+msgstr ""
+
+msgid "JUDGE_SOON"
+msgstr ""
+
+msgid "JUDGE_STREAK"
+msgstr ""
+
+msgid "JUDGE_TAP_NOW"
+msgstr ""
+
+msgid "JUDGE_TIMEOUT"
+msgstr ""
+
+msgctxt "camera"
+msgid "JUDGE_TIMEOUT"
+msgstr ""
+
+msgctxt "edit"
+msgid "JUDGE_TIMEOUT"
+msgstr ""
+
+msgid "JUDGE_WRONG"
+msgstr ""
+
+msgid "LEVEL_A11Y"
+msgstr ""
+
+msgid "LINEUP_BEST"
+msgstr ""
+
+msgid "LINEUP_FIRST"
+msgstr ""
+
+msgid "LINEUP_LOCKED"
+msgstr ""
+
+msgid "LINEUP_PICK_GAME"
+msgstr ""
+
+msgid "LINEUP_PICK_SHOW"
+msgstr ""
+
+msgid "LINEUP_ROW_A11Y"
+msgstr ""
+
+msgid "LINEUP_TITLE"
+msgstr ""
+
+msgid "LINEUP_TOYS_HINT"
+msgstr ""
+
+msgid "MAZE_BOTH_OUT"
+msgstr ""
+
+msgid "MAZE_ESCAPED"
+msgstr ""
+
+msgid "MAZE_EXIT_HINT"
+msgstr ""
+
+msgid "MAZE_FAILED"
+msgstr ""
+
+msgid "MAZE_FORK"
+msgstr ""
+
+msgid "MAZE_FORK_AHEAD"
+msgstr ""
+
+msgid "MAZE_FORWARD"
+msgstr ""
+
+msgid "MAZE_LEFT"
+msgstr ""
+
+msgid "MAZE_LEFT_BEATS"
+msgid_plural "MAZE_LEFT_BEATS"
+msgstr[0] ""
+
+msgid "MAZE_NEXT_FLOOR"
+msgstr ""
+
+msgid "MAZE_PRACTICE_DONE"
+msgstr ""
+
+msgid "MAZE_RADIO_1"
+msgstr ""
+
+msgid "MAZE_RADIO_2"
+msgstr ""
+
+msgid "MAZE_RADIO_3"
+msgstr ""
+
+msgid "MAZE_RIGHT"
+msgstr ""
+
+msgid "MAZE_SIGN"
+msgstr ""
+
+msgid "MAZE_TAP"
+msgstr ""
+
+msgid "MAZE_TAPE_AHEAD"
+msgstr ""
+
+msgid "MAZE_TAPE_LEFT"
+msgstr ""
+
+msgid "MAZE_TAPE_RIGHT"
+msgstr ""
+
+msgid "MAZE_TIME_UP"
+msgstr ""
+
+msgid "MAZE_TIP_COMBO"
+msgstr ""
+
+msgid "MAZE_TIP_EXIT"
+msgstr ""
+
+msgid "MAZE_TIP_TAPES"
+msgstr ""
+
+msgid "MAZE_TIP_TRAIL"
+msgstr ""
+
+msgid "MAZE_TOGETHER"
+msgstr ""
+
+msgid "MAZE_TURN"
+msgstr ""
+
+msgid "MENU_BADGE_A11Y"
+msgstr ""
+
+msgid "MENU_BAND_ARCADE"
+msgstr ""
+
+msgid "MENU_BAND_REGULAR"
+msgstr ""
+
+msgid "MENU_BAND_STUDIO"
+msgstr ""
+
+msgid "MENU_DEMO"
+msgstr ""
+
+msgid "MENU_DEMO_NOTE"
+msgstr ""
+
+msgid "MENU_DUO_PREFIX"
+msgstr ""
+
+msgid "MENU_ENCORE"
+msgstr ""
+
+msgid "MENU_ENCORE_NOTE"
+msgstr ""
+
+msgid "MENU_EXTRAS"
+msgstr ""
+
+msgid "MENU_EXTRAS_NOTE"
+msgstr ""
+
+msgid "MENU_FIRST_GOAL"
+msgstr ""
+
+msgid "MENU_GOTO"
+msgstr ""
+
+msgid "MENU_GOTO_SHOW"
+msgstr ""
+
+msgid "MENU_IN_ORDER"
+msgstr ""
+
+msgid "MENU_MORE"
+msgstr ""
+
+msgid "MENU_MORE_A11Y"
+msgstr ""
+
+msgid "MENU_MORE_PRACTICE"
+msgstr ""
+
+msgid "MENU_OPTIONS"
+msgstr ""
+
+msgid "MENU_OPTIONS_NOTE"
+msgstr ""
+
+msgid "MENU_PRACTICE"
+msgstr ""
+
+msgid "MENU_PRACTICE_NOTE"
+msgstr ""
+
+msgid "MENU_PREVIEW"
+msgstr ""
+
+msgid "MENU_REMIX_OPTIONS"
+msgstr ""
+
+msgid "MENU_START"
+msgstr ""
+
+msgid "MENU_START_SERIES"
+msgstr ""
+
+msgid "MENU_TAB_A11Y"
+msgstr ""
+
+msgid "MENU_TOOLS"
+msgstr ""
+
+msgid "MENU_TOOLS_A11Y"
+msgstr ""
+
+msgid "NEWS_ALL_EXACT"
+msgstr ""
+
+msgid "NEWS_AVERAGE"
+msgstr ""
+
+msgid "NEWS_COOP"
+msgstr ""
+
+msgid "NEWS_ENCORE_BARS"
+msgid_plural "NEWS_ENCORE_BARS"
+msgstr[0] ""
+
+msgid "NEWS_ENCORE_BEST"
+msgstr ""
+
+msgid "NEWS_ENCORE_OPEN"
+msgstr ""
+
+msgid "NEWS_ENCORE_SUB"
+msgstr ""
+
+msgid "NEWS_ENDING_OPEN"
+msgstr ""
+
+msgid "NEWS_ENDING_SEEN"
+msgstr ""
+
+msgid "NEWS_FIELD"
+msgstr ""
+
+msgid "NEWS_FIRST_BAR_OUT"
+msgstr ""
+
+msgid "NEWS_LAST_WAVE"
+msgstr ""
+
+msgid "NEWS_MOCHI_OPEN"
+msgstr ""
+
+msgid "NEWS_OFFBEAT"
+msgstr ""
+
+msgid "NEWS_PRACTICE_BAR"
+msgstr ""
+
+msgid "NEWS_RATING"
+msgstr ""
+
+msgid "NEWS_REMIX_DONE"
+msgstr ""
+
+msgid "NEWS_REMIX_OPEN"
+msgstr ""
+
+msgid "NEWS_ROOM_OPEN"
+msgstr ""
+
+msgid "NEWS_SAVE_FAIL"
+msgstr ""
+
+msgid "NEWS_SAVE_FAIL_RECORD"
+msgstr ""
+
+msgid "NEWS_SERIES_DONE"
+msgstr ""
+
+msgid "NEWS_SERIES_SUB"
+msgstr ""
+
+msgid "NEWS_SHOW_CHART"
+msgstr ""
+
+msgid "NEWS_SHOW_DONE"
+msgstr ""
+
+msgid "NEWS_SHOW_OPEN"
+msgstr ""
+
+msgid "NEWS_STICKER_GOT"
+msgstr ""
+
+msgid "NEWS_SUB"
+msgstr ""
+
+msgid "NEWS_TAG_EXCLUSIVE"
+msgstr ""
+
+msgid "NEWS_TAG_FLASH"
+msgstr ""
+
+msgid "NEWS_TAG_SPECIAL"
+msgstr ""
+
+msgid "NEWS_TRY_IT"
+msgstr ""
+
+msgid "OFFER_AD"
+msgstr ""
+
+msgid "OFFER_BEST"
+msgstr ""
+
+msgid "OFFER_COIN"
+msgstr ""
+
+msgid "OFFER_COIN_EMPTY"
+msgstr ""
+
+msgid "OFFER_COIN_LEFT"
+msgstr ""
+
+msgid "OFFER_COIN_NOTE"
+msgstr ""
+
+msgid "OFFER_END"
+msgstr ""
+
+msgid "OFFER_FROM"
+msgstr ""
+
+msgid "OFFER_FROM_HERE"
+msgstr ""
+
+msgid "OFFER_GO"
+msgstr ""
+
+msgid "OFFER_NOTE"
+msgstr ""
+
+msgid "OFFER_ONE"
+msgstr ""
+
+msgid "OFFER_PART"
+msgstr ""
+
+msgid "OFFER_RETAKE"
+msgstr ""
+
+msgid "OFFER_ROOM"
+msgstr ""
+
+msgid "OFFER_SHORT"
+msgid_plural "OFFER_SHORT"
+msgstr[0] ""
+
+msgid "OFFER_TITLE"
+msgstr ""
+
+msgid "OPTIONS_DUO"
+msgstr ""
+
+msgid "OPTIONS_DUO_CALL_TIP"
+msgstr ""
+
+msgid "OPTIONS_DUO_TIP"
+msgstr ""
+
+msgid "OPTIONS_FIXED"
+msgstr ""
+
+msgid "OPTIONS_LEVEL"
+msgstr ""
+
+msgid "OPTIONS_NORMAL"
+msgstr ""
+
+msgid "OPTIONS_REMIX_LOCKED"
+msgstr ""
+
+msgid "OPTIONS_REMIX_START"
+msgstr ""
+
+msgid "OPTIONS_SOLO"
+msgstr ""
+
+msgid "OPTIONS_SOLO_CALL_TIP"
+msgstr ""
+
+msgid "OPTIONS_SOLO_TIP"
+msgstr ""
+
+msgid "OPTIONS_WATCH"
+msgstr ""
+
+msgid "OPTIONS_WATCH_REMIX"
+msgstr ""
+
+msgid "PASS_A11Y"
+msgstr ""
+
+msgid "PASS_ACTIVE"
+msgstr ""
+
+msgid "PASS_ENDLESS"
+msgstr ""
+
+msgid "PASS_MORE"
+msgstr ""
+
+msgid "PASS_NO_ADS"
+msgstr ""
+
+msgid "PASS_ONCE"
+msgstr ""
+
+msgid "PAUSE_DEMO"
+msgstr ""
+
+msgid "PAUSE_DONE_PRACTICE"
+msgstr ""
+
+msgid "PAUSE_END_PRACTICE"
+msgstr ""
+
+msgid "PAUSE_END_SHORTS"
+msgstr ""
+
+msgid "PAUSE_FROM_DEMO"
+msgstr ""
+
+msgid "PAUSE_FROM_PART"
+msgstr ""
+
+msgid "PAUSE_GO_LIVE"
+msgstr ""
+
+msgid "PAUSE_TITLE"
+msgstr ""
+
+msgid "PHOTO_10_GOAL"
+msgstr ""
+
+msgid "PHOTO_10_MEMO"
+msgstr ""
+
+msgid "PHOTO_10_SHORT"
+msgstr ""
+
+msgid "PHOTO_10_TITLE"
+msgstr ""
+
+msgid "PHOTO_11_GOAL"
+msgstr ""
+
+msgid "PHOTO_11_HINT"
+msgstr ""
+
+msgid "PHOTO_11_MEMO"
+msgstr ""
+
+msgid "PHOTO_11_SHORT"
+msgstr ""
+
+msgid "PHOTO_11_TITLE"
+msgstr ""
+
+msgid "PHOTO_12_GOAL"
+msgstr ""
+
+msgid "PHOTO_12_HINT"
+msgstr ""
+
+msgid "PHOTO_12_MEMO"
+msgstr ""
+
+msgid "PHOTO_12_SHORT"
+msgstr ""
+
+msgid "PHOTO_12_TITLE"
+msgstr ""
+
+msgid "PHOTO_13_GOAL"
+msgstr ""
+
+msgid "PHOTO_13_MEMO"
+msgstr ""
+
+msgid "PHOTO_13_SHORT"
+msgstr ""
+
+msgid "PHOTO_13_TITLE"
+msgstr ""
+
+msgid "PHOTO_14_GOAL"
+msgstr ""
+
+msgid "PHOTO_14_MEMO"
+msgstr ""
+
+msgid "PHOTO_14_SHORT"
+msgstr ""
+
+msgid "PHOTO_14_TITLE"
+msgstr ""
+
+msgid "PHOTO_15_GOAL"
+msgstr ""
+
+msgid "PHOTO_15_MEMO"
+msgstr ""
+
+msgid "PHOTO_15_SHORT"
+msgstr ""
+
+msgid "PHOTO_15_TITLE"
+msgstr ""
+
+msgid "PHOTO_16_GOAL"
+msgstr ""
+
+msgid "PHOTO_16_MEMO"
+msgstr ""
+
+msgid "PHOTO_16_SHORT"
+msgstr ""
+
+msgid "PHOTO_16_TITLE"
+msgstr ""
+
+msgid "PHOTO_17_GOAL"
+msgstr ""
+
+msgid "PHOTO_17_MEMO"
+msgstr ""
+
+msgid "PHOTO_17_SHORT"
+msgstr ""
+
+msgid "PHOTO_17_TITLE"
+msgstr ""
+
+msgid "PHOTO_18_GOAL"
+msgstr ""
+
+msgid "PHOTO_18_MEMO"
+msgstr ""
+
+msgid "PHOTO_18_SHORT"
+msgstr ""
+
+msgid "PHOTO_18_TITLE"
+msgstr ""
+
+msgid "PHOTO_19_GOAL"
+msgstr ""
+
+msgid "PHOTO_19_MEMO"
+msgstr ""
+
+msgid "PHOTO_19_SHORT"
+msgstr ""
+
+msgid "PHOTO_19_TITLE"
+msgstr ""
+
+msgid "PHOTO_1_GOAL"
+msgstr ""
+
+msgid "PHOTO_1_MEMO"
+msgstr ""
+
+msgid "PHOTO_1_SHORT"
+msgstr ""
+
+msgid "PHOTO_1_TITLE"
+msgstr ""
+
+msgid "PHOTO_20_GOAL"
+msgstr ""
+
+msgid "PHOTO_20_MEMO"
+msgstr ""
+
+msgid "PHOTO_20_SHORT"
+msgstr ""
+
+msgid "PHOTO_20_TITLE"
+msgstr ""
+
+msgid "PHOTO_21_GOAL"
+msgstr ""
+
+msgid "PHOTO_21_MEMO"
+msgstr ""
+
+msgid "PHOTO_21_SHORT"
+msgstr ""
+
+msgid "PHOTO_21_TITLE"
+msgstr ""
+
+msgid "PHOTO_22_GOAL"
+msgstr ""
+
+msgid "PHOTO_22_HINT"
+msgstr ""
+
+msgid "PHOTO_22_MEMO"
+msgstr ""
+
+msgid "PHOTO_22_SHORT"
+msgstr ""
+
+msgid "PHOTO_22_TITLE"
+msgstr ""
+
+msgid "PHOTO_23_GOAL"
+msgstr ""
+
+msgid "PHOTO_23_HINT"
+msgstr ""
+
+msgid "PHOTO_23_MEMO"
+msgstr ""
+
+msgid "PHOTO_23_SHORT"
+msgstr ""
+
+msgid "PHOTO_23_TITLE"
+msgstr ""
+
+msgid "PHOTO_24_GOAL"
+msgstr ""
+
+msgid "PHOTO_24_HINT"
+msgstr ""
+
+msgid "PHOTO_24_MEMO"
+msgstr ""
+
+msgid "PHOTO_24_SHORT"
+msgstr ""
+
+msgid "PHOTO_24_TITLE"
+msgstr ""
+
+msgid "PHOTO_25_GOAL"
+msgstr ""
+
+msgid "PHOTO_25_MEMO"
+msgstr ""
+
+msgid "PHOTO_25_SHORT"
+msgstr ""
+
+msgid "PHOTO_25_TITLE"
+msgstr ""
+
+msgid "PHOTO_26_GOAL"
+msgstr ""
+
+msgid "PHOTO_26_MEMO"
+msgstr ""
+
+msgid "PHOTO_26_SHORT"
+msgstr ""
+
+msgid "PHOTO_26_TITLE"
+msgstr ""
+
+msgid "PHOTO_27_GOAL"
+msgstr ""
+
+msgid "PHOTO_27_MEMO"
+msgstr ""
+
+msgid "PHOTO_27_SHORT"
+msgstr ""
+
+msgid "PHOTO_27_TITLE"
+msgstr ""
+
+msgid "PHOTO_28_GOAL"
+msgstr ""
+
+msgid "PHOTO_28_MEMO"
+msgstr ""
+
+msgid "PHOTO_28_SHORT"
+msgstr ""
+
+msgid "PHOTO_28_TITLE"
+msgstr ""
+
+msgid "PHOTO_29_GOAL"
+msgstr ""
+
+msgid "PHOTO_29_MEMO"
+msgstr ""
+
+msgid "PHOTO_29_SHORT"
+msgstr ""
+
+msgid "PHOTO_29_TITLE"
+msgstr ""
+
+msgid "PHOTO_2_GOAL"
+msgstr ""
+
+msgid "PHOTO_2_MEMO"
+msgstr ""
+
+msgid "PHOTO_2_SHORT"
+msgstr ""
+
+msgid "PHOTO_2_TITLE"
+msgstr ""
+
+msgid "PHOTO_30_GOAL"
+msgstr ""
+
+msgid "PHOTO_30_MEMO"
+msgstr ""
+
+msgid "PHOTO_30_SHORT"
+msgstr ""
+
+msgid "PHOTO_30_TITLE"
+msgstr ""
+
+msgid "PHOTO_31_GOAL"
+msgstr ""
+
+msgid "PHOTO_31_MEMO"
+msgstr ""
+
+msgid "PHOTO_31_SHORT"
+msgstr ""
+
+msgid "PHOTO_31_TITLE"
+msgstr ""
+
+msgid "PHOTO_32_GOAL"
+msgstr ""
+
+msgid "PHOTO_32_MEMO"
+msgstr ""
+
+msgid "PHOTO_32_SHORT"
+msgstr ""
+
+msgid "PHOTO_32_TITLE"
+msgstr ""
+
+msgid "PHOTO_33_GOAL"
+msgstr ""
+
+msgid "PHOTO_33_MEMO"
+msgstr ""
+
+msgid "PHOTO_33_SHORT"
+msgstr ""
+
+msgid "PHOTO_33_TITLE"
+msgstr ""
+
+msgid "PHOTO_34_GOAL"
+msgstr ""
+
+msgid "PHOTO_34_MEMO"
+msgstr ""
+
+msgid "PHOTO_34_SHORT"
+msgstr ""
+
+msgid "PHOTO_34_TITLE"
+msgstr ""
+
+msgid "PHOTO_35_GOAL"
+msgstr ""
+
+msgid "PHOTO_35_MEMO"
+msgstr ""
+
+msgid "PHOTO_35_SHORT"
+msgstr ""
+
+msgid "PHOTO_35_TITLE"
+msgstr ""
+
+msgid "PHOTO_36_GOAL"
+msgstr ""
+
+msgid "PHOTO_36_MEMO"
+msgstr ""
+
+msgid "PHOTO_36_SHORT"
+msgstr ""
+
+msgid "PHOTO_36_TITLE"
+msgstr ""
+
+msgid "PHOTO_37_GOAL"
+msgstr ""
+
+msgid "PHOTO_37_MEMO"
+msgstr ""
+
+msgid "PHOTO_37_SHORT"
+msgstr ""
+
+msgid "PHOTO_37_TITLE"
+msgstr ""
+
+msgid "PHOTO_38_GOAL"
+msgstr ""
+
+msgid "PHOTO_38_HINT"
+msgstr ""
+
+msgid "PHOTO_38_MEMO"
+msgstr ""
+
+msgid "PHOTO_38_SHORT"
+msgstr ""
+
+msgid "PHOTO_38_TITLE"
+msgstr ""
+
+msgid "PHOTO_3_GOAL"
+msgstr ""
+
+msgid "PHOTO_3_MEMO"
+msgstr ""
+
+msgid "PHOTO_3_SHORT"
+msgstr ""
+
+msgid "PHOTO_3_TITLE"
+msgstr ""
+
+msgid "PHOTO_4_GOAL"
+msgstr ""
+
+msgid "PHOTO_4_MEMO"
+msgstr ""
+
+msgid "PHOTO_4_SHORT"
+msgstr ""
+
+msgid "PHOTO_4_TITLE"
+msgstr ""
+
+msgid "PHOTO_5_GOAL"
+msgstr ""
+
+msgid "PHOTO_5_MEMO"
+msgstr ""
+
+msgid "PHOTO_5_SHORT"
+msgstr ""
+
+msgid "PHOTO_5_TITLE"
+msgstr ""
+
+msgid "PHOTO_6_GOAL"
+msgstr ""
+
+msgid "PHOTO_6_MEMO"
+msgstr ""
+
+msgid "PHOTO_6_SHORT"
+msgstr ""
+
+msgid "PHOTO_6_TITLE"
+msgstr ""
+
+msgid "PHOTO_7_GOAL"
+msgstr ""
+
+msgid "PHOTO_7_MEMO"
+msgstr ""
+
+msgid "PHOTO_7_SHORT"
+msgstr ""
+
+msgid "PHOTO_7_TITLE"
+msgstr ""
+
+msgid "PHOTO_8_GOAL"
+msgstr ""
+
+msgid "PHOTO_8_MEMO"
+msgstr ""
+
+msgid "PHOTO_8_SHORT"
+msgstr ""
+
+msgid "PHOTO_8_TITLE"
+msgstr ""
+
+msgid "PHOTO_9_GOAL"
+msgstr ""
+
+msgid "PHOTO_9_MEMO"
+msgstr ""
+
+msgid "PHOTO_9_SHORT"
+msgstr ""
+
+msgid "PHOTO_9_TITLE"
+msgstr ""
+
+msgid "PHOTO_ARCADE_GOAL"
+msgstr ""
+
+msgid "PHOTO_BASIC"
+msgstr ""
+
+msgid "PHOTO_GROUP_ALL"
+msgstr ""
+
+msgid "PHOTO_GROUP_ARCADE"
+msgstr ""
+
+msgid "PHOTO_GROUP_COUNT"
+msgstr ""
+
+msgid "PHOTO_GROUP_DARE"
+msgstr ""
+
+msgid "PHOTO_GROUP_OOPS"
+msgstr ""
+
+msgid "PHOTO_GROUP_SECRET"
+msgstr ""
+
+msgid "PHOTO_GROUP_SETUP"
+msgstr ""
+
+msgid "PHOTO_GROUP_SHOW"
+msgstr ""
+
+msgid "PHOTO_LIST"
+msgstr ""
+
+msgid "PHOTO_MEMO"
+msgstr ""
+
+msgid "PHOTO_MINI_1"
+msgstr ""
+
+msgid "PHOTO_MINI_10"
+msgstr ""
+
+msgid "PHOTO_MINI_13"
+msgstr ""
+
+msgid "PHOTO_MINI_19"
+msgstr ""
+
+msgid "PHOTO_MINI_20"
+msgstr ""
+
+msgid "PHOTO_MINI_26"
+msgstr ""
+
+msgid "PHOTO_MINI_28"
+msgstr ""
+
+msgid "PHOTO_MINI_30"
+msgstr ""
+
+msgid "PHOTO_MINI_31"
+msgstr ""
+
+msgid "PHOTO_MINI_32"
+msgstr ""
+
+msgid "PHOTO_MINI_33"
+msgstr ""
+
+msgid "PHOTO_MINI_34"
+msgstr ""
+
+msgid "PHOTO_MINI_35"
+msgstr ""
+
+msgid "PHOTO_MINI_36"
+msgstr ""
+
+msgid "PHOTO_MINI_37"
+msgstr ""
+
+msgid "PHOTO_MINI_38"
+msgstr ""
+
+msgid "PHOTO_MINI_4"
+msgstr ""
+
+msgid "PHOTO_MINI_7"
+msgstr ""
+
+msgid "PHOTO_MINI_8"
+msgstr ""
+
+msgid "PHOTO_MINI_9"
+msgstr ""
+
+msgid "PHOTO_NEW"
+msgstr ""
+
+msgid "PHOTO_NEW_A11Y"
+msgid_plural "PHOTO_NEW_A11Y"
+msgstr[0] ""
+
+msgid "PHOTO_NEXT"
+msgstr ""
+
+msgid "PHOTO_OPEN_TIP"
+msgstr ""
+
+msgid "PHOTO_PAGE"
+msgstr ""
+
+msgid "PHOTO_PREV"
+msgstr ""
+
+msgid "PHOTO_SAVE"
+msgstr ""
+
+msgid "PHOTO_SECRET_11"
+msgstr ""
+
+msgid "PHOTO_SECRET_12"
+msgstr ""
+
+msgid "PHOTO_SECRET_22"
+msgstr ""
+
+msgid "PHOTO_SECRET_23"
+msgstr ""
+
+msgid "PHOTO_SECRET_24"
+msgstr ""
+
+msgid "PHOTO_STICKER_TAB"
+msgstr ""
+
+msgid "PHOTO_TAB"
+msgstr ""
+
+msgid "PHOTO_TIP_FASTEST"
+msgstr ""
+
+msgid "PHOTO_TIP_SETUP"
+msgstr ""
+
+msgid "PHOTO_TIP_SLOWEST"
+msgstr ""
+
+msgid "PHOTO_TITLE"
+msgstr ""
+
+msgid "PHOTO_TOAST_A11Y"
+msgstr ""
+
+msgid "PHOTO_TOAST_MANY"
+msgstr ""
+
+msgid "PHOTO_TOAST_ONE"
+msgstr ""
+
+msgid "PHOTO_UNDEVELOPED"
+msgstr ""
+
+msgid "RESULT_ACCURACY"
+msgstr ""
+
+msgid "RESULT_ALBUM"
+msgstr ""
+
+msgid "RESULT_AVERAGE"
+msgstr ""
+
+msgid "RESULT_BACK_A11Y"
+msgstr ""
+
+msgid "RESULT_BARS"
+msgstr ""
+
+msgid "RESULT_BAR_CHART"
+msgstr ""
+
+msgid "RESULT_BEST_COMBO"
+msgstr ""
+
+msgid "RESULT_BEST_COMBO_SHORT"
+msgstr ""
+
+msgid "RESULT_CROWN_CLEAN"
+msgstr ""
+
+msgid "RESULT_DEMO_FIRST"
+msgstr ""
+
+msgid "RESULT_DEMO_OVER"
+msgstr ""
+
+msgid "RESULT_DETAILS"
+msgstr ""
+
+msgid "RESULT_DUO_TIE"
+msgstr ""
+
+msgid "RESULT_DUO_WIN"
+msgstr ""
+
+msgid "RESULT_EASY_RETRY"
+msgstr ""
+
+msgid "RESULT_ENCORE_RETRY"
+msgstr ""
+
+msgid "RESULT_ENCORE_TRY"
+msgstr ""
+
+msgid "RESULT_FELL"
+msgstr ""
+
+msgid "RESULT_FINALE"
+msgstr ""
+
+msgid "RESULT_FINALE_LINE"
+msgstr ""
+
+msgid "RESULT_FLOP_RIBBON"
+msgstr ""
+
+msgid "RESULT_GRAPH_TIP"
+msgstr ""
+
+msgid "RESULT_HARD_NAME"
+msgstr ""
+
+msgid "RESULT_HARD_TRY"
+msgstr ""
+
+msgid "RESULT_HITS"
+msgstr ""
+
+msgid "RESULT_LEAN"
+msgstr ""
+
+msgid "RESULT_LEANED"
+msgstr ""
+
+msgid "RESULT_LEAN_EARLY"
+msgstr ""
+
+msgid "RESULT_LEAN_LATE"
+msgstr ""
+
+msgid "RESULT_MARK_STAR"
+msgstr ""
+
+msgid "RESULT_MORE_CROWN"
+msgid_plural "RESULT_MORE_CROWN"
+msgstr[0] ""
+
+msgid "RESULT_MORE_OPEN"
+msgid_plural "RESULT_MORE_OPEN"
+msgstr[0] ""
+
+msgid "RESULT_MORE_STAR"
+msgid_plural "RESULT_MORE_STAR"
+msgstr[0] ""
+
+msgid "RESULT_NEXT"
+msgstr ""
+
+msgid "RESULT_ONE_MORE"
+msgstr ""
+
+msgid "RESULT_PEEK"
+msgstr ""
+
+msgid "RESULT_PEEK_A11Y"
+msgstr ""
+
+msgid "RESULT_PLAY_MYSELF"
+msgstr ""
+
+msgid "RESULT_RECORD_TITLE"
+msgstr ""
+
+msgid "RESULT_REPLAY"
+msgstr ""
+
+msgid "RESULT_REPORT"
+msgstr ""
+
+msgid "RESULT_SAVE_FAIL"
+msgstr ""
+
+msgid "RESULT_SEE_ENDING"
+msgstr ""
+
+msgid "RESULT_SEE_STICKER"
+msgstr ""
+
+msgid "RESULT_SERIES"
+msgstr ""
+
+msgid "RESULT_SERIES_DONE"
+msgstr ""
+
+msgid "RESULT_SPECIAL_ENDING"
+msgstr ""
+
+msgid "RESULT_SPEED_TRY"
+msgstr ""
+
+msgid "RESULT_TO_OPEN"
+msgstr ""
+
+msgid "RESULT_TO_SPECIAL"
+msgstr ""
+
+msgid "RESULT_TRY_IT"
+msgstr ""
+
+msgid "RESULT_TUNE"
+msgstr ""
+
+msgid "RESULT_WATCH_AGAIN"
+msgstr ""
+
+msgid "REVIEW_COUNT_EXACT"
+msgstr ""
+
+msgid "REVIEW_COUNT_MISS"
+msgstr ""
+
+msgid "REVIEW_EARLY"
+msgstr ""
+
+msgctxt "camera"
+msgid "REVIEW_EARLY"
+msgstr ""
+
+msgctxt "edit"
+msgid "REVIEW_EARLY"
+msgstr ""
+
+msgid "REVIEW_EARLY_SHORT"
+msgstr ""
+
+msgid "REVIEW_EXACT"
+msgstr ""
+
+msgid "REVIEW_EXTRAS"
+msgid_plural "REVIEW_EXTRAS"
+msgstr[0] ""
+
+msgid "REVIEW_FAST"
+msgstr ""
+
+msgid "REVIEW_FIRST"
+msgstr ""
+
+msgid "REVIEW_HITS"
+msgstr ""
+
+msgid "REVIEW_HOLD"
+msgstr ""
+
+msgctxt "camera"
+msgid "REVIEW_HOLD"
+msgstr ""
+
+msgctxt "edit"
+msgid "REVIEW_HOLD"
+msgstr ""
+
+msgid "REVIEW_MISS"
+msgstr ""
+
+msgid "REVIEW_NEXT"
+msgstr ""
+
+msgid "REVIEW_NOT_SAVED"
+msgstr ""
+
+msgid "REVIEW_NTH"
+msgstr ""
+
+msgid "REVIEW_OVER"
+msgstr ""
+
+msgid "REVIEW_OVER_SHORT"
+msgstr ""
+
+msgid "REVIEW_RELEASE"
+msgstr ""
+
+msgctxt "camera"
+msgid "REVIEW_RELEASE"
+msgstr ""
+
+msgctxt "edit"
+msgid "REVIEW_RELEASE"
+msgstr ""
+
+msgid "REVIEW_SLOW"
+msgstr ""
+
+msgid "REVIEW_TAP"
+msgstr ""
+
+msgctxt "camera"
+msgid "REVIEW_TAP"
+msgstr ""
+
+msgctxt "edit"
+msgid "REVIEW_TAP"
+msgstr ""
+
+msgid "REVIEW_TIP_BIG"
+msgstr ""
+
+msgid "REVIEW_TIP_COPY"
+msgstr ""
+
+msgid "REVIEW_TIP_LATER"
+msgstr ""
+
+msgid "REVIEW_TIP_LINE"
+msgstr ""
+
+msgctxt "camera"
+msgid "REVIEW_TIP_LINE"
+msgstr ""
+
+msgctxt "edit"
+msgid "REVIEW_TIP_LINE"
+msgstr ""
+
+msgid "REVIEW_TIP_LONGER"
+msgstr ""
+
+msgctxt "camera"
+msgid "REVIEW_TIP_LONGER"
+msgstr ""
+
+msgctxt "edit"
+msgid "REVIEW_TIP_LONGER"
+msgstr ""
+
+msgid "REVIEW_TIP_PERFECT"
+msgstr ""
+
+msgid "REVIEW_TIP_RELEASE"
+msgstr ""
+
+msgctxt "camera"
+msgid "REVIEW_TIP_RELEASE"
+msgstr ""
+
+msgctxt "edit"
+msgid "REVIEW_TIP_RELEASE"
+msgstr ""
+
+msgid "REVIEW_TIP_SOONER"
+msgstr ""
+
+msgid "REVIEW_TITLE"
+msgstr ""
+
+msgid "REVIEW_TO_RESULT"
+msgstr ""
+
+msgid "RING_FREEZE"
+msgstr ""
+
+msgid "RING_GRAB"
+msgstr ""
+
+msgid "RING_HOLD"
+msgstr ""
+
+msgid "RING_RELEASE"
+msgstr ""
+
+msgid "RING_TAP"
+msgstr ""
+
+msgid "SCOOP_BASEBALL"
+msgstr ""
+
+msgid "SCOOP_BLEEP"
+msgstr ""
+
+msgid "SCOOP_CANCELED"
+msgstr ""
+
+msgid "SCOOP_CAPTION"
+msgstr ""
+
+msgid "SCOOP_CUTIN"
+msgstr ""
+
+msgid "SCOOP_DUO_BLAME"
+msgstr ""
+
+msgid "SCOOP_DUO_EVEN"
+msgstr ""
+
+msgid "SCOOP_DUO_PERFECT"
+msgstr ""
+
+msgid "SCOOP_EXTENDED"
+msgstr ""
+
+msgid "SCOOP_GIMBAP"
+msgstr ""
+
+msgid "SCOOP_MISSING"
+msgstr ""
+
+msgid "SCOOP_MOCHI"
+msgstr ""
+
+msgid "SCOOP_PENGUIN"
+msgstr ""
+
+msgid "SCOOP_PUDDING"
+msgstr ""
+
+msgid "SCOOP_REMIX"
+msgstr ""
+
+msgid "SCOOP_SERIES"
+msgstr ""
+
+msgid "SCOOP_STUDIO"
+msgstr ""
+
+msgid "SCOOP_SURVIVED"
+msgstr ""
+
+msgid "SECRET_BATTER_1A"
+msgstr ""
+
+msgid "SECRET_BATTER_2A"
+msgstr ""
+
+msgid "SECRET_BATTER_2B"
+msgstr ""
+
+msgid "SECRET_BATTER_2C"
+msgstr ""
+
+msgid "SECRET_BATTER_3A"
+msgstr ""
+
+msgid "SECRET_BATTER_3B"
+msgstr ""
+
+msgid "SECRET_BATTER_4A"
+msgstr ""
+
+msgid "SECRET_BATTER_LONG_A"
+msgstr ""
+
+msgid "SECRET_BATTER_LONG_B"
+msgstr ""
+
+msgid "SECRET_BLEEP"
+msgstr ""
+
+msgid "SECRET_BLEEP_LONG"
+msgstr ""
+
+msgid "SECRET_LEAKED"
+msgstr ""
+
+msgid "SECRET_OPEN_BATTER"
+msgstr ""
+
+msgid "SECRET_OPEN_PENGUIN"
+msgstr ""
+
+msgid "SECRET_OPEN_RABBIT"
+msgstr ""
+
+msgid "SECRET_PENGUIN_1A"
+msgstr ""
+
+msgid "SECRET_PENGUIN_2A"
+msgstr ""
+
+msgid "SECRET_PENGUIN_2B"
+msgstr ""
+
+msgid "SECRET_PENGUIN_2C"
+msgstr ""
+
+msgid "SECRET_PENGUIN_3A"
+msgstr ""
+
+msgid "SECRET_PENGUIN_3B"
+msgstr ""
+
+msgid "SECRET_PENGUIN_4A"
+msgstr ""
+
+msgid "SECRET_PENGUIN_LONG_A"
+msgstr ""
+
+msgid "SECRET_PENGUIN_LONG_B"
+msgstr ""
+
+msgid "SECRET_PRAISE"
+msgstr ""
+
+msgid "SECRET_RABBIT_1A"
+msgstr ""
+
+msgid "SECRET_RABBIT_2A"
+msgstr ""
+
+msgid "SECRET_RABBIT_2B"
+msgstr ""
+
+msgid "SECRET_RABBIT_2C"
+msgstr ""
+
+msgid "SECRET_RABBIT_3A"
+msgstr ""
+
+msgid "SECRET_RABBIT_3B"
+msgstr ""
+
+msgid "SECRET_RABBIT_4A"
+msgstr ""
+
+msgid "SECRET_RABBIT_LONG_A"
+msgstr ""
+
+msgid "SECRET_RABBIT_LONG_B"
+msgstr ""
+
+msgid "SECRET_RULE"
+msgstr ""
+
+msgid "SERIES_NOTE"
+msgstr ""
+
+msgid "SERIES_TITLE"
+msgstr ""
+
+msgid "SET_ADS_NONE"
+msgstr ""
+
+msgid "SET_ADS_ON"
+msgstr ""
+
+msgid "SET_BACKUP"
+msgstr ""
+
+msgid "SET_BACKUP_NOTE"
+msgstr ""
+
+msgid "SET_CALLS"
+msgstr ""
+
+msgid "SET_CALLS_NOTE"
+msgstr ""
+
+msgid "SET_CREDITS_FONT"
+msgstr ""
+
+msgid "SET_CREDITS_VOICE"
+msgstr ""
+
+msgid "SET_CUES"
+msgstr ""
+
+msgid "SET_CUES_MORE"
+msgstr ""
+
+msgid "SET_CUES_MORE_NOTE"
+msgstr ""
+
+msgid "SET_CUES_OFF"
+msgstr ""
+
+msgid "SET_CUES_OFF_NOTE"
+msgstr ""
+
+msgid "SET_CUES_ON"
+msgstr ""
+
+msgid "SET_CUES_ON_NOTE"
+msgstr ""
+
+msgid "SET_FILES"
+msgstr ""
+
+msgid "SET_FX"
+msgstr ""
+
+msgid "SET_FX_ALL"
+msgstr ""
+
+msgid "SET_FX_ALL_NOTE"
+msgstr ""
+
+msgid "SET_FX_AUTO"
+msgstr ""
+
+msgid "SET_FX_AUTO_NOTE"
+msgstr ""
+
+msgid "SET_FX_AUTO_NOW"
+msgstr ""
+
+msgid "SET_FX_LESS"
+msgstr ""
+
+msgid "SET_FX_LESS_NOTE"
+msgstr ""
+
+msgid "SET_LANGUAGE"
+msgstr ""
+
+msgid "SET_LANGUAGE_AUTO"
+msgstr ""
+
+msgid "SET_LANGUAGE_AUTO_NOTE"
+msgstr ""
+
+msgid "SET_RESTORE"
+msgstr ""
+
+msgid "SET_RESTORE_NOTE"
+msgstr ""
+
+msgid "SET_SAVE_FAIL"
+msgstr ""
+
+msgid "SET_TIMING"
+msgstr ""
+
+msgid "SET_TIMING_EASY"
+msgstr ""
+
+msgid "SET_TIMING_EASY_NOTE"
+msgstr ""
+
+msgid "SET_TIMING_NORMAL"
+msgstr ""
+
+msgid "SET_TIMING_NORMAL_NOTE"
+msgstr ""
+
+msgid "SET_TITLE"
+msgstr ""
+
+msgid "SHOP_BUY"
+msgstr ""
+
+msgid "SHOP_ENCORE"
+msgstr ""
+
+msgid "SHOP_PITCH"
+msgstr ""
+
+msgid "SHOP_RESTORE"
+msgstr ""
+
+msgid "SHOP_THANKS"
+msgstr ""
+
+msgid "SHORTS_ALL_HANDS"
+msgstr ""
+
+msgid "SHORTS_ALL_HIT"
+msgstr ""
+
+msgid "SHORTS_BEST"
+msgstr ""
+
+msgid "SHORTS_BONUS"
+msgstr ""
+
+msgid "SHORTS_BONUS_BUTTON"
+msgstr ""
+
+msgid "SHORTS_BONUS_START"
+msgstr ""
+
+msgid "SHORTS_DAILY"
+msgstr ""
+
+msgid "SHORTS_DAILY_STAMP"
+msgstr ""
+
+msgid "SHORTS_FACTS"
+msgstr ""
+
+msgid "SHORTS_GET"
+msgstr ""
+
+msgid "SHORTS_HOME"
+msgstr ""
+
+msgid "SHORTS_ICON_A11Y"
+msgstr ""
+
+msgid "SHORTS_LAND_1"
+msgstr ""
+
+msgid "SHORTS_LAND_2"
+msgstr ""
+
+msgid "SHORTS_LAND_3"
+msgstr ""
+
+msgid "SHORTS_MORE_STARS"
+msgid_plural "SHORTS_MORE_STARS"
+msgstr[0] ""
+
+msgid "SHORTS_NEW_RECORD"
+msgstr ""
+
+msgid "SHORTS_PICKED"
+msgstr ""
+
+msgid "SHORTS_RECAP"
+msgstr ""
+
+msgid "SHORTS_RETAKE"
+msgstr ""
+
+msgid "SHORTS_SEE"
+msgstr ""
+
+msgid "SHORTS_STAMPED"
+msgstr ""
+
+msgid "SHORTS_STAMP_GOAL"
+msgstr ""
+
+msgid "SHORTS_STAMP_GOT"
+msgstr ""
+
+msgid "SHORTS_START"
+msgstr ""
+
+msgid "SHORTS_START_1"
+msgstr ""
+
+msgid "SHORTS_TAB"
+msgstr ""
+
+msgid "SHORTS_TAB_A11Y"
+msgstr ""
+
+msgid "SHORTS_TAB_TODAY"
+msgstr ""
+
+msgid "SHORTS_TIP_RELAY"
+msgstr ""
+
+msgid "SHORTS_TITLE"
+msgstr ""
+
+msgid "SHORTS_TODAY"
+msgstr ""
+
+msgid "SHORTS_TODAY_TAG"
+msgstr ""
+
+msgid "SHORTS_UNLOCKED"
+msgstr ""
+
+msgid "SHORTS_UNTRIED"
+msgstr ""
+
+msgid "SHORT_ARRIVAL_1"
+msgstr ""
+
+msgid "SHORT_ARRIVAL_2"
+msgstr ""
+
+msgid "SHORT_ARRIVAL_3"
+msgstr ""
+
+msgid "SHORT_CUT_END"
+msgstr ""
+
+msgid "SHORT_CUT_GREAT"
+msgstr ""
+
+msgid "SHORT_CUT_NEXT"
+msgstr ""
+
+msgid "SHORT_GOOD_2"
+msgstr ""
+
+msgid "SHORT_GOOD_3"
+msgstr ""
+
+msgid "SHORT_GOOD_4"
+msgstr ""
+
+msgid "SHORT_GOOD_5"
+msgstr ""
+
+msgid "SHORT_GOOD_6"
+msgstr ""
+
+msgid "SHORT_GOOD_7"
+msgstr ""
+
+msgid "SHORT_GOOD_8"
+msgstr ""
+
+msgid "SHORT_HOOK_1"
+msgstr ""
+
+msgid "SHORT_HOOK_2"
+msgstr ""
+
+msgid "SHORT_HOOK_3"
+msgstr ""
+
+msgid "SHORT_HOOK_4"
+msgstr ""
+
+msgid "SHORT_HOOK_5"
+msgstr ""
+
+msgid "SHORT_HOOK_6"
+msgstr ""
+
+msgid "SHORT_HOOK_7"
+msgstr ""
+
+msgid "SHORT_HOOK_8"
+msgstr ""
+
+msgid "SHORT_OOPS_2"
+msgstr ""
+
+msgid "SHORT_OOPS_3"
+msgstr ""
+
+msgid "SHORT_OOPS_4"
+msgstr ""
+
+msgid "SHORT_OOPS_5"
+msgstr ""
+
+msgid "SHORT_OOPS_6"
+msgstr ""
+
+msgid "SHORT_OOPS_7"
+msgstr ""
+
+msgid "SHORT_OOPS_8"
+msgstr ""
+
+msgid "SHORT_TIP_BASEBALL"
+msgstr ""
+
+msgid "SHORT_TIP_GIMBAP"
+msgstr ""
+
+msgid "SHORT_TIP_MOCHI"
+msgstr ""
+
+msgid "SHORT_TIP_PENGUIN"
+msgstr ""
+
+msgid "SHORT_TIP_PUDDING"
+msgstr ""
+
+msgid "SHORT_TITLE_1"
+msgstr ""
+
+msgid "SHORT_TITLE_2"
+msgstr ""
+
+msgid "SHORT_TITLE_3"
+msgstr ""
+
+msgid "SHORT_TITLE_4"
+msgstr ""
+
+msgid "SHORT_TITLE_5"
+msgstr ""
+
+msgid "SHORT_TITLE_6"
+msgstr ""
+
+msgid "SHORT_TITLE_7"
+msgstr ""
+
+msgid "SHORT_TITLE_8"
+msgstr ""
+
+msgid "SHOW_BASEBALL_CUE"
+msgstr ""
+
+msgid "SHOW_BASEBALL_ENDING"
+msgstr ""
+
+msgid "SHOW_BASEBALL_HELP"
+msgstr ""
+
+msgid "SHOW_BASEBALL_SHORT"
+msgstr ""
+
+msgid "SHOW_BASEBALL_TITLE"
+msgstr ""
+
+msgid "SHOW_BLEEP_CUE"
+msgstr ""
+
+msgid "SHOW_BLEEP_ENDING"
+msgstr ""
+
+msgid "SHOW_BLEEP_HELP"
+msgstr ""
+
+msgid "SHOW_BLEEP_SHORT"
+msgstr ""
+
+msgid "SHOW_BLEEP_TITLE"
+msgstr ""
+
+msgid "SHOW_CAMERA_CUE"
+msgstr ""
+
+msgid "SHOW_CAMERA_ENDING"
+msgstr ""
+
+msgid "SHOW_CAMERA_HELP"
+msgstr ""
+
+msgid "SHOW_CAMERA_SHORT"
+msgstr ""
+
+msgid "SHOW_CAMERA_TITLE"
+msgstr ""
+
+msgid "SHOW_CAMERA_TOUCH"
+msgstr ""
+
+msgid "SHOW_CAPTION_CUE"
+msgstr ""
+
+msgid "SHOW_CAPTION_ENDING"
+msgstr ""
+
+msgid "SHOW_CAPTION_HELP"
+msgstr ""
+
+msgid "SHOW_CAPTION_SHORT"
+msgstr ""
+
+msgid "SHOW_CAPTION_TITLE"
+msgstr ""
+
+msgid "SHOW_CUTIN_CUE"
+msgstr ""
+
+msgid "SHOW_CUTIN_ENDING"
+msgstr ""
+
+msgid "SHOW_CUTIN_HELP"
+msgstr ""
+
+msgid "SHOW_CUTIN_SHORT"
+msgstr ""
+
+msgid "SHOW_CUTIN_TITLE"
+msgstr ""
+
+msgid "SHOW_CUTOFF_BANNER"
+msgstr ""
+
+msgid "SHOW_EDIT_CUE"
+msgstr ""
+
+msgid "SHOW_EDIT_ENDING"
+msgstr ""
+
+msgid "SHOW_EDIT_HELP"
+msgstr ""
+
+msgid "SHOW_EDIT_SHORT"
+msgstr ""
+
+msgid "SHOW_EDIT_TITLE"
+msgstr ""
+
+msgid "SHOW_EDIT_TOUCH"
+msgstr ""
+
+msgid "SHOW_EPISODE"
+msgstr ""
+
+msgid "SHOW_GIMBAP_CUE"
+msgstr ""
+
+msgid "SHOW_GIMBAP_ENDING"
+msgstr ""
+
+msgid "SHOW_GIMBAP_HELP"
+msgstr ""
+
+msgid "SHOW_GIMBAP_SHORT"
+msgstr ""
+
+msgid "SHOW_GIMBAP_TITLE"
+msgstr ""
+
+msgid "SHOW_MOCHI_CUE"
+msgstr ""
+
+msgid "SHOW_MOCHI_ENDING"
+msgstr ""
+
+msgid "SHOW_MOCHI_HELP"
+msgstr ""
+
+msgid "SHOW_MOCHI_SHORT"
+msgstr ""
+
+msgid "SHOW_MOCHI_TITLE"
+msgstr ""
+
+msgid "SHOW_PENGUIN_CUE"
+msgstr ""
+
+msgid "SHOW_PENGUIN_ENDING"
+msgstr ""
+
+msgid "SHOW_PENGUIN_HELP"
+msgstr ""
+
+msgid "SHOW_PENGUIN_SHORT"
+msgstr ""
+
+msgid "SHOW_PENGUIN_TITLE"
+msgstr ""
+
+msgid "SHOW_PUDDING_CUE"
+msgstr ""
+
+msgid "SHOW_PUDDING_ENDING"
+msgstr ""
+
+msgid "SHOW_PUDDING_HELP"
+msgstr ""
+
+msgid "SHOW_PUDDING_SHORT"
+msgstr ""
+
+msgid "SHOW_PUDDING_TITLE"
+msgstr ""
+
+msgid "SHOW_REMIX_CUE"
+msgstr ""
+
+msgid "SHOW_REMIX_ENDING"
+msgstr ""
+
+msgid "SHOW_REMIX_HELP"
+msgstr ""
+
+msgid "SHOW_REMIX_SHORT"
+msgstr ""
+
+msgid "SHOW_REMIX_TITLE"
+msgstr ""
+
+msgid "SHOW_STUDIO_REMIX_CUE"
+msgstr ""
+
+msgid "SHOW_STUDIO_REMIX_ENDING"
+msgstr ""
+
+msgid "SHOW_STUDIO_REMIX_HELP"
+msgstr ""
+
+msgid "SHOW_STUDIO_REMIX_SHORT"
+msgstr ""
+
+msgid "SHOW_STUDIO_REMIX_TITLE"
+msgstr ""
+
+msgid "SLOT_LUNCH"
+msgstr ""
+
+msgid "SLOT_MORNING"
+msgstr ""
+
+msgid "SLOT_NIGHT"
+msgstr ""
+
+msgid "STORE_BUSY"
+msgstr ""
+
+msgid "STORE_CONNECTING"
+msgstr ""
+
+msgid "STORE_FAILED"
+msgstr ""
+
+msgid "STORE_NONE"
+msgstr ""
+
+msgid "STORE_PENDING_PACK"
+msgstr ""
+
+msgid "STORE_PENDING_PASS"
+msgstr ""
+
+msgid "STORE_RETRY"
+msgstr ""
+
+msgid "STORE_SAVE_FAIL"
+msgstr ""
+
+msgid "STUDIO_PING_PONG"
+msgstr ""
+
+msgid "TAKE_BATTER_1A"
+msgstr ""
+
+msgid "TAKE_BATTER_2A"
+msgstr ""
+
+msgid "TAKE_BATTER_2B"
+msgstr ""
+
+msgid "TAKE_BATTER_3A"
+msgstr ""
+
+msgid "TAKE_BATTER_3B"
+msgstr ""
+
+msgid "TAKE_BATTER_4A"
+msgstr ""
+
+msgid "TAKE_BATTER_LONG_A"
+msgstr ""
+
+msgid "TAKE_BATTER_LONG_B"
+msgstr ""
+
+msgid "TAKE_CUTTING"
+msgstr ""
+
+msgid "TAKE_CUT_ALL"
+msgstr ""
+
+msgid "TAKE_DONE"
+msgstr ""
+
+msgid "TAKE_LAST"
+msgstr ""
+
+msgid "TAKE_LEAKED"
+msgstr ""
+
+msgid "TAKE_LONG"
+msgstr ""
+
+msgid "TAKE_LOST"
+msgstr ""
+
+msgid "TAKE_PENGUIN_1A"
+msgstr ""
+
+msgid "TAKE_PENGUIN_2A"
+msgstr ""
+
+msgid "TAKE_PENGUIN_2B"
+msgstr ""
+
+msgid "TAKE_PENGUIN_3A"
+msgstr ""
+
+msgid "TAKE_PENGUIN_3B"
+msgstr ""
+
+msgid "TAKE_PENGUIN_4A"
+msgstr ""
+
+msgid "TAKE_PENGUIN_LONG_A"
+msgstr ""
+
+msgid "TAKE_PENGUIN_LONG_B"
+msgstr ""
+
+msgid "TAKE_RABBIT_1A"
+msgstr ""
+
+msgid "TAKE_RABBIT_2A"
+msgstr ""
+
+msgid "TAKE_RABBIT_2B"
+msgstr ""
+
+msgid "TAKE_RABBIT_3A"
+msgstr ""
+
+msgid "TAKE_RABBIT_3B"
+msgstr ""
+
+msgid "TAKE_RABBIT_4A"
+msgstr ""
+
+msgid "TAKE_RABBIT_LONG_A"
+msgstr ""
+
+msgid "TAKE_RABBIT_LONG_B"
+msgstr ""
+
+msgid "TAKE_RULE"
+msgstr ""
+
+msgid "TAKE_SNIP"
+msgstr ""
+
+msgid "TEST_AD"
+msgstr ""
+
+msgid "TEST_AD_CLOSE"
+msgstr ""
+
+msgid "TEST_AD_NOTE"
+msgstr ""
+
+msgid "TEST_AD_QUIT"
+msgstr ""
+
+msgid "TEST_AD_WAIT"
+msgstr ""
+
+msgid "TICKET_AD"
+msgstr ""
+
+msgid "TICKET_AFTER"
+msgstr ""
+
+msgid "TICKET_ASK"
+msgstr ""
+
+msgid "TICKET_ASK_SHOW"
+msgstr ""
+
+msgid "TICKET_AUTO_FREE"
+msgstr ""
+
+msgid "TICKET_CHARGING"
+msgstr ""
+
+msgid "TICKET_COST"
+msgstr ""
+
+msgid "TICKET_COST_LEFT"
+msgstr ""
+
+msgid "TICKET_COUNT"
+msgstr ""
+
+msgid "TICKET_FILLED"
+msgstr ""
+
+msgid "TICKET_FREE_IN"
+msgstr ""
+
+msgid "TICKET_FREE_RULE"
+msgstr ""
+
+msgid "TICKET_MANAGE"
+msgstr ""
+
+msgid "TICKET_NEXT_A11Y"
+msgstr ""
+
+msgid "TICKET_NEXT_REFILL"
+msgstr ""
+
+msgid "TICKET_OWNED"
+msgstr ""
+
+msgid "TICKET_PACK"
+msgstr ""
+
+msgid "TICKET_PASS"
+msgstr ""
+
+msgid "TICKET_PRACTICE"
+msgstr ""
+
+msgid "TICKET_REFILL"
+msgstr ""
+
+msgid "TICKET_SAVE_FAIL"
+msgstr ""
+
+msgid "TICKET_SAVE_FAIL_SHORT"
+msgstr ""
+
+msgid "TICKET_TOAST"
+msgstr ""
+
+msgid "TICKET_UNLIMITED"
+msgstr ""
+
+msgid "TICKET_ZERO_AFTER"
+msgstr ""
+
+msgid "TICKET_ZERO_REFILL"
+msgstr ""
+
+msgid "TICKET_ZERO_TAP"
+msgstr ""
+
+msgid "TICKET_ZERO_TAP_TIME"
+msgstr ""
+
+msgid "TICKET_ZERO_WAIT"
+msgstr ""
+
+msgid "TIMING_EARLY"
+msgstr ""
+
+msgid "TIMING_EXACT"
+msgstr ""
+
+msgid "TIMING_FIRST"
+msgstr ""
+
+msgid "TIMING_HITS"
+msgstr ""
+
+msgid "TIMING_LAST"
+msgstr ""
+
+msgid "TIMING_LATE"
+msgstr ""
+
+msgid "TIMING_LEGEND"
+msgstr ""
+
+msgid "TIMING_MEDIAN"
+msgstr ""
+
+msgid "TIMING_MISSES"
+msgstr ""
+
+msgid "TIMING_NONE"
+msgstr ""
+
+msgid "TIMING_NOTE"
+msgstr ""
+
+msgid "TIMING_PRESS"
+msgstr ""
+
+msgctxt "camera"
+msgid "TIMING_PRESS"
+msgstr ""
+
+msgctxt "edit"
+msgid "TIMING_PRESS"
+msgstr ""
+
+msgid "TIMING_RELEASE"
+msgstr ""
+
+msgctxt "camera"
+msgid "TIMING_RELEASE"
+msgstr ""
+
+msgctxt "edit"
+msgid "TIMING_RELEASE"
+msgstr ""
+
+msgid "TIMING_TIMES"
+msgstr ""
+
+msgid "TIMING_TITLE"
+msgstr ""
+
+msgid "TITLE_BRAND"
+msgstr ""
+
+msgid "TITLE_ENTER_A11Y"
+msgstr ""
+
+msgid "TITLE_LOADING"
+msgstr ""
+
+msgid "TITLE_RETRY"
+msgstr ""
+
+msgid "TITLE_TAP"
+msgstr ""
+
+msgid "TOY_BEAR"
+msgstr ""
+
+msgid "TOY_BEAR_FEEL"
+msgstr ""
+
+msgid "TOY_BERRY"
+msgstr ""
+
+msgid "TOY_BERRY_FEEL"
+msgstr ""
+
+msgid "TOY_BREAD"
+msgstr ""
+
+msgid "TOY_BREAD_FEEL"
+msgstr ""
+
+msgid "TOY_BUNNY"
+msgstr ""
+
+msgid "TOY_BUNNY_FEEL"
+msgstr ""
+
+msgid "TOY_CHICK"
+msgstr ""
+
+msgid "TOY_CHICK_FEEL"
+msgstr ""
+
+msgid "TOY_CLOUD"
+msgstr ""
+
+msgid "TOY_CLOUD_FEEL"
+msgstr ""
+
+msgid "TOY_DUMPLING"
+msgstr ""
+
+msgid "TOY_DUMPLING_FEEL"
+msgstr ""
+
+msgid "TOY_FROG"
+msgstr ""
+
+msgid "TOY_FROG_FEEL"
+msgstr ""
+
+msgid "TOY_GIMBAP"
+msgstr ""
+
+msgid "TOY_GIMBAP_FEEL"
+msgstr ""
+
+msgid "TOY_MACARON"
+msgstr ""
+
+msgid "TOY_MACARON_FEEL"
+msgstr ""
+
+msgid "TOY_MOCHI"
+msgstr ""
+
+msgid "TOY_MOCHI_FEEL"
+msgstr ""
+
+msgid "TOY_OCTOPUS"
+msgstr ""
+
+msgid "TOY_OCTOPUS_FEEL"
+msgstr ""
+
+msgid "TOY_PAW"
+msgstr ""
+
+msgid "TOY_PAW_FEEL"
+msgstr ""
+
+msgid "TOY_PEACH"
+msgstr ""
+
+msgid "TOY_PEACH_FEEL"
+msgstr ""
+
+msgid "TOY_PENGUIN"
+msgstr ""
+
+msgid "TOY_PENGUIN_FEEL"
+msgstr ""
+
+msgid "TOY_PUDDING"
+msgstr ""
+
+msgid "TOY_PUDDING_FEEL"
+msgstr ""
+
+msgid "TOY_SEAL"
+msgstr ""
+
+msgid "TOY_SEAL_FEEL"
+msgstr ""
+
+msgid "TUNER_AGAIN"
+msgstr ""
+
+msgid "TUNER_BIT_FAST"
+msgstr ""
+
+msgid "TUNER_BIT_SLOW"
+msgstr ""
+
+msgid "TUNER_GUIDE"
+msgstr ""
+
+msgid "TUNER_HINT"
+msgstr ""
+
+msgid "TUNER_LISTEN"
+msgstr ""
+
+msgid "TUNER_MANUAL"
+msgstr ""
+
+msgid "TUNER_MANUAL_UNMUTE"
+msgstr ""
+
+msgid "TUNER_NOW"
+msgstr ""
+
+msgid "TUNER_OFF"
+msgstr ""
+
+msgid "TUNER_SAVE"
+msgstr ""
+
+msgid "TUNER_SHAKY"
+msgstr ""
+
+msgid "TUNER_TAP"
+msgstr ""
+
+msgid "TUNER_TITLE"
+msgstr ""
+
+msgid "TUNER_TOO_FAST"
+msgstr ""
+
+msgid "TUNER_TOO_SLOW"
+msgstr ""
+
+msgid "TUNER_TRY"
+msgstr ""
+
+msgid "TUNER_WARM"
+msgstr ""
+
+msgid "TUNER_ZERO"
+msgstr ""
+
+msgid "TOY_STAR"
+msgstr ""
+
+msgid "TOY_STAR_FEEL"
+msgstr ""
+
+msgid "TOY_TANGERINE"
+msgstr ""
+
+msgid "TOY_TANGERINE_FEEL"
+msgstr ""
+
+msgid "TOY_WHALE"
+msgstr ""
+
+msgid "TOY_WHALE_FEEL"
+msgstr ""
+
+msgid "UI_AGAIN"
+msgstr ""
+
+msgid "UI_AUTO_WATCH"
+msgstr ""
+
+msgid "UI_CHANNELS"
+msgstr ""
+
+msgid "UI_CLOSE"
+msgstr ""
+
+msgid "UI_CLOSE_NAMED"
+msgstr ""
+
+msgid "UI_CONTINUE"
+msgstr ""
+
+msgid "UI_LATER"
+msgstr ""
+
+msgid "UI_LOCKED"
+msgstr ""
+
+msgid "UI_LOCKED_NAMED"
+msgstr ""
+
+msgid "UI_NICE"
+msgstr ""
+
+msgid "UI_OFF"
+msgstr ""
+
+msgid "UI_ON"
+msgstr ""
+
+msgid "UI_PRO_CROWN"
+msgstr ""
+
+msgid "UI_QUIT"
+msgstr ""
+
+msgid "UI_RATING"
+msgstr ""
+
+msgid "UI_RESTART"
+msgstr ""
+
+msgid "UI_RETRY"
+msgstr ""
+
+msgid "UI_ROW_SELECTED"
+msgstr ""
+
+msgid "UI_SELECTED_NAMED"
+msgstr ""
+
+msgid "UI_SKIP"
+msgstr ""
+
+msgid "UI_SKIP_A11Y"
+msgstr ""
+
+msgid "UI_START"
+msgstr ""
+
+msgid "UI_START_UNMUTE"
+msgstr ""
+
+msgid "UI_TO_RESULT"
+msgstr ""
+
+msgid "UNIT_BARS"
+msgstr ""
+
+msgid "WAX_APPLE"
+msgstr ""
+
+msgid "WAX_COOKIE"
+msgstr ""
+
+msgid "WAX_COTTON"
+msgstr ""
+
+msgid "WAX_MINT"
+msgstr ""

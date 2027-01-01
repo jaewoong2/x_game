@@ -1,0 +1,7 @@
+[configuration]
+entry_symbol = "telebeat_photos_init"
+compatibility_minimum = "4.8"
+
+[libraries]
+macos = "res://TelebeatPhotos.dylib"
+ios.arm64 = "res://TelebeatPhotos.xcframework"

@@ -1,0 +1,18 @@
+{
+  "default": "en",
+  "fonts": {
+    "jua": "res://art/Jua-Regular.ttf",
+    "latin": "res://art/fonts/TelebeatLatin.ttf",
+    "jp": "res://art/fonts/TelebeatJP.ttf",
+    "tc": "res://art/fonts/TelebeatTC.ttf",
+    "sc": "res://art/fonts/TelebeatSC.ttf"
+  },
+  "locales": [
+    {"code":"ko", "ios":"ko", "android":"ko", "native":"한국어", "font":["jua","latin"], "aliases":["ko_KR"]},
+    {"code":"en", "ios":"en", "android":"en", "native":"English", "font":["latin"], "aliases":["en_US","en_GB"]},
+    {"code":"zh_TW", "ios":"zh-Hant", "android":"zh-rTW", "native":"繁體中文", "font":["tc","sc","jp"], "aliases":["zh_Hant","zh_HK","zh_MO"]},
+    {"code":"ja", "ios":"ja", "android":"ja", "native":"日本語", "font":["jp","tc","sc"], "aliases":["ja_JP"]},
+    {"code":"es", "ios":"es", "android":"es", "native":"Español", "font":["latin"], "aliases":["es_419","es_ES","es_MX"]},
+    {"code":"zh_CN", "ios":"zh-Hans", "android":"zh-rCN", "native":"简体中文", "font":["sc","tc","jp"], "aliases":["zh","zh_Hans","zh_SG"]}
+  ]
+}

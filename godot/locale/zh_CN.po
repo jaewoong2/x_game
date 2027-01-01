@@ -1,0 +1,4525 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Telebeat 0.1.0\n"
+"POT-Creation-Date: 2027-01-01 00:00+0900\n"
+"PO-Revision-Date: 2027-01-01 00:00+0900\n"
+"Last-Translator: Telebeat\n"
+"Language-Team: Telebeat\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "A11Y_LIVES"
+msgid_plural "A11Y_LIVES"
+msgstr[0] "{n} 条命"
+
+msgid "A11Y_STARS"
+msgid_plural "A11Y_STARS"
+msgstr[0] "{n} 颗星"
+
+msgid "A11Y_STARS_CROWN"
+msgstr "{n} 颗星、皇冠"
+
+msgid "AD_BREAK"
+msgstr "插播广告"
+
+msgid "AD_BREAK_NEXT"
+msgstr "广告后接着{name}"
+
+msgid "AD_DONE"
+msgstr "广告结束 · 下个节目"
+
+msgid "AD_LOAD_FAIL"
+msgstr "广告加载失败 · 请稍后再试"
+
+msgid "AD_REMOVE"
+msgstr "去除广告"
+
+msgid "AD_REMOVE_PRICE"
+msgstr "无广告继续玩  {price}  >"
+
+msgid "AD_THANKS"
+msgstr "谢谢你的等待!"
+
+msgid "AD_THEN"
+msgstr "看广告后{action}"
+
+msgid "AD_WATCH_ALL"
+msgstr "看完才能继续"
+
+msgid "AD_WATCH_ALL_TICKET"
+msgstr "看完可得 {n} 张观看券"
+
+msgid "ALBUM_BACK"
+msgstr "回纪念册"
+
+msgid "ALBUM_BEST"
+msgstr "最高收视率 {pct}%"
+
+msgid "ALBUM_BYE"
+msgstr "新人 PD，明天也请多指教！"
+
+msgid "ALBUM_DONE"
+msgstr "完成"
+
+msgid "ALBUM_ENDING_OF"
+msgstr "{name}结局"
+
+msgid "ALBUM_GROUP"
+msgstr "合影"
+
+msgid "ALBUM_MORE"
+msgid_plural "ALBUM_MORE"
+msgstr[0] "再收集 {n} 张贴纸吧。"
+
+msgid "ALBUM_NEED_70"
+msgstr "收视率 70%"
+
+msgid "ALBUM_NEED_FIVE"
+msgstr "集满 5 张"
+
+msgid "ALBUM_NEXT_GOAL"
+msgstr "{best}  ·  下个目标 {pct}%"
+
+msgid "ALBUM_SEE_ENDING"
+msgstr "看结局"
+
+msgid "ALBUM_STICKER"
+msgstr "贴纸"
+
+msgid "ALBUM_TIP"
+msgstr ""
+"收视率 70% 得贴纸，90% 解锁特别结局。\n"
+"集满五张就能看合影。"
+
+msgid "ALBUM_TIP_FULL"
+msgstr "点图片就能再看特别结局和合影。"
+
+msgid "ALBUM_TITLE"
+msgstr "节目贴纸   {n} / 5 张"
+
+msgid "APP_NAME"
+msgstr "电视节拍"
+
+msgid "APP_NAME_HALVES"
+msgstr "电视|节拍"
+
+msgid "APP_PHOTO_USAGE"
+msgstr "用于将成就照片和快讯图片保存到“照片”。"
+
+msgid "ARCADE_AGAIN"
+msgstr "再来一次！"
+
+msgid "ARCADE_BACK"
+msgstr "回街机厅"
+
+msgid "ARCADE_BEST"
+msgstr "新纪录！"
+
+msgid "ARCADE_BIRD_HELP"
+msgstr "箭头到了就点上或下！"
+
+msgid "ARCADE_BIRD_TIP"
+msgstr "跟着箭头上上下下"
+
+msgid "ARCADE_BIRD_TITLE_A"
+msgstr "飞吧！"
+
+msgid "ARCADE_BIRD_TITLE_B"
+msgstr "饭卷企鹅"
+
+msgid "ARCADE_BURGER_HELP"
+msgstr "到面包上就点！怪东西放过"
+
+msgid "ARCADE_BURGER_TIP"
+msgstr "把配料叠到面包上"
+
+msgid "ARCADE_BURGER_TITLE_A"
+msgstr "挑战！"
+
+msgid "ARCADE_BURGER_TITLE_B"
+msgstr "一口塔"
+
+msgid "ARCADE_CAPTION_MORE"
+msgstr "{caption} · 更多"
+
+msgid "ARCADE_CAPTION_SPEED"
+msgstr "{caption} · 速度 {n} 档"
+
+msgid "ARCADE_CLAW_HELP"
+msgstr "先听，再用同样的节拍点！"
+
+msgid "ARCADE_CLAW_TIP"
+msgstr "跟着娃娃打的节拍敲"
+
+msgid "ARCADE_CLAW_TITLE_A"
+msgstr "惊险！"
+
+msgid "ARCADE_CLAW_TITLE_B"
+msgstr "抓娃娃"
+
+msgid "ARCADE_COMBO"
+msgstr "{n} 连击"
+
+msgid "ARCADE_COMBO_WORD"
+msgstr "连击"
+
+msgid "ARCADE_DELIVERED"
+msgstr "{total} 个中成功送出 {n} 个！"
+
+msgid "ARCADE_DEMO_OVER"
+msgstr "示范结束！"
+
+msgid "ARCADE_DIFFICULTY"
+msgstr "难度"
+
+msgid "ARCADE_DIFFICULTY_NOTE"
+msgstr "点一下换下个难度"
+
+msgid "ARCADE_DOWN"
+msgstr "下"
+
+msgid "ARCADE_FELL_DEMO"
+msgstr "NG 卡 · 先看示范 >"
+
+msgid "ARCADE_FEVER"
+msgstr "狂热"
+
+msgid "ARCADE_HINT_BIRD"
+msgstr "跟箭头上、下！"
+
+msgid "ARCADE_HINT_BURGER"
+msgstr "到面包上就点！陷阱放过"
+
+msgid "ARCADE_HINT_KEYS"
+msgstr "到黄线就点！"
+
+msgid "ARCADE_HINT_MAZE"
+msgstr "一拍一个动作！"
+
+msgid "ARCADE_HINT_WAX"
+msgstr "圆圈重叠时点！"
+
+msgid "ARCADE_HOLD_MARK"
+msgstr "按住"
+
+msgid "ARCADE_HOLD_ON"
+msgstr "按到最后~"
+
+msgid "ARCADE_KEYS_HELP"
+msgstr "碰到黄线就点那个键帽！"
+
+msgid "ARCADE_KEYS_TIP"
+msgstr "用键帽演奏一曲"
+
+msgid "ARCADE_KEYS_TITLE_A"
+msgstr "键帽"
+
+msgid "ARCADE_KEYS_TITLE_B"
+msgstr "音乐会"
+
+msgid "ARCADE_LEVEL"
+msgstr "难度 {level}"
+
+msgid "ARCADE_LEVEL_EASY"
+msgstr "简单"
+
+msgid "ARCADE_LEVEL_HARD"
+msgstr "困难"
+
+msgid "ARCADE_LEVEL_NORMAL"
+msgstr "普通"
+
+msgid "ARCADE_LINK"
+msgstr "街机厅"
+
+msgid "ARCADE_MAZE_HELP"
+msgstr "一拍一个动作！"
+
+msgid "ARCADE_MAZE_RECAP"
+msgstr "录像带 {n}/3  ·  {steps} 步  ·  {turns} 次转弯"
+
+msgid "ARCADE_MAZE_SECRET"
+msgstr "秘密结局  ·  逃离加班  ·  录像带 3/3"
+
+msgid "ARCADE_MAZE_TIMEOUT"
+msgstr "时间到！  ·  走到地下 {n} 层"
+
+msgid "ARCADE_MAZE_TIP"
+msgstr "逃出地下迷宫"
+
+msgid "ARCADE_MAZE_TITLE_A"
+msgstr "紧急逃脱"
+
+msgid "ARCADE_MAZE_TITLE_B"
+msgstr "深夜电视台"
+
+msgid "ARCADE_MENU"
+msgstr "游戏菜单"
+
+msgid "ARCADE_MIX_BIRD"
+msgstr "饭卷企鹅"
+
+msgid "ARCADE_MIX_BURGER"
+msgstr "一口塔"
+
+msgid "ARCADE_MIX_KEYS"
+msgstr "键帽"
+
+msgid "ARCADE_MIX_MAZE"
+msgstr "深夜电视台"
+
+msgid "ARCADE_MIX_MENU"
+msgstr "版本 · 速度"
+
+msgid "ARCADE_MIX_WAX"
+msgstr "捏捏秀"
+
+msgid "ARCADE_NEW_MAP"
+msgstr "挑战新地图！"
+
+msgid "ARCADE_NEW_TOYS"
+msgstr "取出 {n} 个新捏捏乐！"
+
+msgid "ARCADE_NEXT"
+msgstr "下个游戏"
+
+msgid "ARCADE_NEXT_MIX"
+msgstr "接下来是{name}！"
+
+msgid "ARCADE_NO_TOYS"
+msgstr "一颗球全部打中就有捏捏乐"
+
+msgid "ARCADE_PAUSED"
+msgstr "休息一下？"
+
+msgid "ARCADE_PLAY_MYSELF"
+msgstr "自己来"
+
+msgid "ARCADE_PRACTICE"
+msgstr "节拍练习"
+
+msgid "ARCADE_REAL"
+msgstr "正式开始"
+
+msgid "ARCADE_RECAP"
+msgstr "最大 {n} 连击 · 精准 {pct}%"
+
+msgid "ARCADE_REMIX_ALL_OPEN"
+msgstr "所有速度都解锁了！"
+
+msgid "ARCADE_REMIX_GOAL_FIRST"
+msgstr "普通 120 BPM 达 50% 解锁 ×1.08"
+
+msgid "ARCADE_REMIX_GOAL_NEXT"
+msgstr "{from} 达 70% 一次或 50% 三次 → {to}"
+
+msgid "ARCADE_REMIX_HARD_HOW"
+msgstr "普通 120 BPM 达 70% 一次或 50% 三次"
+
+msgid "ARCADE_REMIX_PRO_HOW"
+msgstr "在节目或街机厅混音拿三颗星"
+
+msgid "ARCADE_REMIX_PRO_SPEED"
+msgstr "专业 PD 只有基本速度"
+
+msgid "ARCADE_REMIX_TIP"
+msgstr "六个游戏连成一首歌！"
+
+msgid "ARCADE_REMIX_TIP_NORMAL"
+msgstr "六个游戏接成一首歌"
+
+msgid "ARCADE_REMIX_TIP_PRO"
+msgstr "普通谱面，判定更严"
+
+msgid "ARCADE_REMIX_TITLE"
+msgstr "街机厅混音"
+
+msgid "ARCADE_REMIX_TITLE_A"
+msgstr "街机厅"
+
+msgid "ARCADE_REMIX_TITLE_B"
+msgstr "混音"
+
+msgid "ARCADE_RESUME_MAZE"
+msgstr "从停下的格子继续"
+
+msgid "ARCADE_RESUME_TIP"
+msgstr "从停下前一点继续"
+
+msgid "ARCADE_SAME_MAP"
+msgstr "重玩同一地图"
+
+msgid "ARCADE_SAVE_FAIL"
+msgstr "无法保存记录"
+
+msgid "ARCADE_SAY_DOWN"
+msgstr "是往下！"
+
+msgid "ARCADE_SAY_EARLY"
+msgstr "再按久一点！"
+
+msgid "ARCADE_SAY_EXACT"
+msgstr "完美！"
+
+msgid "ARCADE_SAY_EXTRA"
+msgstr "哎呀！"
+
+msgid "ARCADE_SAY_FAST"
+msgstr "稍快"
+
+msgid "ARCADE_SAY_FULL"
+msgstr "按住成功！"
+
+msgid "ARCADE_SAY_LATE"
+msgstr "太慢了"
+
+msgid "ARCADE_SAY_MISS"
+msgstr "漏掉了"
+
+msgid "ARCADE_SAY_SAVED"
+msgstr "救援成功！"
+
+msgid "ARCADE_SAY_SLOW"
+msgstr "稍慢"
+
+msgid "ARCADE_SAY_SOON"
+msgstr "太快了"
+
+msgid "ARCADE_SAY_TRAP"
+msgstr "不是那个！"
+
+msgid "ARCADE_SAY_UP"
+msgstr "是往上！"
+
+msgid "ARCADE_SAY_WALL"
+msgstr "是墙壁！"
+
+msgid "ARCADE_SAY_WRONG"
+msgstr "按错格了！"
+
+msgid "ARCADE_SHOW_DEMO"
+msgstr "看这段示范"
+
+msgid "ARCADE_SPEED"
+msgstr "速度"
+
+msgid "ARCADE_SPEED_NOTE"
+msgstr "点一下换下个速度"
+
+msgid "ARCADE_SPEED_STEP"
+msgstr "{n} 档"
+
+msgid "ARCADE_START"
+msgstr "开始游戏"
+
+msgid "ARCADE_SUPER"
+msgstr "超级狂热"
+
+msgid "ARCADE_SURGE_COMBO"
+msgstr "{n} 连击！"
+
+msgid "ARCADE_SURGE_FEVER"
+msgstr "狂热！"
+
+msgid "ARCADE_SURGE_SUPER"
+msgstr "超级狂热！"
+
+msgid "ARCADE_TOUCH_TOY"
+msgstr "去捏一捏"
+
+msgid "ARCADE_TOY_COUNT"
+msgstr "收集的捏捏乐 {n} / {total}"
+
+msgid "ARCADE_TOY_HOW"
+msgstr "在捏捏乐开箱秀打中整颗球"
+
+msgid "ARCADE_TOY_NONE"
+msgstr "还没收集到的捏捏乐"
+
+msgid "ARCADE_TOY_PLAY"
+msgstr "按一按、拉一拉、丢一丢"
+
+msgid "ARCADE_TOY_POKES"
+msgstr "捏了 {n} 次"
+
+msgid "ARCADE_TOY_START"
+msgstr "开始捏"
+
+msgid "ARCADE_TOY_TITLE_A"
+msgstr "捏捏乐"
+
+msgid "ARCADE_TOY_TITLE_B"
+msgstr "捏捏房"
+
+msgid "ARCADE_TRY_IT"
+msgstr "这次亲自试试？"
+
+msgid "ARCADE_UP"
+msgstr "上"
+
+msgid "ARCADE_WATCH_AGAIN"
+msgstr "再看一次"
+
+msgid "ARCADE_WATCH_NOTE"
+msgstr "不用观看券就能看示范"
+
+msgid "ARCADE_WAX_HELP"
+msgstr "缩小的圆圈重叠时点！"
+
+msgid "ARCADE_WAX_TIP"
+msgstr "敲开蜡壳，取出捏捏乐"
+
+msgid "ARCADE_WAX_TITLE_A"
+msgstr "敲敲！"
+
+msgid "ARCADE_WAX_TITLE_B"
+msgstr "捏捏乐开箱秀"
+
+msgid "BOARD_DUO"
+msgstr "{total} 中 {hits}"
+
+msgid "BOSS_ACTS_RESULT"
+msgstr "1幕 {a}%     2幕 {b}%     3幕 {c}%"
+
+msgid "BOSS_ACT_1"
+msgstr "探索"
+
+msgid "BOSS_ACT_2"
+msgstr "抢台"
+
+msgid "BOSS_ACT_3"
+msgstr "最终决战"
+
+msgid "BOSS_ACT_CLEAR"
+msgstr "第{n}幕 突破！"
+
+msgid "BOSS_ACT_COUNT"
+msgstr "第{n}幕 {hits}/{goal}"
+
+msgid "BOSS_ACT_NAME"
+msgstr "第{n}幕 {name}"
+
+msgid "BOSS_DONE"
+msgstr "击败大王！"
+
+msgid "BOSS_TIP"
+msgstr "填满大王的能量条就过这一幕！"
+
+msgid "BURGER_BUN"
+msgstr "只有面包…"
+
+msgid "BURGER_DELUXE"
+msgstr "极品汉堡！"
+
+msgid "BURGER_GAP"
+msgstr "空虚汉堡"
+
+msgid "BURGER_TASTY"
+msgstr "美味汉堡！"
+
+msgid "BURGER_TRAP_CLOCK"
+msgstr "闹钟汉堡?!"
+
+msgid "BURGER_TRAP_DUCK"
+msgstr "鸭子汉堡?!"
+
+msgid "BURGER_TRAP_SOCK"
+msgstr "袜子汉堡?!"
+
+msgid "BURGER_WOBBLY"
+msgstr "歪歪汉堡！"
+
+msgid "CAMERA_DONE"
+msgstr "今日名场面！"
+
+msgid "CAMERA_LEAKED"
+msgstr "跑出画面了！"
+
+msgid "CAMERA_RULE"
+msgstr "跑就滑！停就别动！"
+
+msgid "CAPTION_1A"
+msgstr "完！"
+
+msgid "CAPTION_1B"
+msgstr "啊？"
+
+msgid "CAPTION_2A"
+msgstr "加|班"
+
+msgid "CAPTION_2B"
+msgstr "绝|了"
+
+msgid "CAPTION_2C"
+msgstr "真的|假的"
+
+msgid "CAPTION_2D"
+msgstr "下|班"
+
+msgid "CAPTION_3A"
+msgstr "这|也|行？"
+
+msgid "CAPTION_3B"
+msgstr "发|薪|日"
+
+msgid "CAPTION_3C"
+msgstr "神|P|D"
+
+msgid "CAPTION_3D"
+msgstr "想|下|班"
+
+msgid "CAPTION_4A"
+msgstr "收|视|飙|升！"
+
+msgid "CAPTION_4B"
+msgstr "给|我|涨|薪"
+
+msgid "CAPTION_5A"
+msgstr "截|稿|前|五|分！"
+
+msgid "CAPTION_CLACK"
+msgstr "咔嗒！"
+
+msgid "CAPTION_CLACK_DOWN"
+msgstr "咔"
+
+msgid "CAPTION_HOLD_KEY"
+msgstr "{key} 按住"
+
+msgid "CAPTION_LAST"
+msgstr "全|垒|打|啦！"
+
+msgid "CAPTION_LEAKED"
+msgstr "打错字了!!"
+
+msgid "CAPTION_REPEAT"
+msgstr "哈|呜|啊"
+
+msgid "CAPTION_RULE"
+msgstr "把字幕打出来！"
+
+msgid "CAPTION_TYPOS"
+msgstr "锟斤|烫？|屯屯|asd"
+
+msgid "CHAT_BASEBALL_1"
+msgstr "飞出去了!!"
+
+msgid "CHAT_BASEBALL_2"
+msgstr "来支安打！"
+
+msgid "CHAT_BASEBALL_3"
+msgstr "熊投手慌了哈哈"
+
+msgid "CHAT_BASEBALL_4"
+msgstr "球棒声好爽"
+
+msgid "CHAT_BASEBALL_5"
+msgstr "炸鸡点好了"
+
+msgid "CHAT_BLEEP_1"
+msgstr "音效师最强"
+
+msgid "CHAT_BLEEP_2"
+msgstr "审查通过！"
+
+msgid "CHAT_BLEEP_3"
+msgstr "哔得超完美哈哈"
+
+msgid "CHAT_CAPTION_1"
+msgstr "字幕太有梗"
+
+msgid "CHAT_CAPTION_2"
+msgstr "全靠字幕撑哈哈"
+
+msgid "CHAT_CAPTION_3"
+msgstr "截图了！"
+
+msgid "CHAT_CUTIN_1"
+msgstr "骷髅又来了哈哈"
+
+msgid "CHAT_CUTIN_2"
+msgstr "剪辑神了"
+
+msgid "CHAT_CUTIN_3"
+msgstr "快给乌鸦结出场费"
+
+msgid "CHAT_FEVER_1"
+msgstr "收视率爆炸!!"
+
+msgid "CHAT_FEVER_2"
+msgstr "锁定本台!!"
+
+msgid "CHAT_FEVER_3"
+msgstr "快给PD涨工资"
+
+msgid "CHAT_FEVER_4"
+msgstr "今天封神了"
+
+msgid "CHAT_FEVER_5"
+msgstr "热搜第一！"
+
+msgid "CHAT_GIMBAP_1"
+msgstr "打包一条！"
+
+msgid "CHAT_GIMBAP_2"
+msgstr "刀工节奏满分"
+
+msgid "CHAT_GIMBAP_3"
+msgstr "赶上饭卷末班车！"
+
+msgid "CHAT_LUNCH_1"
+msgstr "中午吃啥哈哈"
+
+msgid "CHAT_LUNCH_2"
+msgstr "好想吃饭卷"
+
+msgid "CHAT_LUNCH_3"
+msgstr "甜点就是布丁！"
+
+msgid "CHAT_MOCHI_1"
+msgstr "麻薯飞上月球！"
+
+msgid "CHAT_MOCHI_2"
+msgstr "兔耳竖起来"
+
+msgid "CHAT_MOCHI_3"
+msgstr "好软好糯哈哈"
+
+msgid "CHAT_MORNING_1"
+msgstr "上班加油！"
+
+msgid "CHAT_MORNING_2"
+msgstr "来杯早咖啡！"
+
+msgid "CHAT_MORNING_3"
+msgstr "今天准时下班！"
+
+msgid "CHAT_NIGHT_1"
+msgstr "这个点放布丁犯规哈哈"
+
+msgid "CHAT_NIGHT_2"
+msgstr "夜宵点好了！"
+
+msgid "CHAT_NIGHT_3"
+msgstr "彻底醒了哈哈"
+
+msgid "CHAT_OOPS_1"
+msgstr "咦?!直播事故哈哈"
+
+msgid "CHAT_OOPS_2"
+msgstr "弹幕炸了哈哈"
+
+msgid "CHAT_OOPS_3"
+msgstr "摄影师懵了哈哈"
+
+msgid "CHAT_OOPS_4"
+msgstr "稍后回来哈哈"
+
+msgid "CHAT_PENGUIN_1"
+msgstr "啪啪啪！"
+
+msgid "CHAT_PENGUIN_2"
+msgstr "C位那只是谁"
+
+msgid "CHAT_PENGUIN_3"
+msgstr "冰都在晃！"
+
+msgid "CHAT_PUDDING_1"
+msgstr "布丁弹性绝了哈哈"
+
+msgid "CHAT_PUDDING_2"
+msgstr "Q弹Q弹"
+
+msgid "CHAT_PUDDING_3"
+msgstr "勺子大师！"
+
+msgid "CHAT_PUDDING_4"
+msgstr "好想吃夜宵"
+
+msgid "CHAT_PUDDING_5"
+msgstr "厨师的表情哈哈"
+
+msgid "CHAT_STAY"
+msgstr "不许换台！"
+
+msgid "CHERRY_AGAIN"
+msgstr "再练习第 {n} 段  >"
+
+msgid "CHERRY_ALL"
+msgstr "樱桃全都放上去了！"
+
+msgid "CHERRY_ARROWS"
+msgstr "跟着箭头动"
+
+msgid "CHERRY_CHECK"
+msgstr "确认一下动作"
+
+msgid "CHERRY_FLICK"
+msgstr "往上甩"
+
+msgid "CHERRY_HEADER"
+msgstr "番外篇 · 手势节奏"
+
+msgid "CHERRY_LAND_1"
+msgstr "滚到隔壁摄影棚了！"
+
+msgid "CHERRY_LAND_2"
+msgstr "连厨师帽都变甜点了！"
+
+msgid "CHERRY_LAND_3"
+msgstr "樱桃稳稳落在布丁塔上！"
+
+msgid "CHERRY_LEFT"
+msgstr "左"
+
+msgid "CHERRY_LESSON_DRAG"
+msgstr "练习拖动"
+
+msgid "CHERRY_LESSON_SHAKE"
+msgstr "练习摇晃"
+
+msgid "CHERRY_LESSON_TOSS"
+msgstr "练习抛掷"
+
+msgid "CHERRY_MOVES"
+msgstr "练习动作"
+
+msgid "CHERRY_RIGHT"
+msgstr "右"
+
+msgid "CHERRY_SHAKE"
+msgstr "摇晃"
+
+msgid "CHERRY_SHOW"
+msgstr "樱桃手势秀"
+
+msgid "CHERRY_SHOW_NOTE"
+msgstr "点、按、滑，和布丁玩"
+
+msgid "CHERRY_SPECIAL"
+msgstr "樱桃特辑"
+
+msgid "CHERRY_START"
+msgstr "樱桃手势秀开始"
+
+msgid "CHERRY_TAP"
+msgstr "点"
+
+msgid "CHERRY_TIP_FLICK"
+msgstr "往上甩放！"
+
+msgid "CHERRY_TIP_LEFT"
+msgstr "往左滑！"
+
+msgid "CHERRY_TIP_RIGHT"
+msgstr "往右滑！"
+
+msgid "CHERRY_TIP_SHAKE"
+msgstr "摇一摇或来回搓！"
+
+msgid "CHERRY_TIP_TAP"
+msgstr "轻轻点！"
+
+msgid "CLAW_BOTH"
+msgstr "左 · 右"
+
+msgid "CLAW_COUNT"
+msgstr "娃娃 {n} 只"
+
+msgid "CLAW_DOLL_CHICK"
+msgstr "小鸡"
+
+msgid "CLAW_DOLL_OCTOPUS"
+msgstr "章鱼"
+
+msgid "CLAW_DOLL_PENGUIN"
+msgstr "饭卷企鹅"
+
+msgid "CLAW_DOLL_RABBIT"
+msgstr "兔子"
+
+msgid "CLAW_DOLL_SEAL"
+msgstr "海豹"
+
+msgid "CLAW_END_DOUBLE"
+msgstr "一次两只！"
+
+msgid "CLAW_END_GOT"
+msgstr "抓到 {n} 只娃娃！"
+
+msgid "CLAW_END_NONE"
+msgstr "再挑战一次！"
+
+msgid "CLAW_GOT"
+msgstr "抓到了！"
+
+msgid "CLAW_GOT_DOLL"
+msgstr "得到{doll}！"
+
+msgid "CLAW_HURRY"
+msgstr "趁还没掉！"
+
+msgid "CLAW_LEFT_MARK"
+msgstr "左"
+
+msgid "CLAW_LISTEN"
+msgstr "仔细听"
+
+msgid "CLAW_LOST"
+msgstr "可惜！"
+
+msgid "CLAW_NEWS_DOUBLE"
+msgstr "一次两只！ · 展示柜 {total}/5"
+
+msgid "CLAW_NEWS_GOT"
+msgstr "娃娃 {n} 只 · 展示柜 {total}/5"
+
+msgid "CLAW_NEWS_NONE"
+msgstr "等娃娃敲完再跟着敲"
+
+msgid "CLAW_READY"
+msgstr "准备！"
+
+msgid "CLAW_RESCUE"
+msgstr "救援！"
+
+msgid "CLAW_RIGHT_MARK"
+msgstr "右"
+
+msgid "CLAW_SHELF"
+msgstr "展示柜  {n} / 5"
+
+msgid "CLAW_TURN_DOLL"
+msgstr "娃娃的回合"
+
+msgid "CLAW_TURN_YOU"
+msgstr "轮到你了"
+
+msgid "COIN_AFTER"
+msgstr "购买后共 {n} 枚"
+
+msgid "COIN_COUNT"
+msgstr "{n} 枚"
+
+msgid "COIN_FILLED"
+msgstr "已补充 {n} 枚代币!"
+
+msgid "COIN_OWNED"
+msgstr "持有 {n} 枚"
+
+msgid "COIN_PACK"
+msgstr "代币 {n} 枚"
+
+msgid "COIN_PENDING"
+msgstr "付款通过后会发放 {n} 枚代币"
+
+msgid "COIN_RULE"
+msgstr "从失误段落满命继续 · 每场最多 {n} 次"
+
+msgid "COIN_SHOP"
+msgstr "补充代币"
+
+msgid "COIN_TITLE"
+msgstr "续关代币"
+
+msgid "COIN_TOAST"
+msgstr "补充 {n} 枚代币!   ·   共 {total} 枚"
+
+msgid "COUNT_GO"
+msgstr "开始！"
+
+msgid "COUNT_READY"
+msgstr "准备"
+
+msgid "CUTIN_LEAKED"
+msgstr "嘎— 嘎—"
+
+msgid "CUTIN_RULE"
+msgstr "冷场就砸骷髅！"
+
+msgid "CUTIN_SKULL"
+msgstr "骷髅！"
+
+msgid "CUT_AWKWARD"
+msgstr "好尴尬;;"
+
+msgid "CUT_BLANK"
+msgstr "大脑空白..."
+
+msgid "CUT_COMBO_GONE"
+msgstr "连击蒸发！"
+
+msgid "CUT_LEAVING"
+msgstr "这就走了？"
+
+msgid "CUT_PANIC_AGAIN"
+msgstr "又崩溃;;"
+
+msgid "CUT_SOUL"
+msgstr "灵魂出窍"
+
+msgid "CUT_WAKE_UP"
+msgstr "PD你醒醒"
+
+msgid "DESK_BLEEP_1"
+msgstr "按住！"
+
+msgid "DESK_BLEEP_2"
+msgstr "哔— 遮住中"
+
+msgid "DESK_BLEEP_BUTTON_HOLD"
+msgstr "哔— 按住！"
+
+msgid "DESK_CAMERA_1"
+msgstr "滑！停住！"
+
+msgid "DESK_CAMERA_2"
+msgstr "别动…"
+
+msgid "DESK_CAMERA_3"
+msgstr "快要跑了！"
+
+msgid "DESK_CAMERA_4"
+msgstr "现在滑！"
+
+msgid "DESK_CAPTION_1"
+msgstr "长键按住！"
+
+msgid "DESK_CAPTION_2"
+msgstr "一直打字中"
+
+msgid "DESK_CUTIN_1"
+msgstr "灵魂按住！"
+
+msgid "DESK_CUTIN_2"
+msgstr "灵魂出窍中"
+
+msgid "DESK_EDIT_1"
+msgstr "抓紧！"
+
+msgid "DESK_EDIT_3"
+msgstr "准备甩"
+
+msgid "DESK_EDIT_4"
+msgstr "甩出去！"
+
+msgid "DESK_READY_RELEASE"
+msgstr "准备松开"
+
+msgid "DIFF_1"
+msgstr "入门"
+
+msgid "DIFF_2"
+msgstr "普通"
+
+msgid "DIFF_3"
+msgstr "挑战"
+
+msgid "DIFF_4"
+msgstr "紧张"
+
+msgid "DIFF_5"
+msgstr "特辑级"
+
+msgid "DIFF_TAG_BURST"
+msgstr "连打"
+
+msgid "DIFF_TAG_COVER"
+msgstr "遮挡"
+
+msgid "DIFF_TAG_GESTURE"
+msgstr "手势"
+
+msgid "DIFF_TAG_HOLD"
+msgstr "长按"
+
+msgid "DIFF_TAG_OFFBEAT"
+msgstr "反拍"
+
+msgid "DIFF_TAG_ONBEAT"
+msgstr "正拍"
+
+msgid "DIFF_TAG_REST"
+msgstr "休止"
+
+msgid "DIFF_TAG_SWITCH"
+msgstr "换台"
+
+msgid "DL_AGAIN"
+msgstr "重新下载"
+
+msgid "DL_CANCEL"
+msgstr "下载中 {pct}%  ·  取消"
+
+msgid "DL_CHECK"
+msgstr "请检查网络和存储空间"
+
+msgid "DL_FAILED"
+msgstr "下载失败"
+
+msgid "DL_GAME"
+msgstr "下载游戏"
+
+msgid "DL_KEYS"
+msgstr "先玩键帽演唱会"
+
+msgid "DL_OFFLINE"
+msgstr "下载后离线也能玩"
+
+msgid "DL_PREVIEW"
+msgstr "下载预览"
+
+msgid "DL_PREVIEW_ONLY"
+msgstr "目前只能预览"
+
+msgid "DL_PROGRESS"
+msgstr "下载中  {pct}%"
+
+msgid "DL_RECHECK"
+msgstr "再检查一次"
+
+msgid "DL_SHOW"
+msgstr "下载节目"
+
+msgid "DL_SINGLE"
+msgstr "只玩一集"
+
+msgid "DL_STOP"
+msgstr "取消下载"
+
+msgid "DL_TAG_ARCADE"
+msgstr "街机厅  ·  {n}"
+
+msgid "DL_TAG_REGULAR"
+msgstr "常规节目  ·  {n}"
+
+msgid "DL_TAG_STUDIO"
+msgstr "制作间  ·  {n}"
+
+msgid "DL_TO_REGULAR"
+msgstr "前往常规节目"
+
+msgid "DL_VERIFY"
+msgstr "检查安装"
+
+msgid "DL_ZERO"
+msgstr "下载中  0%"
+
+msgid "EDITION_CHANGE_LEVEL"
+msgstr "更改难度"
+
+msgid "EDITION_CHANGE_MODE"
+msgstr "更改播出方式"
+
+msgid "EDITION_COST"
+msgstr "{name} · −1张"
+
+msgid "EDITION_FACTS"
+msgstr "{bpm} BPM · {sec}秒"
+
+msgid "EDITION_FACTS_BEST"
+msgstr "{facts} · 最佳 {pct}%"
+
+msgid "EDITION_FASTER"
+msgstr "更快 · {n} BPM"
+
+msgid "EDITION_FIXED_RELAY"
+msgstr "双人轮流使用基本速度"
+
+msgid "EDITION_FIXED_SERIES"
+msgstr "五集连播使用基本速度"
+
+msgid "EDITION_GOAL_ALL"
+msgstr "所有速度和困难都解锁了！"
+
+msgid "EDITION_GOAL_HARD"
+msgstr "{n} BPM {ways}解锁困难"
+
+msgid "EDITION_GOAL_NEXT"
+msgstr "{n} BPM {ways}解锁下个速度"
+
+msgid "EDITION_GOAL_SPEED"
+msgstr "{n} BPM 达 50% 就能加速"
+
+msgid "EDITION_HARD"
+msgstr "困难"
+
+msgid "EDITION_HARD_BPM"
+msgstr "困难 {n} BPM"
+
+msgid "EDITION_HARD_HOW"
+msgstr "达 70% 一次或 50% 三次就解锁"
+
+msgid "EDITION_HARD_LOCKED"
+msgstr "困难 · 未解锁"
+
+msgid "EDITION_HARD_MODE"
+msgstr "困难模式"
+
+msgid "EDITION_HARD_OPEN"
+msgstr "解锁困难！"
+
+msgid "EDITION_HARD_RATE"
+msgstr "困难 ×{x}"
+
+msgid "EDITION_HARD_TIP"
+msgstr "反拍和连打变多"
+
+msgid "EDITION_LEVEL_UP"
+msgstr "升级挑战"
+
+msgid "EDITION_LOCKED_SHOW"
+msgstr "节目未解锁"
+
+msgid "EDITION_NEED_BOSS"
+msgstr "特辑混音收视率达 50% 开放"
+
+msgid "EDITION_NEED_MOCHI"
+msgstr "麻薯收视率达 50% 开放"
+
+msgid "EDITION_NEED_PUDDING"
+msgstr "布丁收视率达 50% 开放"
+
+msgid "EDITION_NEED_REMIX"
+msgstr "请先下载制作间混音"
+
+msgid "EDITION_NEED_SHOW"
+msgstr "请先解锁本篇"
+
+msgid "EDITION_NORMAL"
+msgstr "普通"
+
+msgid "EDITION_NORMAL_TIP"
+msgstr "用基本节拍播出"
+
+msgid "EDITION_OPENED"
+msgstr "{name} 解锁"
+
+msgid "EDITION_PRO"
+msgstr "专业 PD"
+
+msgid "EDITION_PRO_HOW"
+msgstr "任一节目拿三颗星就解锁"
+
+msgid "EDITION_PRO_LOCKED"
+msgstr "专业 · 未解锁"
+
+msgid "EDITION_PRO_TIP"
+msgstr "判定更严，节拍点关闭"
+
+msgid "EDITION_RATE_BASE"
+msgstr "基本"
+
+msgid "EDITION_RATE_LOCKED"
+msgstr "未开"
+
+msgid "EDITION_RATE_SLOW"
+msgstr "慢"
+
+msgid "EDITION_SPEED"
+msgstr "速度"
+
+msgid "EDITION_SPEED_OPEN"
+msgstr "解锁 {n} BPM！"
+
+msgid "EDITION_TITLE"
+msgstr "{name}难度"
+
+msgid "EDITION_WAY_MORE"
+msgstr "再 {n} 次 50% 就"
+
+msgid "EDITION_WAY_ONCE"
+msgstr "达 70% 就"
+
+msgid "ENCORE_LOCKED"
+msgstr "单人混音 50% 解锁"
+
+msgid "ENCORE_SOLO"
+msgstr "单人挑战 · 从三条命开始"
+
+msgid "ENCORE_SOLO_BEST"
+msgstr "单人挑战 · 最佳 {n} 段"
+
+msgid "ENCORE_TITLE"
+msgstr "无限返场"
+
+msgid "ENCORE_WAVE_1"
+msgstr "三条命"
+
+msgid "ENCORE_WAVE_2"
+msgstr "省略热身"
+
+msgid "ENCORE_WAVE_3"
+msgstr "节拍点 OFF"
+
+msgid "ENCORE_WAVE_4"
+msgstr "高速区间"
+
+msgid "ENCORE_WAVE_5"
+msgstr "最高速度"
+
+msgid "ENCORE_WAVE_STRICT"
+msgstr "严格判定 {n} 级"
+
+msgid "EXTRAS_BACKED_UP"
+msgstr "记录已备份"
+
+msgid "EXTRAS_BACKUP_FAIL"
+msgstr "备份文件保存失败"
+
+msgid "EXTRAS_BAD_BACKUP"
+msgstr "请确认电视节拍备份文件"
+
+msgid "EXTRAS_DENIED"
+msgstr "请在设置中允许添加照片"
+
+msgid "EXTRAS_DIALOG_BACKUP"
+msgstr "备份记录"
+
+msgid "EXTRAS_DIALOG_NEWS"
+msgstr "保存快讯"
+
+msgid "EXTRAS_DIALOG_PHOTO"
+msgstr "保存成就照片"
+
+msgid "EXTRAS_DIALOG_RESTORE"
+msgstr "恢复记录"
+
+msgid "EXTRAS_DISK_FAIL"
+msgstr "无法保存到设备"
+
+msgid "EXTRAS_IMAGE_FAIL"
+msgstr "图片保存失败"
+
+msgid "EXTRAS_NEWS_DONE"
+msgstr "快讯图已保存"
+
+msgid "EXTRAS_NO_PHOTOS"
+msgstr "此版本无法保存照片"
+
+msgid "EXTRAS_PHOTO_DONE"
+msgstr "照片已保存 · 到照片 App 分享吧"
+
+msgid "EXTRAS_RESTORED"
+msgstr "已应用较高的记录"
+
+msgid "EXTRAS_SAVED"
+msgstr "已存到照片"
+
+msgid "EXTRAS_SAVE_NEWS"
+msgstr "保存快讯图"
+
+msgid "EXTRAS_SAVING"
+msgstr "正在存到照片…"
+
+msgid "EXTRAS_SHARE_TIP"
+msgstr "保存图片后分享吧"
+
+msgid "EXTRAS_TITLE"
+msgstr "番外篇"
+
+msgid "EXTRA_BOSS"
+msgstr "首领战"
+
+msgid "EXTRA_BOSS_ENDING"
+msgstr "抢回遥控器了！"
+
+msgid "EXTRA_BOSS_HELP"
+msgstr "每幕成功率和总收视率达 70% 就获胜！"
+
+msgid "EXTRA_BOSS_TIP"
+msgstr "与遥控器大王三幕对决"
+
+msgid "EXTRA_BOSS_TITLE"
+msgstr "首领战 · 遥控器大王"
+
+msgid "EXTRA_CHEER"
+msgstr "应援战"
+
+msgid "EXTRA_CHEER_ENDING"
+msgstr "看台大爆发！"
+
+msgid "EXTRA_CHEER_HELP"
+msgstr "打者一棒，企鹅拍手接招"
+
+msgid "EXTRA_CHEER_TIP"
+msgstr "打者挥棒，企鹅接招"
+
+msgid "EXTRA_CHEER_TITLE"
+msgstr "全垒打应援战"
+
+msgid "EXTRA_DUB"
+msgstr "口译室"
+
+msgid "EXTRA_DUB_ENDING"
+msgstr "今天也顺利翻译完毕！"
+
+msgid "EXTRA_DUB_HELP"
+msgstr "哔声变字幕，字幕变哔声"
+
+msgid "EXTRA_DUB_TIP"
+msgstr "声音变字幕，字幕变声音"
+
+msgid "EXTRA_DUB_TITLE"
+msgstr "口译室换句话说"
+
+msgid "GOAL_CROWN"
+msgstr "全部完美就能拿皇冠"
+
+msgid "GOAL_CROWNED"
+msgstr "连皇冠都拿到了!"
+
+msgid "GOAL_CROWN_LEFT"
+msgstr "完美 {hits}/{total} · 离皇冠 {left} 次"
+
+msgid "GOAL_ENDING"
+msgstr "收视率 90% 解锁特别结局"
+
+msgid "GOAL_NEXT"
+msgstr "收视率 50% 解锁下个节目"
+
+msgid "GOAL_OPEN_SHOW"
+msgstr "{name}收视率 50% 解锁"
+
+msgid "GOAL_OPEN_SOLO"
+msgstr "{name}单人 50% 解锁"
+
+msgid "GOAL_REMIX"
+msgstr "收视率 50% 解锁混音特辑"
+
+msgid "GOAL_STICKER"
+msgstr "收视率 70% 获得纪念贴纸"
+
+msgid "GRAPH_ALL_EXACT"
+msgstr "全部精准！"
+
+msgid "GRAPH_BAR"
+msgstr "第{n}段"
+
+msgid "GRAPH_BEST"
+msgstr "最佳 第{n}段"
+
+msgid "GRAPH_PRACTICE"
+msgstr "练习第{n}段 >"
+
+msgid "GUEST_CAMERA_BATTER"
+msgstr "别拍我！"
+
+msgid "GUEST_CAMERA_PENGUIN"
+msgstr "好害羞…"
+
+msgid "GUEST_CAMERA_RABBIT"
+msgstr "我还没洗脸"
+
+msgid "GUEST_CAPTION_BATTER"
+msgstr "那不是三振啦"
+
+msgid "GUEST_CAPTION_PENGUIN"
+msgstr "踩准拍子了吧？"
+
+msgid "GUEST_CAPTION_RABBIT"
+msgstr "胳膊才不酸呢"
+
+msgid "GUEST_EDIT_BATTER"
+msgstr "我再来一次"
+
+msgid "GUEST_EDIT_PENGUIN"
+msgstr "这不算NG吧？"
+
+msgid "GUEST_EDIT_RABBIT"
+msgstr "再一次就好"
+
+msgid "GUEST_LAST_BLEEP"
+msgstr "我是说真的！"
+
+msgid "GUEST_LAST_CAMERA"
+msgstr "拍得好看吗？"
+
+msgid "GUEST_LAST_CAPTION"
+msgstr "飞出全垒打墙！"
+
+msgid "GUEST_LAST_CUTIN"
+msgstr "噗哈哈哈！"
+
+msgid "GUEST_LAST_EDIT"
+msgstr "我很棒吧？"
+
+msgid "HARD_BASEBALL_SUBTITLE"
+msgstr "九局下两出局"
+
+msgid "HARD_BLEEP_SUBTITLE"
+msgstr "禁播词大暴走"
+
+msgid "HARD_CAMERA_SUBTITLE"
+msgstr "屏息追逐战"
+
+msgid "HARD_CAPTION_SUBTITLE"
+msgstr "加班速记员"
+
+msgid "HARD_CUTIN_SUBTITLE"
+msgstr "骷髅连环掉"
+
+msgid "HARD_EDIT_SUBTITLE"
+msgstr "截稿前十分钟"
+
+msgid "HARD_GIMBAP_SUBTITLE"
+msgstr "夜间特快列车"
+
+msgid "HARD_MOCHI_SUBTITLE"
+msgstr "两下短，一下长"
+
+msgid "HARD_PENGUIN_SUBTITLE"
+msgstr "冰上反拍游行"
+
+msgid "HARD_PUDDING_SUBTITLE"
+msgstr "弹两下的布丁"
+
+msgid "HARD_REMIX_SUBTITLE"
+msgstr "频道争夺战"
+
+msgid "HARD_STUDIO_REMIX_SUBTITLE"
+msgstr "五间同时截稿"
+
+msgid "HEARTS_DOWN"
+msgstr "卡！NG！"
+
+msgid "HUD_AUTO"
+msgstr "自动示范"
+
+msgid "HUD_COMBO"
+msgstr "连击"
+
+msgid "HUD_COOP_READY"
+msgstr "{player} 准备！"
+
+msgid "HUD_COOP_START"
+msgstr "轮流跟着做！"
+
+msgid "HUD_COOP_TURN"
+msgstr "到 {player}！"
+
+msgid "HUD_COPY"
+msgstr "看好再跟着做！"
+
+msgid "HUD_CUE_LONG"
+msgstr "低音准备，高音就点"
+
+msgctxt "camera"
+msgid "HUD_CUE_LONG"
+msgstr "低音准备，高音就滑"
+
+msgctxt "edit"
+msgid "HUD_CUE_LONG"
+msgstr "低音准备，高音就划"
+
+msgid "HUD_CUE_SHORT"
+msgstr "哒准备，锵就点！"
+
+msgctxt "camera"
+msgid "HUD_CUE_SHORT"
+msgstr "哒准备，锵就滑！"
+
+msgctxt "edit"
+msgid "HUD_CUE_SHORT"
+msgstr "哒准备，锵就划！"
+
+msgid "HUD_DOT_LINE"
+msgstr "点就咚！线就按住！"
+
+msgctxt "camera"
+msgid "HUD_DOT_LINE"
+msgstr "点就滑！线就别动！"
+
+msgctxt "edit"
+msgid "HUD_DOT_LINE"
+msgstr "点就划！线就抓住！"
+
+msgid "HUD_FEVER"
+msgstr "狂热"
+
+msgid "HUD_FIRST_ANYWHERE"
+msgstr "勺子碰到时点屏幕任何地方"
+
+msgid "HUD_FIRST_NOD_HELP"
+msgstr "手张开就等。点头时点！"
+
+msgid "HUD_FIRST_SPOON"
+msgstr "勺子碰到时点"
+
+msgid "HUD_FIRST_TAP_HELP"
+msgstr "勺子碰到时，点屏幕任何地方！"
+
+msgid "HUD_GOOD_WORK"
+msgstr "辛苦了！"
+
+msgid "HUD_HOLD_EARS"
+msgstr "耳朵合拢准备！咚就按住，耳朵张开就放！"
+
+msgid "HUD_HOLD_HELP"
+msgstr "按住，跟着对话框松开！"
+
+msgctxt "camera"
+msgid "HUD_HOLD_HELP"
+msgstr "滑了别动，跑了再滑！"
+
+msgctxt "edit"
+msgid "HUD_HOLD_HELP"
+msgstr "用手指抓住，再甩出去！"
+
+msgid "HUD_HOLD_RING"
+msgstr "按住，到空圈就松开！"
+
+msgid "HUD_LEGEND_HOLD"
+msgstr "● 按下  ─ 按住  ○ 松开"
+
+msgctxt "camera"
+msgid "HUD_LEGEND_HOLD"
+msgstr "● 滑  ─ 停住  ○ 再滑"
+
+msgctxt "edit"
+msgid "HUD_LEGEND_HOLD"
+msgstr "● 划  ─ 抓住  ○ 甩出"
+
+msgid "HUD_LEGEND_TAP"
+msgstr "● 要打的拍   | 休息拍"
+
+msgid "HUD_LESSON"
+msgstr "节拍练习"
+
+msgid "HUD_LESSON_COUNT"
+msgstr "练习 {i}/{n}"
+
+msgid "HUD_LESSON_THEN_LIVE"
+msgstr "练习后正式开播"
+
+msgid "HUD_LIVE_NOW"
+msgstr "正式开播！"
+
+msgid "HUD_OFF_AIR"
+msgstr "节目结束！"
+
+msgid "HUD_PRACTICE_BAR"
+msgstr "练习第 {n} 段"
+
+msgid "HUD_PRACTICE_COUNT"
+msgstr "练习   {i} / {n}"
+
+msgid "HUD_REST_1"
+msgstr "停一拍"
+
+msgid "HUD_REST_1_HALF"
+msgstr "停一拍半"
+
+msgid "HUD_REST_2"
+msgstr "停两拍"
+
+msgid "HUD_REST_HALF"
+msgstr "停半拍"
+
+msgid "HUD_RESUME_BAR"
+msgstr "从本段开头"
+
+msgid "HUD_RESUME_DEMO"
+msgstr "从示范接着来"
+
+msgid "HUD_RING_IF"
+msgstr "圆圈重叠就点！"
+
+msgctxt "camera"
+msgid "HUD_RING_IF"
+msgstr "圆圈重叠就滑！"
+
+msgctxt "edit"
+msgid "HUD_RING_IF"
+msgstr "圆圈重叠就划！"
+
+msgid "HUD_RING_WHEN"
+msgstr "圆圈重叠时点！"
+
+msgctxt "camera"
+msgid "HUD_RING_WHEN"
+msgstr "圆圈重叠时滑！"
+
+msgctxt "edit"
+msgid "HUD_RING_WHEN"
+msgstr "圆圈重叠时划！"
+
+msgid "HUD_ROOM_CAMERA"
+msgstr "摄影室  ·  左右滑！"
+
+msgid "HUD_ROOM_EDIT"
+msgstr "剪辑室  ·  上下划！"
+
+msgid "HUD_ROOM_HOLD"
+msgstr "{name}  ·  按住！"
+
+msgid "HUD_ROOM_TAP"
+msgstr "{name}  ·  点屏幕！"
+
+msgid "HUD_WATCH"
+msgstr "看好啦"
+
+msgid "HUD_WATCH_DEMO"
+msgstr "看示范"
+
+msgid "HUD_WATCH_FIRST"
+msgstr "先看再跟着做"
+
+msgid "HUD_YOUR_TURN"
+msgstr "到你了！"
+
+msgid "ICON_ALBUM"
+msgstr "贴纸纪念册"
+
+msgid "ICON_LIKE"
+msgstr "赞"
+
+msgid "ICON_MUTE"
+msgstr "关闭声音"
+
+msgid "ICON_PAUSE"
+msgstr "暂停"
+
+msgid "ICON_RESTART"
+msgstr "从头开始"
+
+msgid "ICON_RESUME"
+msgstr "继续"
+
+msgid "ICON_SETTINGS"
+msgstr "设置"
+
+msgid "ICON_SHARE"
+msgstr "制作快讯图"
+
+msgid "ICON_TODAY"
+msgstr "今日节目"
+
+msgid "ICON_UNMUTE"
+msgstr "开启声音"
+
+msgid "JOKE_1"
+msgstr "哪种水果最瞎？|芒果（盲果）！"
+
+msgid "JOKE_2"
+msgstr "什么布剪不断？|瀑布！"
+
+msgid "JOKE_3"
+msgstr "什么瓜不能吃？|傻瓜！"
+
+msgid "JOKE_4"
+msgstr "什么车最长？|堵车！"
+
+msgid "JOKE_5"
+msgstr "什么蛋不能吃？|笨蛋！"
+
+msgid "JOKE_6"
+msgstr "什么门关不上？|球门！"
+
+msgid "JOKE_LAST"
+msgstr "饭卷遇到台风？|饭卷残云！"
+
+msgid "JOSA_SUBJECT"
+msgstr "|"
+
+msgid "JUDGE_COMBO_LOST"
+msgstr "连击中断"
+
+msgid "JUDGE_EARLY"
+msgstr "松开得太早"
+
+msgctxt "camera"
+msgid "JUDGE_EARLY"
+msgstr "太早移动了"
+
+msgctxt "edit"
+msgid "JUDGE_EARLY"
+msgstr "甩太早了"
+
+msgid "JUDGE_EXACT"
+msgstr "完美!"
+
+msgid "JUDGE_EXTRA"
+msgstr "哎呀！"
+
+msgid "JUDGE_FAST"
+msgstr "稍微快了"
+
+msgid "JUDGE_HOLDING"
+msgstr "按住…"
+
+msgctxt "camera"
+msgid "JUDGE_HOLDING"
+msgstr "别动…"
+
+msgctxt "edit"
+msgid "JUDGE_HOLDING"
+msgstr "抓紧…"
+
+msgid "JUDGE_HOLDING_EARS"
+msgstr "按住…耳朵张开就放！"
+
+msgid "JUDGE_HOLDING_RING"
+msgstr "按住…到空圈松开！"
+
+msgctxt "camera"
+msgid "JUDGE_HOLDING_RING"
+msgstr "别动…到空圈就滑！"
+
+msgctxt "edit"
+msgid "JUDGE_HOLDING_RING"
+msgstr "抓紧…到空圈就甩！"
+
+msgid "JUDGE_HOLD_NEXT"
+msgstr "这次按住！"
+
+msgctxt "camera"
+msgid "JUDGE_HOLD_NEXT"
+msgstr "滑了就停！"
+
+msgctxt "edit"
+msgid "JUDGE_HOLD_NEXT"
+msgstr "这次抓住！"
+
+msgid "JUDGE_HOLD_SOON"
+msgstr "快要按住！耳朵张开就放"
+
+msgid "JUDGE_LATE"
+msgstr "太晚了"
+
+msgid "JUDGE_MISS"
+msgstr "糟了！"
+
+msgid "JUDGE_RELEASE"
+msgstr "啪！松开"
+
+msgctxt "camera"
+msgid "JUDGE_RELEASE"
+msgstr "现在滑！"
+
+msgctxt "edit"
+msgid "JUDGE_RELEASE"
+msgstr "咻！甩出去"
+
+msgid "JUDGE_RELEASE_EXACT"
+msgstr "啪！刚刚好！"
+
+msgctxt "camera"
+msgid "JUDGE_RELEASE_EXACT"
+msgstr "咻！刚刚好！"
+
+msgctxt "edit"
+msgid "JUDGE_RELEASE_EXACT"
+msgstr "咻！刚刚好！"
+
+msgid "JUDGE_RELEASE_NOW"
+msgstr "现在松开！"
+
+msgid "JUDGE_RESTING"
+msgstr "还在休息拍"
+
+msgid "JUDGE_SLOW"
+msgstr "稍微慢了"
+
+msgid "JUDGE_SOON"
+msgstr "太早了"
+
+msgid "JUDGE_STREAK"
+msgstr "连续{n}下！"
+
+msgid "JUDGE_TAP_NOW"
+msgstr "点！"
+
+msgid "JUDGE_TIMEOUT"
+msgstr "按太久了"
+
+msgctxt "camera"
+msgid "JUDGE_TIMEOUT"
+msgstr "跟丢了"
+
+msgctxt "edit"
+msgid "JUDGE_TIMEOUT"
+msgstr "抓太久了"
+
+msgid "JUDGE_WRONG"
+msgstr "方向反了"
+
+msgid "LEVEL_A11Y"
+msgstr "难度 {name}"
+
+msgid "LINEUP_BEST"
+msgstr "最高收视率 {pct}%"
+
+msgid "LINEUP_FIRST"
+msgstr "挑战第一次播出吧"
+
+msgid "LINEUP_LOCKED"
+msgstr "未解锁  ·  {name}需达 50%"
+
+msgid "LINEUP_PICK_GAME"
+msgstr "选游戏就能在电视上预览"
+
+msgid "LINEUP_PICK_SHOW"
+msgstr "选节目就能在电视上预览"
+
+msgid "LINEUP_ROW_A11Y"
+msgstr "{n} 号 {name} · {hint}"
+
+msgid "LINEUP_TITLE"
+msgstr "节目表"
+
+msgid "LINEUP_TOYS_HINT"
+msgstr "捏捏收集到的捏捏乐"
+
+msgid "MAZE_BOTH_OUT"
+msgstr "一起逃脱！"
+
+msgid "MAZE_ESCAPED"
+msgstr "逃脱成功！"
+
+msgid "MAZE_EXIT_HINT"
+msgstr "出口提示  ·  {way}"
+
+msgid "MAZE_FAILED"
+msgstr "逃脱失败"
+
+msgid "MAZE_FORK"
+msgstr "出口 {exit}  /  录像带 {tape}"
+
+msgid "MAZE_FORK_AHEAD"
+msgstr "前方 {n} 格  ·  录像带在{side}"
+
+msgid "MAZE_FORWARD"
+msgstr "前进"
+
+msgid "MAZE_LEFT"
+msgstr "左转"
+
+msgid "MAZE_LEFT_BEATS"
+msgid_plural "MAZE_LEFT_BEATS"
+msgstr[0] "剩 {n} 拍"
+
+msgid "MAZE_NEXT_FLOOR"
+msgstr "前往下一层！"
+
+msgid "MAZE_PRACTICE_DONE"
+msgstr "练习结束！"
+
+msgid "MAZE_RADIO_1"
+msgstr "“那边…听得到吗？”"
+
+msgid "MAZE_RADIO_2"
+msgstr "“我也好想下班。”"
+
+msgid "MAZE_RADIO_3"
+msgstr "“我在门口等你。”"
+
+msgid "MAZE_RIGHT"
+msgstr "右转"
+
+msgid "MAZE_SIGN"
+msgstr "深夜电视台"
+
+msgid "MAZE_TAP"
+msgstr "点"
+
+msgid "MAZE_TAPE_AHEAD"
+msgstr "直走"
+
+msgid "MAZE_TAPE_LEFT"
+msgstr "左边"
+
+msgid "MAZE_TAPE_RIGHT"
+msgstr "右边"
+
+msgid "MAZE_TIME_UP"
+msgstr "时间到！"
+
+msgid "MAZE_TIP_COMBO"
+msgstr "4 连击找出脚印"
+
+msgid "MAZE_TIP_EXIT"
+msgstr "一起走到出口！"
+
+msgid "MAZE_TIP_TAPES"
+msgstr "3 盘录像带解锁秘密结局"
+
+msgid "MAZE_TIP_TRAIL"
+msgstr "跟着紫色脚印走"
+
+msgid "MAZE_TOGETHER"
+msgstr "一起下班成功！"
+
+msgid "MAZE_TURN"
+msgstr "转个方向"
+
+msgid "MENU_BADGE_A11Y"
+msgstr "{name}，更改"
+
+msgid "MENU_BAND_ARCADE"
+msgstr "街机厅"
+
+msgid "MENU_BAND_REGULAR"
+msgstr "常规节目"
+
+msgid "MENU_BAND_STUDIO"
+msgstr "制作间"
+
+msgid "MENU_DEMO"
+msgstr "观看示范"
+
+msgid "MENU_DEMO_NOTE"
+msgstr "不用观看券，看完整集"
+
+msgid "MENU_DUO_PREFIX"
+msgstr "双人 ·"
+
+msgid "MENU_ENCORE"
+msgstr "返场"
+
+msgid "MENU_ENCORE_NOTE"
+msgstr "三条命，无止境挑战"
+
+msgid "MENU_EXTRAS"
+msgstr "番外篇"
+
+msgid "MENU_EXTRAS_NOTE"
+msgstr "用不一样的规则挑战"
+
+msgid "MENU_FIRST_GOAL"
+msgstr "收视率 50% 解锁棒球"
+
+msgid "MENU_GOTO"
+msgstr "前往{name}"
+
+msgid "MENU_GOTO_SHOW"
+msgstr "前往{name}"
+
+msgid "MENU_IN_ORDER"
+msgstr "节目会依次解锁"
+
+msgid "MENU_MORE"
+msgstr "{name} · 更多"
+
+msgid "MENU_MORE_A11Y"
+msgstr "打开节目菜单 · {name}"
+
+msgid "MENU_MORE_PRACTICE"
+msgstr "免费练习 · 更多"
+
+msgid "MENU_OPTIONS"
+msgstr "播出方式"
+
+msgid "MENU_OPTIONS_NOTE"
+msgstr "单人玩或两人轮流玩"
+
+msgid "MENU_PRACTICE"
+msgstr "免费练习"
+
+msgid "MENU_PRACTICE_NOTE"
+msgstr "不用观看券，从第一段练起"
+
+msgid "MENU_PREVIEW"
+msgstr "预览"
+
+msgid "MENU_REMIX_OPTIONS"
+msgstr "特辑菜单"
+
+msgid "MENU_START"
+msgstr "节目开始"
+
+msgid "MENU_START_SERIES"
+msgstr "五连播开始"
+
+msgid "MENU_TAB_A11Y"
+msgstr "已选{name} · 打开节目表"
+
+msgid "MENU_TOOLS"
+msgstr "节目菜单"
+
+msgid "MENU_TOOLS_A11Y"
+msgstr "打开{title} · {name}"
+
+msgid "NEWS_ALL_EXACT"
+msgstr "{name}每一拍都精准！"
+
+msgid "NEWS_AVERAGE"
+msgstr "平均收视率 {pct}%"
+
+msgid "NEWS_COOP"
+msgstr "[双人直播] 1P {a}/{b} · 2P {c}/{d}"
+
+msgid "NEWS_ENCORE_BARS"
+msgid_plural "NEWS_ENCORE_BARS"
+msgstr[0] "突破 {n} 段"
+
+msgid "NEWS_ENCORE_BEST"
+msgstr "我的最佳  {n} 段"
+
+msgid "NEWS_ENCORE_OPEN"
+msgstr "无限返场开放了！"
+
+msgid "NEWS_ENCORE_SUB"
+msgstr "第 {wave} 波     累计成功 {n} 次"
+
+msgid "NEWS_ENDING_OPEN"
+msgstr "解锁{name}特别结局！"
+
+msgid "NEWS_ENDING_SEEN"
+msgstr "看到{name}特别结局了！"
+
+msgid "NEWS_FIELD"
+msgstr "现场记录"
+
+msgid "NEWS_FIRST_BAR_OUT"
+msgstr "第一段就停播"
+
+msgid "NEWS_LAST_WAVE"
+msgstr "最后一波"
+
+msgid "NEWS_MOCHI_OPEN"
+msgstr "企鹅和综艺制作间开放了！"
+
+msgid "NEWS_OFFBEAT"
+msgstr "总对不上？来校准节拍吧"
+
+msgid "NEWS_PRACTICE_BAR"
+msgstr "到记录里练习第 {n} 段吧"
+
+msgid "NEWS_RATING"
+msgstr "收视率 {pct}%"
+
+msgid "NEWS_REMIX_DONE"
+msgstr "特辑混音完成！收视率 {pct}%"
+
+msgid "NEWS_REMIX_OPEN"
+msgstr "特辑混音开放了！"
+
+msgid "NEWS_ROOM_OPEN"
+msgstr "{name}开放了！"
+
+msgid "NEWS_SAVE_FAIL"
+msgstr "保存失败 · 请到设置备份记录"
+
+msgid "NEWS_SAVE_FAIL_RECORD"
+msgstr "记录保存失败 · 请到设置备份"
+
+msgid "NEWS_SERIES_DONE"
+msgstr "五集节目全部播完了！"
+
+msgid "NEWS_SERIES_SUB"
+msgstr "五集合计     精准率 {pct}%"
+
+msgid "NEWS_SHOW_CHART"
+msgstr "各节目收视率"
+
+msgid "NEWS_SHOW_DONE"
+msgstr "{name}播出完毕"
+
+msgid "NEWS_SHOW_OPEN"
+msgstr "{name}开播了！"
+
+msgid "NEWS_STICKER_GOT"
+msgstr "拿到{name}贴纸！"
+
+msgid "NEWS_SUB"
+msgstr "成功 {hits} / {total}     最大 {n} 连击"
+
+msgid "NEWS_TAG_EXCLUSIVE"
+msgstr "独家"
+
+msgid "NEWS_TAG_FLASH"
+msgstr "快讯"
+
+msgid "NEWS_TAG_SPECIAL"
+msgstr "特辑"
+
+msgid "NEWS_TRY_IT"
+msgstr "这次换你亲自试试？"
+
+msgid "OFFER_AD"
+msgstr "看广告继续"
+
+msgid "OFFER_BEST"
+msgstr "现在结束也是最佳纪录!"
+
+msgid "OFFER_COIN"
+msgstr "用 {n} 枚代币继续"
+
+msgid "OFFER_COIN_EMPTY"
+msgstr "代币 0 枚 · 点此补充"
+
+msgid "OFFER_COIN_LEFT"
+msgstr "每场最多 {max} 次 · 剩 {n} 次"
+
+msgid "OFFER_COIN_NOTE"
+msgstr "生命全满 · 持有 {n} 枚"
+
+msgid "OFFER_END"
+msgstr "到此为止"
+
+msgid "OFFER_FROM"
+msgstr "从失误段落带 {n} 条命再来!"
+
+msgid "OFFER_FROM_HERE"
+msgstr "从停下的地方带 {n} 条命再来!"
+
+msgid "OFFER_GO"
+msgstr "马上继续"
+
+msgid "OFFER_NOTE"
+msgstr "一条命，从失误段落再来一次"
+
+msgid "OFFER_ONE"
+msgstr "再过一段就破纪录!"
+
+msgid "OFFER_PART"
+msgstr "第 {i}/{n} 段"
+
+msgid "OFFER_RETAKE"
+msgstr "要继续吗?"
+
+msgid "OFFER_ROOM"
+msgstr "房间 {i}/{n}"
+
+msgid "OFFER_SHORT"
+msgid_plural "OFFER_SHORT"
+msgstr[0] "离最佳纪录还有 {n} 段"
+
+msgid "OFFER_TITLE"
+msgstr "停播危机!"
+
+msgid "OPTIONS_DUO"
+msgstr "双人轮流"
+
+msgid "OPTIONS_DUO_CALL_TIP"
+msgstr "1P 听“one·two”／2P 听“ho·ee”后出手"
+
+msgid "OPTIONS_DUO_TIP"
+msgstr "两人一段一段轮流"
+
+msgid "OPTIONS_FIXED"
+msgstr "固定基本速度"
+
+msgid "OPTIONS_LEVEL"
+msgstr "难度 · 速度"
+
+msgid "OPTIONS_NORMAL"
+msgstr "普通 · 标准"
+
+msgid "OPTIONS_REMIX_LOCKED"
+msgstr "饭卷 50% 解锁"
+
+msgid "OPTIONS_REMIX_START"
+msgstr "混音开始"
+
+msgid "OPTIONS_SOLO"
+msgstr "单人"
+
+msgid "OPTIONS_SOLO_CALL_TIP"
+msgstr "听到“one·two”或“ho·ee”后下一拍出手"
+
+msgid "OPTIONS_SOLO_TIP"
+msgstr "所有段落都由你来"
+
+msgid "OPTIONS_WATCH"
+msgstr "自动观看"
+
+msgid "OPTIONS_WATCH_REMIX"
+msgstr "自动观看混音"
+
+msgid "PASS_A11Y"
+msgstr "无限观看券 · 无广告随便玩 · 只付一次 · {price} 看详情"
+
+msgid "PASS_ACTIVE"
+msgstr "无限观看券使用中"
+
+msgid "PASS_ENDLESS"
+msgstr "随便玩!"
+
+msgid "PASS_MORE"
+msgstr "看详情"
+
+msgid "PASS_NO_ADS"
+msgstr "没有广告"
+
+msgid "PASS_ONCE"
+msgstr "只付一次"
+
+msgid "PAUSE_DEMO"
+msgstr "看这一段的示范"
+
+msgid "PAUSE_DONE_PRACTICE"
+msgstr "完成练习"
+
+msgid "PAUSE_END_PRACTICE"
+msgstr "结束练习"
+
+msgid "PAUSE_END_SHORTS"
+msgstr "结束特辑"
+
+msgid "PAUSE_FROM_DEMO"
+msgstr "从刚才的示范继续"
+
+msgid "PAUSE_FROM_PART"
+msgstr "从这一段开头继续"
+
+msgid "PAUSE_GO_LIVE"
+msgstr "直接开播"
+
+msgid "PAUSE_TITLE"
+msgstr "休息一下？"
+
+msgid "PHOTO_10_GOAL"
+msgstr "收视率 100% 且每拍精准"
+
+msgid "PHOTO_10_MEMO"
+msgstr "一帧都没差。"
+
+msgid "PHOTO_10_SHORT"
+msgstr "完美节目"
+
+msgid "PHOTO_10_TITLE"
+msgstr "完美直播"
+
+msgid "PHOTO_11_GOAL"
+msgstr "收视率低于 20% 或生命用完"
+
+msgid "PHOTO_11_HINT"
+msgstr "收视谷底？"
+
+msgid "PHOTO_11_MEMO"
+msgstr "非常抱歉，节目稍后恢复。"
+
+msgid "PHOTO_11_SHORT"
+msgstr "播出事故"
+
+msgid "PHOTO_11_TITLE"
+msgstr "史上最大播出事故"
+
+msgid "PHOTO_12_GOAL"
+msgstr "以收视率 48–49.9% 或 88–89.9% 结束"
+
+msgid "PHOTO_12_HINT"
+msgstr "星星就在眼前…"
+
+msgid "PHOTO_12_MEMO"
+msgstr "刚刚那一拍打中就好了…！"
+
+msgid "PHOTO_12_SHORT"
+msgstr "差一点！"
+
+msgid "PHOTO_12_TITLE"
+msgstr "啊，就差一点！"
+
+msgid "PHOTO_13_GOAL"
+msgstr "专业 PD 节目收视率达 90%"
+
+msgid "PHOTO_13_MEMO"
+msgstr "戴上眼镜，终于看得清剧本。"
+
+msgid "PHOTO_13_SHORT"
+msgstr "专业 PD"
+
+msgid "PHOTO_13_TITLE"
+msgstr "专业 PD 任命书"
+
+msgid "PHOTO_14_GOAL"
+msgstr "无限返场突破 20 段"
+
+msgid "PHOTO_14_MEMO"
+msgstr "掌声不停，翅膀抖了也要拍。"
+
+msgid "PHOTO_14_SHORT"
+msgstr "幸存者"
+
+msgid "PHOTO_14_TITLE"
+msgstr "无限返场幸存者"
+
+msgid "PHOTO_15_GOAL"
+msgstr "五集连播平均收视率达 80%"
+
+msgid "PHOTO_15_MEMO"
+msgstr "道具也一起下班了。"
+
+msgid "PHOTO_15_SHORT"
+msgstr "连上五班"
+
+msgid "PHOTO_15_TITLE"
+msgstr "连上五班"
+
+msgid "PHOTO_16_GOAL"
+msgstr "双人轮流合计收视率达 85%"
+
+msgid "PHOTO_16_MEMO"
+msgstr "我们很合拍，可是勺子…"
+
+msgid "PHOTO_16_SHORT"
+msgstr "PD 搭档"
+
+msgid "PHOTO_16_TITLE"
+msgstr "梦幻 PD 搭档"
+
+msgid "PHOTO_17_GOAL"
+msgstr "收集全部 20 种捏捏乐"
+
+msgid "PHOTO_17_MEMO"
+msgstr "沙发上还有我的位子吗？"
+
+msgid "PHOTO_17_SHORT"
+msgstr "收集捏捏乐"
+
+msgid "PHOTO_17_TITLE"
+msgstr "捏捏乐收藏家"
+
+msgid "PHOTO_18_GOAL"
+msgstr "在深夜电视台收集 3 盘录像带并逃脱"
+
+msgid "PHOTO_18_MEMO"
+msgstr "加班的证据到手。"
+
+msgid "PHOTO_18_SHORT"
+msgstr "深夜真相"
+
+msgid "PHOTO_18_TITLE"
+msgstr "深夜的真相"
+
+msgid "PHOTO_19_GOAL"
+msgstr "在一口塔避开陷阱并达 90%"
+
+msgid "PHOTO_19_MEMO"
+msgstr "想一口吃掉得先搬梯子。"
+
+msgid "PHOTO_19_SHORT"
+msgstr "一口塔"
+
+msgid "PHOTO_19_TITLE"
+msgstr "传说中的一口塔"
+
+msgid "PHOTO_1_GOAL"
+msgstr "任一常规节目收视率达 50%"
+
+msgid "PHOTO_1_MEMO"
+msgstr "上班第一天，勺子在发抖。"
+
+msgid "PHOTO_1_SHORT"
+msgstr "首次直播"
+
+msgid "PHOTO_1_TITLE"
+msgstr "首次直播平安落幕"
+
+msgid "PHOTO_20_GOAL"
+msgstr "饭卷企鹅困难达 70% 或 50 连击"
+
+msgid "PHOTO_20_MEMO"
+msgstr "云上也能外送饭卷。"
+
+msgid "PHOTO_20_SHORT"
+msgstr "飞吧企鹅"
+
+msgid "PHOTO_20_TITLE"
+msgstr "飞上天的企鹅"
+
+msgid "PHOTO_21_GOAL"
+msgstr "五个常规节目都拿到皇冠"
+
+msgid "PHOTO_21_MEMO"
+msgstr "今天大家都是主角！"
+
+msgid "PHOTO_21_SHORT"
+msgstr "皇冠收藏家"
+
+msgid "PHOTO_21_TITLE"
+msgstr "全频道皇冠收藏家"
+
+msgid "PHOTO_22_GOAL"
+msgstr "今日节目第 1 集让樱桃落在帽子上"
+
+msgid "PHOTO_22_HINT"
+msgstr "樱桃在哪？"
+
+msgid "PHOTO_22_MEMO"
+msgstr "只有厨师自己没发现。"
+
+msgid "PHOTO_22_SHORT"
+msgstr "樱桃帽"
+
+msgid "PHOTO_22_TITLE"
+msgstr "樱桃帽时尚"
+
+msgid "PHOTO_23_GOAL"
+msgstr "在捏捏房按捏捏乐 50 次"
+
+msgid "PHOTO_23_HINT"
+msgstr "捏捏…"
+
+msgid "PHOTO_23_MEMO"
+msgstr "手印也留作纪念吧？"
+
+msgid "PHOTO_23_SHORT"
+msgstr "捏捏乐控"
+
+msgid "PHOTO_23_TITLE"
+msgstr "捏捏乐爱好者"
+
+msgid "PHOTO_24_GOAL"
+msgstr "启动后在主页转 20 次旋钮"
+
+msgid "PHOTO_24_HINT"
+msgstr "转啊转"
+
+msgid "PHOTO_24_MEMO"
+msgstr "等一下，先解开天线！"
+
+msgid "PHOTO_24_SHORT"
+msgstr "旋钮成瘾"
+
+msgid "PHOTO_24_TITLE"
+msgstr "旋钮手感成瘾"
+
+msgid "PHOTO_25_GOAL"
+msgstr "收集基本照片 1～12 号"
+
+msgid "PHOTO_25_MEMO"
+msgstr "明天也请这群人多多关照！"
+
+msgid "PHOTO_25_SHORT"
+msgstr "下班合影"
+
+msgid "PHOTO_25_TITLE"
+msgstr "PD 下班路上大合影"
+
+msgid "PHOTO_26_GOAL"
+msgstr "92% 速度节目收视率达 70%"
+
+msgid "PHOTO_26_MEMO"
+msgstr "乌龟也照自己的拍子抵达了。"
+
+msgid "PHOTO_26_SHORT"
+msgstr "乌龟节拍"
+
+msgid "PHOTO_26_TITLE"
+msgstr "悠闲的第一拍"
+
+msgid "PHOTO_27_GOAL"
+msgstr "三个不同节目困难都达 70%"
+
+msgid "PHOTO_27_MEMO"
+msgstr "冰山爬三次也成了上班路。"
+
+msgid "PHOTO_27_SHORT"
+msgstr "困难三峰"
+
+msgid "PHOTO_27_TITLE"
+msgstr "登上三座困难峰"
+
+msgid "PHOTO_28_GOAL"
+msgstr "困难加 124% 速度达 90%"
+
+msgid "PHOTO_28_MEMO"
+msgstr "我们比剧本还早到。"
+
+msgid "PHOTO_28_SHORT"
+msgstr "火箭直播"
+
+msgid "PHOTO_28_TITLE"
+msgstr "火箭直播"
+
+msgid "PHOTO_29_GOAL"
+msgstr "三种街机游戏困难都达 70%"
+
+msgid "PHOTO_29_MEMO"
+msgstr "差点当成游戏币花掉。"
+
+msgid "PHOTO_29_SHORT"
+msgstr "三面金牌"
+
+msgid "PHOTO_29_TITLE"
+msgstr "街机厅金牌"
+
+msgid "PHOTO_2_GOAL"
+msgstr "在节目中达成 30 连击"
+
+msgid "PHOTO_2_MEMO"
+msgstr "现场观众掌声停不下来。"
+
+msgid "PHOTO_2_SHORT"
+msgstr "金手指"
+
+msgid "PHOTO_2_TITLE"
+msgstr "摄影棚金手指"
+
+msgid "PHOTO_30_GOAL"
+msgstr "没有空点，刚好漏掉一拍"
+
+msgid "PHOTO_30_MEMO"
+msgstr "那一颗滚到哪去了？"
+
+msgid "PHOTO_30_SHORT"
+msgstr "漏了一拍"
+
+msgid "PHOTO_30_TITLE"
+msgstr "只漏了一颗樱桃"
+
+msgid "PHOTO_31_GOAL"
+msgstr "全部打中，刚好空点一次"
+
+msgid "PHOTO_31_MEMO"
+msgstr "那可是放礼炮的按钮！"
+
+msgid "PHOTO_31_SHORT"
+msgstr "多按一下"
+
+msgid "PHOTO_31_TITLE"
+msgstr "只是多按了一下"
+
+msgid "PHOTO_32_GOAL"
+msgstr "用狂热恢复爱心并完成节目"
+
+msgid "PHOTO_32_MEMO"
+msgstr "一片创可贴，十五拍。"
+
+msgid "PHOTO_32_SHORT"
+msgstr "爱心急诊"
+
+msgid "PHOTO_32_TITLE"
+msgstr "爱心急诊室"
+
+msgid "PHOTO_33_GOAL"
+msgstr "剩一颗爱心时达 50%"
+
+msgid "PHOTO_33_MEMO"
+msgstr "要把心跳声也放进伴奏吗？"
+
+msgid "PHOTO_33_SHORT"
+msgstr "最后一颗心"
+
+msgid "PHOTO_33_TITLE"
+msgstr "最后的心跳"
+
+msgid "PHOTO_34_GOAL"
+msgstr "提示“多”加判定“宽松”达 50%"
+
+msgid "PHOTO_34_MEMO"
+msgstr "小鸡灯光组，今天也辛苦了。"
+
+msgid "PHOTO_34_SHORT"
+msgstr "灯光指引"
+
+msgid "PHOTO_34_TITLE"
+msgstr "跟着灯光走"
+
+msgid "PHOTO_35_GOAL"
+msgstr "提示“无”加判定“普通”达 70%"
+
+msgid "PHOTO_35_MEMO"
+msgstr "翅膀先记住了节拍。"
+
+msgid "PHOTO_35_SHORT"
+msgstr "心中节拍"
+
+msgid "PHOTO_35_TITLE"
+msgstr "心中的节拍器"
+
+msgid "PHOTO_36_GOAL"
+msgstr "在主页关声音后常规节目达 50%"
+
+msgid "PHOTO_36_MEMO"
+msgstr "小鸡睡着了，只播字幕。"
+
+msgid "PHOTO_36_SHORT"
+msgstr "静音节目"
+
+msgid "PHOTO_36_TITLE"
+msgstr "嘘，录制中"
+
+msgid "PHOTO_37_GOAL"
+msgstr "画面效果“减少”时常规节目达 50%"
+
+msgid "PHOTO_37_MEMO"
+msgstr "今天连茶杯里都风平浪静。"
+
+msgid "PHOTO_37_SHORT"
+msgstr "宁静午后"
+
+msgid "PHOTO_37_TITLE"
+msgstr "宁静的摄影棚"
+
+msgid "PHOTO_38_GOAL"
+msgstr "抓娃娃最后的节拍全中，一次抓两只"
+
+msgid "PHOTO_38_HINT"
+msgstr "一爪抓两只？"
+
+msgid "PHOTO_38_MEMO"
+msgstr "小鸡死也不放开企鹅的红头带。"
+
+msgid "PHOTO_38_SHORT"
+msgstr "一次两只！"
+
+msgid "PHOTO_38_TITLE"
+msgstr "你怎么也在这？"
+
+msgid "PHOTO_3_GOAL"
+msgstr "五个常规节目收视率都达 50%"
+
+msgid "PHOTO_3_MEMO"
+msgstr "电视台的人我全都认得了。"
+
+msgid "PHOTO_3_SHORT"
+msgstr "频道制霸"
+
+msgid "PHOTO_3_TITLE"
+msgstr "频道制霸"
+
+msgid "PHOTO_4_GOAL"
+msgstr "任一综艺制作间收视率达 50%"
+
+msgid "PHOTO_4_MEMO"
+msgstr "加哔声加到天亮。"
+
+msgid "PHOTO_4_SHORT"
+msgstr "加班组"
+
+msgid "PHOTO_4_TITLE"
+msgstr "制作间加班组"
+
+msgid "PHOTO_5_GOAL"
+msgstr "玩 3 种街机游戏或收集 6 个捏捏乐"
+
+msgid "PHOTO_5_MEMO"
+msgstr "录制间隙就要捏一捏。"
+
+msgid "PHOTO_5_SHORT"
+msgstr "常客"
+
+msgid "PHOTO_5_TITLE"
+msgstr "街机厅常客"
+
+msgid "PHOTO_6_GOAL"
+msgstr "今日节目有三集收视率达 50%"
+
+msgid "PHOTO_6_MEMO"
+msgstr "樱桃永远在别的摄影棚。"
+
+msgid "PHOTO_6_SHORT"
+msgstr "搜索队"
+
+msgid "PHOTO_6_TITLE"
+msgstr "樱桃搜索队"
+
+msgid "PHOTO_7_GOAL"
+msgstr "困难节目收视率达 70%"
+
+msgid "PHOTO_7_MEMO"
+msgstr "等等，乐谱怎么变两倍了？"
+
+msgid "PHOTO_7_SHORT"
+msgstr "困难初登场"
+
+msgid "PHOTO_7_TITLE"
+msgstr "困难模式初登场"
+
+msgid "PHOTO_8_GOAL"
+msgstr "124% 速度节目收视率达 70%"
+
+msgid "PHOTO_8_MEMO"
+msgstr "各位观众，我们真的没按倍速。"
+
+msgid "PHOTO_8_SHORT"
+msgstr "快进"
+
+msgid "PHOTO_8_TITLE"
+msgstr "快进达人"
+
+msgid "PHOTO_9_GOAL"
+msgstr "在番外首领战打赢遥控器大王"
+
+msgid "PHOTO_9_MEMO"
+msgstr "换台权终究由电视台守住了。"
+
+msgid "PHOTO_9_SHORT"
+msgstr "遥控器大王"
+
+msgid "PHOTO_9_TITLE"
+msgstr "击败遥控器大王"
+
+msgid "PHOTO_ARCADE_GOAL"
+msgstr "游戏 {n} / 3 种   ·   捏捏乐 {squishy} 个"
+
+msgid "PHOTO_BASIC"
+msgstr "基本照片 {n} / 12 张"
+
+msgid "PHOTO_GROUP_ALL"
+msgstr "全部"
+
+msgid "PHOTO_GROUP_ARCADE"
+msgstr "街机厅"
+
+msgid "PHOTO_GROUP_COUNT"
+msgstr "{group}照片  {n} / {total} 张"
+
+msgid "PHOTO_GROUP_DARE"
+msgstr "挑战"
+
+msgid "PHOTO_GROUP_OOPS"
+msgstr "失误"
+
+msgid "PHOTO_GROUP_SECRET"
+msgstr "秘密"
+
+msgid "PHOTO_GROUP_SETUP"
+msgstr "设置"
+
+msgid "PHOTO_GROUP_SHOW"
+msgstr "节目"
+
+msgid "PHOTO_LIST"
+msgstr "回列表"
+
+msgid "PHOTO_MEMO"
+msgstr "PD 笔记  ·  {group}"
+
+msgid "PHOTO_MINI_1"
+msgstr "节目 50%"
+
+msgid "PHOTO_MINI_10"
+msgstr "获得皇冠"
+
+msgid "PHOTO_MINI_13"
+msgstr "专业 90%"
+
+msgid "PHOTO_MINI_19"
+msgstr "避开陷阱"
+
+msgid "PHOTO_MINI_20"
+msgstr "困难 70%"
+
+msgid "PHOTO_MINI_26"
+msgstr "92% 速度"
+
+msgid "PHOTO_MINI_28"
+msgstr "困难 124%"
+
+msgid "PHOTO_MINI_30"
+msgstr "只漏一拍"
+
+msgid "PHOTO_MINI_31"
+msgstr "空点 1 次"
+
+msgid "PHOTO_MINI_32"
+msgstr "狂热恢复"
+
+msgid "PHOTO_MINI_33"
+msgstr "剩 1 颗心"
+
+msgid "PHOTO_MINI_34"
+msgstr "提示多"
+
+msgid "PHOTO_MINI_35"
+msgstr "无提示"
+
+msgid "PHOTO_MINI_36"
+msgstr "关声音"
+
+msgid "PHOTO_MINI_37"
+msgstr "减少效果"
+
+msgid "PHOTO_MINI_38"
+msgstr "一次两只"
+
+msgid "PHOTO_MINI_4"
+msgstr "制作间 50%"
+
+msgid "PHOTO_MINI_7"
+msgstr "困难 70%"
+
+msgid "PHOTO_MINI_8"
+msgstr "124% 速度"
+
+msgid "PHOTO_MINI_9"
+msgstr "打赢首领"
+
+msgid "PHOTO_NEW"
+msgstr "{name} · 新照片"
+
+msgid "PHOTO_NEW_A11Y"
+msgid_plural "PHOTO_NEW_A11Y"
+msgstr[0] "{name}，{n} 张新成就照片"
+
+msgid "PHOTO_NEXT"
+msgstr "下一页"
+
+msgid "PHOTO_OPEN_TIP"
+msgstr "点照片看 PD 笔记"
+
+msgid "PHOTO_PAGE"
+msgstr "{n} / {total} 页"
+
+msgid "PHOTO_PREV"
+msgstr "上一页"
+
+msgid "PHOTO_SAVE"
+msgstr "保存照片"
+
+msgid "PHOTO_SECRET_11"
+msgstr "收视率跌到谷底会怎样？"
+
+msgid "PHOTO_SECRET_12"
+msgstr "离一颗星只差一点的瞬间"
+
+msgid "PHOTO_SECRET_22"
+msgstr "第 1 集的樱桃跑到怪地方？"
+
+msgid "PHOTO_SECRET_23"
+msgstr "常常去捏捏乐那里捏捏吧"
+
+msgid "PHOTO_SECRET_24"
+msgstr "在主页一直换台会怎样？"
+
+msgid "PHOTO_STICKER_TAB"
+msgstr "贴纸 {n}/5"
+
+msgid "PHOTO_TAB"
+msgstr "成就照片 {n}/{total}"
+
+msgid "PHOTO_TIP_FASTEST"
+msgstr "在难度菜单选最右边的速度"
+
+msgid "PHOTO_TIP_SETUP"
+msgstr "全程维持普通难度和基本速度"
+
+msgid "PHOTO_TIP_SLOWEST"
+msgstr "在难度菜单选最左边的速度"
+
+msgid "PHOTO_TITLE"
+msgstr "成就照片"
+
+msgid "PHOTO_TOAST_A11Y"
+msgstr "{name} · 看成就照片"
+
+msgid "PHOTO_TOAST_MANY"
+msgstr "{n} 张新成就照片洗好了！"
+
+msgid "PHOTO_TOAST_ONE"
+msgstr "咔嚓！  {name}"
+
+msgid "PHOTO_UNDEVELOPED"
+msgstr "未冲洗   ·   {group}"
+
+msgid "RESULT_ACCURACY"
+msgstr "精准率"
+
+msgid "RESULT_ALBUM"
+msgstr "纪念册"
+
+msgid "RESULT_AVERAGE"
+msgstr "平均收视率"
+
+msgid "RESULT_BACK_A11Y"
+msgstr "回到选节目"
+
+msgid "RESULT_BARS"
+msgstr "段"
+
+msgid "RESULT_BAR_CHART"
+msgstr "各段成功率"
+
+msgid "RESULT_BEST_COMBO"
+msgstr "最高  {n} 连击"
+
+msgid "RESULT_BEST_COMBO_SHORT"
+msgstr "最高 {n} 连击"
+
+msgid "RESULT_CROWN_CLEAN"
+msgstr "不多点、全精准就有皇冠！"
+
+msgid "RESULT_DEMO_FIRST"
+msgstr "先看示范 >"
+
+msgid "RESULT_DEMO_OVER"
+msgstr "示范结束！"
+
+msgid "RESULT_DETAILS"
+msgstr "看记录"
+
+msgid "RESULT_DUO_TIE"
+msgstr "不分上下！"
+
+msgid "RESULT_DUO_WIN"
+msgstr "{player}P 领先！"
+
+msgid "RESULT_EASY_RETRY"
+msgstr "放宽判定再试一次 >"
+
+msgid "RESULT_ENCORE_RETRY"
+msgstr "再战返场"
+
+msgid "RESULT_ENCORE_TRY"
+msgstr "挑战无限返场"
+
+msgid "RESULT_FELL"
+msgstr "NG 卡！重拍一次吧！"
+
+msgid "RESULT_FINALE"
+msgstr "合影解锁了！去看看  >"
+
+msgid "RESULT_FINALE_LINE"
+msgstr "我们的节目，未完待续"
+
+msgid "RESULT_FLOP_RIBBON"
+msgstr "直播大惨案"
+
+msgid "RESULT_GRAPH_TIP"
+msgstr "点图表选择要练习的段落"
+
+msgid "RESULT_HARD_NAME"
+msgstr "{name} 困难"
+
+msgid "RESULT_HARD_TRY"
+msgstr "挑战困难"
+
+msgid "RESULT_HITS"
+msgstr "成功  {hits} / {total}"
+
+msgid "RESULT_LEAN"
+msgstr "{side} {sec} 秒 · 配合我的手  >"
+
+msgid "RESULT_LEANED"
+msgstr "调好了！下一场生效 · 撤销  >"
+
+msgid "RESULT_LEAN_EARLY"
+msgstr "你快了"
+
+msgid "RESULT_LEAN_LATE"
+msgstr "你慢了"
+
+msgid "RESULT_MARK_STAR"
+msgstr "收视率 {pct}% 再得一颗星！"
+
+msgid "RESULT_MORE_CROWN"
+msgid_plural "RESULT_MORE_CROWN"
+msgstr[0] "再 {n} 下精准就有皇冠！"
+
+msgid "RESULT_MORE_OPEN"
+msgid_plural "RESULT_MORE_OPEN"
+msgstr[0] "再打中 {n} 下就开放{name}"
+
+msgid "RESULT_MORE_STAR"
+msgid_plural "RESULT_MORE_STAR"
+msgstr[0] "再打中 {n} 下多一颗星！"
+
+msgid "RESULT_NEXT"
+msgstr "下个节目"
+
+msgid "RESULT_ONE_MORE"
+msgstr "再来一次！"
+
+msgid "RESULT_PEEK"
+msgstr "{name}   预览  >"
+
+msgid "RESULT_PEEK_A11Y"
+msgstr "{name} 免费预览"
+
+msgid "RESULT_PLAY_MYSELF"
+msgstr "自己来"
+
+msgid "RESULT_RECORD_TITLE"
+msgstr "{name}播出记录"
+
+msgid "RESULT_REPLAY"
+msgstr "重玩"
+
+msgid "RESULT_REPORT"
+msgstr "节拍报告"
+
+msgid "RESULT_SAVE_FAIL"
+msgstr "记录保存失败"
+
+msgid "RESULT_SEE_ENDING"
+msgstr "看特别结局"
+
+msgid "RESULT_SEE_STICKER"
+msgstr "看贴纸"
+
+msgid "RESULT_SERIES"
+msgstr "五集连播"
+
+msgid "RESULT_SERIES_DONE"
+msgstr "五集全部完成！"
+
+msgid "RESULT_SPECIAL_ENDING"
+msgstr "特别结局"
+
+msgid "RESULT_SPEED_TRY"
+msgstr "挑战速度"
+
+msgid "RESULT_TO_OPEN"
+msgstr "去已开放节目"
+
+msgid "RESULT_TO_SPECIAL"
+msgstr "回特辑菜单"
+
+msgid "RESULT_TRY_IT"
+msgstr "这次亲自试试？"
+
+msgid "RESULT_TUNE"
+msgstr "拍子对不上？去校准  >"
+
+msgid "RESULT_WATCH_AGAIN"
+msgstr "再看一次"
+
+msgid "REVIEW_COUNT_EXACT"
+msgstr "精准 {n} 次"
+
+msgid "REVIEW_COUNT_MISS"
+msgstr "{exact} · 漏掉 {n} 次"
+
+msgid "REVIEW_EARLY"
+msgstr "太早松开"
+
+msgctxt "camera"
+msgid "REVIEW_EARLY"
+msgstr "太早移动"
+
+msgctxt "edit"
+msgid "REVIEW_EARLY"
+msgstr "太早甩出"
+
+msgid "REVIEW_EARLY_SHORT"
+msgstr "太早"
+
+msgid "REVIEW_EXACT"
+msgstr "精准"
+
+msgid "REVIEW_EXTRAS"
+msgid_plural "REVIEW_EXTRAS"
+msgstr[0] "多点 {n} 次  ·  {note}"
+
+msgid "REVIEW_FAST"
+msgstr "快了"
+
+msgid "REVIEW_FIRST"
+msgstr "第一段"
+
+msgid "REVIEW_HITS"
+msgstr "成功"
+
+msgid "REVIEW_HOLD"
+msgstr "按住"
+
+msgctxt "camera"
+msgid "REVIEW_HOLD"
+msgstr "停住"
+
+msgctxt "edit"
+msgid "REVIEW_HOLD"
+msgstr "抓住"
+
+msgid "REVIEW_MISS"
+msgstr "漏掉"
+
+msgid "REVIEW_NEXT"
+msgstr "下一段"
+
+msgid "REVIEW_NOT_SAVED"
+msgstr "练习不会留下记录"
+
+msgid "REVIEW_NTH"
+msgstr "第 {n} 下"
+
+msgid "REVIEW_OVER"
+msgstr "超时"
+
+msgid "REVIEW_OVER_SHORT"
+msgstr "超时"
+
+msgid "REVIEW_RELEASE"
+msgstr "松开"
+
+msgctxt "camera"
+msgid "REVIEW_RELEASE"
+msgstr "再滑"
+
+msgctxt "edit"
+msgid "REVIEW_RELEASE"
+msgstr "甩出"
+
+msgid "REVIEW_SLOW"
+msgstr "慢了"
+
+msgid "REVIEW_TAP"
+msgstr "咚"
+
+msgctxt "camera"
+msgid "REVIEW_TAP"
+msgstr "滑"
+
+msgctxt "edit"
+msgid "REVIEW_TAP"
+msgstr "划"
+
+msgid "REVIEW_TIP_BIG"
+msgstr "只要对准大点"
+
+msgid "REVIEW_TIP_COPY"
+msgstr "照着示范的间隔试试"
+
+msgid "REVIEW_TIP_LATER"
+msgstr "试着再晚一点点"
+
+msgid "REVIEW_TIP_LINE"
+msgstr "沿着线按住，到空圈松开"
+
+msgctxt "camera"
+msgid "REVIEW_TIP_LINE"
+msgstr "线上别动，到空圈就滑！"
+
+msgctxt "edit"
+msgid "REVIEW_TIP_LINE"
+msgstr "沿着线抓住，到空圈就甩！"
+
+msgid "REVIEW_TIP_LONGER"
+msgstr "再按久一点，直到空圈"
+
+msgctxt "camera"
+msgid "REVIEW_TIP_LONGER"
+msgstr "手别动，直到空圈"
+
+msgctxt "edit"
+msgid "REVIEW_TIP_LONGER"
+msgstr "再抓久一点，直到空圈"
+
+msgid "REVIEW_TIP_PERFECT"
+msgstr "每一拍都刚刚好！"
+
+msgid "REVIEW_TIP_RELEASE"
+msgstr "一到空圈就松开"
+
+msgctxt "camera"
+msgid "REVIEW_TIP_RELEASE"
+msgstr "一到空圈就滑"
+
+msgctxt "edit"
+msgid "REVIEW_TIP_RELEASE"
+msgstr "一到空圈就甩出去"
+
+msgid "REVIEW_TIP_SOONER"
+msgstr "试着再早一点点"
+
+msgid "REVIEW_TITLE"
+msgstr "{name}  ·  练习 {i} / {n}"
+
+msgid "REVIEW_TO_RESULT"
+msgstr "看结果"
+
+msgid "RING_FREEZE"
+msgstr "别动"
+
+msgid "RING_GRAB"
+msgstr "抓住"
+
+msgid "RING_HOLD"
+msgstr "按住"
+
+msgid "RING_RELEASE"
+msgstr "放！"
+
+msgid "RING_TAP"
+msgstr "锵！"
+
+msgid "SCOOP_BASEBALL"
+msgstr "一棒飞越全垒打墙，看台沸腾"
+
+msgid "SCOOP_BLEEP"
+msgstr "守住秘密的哔声身价飙涨"
+
+msgid "SCOOP_CANCELED"
+msgstr "闪电停播…遥控器还好吗"
+
+msgid "SCOOP_CAPTION"
+msgstr "一行字幕笑翻全家"
+
+msgid "SCOOP_CUTIN"
+msgstr "骷髅片酬超越主角"
+
+msgid "SCOOP_DUO_BLAME"
+msgstr "直播事故主犯是 {player}P…“手滑了”"
+
+msgid "SCOOP_DUO_EVEN"
+msgstr "事故各半…宣布共同负责"
+
+msgid "SCOOP_DUO_PERFECT"
+msgstr "默契满分！PD 双人组出道"
+
+msgid "SCOOP_EXTENDED"
+msgstr "观众要求加时，PD 冷汗直流"
+
+msgid "SCOOP_GIMBAP"
+msgstr "饭卷连边角都卖光"
+
+msgid "SCOOP_MISSING"
+msgstr "直播结束后 PD 下落不明"
+
+msgid "SCOOP_MOCHI"
+msgstr "一块麻薯进入月球轨道"
+
+msgid "SCOOP_PENGUIN"
+msgstr "南极全境发布鼓掌预警"
+
+msgid "SCOOP_PUDDING"
+msgstr "一把勺子撼动全国"
+
+msgid "SCOOP_REMIX"
+msgstr "换到哪台都大火"
+
+msgid "SCOOP_SERIES"
+msgstr "连赶五场的 PD 终于下班"
+
+msgid "SCOOP_STUDIO"
+msgstr "准时交片的 PD 成为传说"
+
+msgid "SCOOP_SURVIVED"
+msgstr "惊险过关…下周照播"
+
+msgid "SECRET_BATTER_1A"
+msgstr "偷偷"
+
+msgid "SECRET_BATTER_2A"
+msgstr "每天|迟到"
+
+msgid "SECRET_BATTER_2B"
+msgstr "戴|假发"
+
+msgid "SECRET_BATTER_2C"
+msgstr "偷吃|炸鸡"
+
+msgid "SECRET_BATTER_3A"
+msgstr "比赛|时|睡觉"
+
+msgid "SECRET_BATTER_3B"
+msgstr "比我|还|不会打"
+
+msgid "SECRET_BATTER_4A"
+msgstr "盒饭|两份|自己|吃光"
+
+msgid "SECRET_BATTER_LONG_A"
+msgstr "睡觉打呼特别响"
+
+msgid "SECRET_BATTER_LONG_B"
+msgstr "偷吃我的零食"
+
+msgid "SECRET_BLEEP"
+msgstr "哔！"
+
+msgid "SECRET_BLEEP_LONG"
+msgstr "哔"
+
+msgid "SECRET_LEAKED"
+msgstr "播出去了!!"
+
+msgid "SECRET_OPEN_BATTER"
+msgstr "我们教练啊…"
+
+msgid "SECRET_OPEN_PENGUIN"
+msgstr "其实我啊…"
+
+msgid "SECRET_OPEN_RABBIT"
+msgstr "麻薯秘方嘛…"
+
+msgid "SECRET_PENGUIN_1A"
+msgstr "真的"
+
+msgid "SECRET_PENGUIN_2A"
+msgstr "不会|游泳"
+
+msgid "SECRET_PENGUIN_2B"
+msgstr "特别|怕冷"
+
+msgid "SECRET_PENGUIN_2C"
+msgstr "讨厌|运动"
+
+msgid "SECRET_PENGUIN_3A"
+msgstr "舞步|全都|跳错"
+
+msgid "SECRET_PENGUIN_3B"
+msgstr "有点|怕|水"
+
+msgid "SECRET_PENGUIN_4A"
+msgstr "还|跟妈妈|一起|睡"
+
+msgid "SECRET_PENGUIN_LONG_A"
+msgstr "其实很怕冰面"
+
+msgid "SECRET_PENGUIN_LONG_B"
+msgstr "家里都开暖炉"
+
+msgid "SECRET_PRAISE"
+msgstr "教练|真的|最棒！"
+
+msgid "SECRET_RABBIT_1A"
+msgstr "只是"
+
+msgid "SECRET_RABBIT_2A"
+msgstr "超市|买的"
+
+msgid "SECRET_RABBIT_2B"
+msgstr "微波|加热"
+
+msgid "SECRET_RABBIT_2C"
+msgstr "买|现成的"
+
+msgid "SECRET_RABBIT_3A"
+msgstr "买了|隔壁的|麻薯"
+
+msgid "SECRET_RABBIT_3B"
+msgstr "不用|捣|也一样"
+
+msgid "SECRET_RABBIT_4A"
+msgstr "其实|更|喜欢|面包"
+
+msgid "SECRET_RABBIT_LONG_A"
+msgstr "全是奶奶做的"
+
+msgid "SECRET_RABBIT_LONG_B"
+msgstr "木槌只是道具"
+
+msgid "SECRET_RULE"
+msgstr "用哔声盖住失言！"
+
+msgid "SERIES_NOTE"
+msgstr "从所选频道起连玩五个节目"
+
+msgid "SERIES_TITLE"
+msgstr "五连播"
+
+msgid "SET_ADS_NONE"
+msgstr "无广告"
+
+msgid "SET_ADS_ON"
+msgstr "已开启"
+
+msgid "SET_BACKUP"
+msgstr "备份"
+
+msgid "SET_BACKUP_NOTE"
+msgstr "把记录存为文件"
+
+msgid "SET_CALLS"
+msgstr "轮到你提示音"
+
+msgid "SET_CALLS_NOTE"
+msgstr "叮＝节奏变化 · 哒哒＝连打"
+
+msgid "SET_CREDITS_FONT"
+msgstr "字体"
+
+msgid "SET_CREDITS_VOICE"
+msgstr "AI 语音"
+
+msgid "SET_CUES"
+msgstr "节拍提示"
+
+msgid "SET_CUES_MORE"
+msgstr "多"
+
+msgid "SET_CUES_MORE_NOTE"
+msgstr "上方节拍点和演出者提示全程显示"
+
+msgid "SET_CUES_OFF"
+msgstr "无"
+
+msgid "SET_CUES_OFF_NOTE"
+msgstr "只看动作、听声音"
+
+msgid "SET_CUES_ON"
+msgstr "标准"
+
+msgid "SET_CUES_ON_NOTE"
+msgstr "圆圈重合时点击"
+
+msgid "SET_FILES"
+msgstr "记录备份与恢复"
+
+msgid "SET_FX"
+msgstr "画面效果"
+
+msgid "SET_FX_ALL"
+msgstr "全部"
+
+msgid "SET_FX_ALL_NOTE"
+msgstr "显示所有效果"
+
+msgid "SET_FX_AUTO"
+msgstr "自动"
+
+msgid "SET_FX_AUTO_NOTE"
+msgstr "跟随设备设置"
+
+msgid "SET_FX_AUTO_NOW"
+msgstr "自动 · {now}"
+
+msgid "SET_FX_LESS"
+msgstr "减少"
+
+msgid "SET_FX_LESS_NOTE"
+msgstr "减少动态效果"
+
+msgid "SET_LANGUAGE"
+msgstr "语言 / Language"
+
+msgid "SET_LANGUAGE_AUTO"
+msgstr "自动 (Auto)"
+
+msgid "SET_LANGUAGE_AUTO_NOTE"
+msgstr "跟随设备语言"
+
+msgid "SET_RESTORE"
+msgstr "恢复"
+
+msgid "SET_RESTORE_NOTE"
+msgstr "会与当前比较并保留较高记录"
+
+msgid "SET_SAVE_FAIL"
+msgstr "无法保存设置"
+
+msgid "SET_TIMING"
+msgstr "节拍判定"
+
+msgid "SET_TIMING_EASY"
+msgstr "宽松"
+
+msgid "SET_TIMING_EASY_NOTE"
+msgstr "常规节目与制作间稍有偏差也算对"
+
+msgid "SET_TIMING_NORMAL"
+msgstr "普通"
+
+msgid "SET_TIMING_NORMAL_NOTE"
+msgstr "原本的判定"
+
+msgid "SET_TITLE"
+msgstr "设置"
+
+msgid "SHOP_BUY"
+msgstr "{price}  ·  只付一次"
+
+msgid "SHOP_ENCORE"
+msgstr "返场过 {n} 段可再续一次"
+
+msgid "SHOP_PITCH"
+msgstr "节目、街机厅都无广告随便玩!"
+
+msgid "SHOP_RESTORE"
+msgstr "恢复购买"
+
+msgid "SHOP_THANKS"
+msgstr "谢谢你!"
+
+msgid "SHORTS_ALL_HANDS"
+msgstr "全员出动！"
+
+msgid "SHORTS_ALL_HIT"
+msgstr "全部成功！  也挑战下一集吧"
+
+msgid "SHORTS_BEST"
+msgstr "最佳 {pct}%"
+
+msgid "SHORTS_BONUS"
+msgstr "加餐节目"
+
+msgid "SHORTS_BONUS_BUTTON"
+msgstr "全员出动  ·  五集连续     最佳 {pct}%"
+
+msgid "SHORTS_BONUS_START"
+msgstr "开始加餐节目"
+
+msgid "SHORTS_DAILY"
+msgstr "看今天的第{n}集"
+
+msgid "SHORTS_DAILY_STAMP"
+msgstr "今天第{n}集 · 挑战金印章"
+
+msgid "SHORTS_FACTS"
+msgstr "{n}幕  ·  约{sec}秒  ·  {rec}"
+
+msgid "SHORTS_GET"
+msgstr "去领取{name}"
+
+msgid "SHORTS_HOME"
+msgstr "回选节目"
+
+msgid "SHORTS_ICON_A11Y"
+msgstr "今日节目 · 樱桃去哪了"
+
+msgid "SHORTS_LAND_1"
+msgstr "最后点第二、四拍！"
+
+msgid "SHORTS_LAND_2"
+msgstr "最后第一、三拍要停"
+
+msgid "SHORTS_LAND_3"
+msgstr "成功落地！接着拼前面的连打"
+
+msgid "SHORTS_MORE_STARS"
+msgid_plural "SHORTS_MORE_STARS"
+msgstr[0] "再 {n} 颗星就能挑战五集连续！"
+
+msgid "SHORTS_NEW_RECORD"
+msgstr "收视率 · 新纪录！"
+
+msgid "SHORTS_PICKED"
+msgstr "已选第{n}集"
+
+msgid "SHORTS_RECAP"
+msgstr "成功 {hits} / {total}    ·    空点 {n} 次"
+
+msgid "SHORTS_RETAKE"
+msgstr "重拍"
+
+msgid "SHORTS_SEE"
+msgstr "看第{n}集"
+
+msgid "SHORTS_STAMPED"
+msgstr "拿到今天的金印章了！"
+
+msgid "SHORTS_STAMP_GOAL"
+msgstr "收视率 70% 得金印章！"
+
+msgid "SHORTS_STAMP_GOT"
+msgstr "获得金印章！"
+
+msgid "SHORTS_START"
+msgstr "开始第{n}集"
+
+msgid "SHORTS_START_1"
+msgstr "第一次就从第1集开始"
+
+msgid "SHORTS_TAB"
+msgstr "{n}集"
+
+msgid "SHORTS_TAB_A11Y"
+msgstr "第{n}集 {name} {stars}颗星"
+
+msgid "SHORTS_TAB_TODAY"
+msgstr "{name} · 今日节目"
+
+msgid "SHORTS_TIP_RELAY"
+msgstr "连打各节目的最后四段"
+
+msgid "SHORTS_TITLE"
+msgstr "樱桃的下落"
+
+msgid "SHORTS_TODAY"
+msgstr "今天第{n}集  ·"
+
+msgid "SHORTS_TODAY_TAG"
+msgstr "今天"
+
+msgid "SHORTS_UNLOCKED"
+msgstr "达成14颗星！全员出动解锁"
+
+msgid "SHORTS_UNTRIED"
+msgstr "尚未挑战"
+
+msgid "SHORT_ARRIVAL_1"
+msgstr "在隔壁球场找到樱桃了。"
+
+msgid "SHORT_ARRIVAL_2"
+msgstr "在厨师帽里找到樱桃了。"
+
+msgid "SHORT_ARRIVAL_3"
+msgstr "从布丁塔跳槽去当开球。"
+
+msgid "SHORT_CUT_END"
+msgstr "拍摄结束！"
+
+msgid "SHORT_CUT_GREAT"
+msgstr "漂亮收尾！"
+
+msgid "SHORT_CUT_NEXT"
+msgstr "准备下一幕！"
+
+msgid "SHORT_GOOD_2"
+msgstr "飞进外野看台了！"
+
+msgid "SHORT_GOOD_3"
+msgstr "樱桃挑出来送去月球了。"
+
+msgid "SHORT_GOOD_4"
+msgstr "樱桃滚进麻薯里！"
+
+msgid "SHORT_GOOD_5"
+msgstr "兔子只是目击者！"
+
+msgid "SHORT_GOOD_6"
+msgstr "犯人是遥控器电源键！"
+
+msgid "SHORT_GOOD_7"
+msgstr "用一盘布丁谈妥了。"
+
+msgid "SHORT_GOOD_8"
+msgstr "全国直播的邀约来了！"
+
+msgid "SHORT_HOOK_1"
+msgstr "请把樱桃放上布丁塔。"
+
+msgid "SHORT_HOOK_2"
+msgstr "投手丘上的球有点软。"
+
+msgid "SHORT_HOOK_3"
+msgstr "赛后球队订了盒饭。"
+
+msgid "SHORT_HOOK_4"
+msgstr "误送到月球麻薯店了。"
+
+msgid "SHORT_HOOK_5"
+msgstr "是谁把樱桃包进麻薯？"
+
+msgid "SHORT_HOOK_6"
+msgstr "红色按钮一直乱换台。"
+
+msgid "SHORT_HOOK_7"
+msgstr "樱桃要求支付出场费。"
+
+msgid "SHORT_HOOK_8"
+msgstr "一口气指挥五支队伍！"
+
+msgid "SHORT_OOPS_2"
+msgstr "漏接全垒打球，企鹅也懵了！"
+
+msgid "SHORT_OOPS_3"
+msgstr "一条饭卷用了三个盒子。"
+
+msgid "SHORT_OOPS_4"
+msgstr "麻薯拉长到月球了。"
+
+msgid "SHORT_OOPS_5"
+msgstr "新闻说兔子就是樱桃。"
+
+msgid "SHORT_OOPS_6"
+msgstr "又滚走了，这可是直播！"
+
+msgid "SHORT_OOPS_7"
+msgstr "只有帽子来领钱。"
+
+msgid "SHORT_OOPS_8"
+msgstr "观众要求重播！"
+
+msgid "SHORT_TIP_BASEBALL"
+msgstr "碰到球就铛！最后快两下"
+
+msgid "SHORT_TIP_GIMBAP"
+msgstr "刀落下就点！每次快三下"
+
+msgid "SHORT_TIP_MOCHI"
+msgstr "木槌落下就按住，耳朵张开就放"
+
+msgid "SHORT_TIP_PENGUIN"
+msgstr "翅膀合上就点！小心连续拍手"
+
+msgid "SHORT_TIP_PUDDING"
+msgstr "点八下！最后只点第二、四拍"
+
+msgid "SHORT_TITLE_1"
+msgstr "樱桃跑去哪了？"
+
+msgid "SHORT_TITLE_2"
+msgstr "红色棒球的真面目"
+
+msgid "SHORT_TITLE_3"
+msgstr "盒饭不要樱桃"
+
+msgid "SHORT_TITLE_4"
+msgstr "一颗樱桃一块麻薯"
+
+msgid "SHORT_TITLE_5"
+msgstr "兔子的澄清直播"
+
+msgid "SHORT_TITLE_6"
+msgstr "没收遥控器大作战"
+
+msgid "SHORT_TITLE_7"
+msgstr "一颗樱桃的出场费"
+
+msgid "SHORT_TITLE_8"
+msgstr "全员出动！樱桃直播"
+
+msgid "SHOW_BASEBALL_CUE"
+msgstr "球到了就铛！"
+
+msgid "SHOW_BASEBALL_ENDING"
+msgstr "再见满贯全垒打"
+
+msgid "SHOW_BASEBALL_HELP"
+msgstr "球碰到球棒时，铛！"
+
+msgid "SHOW_BASEBALL_SHORT"
+msgstr "棒球"
+
+msgid "SHOW_BASEBALL_TITLE"
+msgstr "棒球现场直播"
+
+msgid "SHOW_BLEEP_CUE"
+msgstr "短的点！长的按住！"
+
+msgid "SHOW_BLEEP_ENDING"
+msgstr "秘密全都守住了！"
+
+msgid "SHOW_BLEEP_HELP"
+msgstr "用哔声盖住秘密，别让它播出去"
+
+msgid "SHOW_BLEEP_SHORT"
+msgstr "音效室"
+
+msgid "SHOW_BLEEP_TITLE"
+msgstr "音效室 消音任务！"
+
+msgid "SHOW_CAMERA_CUE"
+msgstr "跑就滑！停就别动！"
+
+msgid "SHOW_CAMERA_ENDING"
+msgstr "今日名场面诞生！"
+
+msgid "SHOW_CAMERA_HELP"
+msgstr "左右滑动，追上到处跑的嘉宾"
+
+msgid "SHOW_CAMERA_SHORT"
+msgstr "摄影室"
+
+msgid "SHOW_CAMERA_TITLE"
+msgstr "摄影室 跑了就快追！"
+
+msgid "SHOW_CAMERA_TOUCH"
+msgstr "跟拍"
+
+msgid "SHOW_CAPTION_CUE"
+msgstr "每个键点！长键按住！"
+
+msgid "SHOW_CAPTION_ENDING"
+msgstr "今日字幕大师！"
+
+msgid "SHOW_CAPTION_HELP"
+msgstr "用键盘打字幕。长键要按住！"
+
+msgid "SHOW_CAPTION_SHORT"
+msgstr "字幕室"
+
+msgid "SHOW_CAPTION_TITLE"
+msgstr "字幕室 咔嗒咔嗒！"
+
+msgid "SHOW_CUTIN_CUE"
+msgstr "骷髅点！灵魂按住！"
+
+msgid "SHOW_CUTIN_ENDING"
+msgstr "连骷髅都笑着走了！"
+
+msgid "SHOW_CUTIN_HELP"
+msgstr "遇到冷笑话就拉杆，让骷髅掉下来"
+
+msgid "SHOW_CUTIN_SHORT"
+msgstr "插画室"
+
+msgid "SHOW_CUTIN_TITLE"
+msgstr "插画室 冷场就砸骷髅！"
+
+msgid "SHOW_CUTOFF_BANNER"
+msgstr "强制停播!!"
+
+msgid "SHOW_EDIT_CUE"
+msgstr "NG就划！长的抓住甩！"
+
+msgid "SHOW_EDIT_ENDING"
+msgstr "靠剪辑救回来了！"
+
+msgid "SHOW_EDIT_HELP"
+msgstr "上下一划，把 NG 画面剪掉"
+
+msgid "SHOW_EDIT_SHORT"
+msgstr "剪辑室"
+
+msgid "SHOW_EDIT_TITLE"
+msgstr "剪辑室 NG就剪掉！"
+
+msgid "SHOW_EDIT_TOUCH"
+msgstr "划动"
+
+msgid "SHOW_EPISODE"
+msgstr "{name}"
+
+msgid "SHOW_GIMBAP_CUE"
+msgstr "刀落下时点！"
+
+msgid "SHOW_GIMBAP_ENDING"
+msgstr "末班车是饭卷列车"
+
+msgid "SHOW_GIMBAP_HELP"
+msgstr "刀落下就点！刀放平就休息。"
+
+msgid "SHOW_GIMBAP_SHORT"
+msgstr "饭卷"
+
+msgid "SHOW_GIMBAP_TITLE"
+msgstr "饭卷工厂"
+
+msgid "SHOW_MOCHI_CUE"
+msgstr "木槌落下就咚！"
+
+msgid "SHOW_MOCHI_ENDING"
+msgstr "再飞一次月球"
+
+msgid "SHOW_MOCHI_HELP"
+msgstr "木槌落下就咚！麻薯拉长时按住再松开。"
+
+msgid "SHOW_MOCHI_SHORT"
+msgstr "麻薯"
+
+msgid "SHOW_MOCHI_TITLE"
+msgstr "麻薯捣捣乐"
+
+msgid "SHOW_PENGUIN_CUE"
+msgstr "翅膀合上时点！"
+
+msgid "SHOW_PENGUIN_ENDING"
+msgstr "冰上返场"
+
+msgid "SHOW_PENGUIN_HELP"
+msgstr "翅膀合上时，像拍手一样点！"
+
+msgid "SHOW_PENGUIN_SHORT"
+msgstr "企鹅"
+
+msgid "SHOW_PENGUIN_TITLE"
+msgstr "企鹅广播体操"
+
+msgid "SHOW_PUDDING_CUE"
+msgstr "勺子碰到时点一下"
+
+msgid "SHOW_PUDDING_ENDING"
+msgstr "一勺的反弹"
+
+msgid "SHOW_PUDDING_HELP"
+msgstr "勺子碰到布丁时点一下"
+
+msgid "SHOW_PUDDING_SHORT"
+msgstr "布丁"
+
+msgid "SHOW_PUDDING_TITLE"
+msgstr "布丁弹力测试"
+
+msgid "SHOW_REMIX_CUE"
+msgstr "跟着频道点！"
+
+msgid "SHOW_REMIX_ENDING"
+msgstr "全频道收视率第一！"
+
+msgid "SHOW_REMIX_HELP"
+msgstr "每次换台，就跟上那个节目的节拍！"
+
+msgid "SHOW_REMIX_SHORT"
+msgstr "混音特辑"
+
+msgid "SHOW_REMIX_TITLE"
+msgstr "特辑！ 频道转转转"
+
+msgid "SHOW_STUDIO_REMIX_CUE"
+msgstr "点！划！左右滑！"
+
+msgid "SHOW_STUDIO_REMIX_ENDING"
+msgstr "今天的剪辑，准时交片！"
+
+msgid "SHOW_STUDIO_REMIX_HELP"
+msgstr "跑遍五间房，点、划、滑"
+
+msgid "SHOW_STUDIO_REMIX_SHORT"
+msgstr "制作间 混音"
+
+msgid "SHOW_STUDIO_REMIX_TITLE"
+msgstr "后期大混乱"
+
+msgid "SLOT_LUNCH"
+msgstr "午间特辑"
+
+msgid "SLOT_MORNING"
+msgstr "早间直播"
+
+msgid "SLOT_NIGHT"
+msgstr "深夜夜宵台"
+
+msgid "STORE_BUSY"
+msgstr "处理中"
+
+msgid "STORE_CONNECTING"
+msgstr "正在连接商店"
+
+msgid "STORE_FAILED"
+msgstr "付款没有完成"
+
+msgid "STORE_NONE"
+msgstr "这个账号没有购买记录"
+
+msgid "STORE_PENDING_PACK"
+msgstr "付款通过后会发放 {n} 张观看券"
+
+msgid "STORE_PENDING_PASS"
+msgstr "付款通过后广告立刻消失"
+
+msgid "STORE_RETRY"
+msgstr "重新连接商店"
+
+msgid "STORE_SAVE_FAIL"
+msgstr "保存失败 · 请再试一次"
+
+msgid "STUDIO_PING_PONG"
+msgstr "两拍乒乓返场！"
+
+msgid "TAKE_BATTER_1A"
+msgstr "哈欠"
+
+msgid "TAKE_BATTER_2A"
+msgstr "哈欠|三振"
+
+msgid "TAKE_BATTER_2B"
+msgstr "挥空|摔倒"
+
+msgid "TAKE_BATTER_3A"
+msgstr "打嗝|打嗝|打嗝"
+
+msgid "TAKE_BATTER_3B"
+msgstr "哈欠|挖鼻孔|走神"
+
+msgid "TAKE_BATTER_4A"
+msgstr "三振|三振|又|三振"
+
+msgid "TAKE_BATTER_LONG_A"
+msgstr "教练唠叨10分钟"
+
+msgid "TAKE_BATTER_LONG_B"
+msgstr "一直炫耀球棒"
+
+msgid "TAKE_CUTTING"
+msgstr "剪掉中"
+
+msgid "TAKE_CUT_ALL"
+msgstr "整段剪掉！"
+
+msgid "TAKE_DONE"
+msgstr "只剩精彩画面了！"
+
+msgid "TAKE_LAST"
+msgstr "哈欠|走神|打嗝"
+
+msgid "TAKE_LEAKED"
+msgstr "NG 播出去了!!"
+
+msgid "TAKE_LONG"
+msgstr "整段剪"
+
+msgid "TAKE_LOST"
+msgstr "啊！"
+
+msgid "TAKE_PENGUIN_1A"
+msgstr "摔倒"
+
+msgid "TAKE_PENGUIN_2A"
+msgstr "摔倒|阿嚏！"
+
+msgid "TAKE_PENGUIN_2B"
+msgstr "发呆|午睡"
+
+msgid "TAKE_PENGUIN_3A"
+msgstr "摇晃|打滑|摔倒"
+
+msgid "TAKE_PENGUIN_3B"
+msgstr "阿嚏！|阿嚏！|吸鼻"
+
+msgid "TAKE_PENGUIN_4A"
+msgstr "拍手|拍手|拍子|漏了"
+
+msgid "TAKE_PENGUIN_LONG_A"
+msgstr "重绑头带中"
+
+msgid "TAKE_PENGUIN_LONG_B"
+msgstr "聊鱼聊了30分钟"
+
+msgid "TAKE_RABBIT_1A"
+msgstr "阿嚏！"
+
+msgid "TAKE_RABBIT_2A"
+msgstr "偷吃|麻薯"
+
+msgid "TAKE_RABBIT_2B"
+msgstr "敲歪|好痛！"
+
+msgid "TAKE_RABBIT_3A"
+msgstr "一口|两口|三口"
+
+msgid "TAKE_RABBIT_3B"
+msgstr "台词|忘光|傻笑"
+
+msgid "TAKE_RABBIT_4A"
+msgstr "麻薯|粘到|耳朵|上了"
+
+msgid "TAKE_RABBIT_LONG_A"
+msgstr "等麻薯放凉"
+
+msgid "TAKE_RABBIT_LONG_B"
+msgstr "跟奶奶打电话中"
+
+msgid "TAKE_RULE"
+msgstr "把 NG 一划剪掉！"
+
+msgid "TAKE_SNIP"
+msgstr "咔嚓！"
+
+msgid "TEST_AD"
+msgstr "测试广告"
+
+msgid "TEST_AD_CLOSE"
+msgstr "关闭  ×"
+
+msgid "TEST_AD_NOTE"
+msgstr "上线后这里会出现真正的广告"
+
+msgid "TEST_AD_QUIT"
+msgstr "不看了 {n}"
+
+msgid "TEST_AD_WAIT"
+msgstr "{n} 秒后关闭"
+
+msgid "TICKET_AD"
+msgstr "看完广告拿 {n} 张"
+
+msgid "TICKET_AFTER"
+msgstr "购买后共 {n} 张"
+
+msgid "TICKET_ASK"
+msgstr "再来一场？"
+
+msgid "TICKET_ASK_SHOW"
+msgstr "{name}，再来一场？"
+
+msgid "TICKET_AUTO_FREE"
+msgstr "{cost} · 自动观看免费"
+
+msgid "TICKET_CHARGING"
+msgstr "观看券补充中"
+
+msgid "TICKET_COST"
+msgstr "观看券 −1"
+
+msgid "TICKET_COST_LEFT"
+msgstr "观看券 −1 · 剩 {n} 张"
+
+msgid "TICKET_COUNT"
+msgstr "{n} 张"
+
+msgid "TICKET_FILLED"
+msgstr "已补充 {n} 张观看券!"
+
+msgid "TICKET_FREE_IN"
+msgstr "{time} 后免费补充  ·  每 {min} 分钟 1 张，上限 {max} 张"
+
+msgid "TICKET_FREE_RULE"
+msgstr "少于 {max} 张时，每 {min} 分钟免费 1 张"
+
+msgid "TICKET_MANAGE"
+msgstr "观看券管理"
+
+msgid "TICKET_NEXT_A11Y"
+msgstr "距离下次补充 {time}"
+
+msgid "TICKET_NEXT_REFILL"
+msgstr "{cost} · 下次补充 {time}"
+
+msgid "TICKET_OWNED"
+msgstr "持有 {n} 张"
+
+msgid "TICKET_PACK"
+msgstr "观看券 {n} 张"
+
+msgid "TICKET_PASS"
+msgstr "无限观看券"
+
+msgid "TICKET_PRACTICE"
+msgstr "免费练习第 {n} 段"
+
+msgid "TICKET_REFILL"
+msgstr "补充 {time}"
+
+msgid "TICKET_SAVE_FAIL"
+msgstr "保存失败 · 请再点一次"
+
+msgid "TICKET_SAVE_FAIL_SHORT"
+msgstr "保存失败"
+
+msgid "TICKET_TOAST"
+msgstr "补充 {n} 张观看券!   ·   共 {total} 张"
+
+msgid "TICKET_UNLIMITED"
+msgstr "无限"
+
+msgid "TICKET_ZERO_AFTER"
+msgstr "观看券 0 张  ·  {time} 后补充"
+
+msgid "TICKET_ZERO_REFILL"
+msgstr "观看券 0 张 · 补充 {time}"
+
+msgid "TICKET_ZERO_TAP"
+msgstr "观看券 0 张 · 点此补充"
+
+msgid "TICKET_ZERO_TAP_TIME"
+msgstr "观看券 0 张 · 点此补充 · {time}"
+
+msgid "TICKET_ZERO_WAIT"
+msgstr "观看券 0 张 · {time} 后补充（练习免费）"
+
+msgid "TIMING_EARLY"
+msgstr "偏快"
+
+msgid "TIMING_EXACT"
+msgstr "完美"
+
+msgid "TIMING_FIRST"
+msgstr "开头"
+
+msgid "TIMING_HITS"
+msgstr "成功 {n} / {total} 次"
+
+msgid "TIMING_LAST"
+msgstr "结尾"
+
+msgid "TIMING_LATE"
+msgstr "偏慢"
+
+msgid "TIMING_LEGEND"
+msgstr "黄带是完美，红线是漏掉"
+
+msgid "TIMING_MEDIAN"
+msgstr "成功输入的中位数"
+
+msgid "TIMING_MISSES"
+msgstr "漏掉 {miss} 次  ·  多点 {extra} 次"
+
+msgid "TIMING_NONE"
+msgstr "没有记录"
+
+msgid "TIMING_NOTE"
+msgstr ""
+"完美是 ±{exact} ms 以内。\n"
+"超出 ±{window} ms 的输入不计入中位数。\n"
+"包含手的反应和设备延迟。"
+
+msgid "TIMING_PRESS"
+msgstr "按下"
+
+msgctxt "camera"
+msgid "TIMING_PRESS"
+msgstr "滑"
+
+msgctxt "edit"
+msgid "TIMING_PRESS"
+msgstr "划"
+
+msgid "TIMING_RELEASE"
+msgstr "松开"
+
+msgctxt "camera"
+msgid "TIMING_RELEASE"
+msgstr "再滑"
+
+msgctxt "edit"
+msgid "TIMING_RELEASE"
+msgstr "甩出"
+
+msgid "TIMING_TIMES"
+msgstr "{n} 次"
+
+msgid "TIMING_TITLE"
+msgstr "节拍报告"
+
+msgid "TITLE_BRAND"
+msgstr "电 视 节 拍"
+
+msgid "TITLE_ENTER_A11Y"
+msgstr "前往选择节目"
+
+msgid "TITLE_LOADING"
+msgstr "节目准备中"
+
+msgid "TITLE_RETRY"
+msgstr "再点一次开始"
+
+msgid "TITLE_TAP"
+msgstr "点击屏幕开始"
+
+msgid "TOY_BEAR"
+msgstr "小熊"
+
+msgid "TOY_BEAR_FEEL"
+msgstr "软绵绵"
+
+msgid "TOY_BERRY"
+msgstr "草莓"
+
+msgid "TOY_BERRY_FEEL"
+msgstr "弹弹的"
+
+msgid "TOY_BREAD"
+msgstr "吐司"
+
+msgid "TOY_BREAD_FEEL"
+msgstr "松软软"
+
+msgid "TOY_BUNNY"
+msgstr "小兔子"
+
+msgid "TOY_BUNNY_FEEL"
+msgstr "蹦蹦跳跳"
+
+msgid "TOY_CHICK"
+msgstr "小鸡"
+
+msgid "TOY_CHICK_FEEL"
+msgstr "蓬松松"
+
+msgid "TOY_CLOUD"
+msgstr "云朵"
+
+msgid "TOY_CLOUD_FEEL"
+msgstr "轻飘飘"
+
+msgid "TOY_DUMPLING"
+msgstr "饺子"
+
+msgid "TOY_DUMPLING_FEEL"
+msgstr "有嚼劲"
+
+msgid "TOY_FROG"
+msgstr "青蛙"
+
+msgid "TOY_FROG_FEEL"
+msgstr "水嫩嫩"
+
+msgid "TOY_GIMBAP"
+msgstr "紫菜包饭"
+
+msgid "TOY_GIMBAP_FEEL"
+msgstr "有嚼劲"
+
+msgid "TOY_MACARON"
+msgstr "薄荷马卡龙"
+
+msgid "TOY_MACARON_FEEL"
+msgstr "酥酥脆脆"
+
+msgid "TOY_MOCHI"
+msgstr "麻薯"
+
+msgid "TOY_MOCHI_FEEL"
+msgstr "黏糊糊"
+
+msgid "TOY_OCTOPUS"
+msgstr "章鱼"
+
+msgid "TOY_OCTOPUS_FEEL"
+msgstr "软趴趴"
+
+msgid "TOY_PAW"
+msgstr "猫爪"
+
+msgid "TOY_PAW_FEEL"
+msgstr "软绵绵"
+
+msgid "TOY_PEACH"
+msgstr "桃子"
+
+msgid "TOY_PEACH_FEEL"
+msgstr "Q弹Q弹"
+
+msgid "TOY_PENGUIN"
+msgstr "小企鹅"
+
+msgid "TOY_PENGUIN_FEEL"
+msgstr "一摇一摆"
+
+msgid "TOY_PUDDING"
+msgstr "布丁"
+
+msgid "TOY_PUDDING_FEEL"
+msgstr "晃呀晃"
+
+msgid "TOY_SEAL"
+msgstr "海豹宝宝"
+
+msgid "TOY_SEAL_FEEL"
+msgstr "圆滚滚"
+
+msgid "TUNER_AGAIN"
+msgstr "重新测量"
+
+msgid "TUNER_BIT_FAST"
+msgstr "稍微快了"
+
+msgid "TUNER_BIT_SLOW"
+msgstr "稍微慢了"
+
+msgid "TUNER_GUIDE"
+msgstr ""
+"请用平时的耳机或音箱聆听，\n"
+"每次听到“嗒”就点一下屏幕。\n"
+"前两次是练习，后八次才测量。"
+
+msgid "TUNER_HINT"
+msgstr "画面太快按 +(延后) · 太慢按 −(提前)"
+
+msgid "TUNER_LISTEN"
+msgstr "听到声音就点!"
+
+msgid "TUNER_MANUAL"
+msgstr "手动调整"
+
+msgid "TUNER_MANUAL_UNMUTE"
+msgstr "打开声音并手动调整"
+
+msgid "TUNER_NOW"
+msgstr "当前校准  {shift}"
+
+msgid "TUNER_OFF"
+msgstr "差太多了。请重新测量或手动调整。"
+
+msgid "TUNER_SAVE"
+msgstr "就这样保存"
+
+msgid "TUNER_SHAKY"
+msgstr "节拍有点晃，要再试一次吗？"
+
+msgid "TUNER_TAP"
+msgstr "每次听到声音就点一下。"
+
+msgid "TUNER_TITLE"
+msgstr "节拍校准"
+
+msgid "TUNER_TOO_FAST"
+msgstr "快太多了"
+
+msgid "TUNER_TOO_SLOW"
+msgstr "慢太多了"
+
+msgid "TUNER_TRY"
+msgstr "勺子碰到时点一下"
+
+msgid "TUNER_WARM"
+msgstr "前两次是练习"
+
+msgid "TUNER_ZERO"
+msgstr "归零"
+
+msgid "TOY_STAR"
+msgstr "星星软糖"
+
+msgid "TOY_STAR_FEEL"
+msgstr "拉得长长"
+
+msgid "TOY_TANGERINE"
+msgstr "橘子"
+
+msgid "TOY_TANGERINE_FEEL"
+msgstr "噗噗冒汁"
+
+msgid "TOY_WHALE"
+msgstr "小鲸鱼"
+
+msgid "TOY_WHALE_FEEL"
+msgstr "摇摇晃晃"
+
+msgid "UI_AGAIN"
+msgstr "再来一次"
+
+msgid "UI_AUTO_WATCH"
+msgstr "自动示范"
+
+msgid "UI_CHANNELS"
+msgstr "选节目"
+
+msgid "UI_CLOSE"
+msgstr "关闭"
+
+msgid "UI_CLOSE_NAMED"
+msgstr "关闭{name}"
+
+msgid "UI_CONTINUE"
+msgstr "继续"
+
+msgid "UI_LATER"
+msgstr "下次再说"
+
+msgid "UI_LOCKED"
+msgstr "未解锁"
+
+msgid "UI_LOCKED_NAMED"
+msgstr "{name} 未解锁"
+
+msgid "UI_NICE"
+msgstr "太好了"
+
+msgid "UI_OFF"
+msgstr "关"
+
+msgid "UI_ON"
+msgstr "开"
+
+msgid "UI_PRO_CROWN"
+msgstr "PRO 皇冠"
+
+msgid "UI_QUIT"
+msgstr "不弄了"
+
+msgid "UI_RATING"
+msgstr "收视率"
+
+msgid "UI_RESTART"
+msgstr "重新开始"
+
+msgid "UI_RETRY"
+msgstr "再挑战"
+
+msgid "UI_ROW_SELECTED"
+msgstr "{name}  已选"
+
+msgid "UI_SELECTED_NAMED"
+msgstr "已选{name}"
+
+msgid "UI_SKIP"
+msgstr "跳过"
+
+msgid "UI_SKIP_A11Y"
+msgstr "跳过练习直接开始"
+
+msgid "UI_START"
+msgstr "开始"
+
+msgid "UI_START_UNMUTE"
+msgstr "打开声音并开始"
+
+msgid "UI_TO_RESULT"
+msgstr "回结果"
+
+msgid "UNIT_BARS"
+msgstr "{n} 段"
+
+msgid "WAX_APPLE"
+msgstr "青苹果"
+
+msgid "WAX_COOKIE"
+msgstr "迪拜Q饼"
+
+msgid "WAX_COTTON"
+msgstr "棉花糖"
+
+msgid "WAX_MINT"
+msgstr "薄荷巧克力"

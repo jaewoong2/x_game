@@ -1,0 +1,4525 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Telebeat 0.1.0\n"
+"POT-Creation-Date: 2027-01-01 00:00+0900\n"
+"PO-Revision-Date: 2027-01-01 00:00+0900\n"
+"Last-Translator: Telebeat\n"
+"Language-Team: Telebeat\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "A11Y_LIVES"
+msgid_plural "A11Y_LIVES"
+msgstr[0] "ライフ{n}個"
+
+msgid "A11Y_STARS"
+msgid_plural "A11Y_STARS"
+msgstr[0] "星{n}つ"
+
+msgid "A11Y_STARS_CROWN"
+msgstr "星{n}つ、王冠"
+
+msgid "AD_BREAK"
+msgstr "ちょっとCM"
+
+msgid "AD_BREAK_NEXT"
+msgstr "このあと {name}"
+
+msgid "AD_DONE"
+msgstr "CM終了 · 次の番組"
+
+msgid "AD_LOAD_FAIL"
+msgstr "広告を読み込めませんでした · 少し後でもう一度"
+
+msgid "AD_REMOVE"
+msgstr "広告をなくす"
+
+msgid "AD_REMOVE_PRICE"
+msgstr "広告なしで続ける  {price}  >"
+
+msgid "AD_THANKS"
+msgstr "お待ちいただき感謝!"
+
+msgid "AD_THEN"
+msgstr "広告を見て{action}"
+
+msgid "AD_WATCH_ALL"
+msgstr "最後まで見ると続けられます"
+
+msgid "AD_WATCH_ALL_TICKET"
+msgstr "最後まで見るとチケット{n}枚"
+
+msgid "ALBUM_BACK"
+msgstr "アルバムへ"
+
+msgid "ALBUM_BEST"
+msgstr "最高視聴率 {pct}%"
+
+msgid "ALBUM_BYE"
+msgstr "新人PDさん、明日もよろしく！"
+
+msgid "ALBUM_DONE"
+msgstr "完成"
+
+msgid "ALBUM_ENDING_OF"
+msgstr "{name} エンディング"
+
+msgid "ALBUM_GROUP"
+msgstr "集合写真"
+
+msgid "ALBUM_MORE"
+msgid_plural "ALBUM_MORE"
+msgstr[0] "あと{n}枚ステッカーを集めよう。"
+
+msgid "ALBUM_NEED_70"
+msgstr "視聴率70%"
+
+msgid "ALBUM_NEED_FIVE"
+msgstr "5枚集める"
+
+msgid "ALBUM_NEXT_GOAL"
+msgstr "{best}  ·  次の目標 {pct}%"
+
+msgid "ALBUM_SEE_ENDING"
+msgstr "エンディング"
+
+msgid "ALBUM_STICKER"
+msgstr "ステッカー"
+
+msgid "ALBUM_TIP"
+msgstr ""
+"視聴率70%でステッカー、90%で特別エンディング。\n"
+"5枚集めると集合写真が見られるよ。"
+
+msgid "ALBUM_TIP_FULL"
+msgstr "絵をタップするとエンディングや集合写真を見られるよ。"
+
+msgid "ALBUM_TITLE"
+msgstr "番組ステッカー   {n} / 5枚"
+
+msgid "APP_NAME"
+msgstr "テレビット"
+
+msgid "APP_NAME_HALVES"
+msgstr "テレ|ビット"
+
+msgid "APP_PHOTO_USAGE"
+msgstr "実績写真と速報画像を写真アプリに保存するときに使います。"
+
+msgid "ARCADE_AGAIN"
+msgstr "もう一回！"
+
+msgid "ARCADE_BACK"
+msgstr "ゲーセンへ"
+
+msgid "ARCADE_BEST"
+msgstr "最高記録！"
+
+msgid "ARCADE_BIRD_HELP"
+msgstr "矢印が来たら上・下をタップ！"
+
+msgid "ARCADE_BIRD_TIP"
+msgstr "矢印にそって上へ、下へ"
+
+msgid "ARCADE_BIRD_TITLE_A"
+msgstr "飛べ！"
+
+msgid "ARCADE_BIRD_TITLE_B"
+msgstr "キンパペンギン"
+
+msgid "ARCADE_BURGER_HELP"
+msgstr "パンの上でタップ！変なものはスルー"
+
+msgid "ARCADE_BURGER_TIP"
+msgstr "パンの上に具材を重ねよう"
+
+msgid "ARCADE_BURGER_TITLE_A"
+msgstr "挑戦！"
+
+msgid "ARCADE_BURGER_TITLE_B"
+msgstr "ひとくちタワー"
+
+msgid "ARCADE_CAPTION_MORE"
+msgstr "{caption} · もっと"
+
+msgid "ARCADE_CAPTION_SPEED"
+msgstr "{caption} · 速さ{n}段"
+
+msgid "ARCADE_CLAW_HELP"
+msgstr "まず聞いて、同じ拍でタップ！"
+
+msgid "ARCADE_CLAW_TIP"
+msgstr "ぬいぐるみの拍をまねしよう"
+
+msgid "ARCADE_CLAW_TITLE_A"
+msgstr "ハラハラ！"
+
+msgid "ARCADE_CLAW_TITLE_B"
+msgstr "クレーンゲーム"
+
+msgid "ARCADE_COMBO"
+msgstr "{n}コンボ"
+
+msgid "ARCADE_COMBO_WORD"
+msgstr "コンボ"
+
+msgid "ARCADE_DELIVERED"
+msgstr "{total}個中{n}個の配達成功！"
+
+msgid "ARCADE_DEMO_OVER"
+msgstr "お手本おわり！"
+
+msgid "ARCADE_DIFFICULTY"
+msgstr "難易度"
+
+msgid "ARCADE_DIFFICULTY_NOTE"
+msgstr "タップで次の難易度に変わるよ"
+
+msgid "ARCADE_DOWN"
+msgstr "下"
+
+msgid "ARCADE_FELL_DEMO"
+msgstr "NGカット · 先にお手本を見る >"
+
+msgid "ARCADE_FEVER"
+msgstr "フィーバー"
+
+msgid "ARCADE_HINT_BIRD"
+msgstr "矢印どおりに上・下！"
+
+msgid "ARCADE_HINT_BURGER"
+msgstr "パンの上でタップ！罠はスルー"
+
+msgid "ARCADE_HINT_KEYS"
+msgstr "黄色い線でタップ！"
+
+msgid "ARCADE_HINT_MAZE"
+msgstr "一拍に一動作！"
+
+msgid "ARCADE_HINT_WAX"
+msgstr "円が重なったらタップ！"
+
+msgid "ARCADE_HOLD_MARK"
+msgstr "長"
+
+msgid "ARCADE_HOLD_ON"
+msgstr "最後までギュ～"
+
+msgid "ARCADE_KEYS_HELP"
+msgstr "黄色い線に来たキーをタップ！"
+
+msgid "ARCADE_KEYS_TIP"
+msgstr "キーキャップで演奏しよう"
+
+msgid "ARCADE_KEYS_TITLE_A"
+msgstr "キーキャップ"
+
+msgid "ARCADE_KEYS_TITLE_B"
+msgstr "コンサート"
+
+msgid "ARCADE_LEVEL"
+msgstr "難易度 {level}"
+
+msgid "ARCADE_LEVEL_EASY"
+msgstr "やさしい"
+
+msgid "ARCADE_LEVEL_HARD"
+msgstr "むずかしい"
+
+msgid "ARCADE_LEVEL_NORMAL"
+msgstr "ふつう"
+
+msgid "ARCADE_LINK"
+msgstr "ゲーセン"
+
+msgid "ARCADE_MAZE_HELP"
+msgstr "一拍に一動作！"
+
+msgid "ARCADE_MAZE_RECAP"
+msgstr "テープ {n}/3  ·  {steps}歩  ·  {turns}回転"
+
+msgid "ARCADE_MAZE_SECRET"
+msgstr "隠しエンディング  ·  残業脱出  ·  テープ 3/3"
+
+msgid "ARCADE_MAZE_TIMEOUT"
+msgstr "時間切れ！  ·  地下{n}階まで来たよ"
+
+msgid "ARCADE_MAZE_TIP"
+msgstr "地下迷路から脱出しよう"
+
+msgid "ARCADE_MAZE_TITLE_A"
+msgstr "緊急脱出"
+
+msgid "ARCADE_MAZE_TITLE_B"
+msgstr "深夜放送局"
+
+msgid "ARCADE_MENU"
+msgstr "ゲームメニュー"
+
+msgid "ARCADE_MIX_BIRD"
+msgstr "キンパペンギン"
+
+msgid "ARCADE_MIX_BURGER"
+msgstr "ひとくちタワー"
+
+msgid "ARCADE_MIX_KEYS"
+msgstr "キーキャップ"
+
+msgid "ARCADE_MIX_MAZE"
+msgstr "深夜放送局"
+
+msgid "ARCADE_MIX_MENU"
+msgstr "バージョン · 速さ"
+
+msgid "ARCADE_MIX_WAX"
+msgstr "ぷにショー"
+
+msgid "ARCADE_NEW_MAP"
+msgstr "新マップに挑戦！"
+
+msgid "ARCADE_NEW_TOYS"
+msgstr "新しいぷにを{n}個ゲット！"
+
+msgid "ARCADE_NEXT"
+msgstr "次のゲーム"
+
+msgid "ARCADE_NEXT_MIX"
+msgstr "次は{name}！"
+
+msgid "ARCADE_NO_TOYS"
+msgstr "1個まるごと成功でぷにが出るよ"
+
+msgid "ARCADE_PAUSED"
+msgstr "ちょっと休憩？"
+
+msgid "ARCADE_PLAY_MYSELF"
+msgstr "自分でやる"
+
+msgid "ARCADE_PRACTICE"
+msgstr "リズム練習"
+
+msgid "ARCADE_REAL"
+msgstr "本番スタート"
+
+msgid "ARCADE_RECAP"
+msgstr "最大{n}コンボ · ピッタリ {pct}%"
+
+msgid "ARCADE_REMIX_ALL_OPEN"
+msgstr "すべての速さが解放された！"
+
+msgid "ARCADE_REMIX_GOAL_FIRST"
+msgstr "ふつう120 BPMで50%なら×1.08解放"
+
+msgid "ARCADE_REMIX_GOAL_NEXT"
+msgstr "{from}で70%を1回か50%を3回 → {to}"
+
+msgid "ARCADE_REMIX_HARD_HOW"
+msgstr "ふつう120 BPMで70%を1回か50%を3回"
+
+msgid "ARCADE_REMIX_PRO_HOW"
+msgstr "番組かゲーセンリミックスで星3つを取ろう"
+
+msgid "ARCADE_REMIX_PRO_SPEED"
+msgstr "プロPDは標準の速さだけだよ"
+
+msgid "ARCADE_REMIX_TIP"
+msgstr "6つのゲームを1曲に！"
+
+msgid "ARCADE_REMIX_TIP_NORMAL"
+msgstr "6つのゲームを1曲で続けて遊ぶよ"
+
+msgid "ARCADE_REMIX_TIP_PRO"
+msgstr "ふつうの譜面をきびしく判定するよ"
+
+msgid "ARCADE_REMIX_TITLE"
+msgstr "ゲーセンリミックス"
+
+msgid "ARCADE_REMIX_TITLE_A"
+msgstr "ゲーセン"
+
+msgid "ARCADE_REMIX_TITLE_B"
+msgstr "リミックス"
+
+msgid "ARCADE_RESUME_MAZE"
+msgstr "止まったマスから続くよ"
+
+msgid "ARCADE_RESUME_TIP"
+msgstr "止めた少し前から続くよ"
+
+msgid "ARCADE_SAME_MAP"
+msgstr "同じマップ"
+
+msgid "ARCADE_SAVE_FAIL"
+msgstr "記録を保存できなかったよ"
+
+msgid "ARCADE_SAY_DOWN"
+msgstr "下だったよ！"
+
+msgid "ARCADE_SAY_EARLY"
+msgstr "もっと長く！"
+
+msgid "ARCADE_SAY_EXACT"
+msgstr "カンペキ！"
+
+msgid "ARCADE_SAY_EXTRA"
+msgstr "あっ！"
+
+msgid "ARCADE_SAY_FAST"
+msgstr "ちょい早い"
+
+msgid "ARCADE_SAY_FULL"
+msgstr "長押し成功！"
+
+msgid "ARCADE_SAY_LATE"
+msgstr "遅かった"
+
+msgid "ARCADE_SAY_MISS"
+msgstr "逃しちゃった"
+
+msgid "ARCADE_SAY_SAVED"
+msgstr "救出成功！"
+
+msgid "ARCADE_SAY_SLOW"
+msgstr "ちょい遅い"
+
+msgid "ARCADE_SAY_SOON"
+msgstr "早かった"
+
+msgid "ARCADE_SAY_TRAP"
+msgstr "それじゃない！"
+
+msgid "ARCADE_SAY_UP"
+msgstr "上だったよ！"
+
+msgid "ARCADE_SAY_WALL"
+msgstr "壁だよ！"
+
+msgid "ARCADE_SAY_WRONG"
+msgstr "ちがう列だよ！"
+
+msgid "ARCADE_SHOW_DEMO"
+msgstr "この区間のお手本を見る"
+
+msgid "ARCADE_SPEED"
+msgstr "速さ"
+
+msgid "ARCADE_SPEED_NOTE"
+msgstr "タップで次の速さに変わるよ"
+
+msgid "ARCADE_SPEED_STEP"
+msgstr "{n}段"
+
+msgid "ARCADE_START"
+msgstr "ゲームスタート"
+
+msgid "ARCADE_SUPER"
+msgstr "スーパーフィーバー"
+
+msgid "ARCADE_SURGE_COMBO"
+msgstr "{n}コンボ！"
+
+msgid "ARCADE_SURGE_FEVER"
+msgstr "フィーバー！"
+
+msgid "ARCADE_SURGE_SUPER"
+msgstr "スーパーフィーバー！"
+
+msgid "ARCADE_TOUCH_TOY"
+msgstr "ぷにをさわる"
+
+msgid "ARCADE_TOY_COUNT"
+msgstr "集めたぷに {n} / {total}"
+
+msgid "ARCADE_TOY_HOW"
+msgstr "ぷに開封ショーで1個まるごと成功しよう"
+
+msgid "ARCADE_TOY_NONE"
+msgstr "まだ持っていないぷに"
+
+msgid "ARCADE_TOY_PLAY"
+msgstr "押して、のばして、投げてみて"
+
+msgid "ARCADE_TOY_POKES"
+msgstr "{n}回むぎゅむぎゅ"
+
+msgid "ARCADE_TOY_START"
+msgstr "むぎゅむぎゅする"
+
+msgid "ARCADE_TOY_TITLE_A"
+msgstr "ぷにぷに"
+
+msgid "ARCADE_TOY_TITLE_B"
+msgstr "むぎゅルーム"
+
+msgid "ARCADE_TRY_IT"
+msgstr "次は自分でやってみる？"
+
+msgid "ARCADE_UP"
+msgstr "上"
+
+msgid "ARCADE_WATCH_AGAIN"
+msgstr "もう一度見る"
+
+msgid "ARCADE_WATCH_NOTE"
+msgstr "チケットなしでお手本を見よう"
+
+msgid "ARCADE_WAX_HELP"
+msgstr "縮む円が重なったらタップ！"
+
+msgid "ARCADE_WAX_TIP"
+msgstr "ワックスを割ってぷに発見"
+
+msgid "ARCADE_WAX_TITLE_A"
+msgstr "パリパリ！"
+
+msgid "ARCADE_WAX_TITLE_B"
+msgstr "ぷに開封ショー"
+
+msgid "BOARD_DUO"
+msgstr "{total}回中{hits}回"
+
+msgid "BOSS_ACTS_RESULT"
+msgstr "1幕 {a}%     2幕 {b}%     3幕 {c}%"
+
+msgid "BOSS_ACT_1"
+msgstr "探索"
+
+msgid "BOSS_ACT_2"
+msgstr "横取り"
+
+msgid "BOSS_ACT_3"
+msgstr "最終決戦"
+
+msgid "BOSS_ACT_CLEAR"
+msgstr "第{n}幕 突破！"
+
+msgid "BOSS_ACT_COUNT"
+msgstr "第{n}幕 {hits}/{goal}"
+
+msgid "BOSS_ACT_NAME"
+msgstr "第{n}幕 {name}"
+
+msgid "BOSS_DONE"
+msgstr "大王撃破！"
+
+msgid "BOSS_TIP"
+msgstr "大王のバーを満たせば幕クリア！"
+
+msgid "BURGER_BUN"
+msgstr "パンだけ…"
+
+msgid "BURGER_DELUXE"
+msgstr "極上バーガー！"
+
+msgid "BURGER_GAP"
+msgstr "さびしいバーガー"
+
+msgid "BURGER_TASTY"
+msgstr "うまうまバーガー！"
+
+msgid "BURGER_TRAP_CLOCK"
+msgstr "目覚ましバーガー？！"
+
+msgid "BURGER_TRAP_DUCK"
+msgstr "アヒルバーガー？！"
+
+msgid "BURGER_TRAP_SOCK"
+msgstr "くつ下バーガー？！"
+
+msgid "BURGER_WOBBLY"
+msgstr "グラグラバーガー！"
+
+msgid "CAMERA_DONE"
+msgstr "本日の名シーン！"
+
+msgid "CAMERA_LEAKED"
+msgstr "見切れてる！"
+
+msgid "CAMERA_RULE"
+msgstr "逃げたらシュッ！止まったらじっと！"
+
+msgid "CAPTION_1A"
+msgstr "完！"
+
+msgid "CAPTION_1B"
+msgstr "え？"
+
+msgid "CAPTION_2A"
+msgstr "残|業"
+
+msgid "CAPTION_2B"
+msgstr "神|回"
+
+msgid "CAPTION_2C"
+msgstr "マジ|で？"
+
+msgid "CAPTION_2D"
+msgstr "定|時"
+
+msgid "CAPTION_3A"
+msgstr "こ|れ|が？"
+
+msgid "CAPTION_3B"
+msgstr "給|料|日"
+
+msgid "CAPTION_3C"
+msgstr "神|P|D"
+
+msgid "CAPTION_3D"
+msgstr "帰|れ|る"
+
+msgid "CAPTION_4A"
+msgstr "視|聴|率|UP!"
+
+msgid "CAPTION_4B"
+msgstr "給|料|上|げて"
+
+msgid "CAPTION_5A"
+msgstr "締|切|五|分|前！"
+
+msgid "CAPTION_CLACK"
+msgstr "カタッ！"
+
+msgid "CAPTION_CLACK_DOWN"
+msgstr "カ"
+
+msgid "CAPTION_HOLD_KEY"
+msgstr "{key} 長押し"
+
+msgid "CAPTION_LAST"
+msgstr "本|塁|打|だ！"
+
+msgid "CAPTION_LEAKED"
+msgstr "誤字った!!"
+
+msgid "CAPTION_REPEAT"
+msgstr "ｗ|泣|あ"
+
+msgid "CAPTION_RULE"
+msgstr "テロップを打ち込もう！"
+
+msgid "CAPTION_TYPOS"
+msgstr "ふじ|こ？|ｋｓ|ぬる"
+
+msgid "CHAT_BASEBALL_1"
+msgstr "入ったー!!"
+
+msgid "CHAT_BASEBALL_2"
+msgstr "ヒット頼む！"
+
+msgid "CHAT_BASEBALL_3"
+msgstr "クマ投手あせってるｗ"
+
+msgid "CHAT_BASEBALL_4"
+msgstr "打球音きもちいい"
+
+msgid "CHAT_BASEBALL_5"
+msgstr "チキン頼んだ"
+
+msgid "CHAT_BLEEP_1"
+msgstr "音響さん最高"
+
+msgid "CHAT_BLEEP_2"
+msgstr "放送コードOK！"
+
+msgid "CHAT_BLEEP_3"
+msgstr "ピー音カンペキｗ"
+
+msgid "CHAT_CAPTION_1"
+msgstr "テロップのセンス神"
+
+msgid "CHAT_CAPTION_2"
+msgstr "テロップが全部もってったｗ"
+
+msgid "CHAT_CAPTION_3"
+msgstr "スクショした！"
+
+msgid "CHAT_CUTIN_1"
+msgstr "またドクロｗｗ"
+
+msgid "CHAT_CUTIN_2"
+msgstr "編集うまい"
+
+msgid "CHAT_CUTIN_3"
+msgstr "カラスにギャラ払って"
+
+msgid "CHAT_FEVER_1"
+msgstr "視聴率爆発!!"
+
+msgid "CHAT_FEVER_2"
+msgstr "チャンネルはこのまま!!"
+
+msgid "CHAT_FEVER_3"
+msgstr "PDの給料あげて"
+
+msgid "CHAT_FEVER_4"
+msgstr "今日は神回"
+
+msgid "CHAT_FEVER_5"
+msgstr "トレンド1位！"
+
+msgid "CHAT_GIMBAP_1"
+msgstr "1本テイクアウト！"
+
+msgid "CHAT_GIMBAP_2"
+msgstr "包丁リズム最高"
+
+msgid "CHAT_GIMBAP_3"
+msgstr "キンパ終電に乗る！"
+
+msgid "CHAT_LUNCH_1"
+msgstr "お昼なに食べよｗ"
+
+msgid "CHAT_LUNCH_2"
+msgstr "キンパ食べたい"
+
+msgid "CHAT_LUNCH_3"
+msgstr "デザートはプリン！"
+
+msgid "CHAT_MOCHI_1"
+msgstr "もちが月まで！"
+
+msgid "CHAT_MOCHI_2"
+msgstr "うさ耳ピーン"
+
+msgid "CHAT_MOCHI_3"
+msgstr "もっちもちｗ"
+
+msgid "CHAT_MORNING_1"
+msgstr "通勤ファイト！"
+
+msgid "CHAT_MORNING_2"
+msgstr "朝コーヒー一杯！"
+
+msgid "CHAT_MORNING_3"
+msgstr "今日も定時で！"
+
+msgid "CHAT_NIGHT_1"
+msgstr "この時間にプリンは反則ｗ"
+
+msgid "CHAT_NIGHT_2"
+msgstr "夜食たのんだ！"
+
+msgid "CHAT_NIGHT_3"
+msgstr "目がさめたｗ"
+
+msgid "CHAT_OOPS_1"
+msgstr "え？！放送事故ｗ"
+
+msgid "CHAT_OOPS_2"
+msgstr "コメント欄が大さわぎｗ"
+
+msgid "CHAT_OOPS_3"
+msgstr "カメラさん動揺ｗ"
+
+msgid "CHAT_OOPS_4"
+msgstr "しばらくお待ちくださいｗ"
+
+msgid "CHAT_PENGUIN_1"
+msgstr "パチパチ！"
+
+msgid "CHAT_PENGUIN_2"
+msgstr "センターの子だれ"
+
+msgid "CHAT_PENGUIN_3"
+msgstr "氷がゆれてる！"
+
+msgid "CHAT_PUDDING_1"
+msgstr "プリンの弾力ヤバいｗ"
+
+msgid "CHAT_PUDDING_2"
+msgstr "ぷるんぷるん"
+
+msgid "CHAT_PUDDING_3"
+msgstr "スプーン職人！"
+
+msgid "CHAT_PUDDING_4"
+msgstr "夜食たべたい"
+
+msgid "CHAT_PUDDING_5"
+msgstr "シェフの顔ｗｗ"
+
+msgid "CHAT_STAY"
+msgstr "チャンネルそのまま！"
+
+msgid "CHERRY_AGAIN"
+msgstr "区間{n}をもう一度練習  >"
+
+msgid "CHERRY_ALL"
+msgstr "チェリーぜんぶのせた！"
+
+msgid "CHERRY_ARROWS"
+msgstr "矢印のとおりに動かそう"
+
+msgid "CHERRY_CHECK"
+msgstr "動きを確認してね"
+
+msgid "CHERRY_FLICK"
+msgstr "上にピッ"
+
+msgid "CHERRY_HEADER"
+msgstr "番外編 · 手ぶりリズム"
+
+msgid "CHERRY_LAND_1"
+msgstr "となりのスタジオへ転がった！"
+
+msgid "CHERRY_LAND_2"
+msgstr "シェフの帽子までデザートに！"
+
+msgid "CHERRY_LAND_3"
+msgstr "プリンの塔にチェリー着地！"
+
+msgid "CHERRY_LEFT"
+msgstr "左"
+
+msgid "CHERRY_LESSON_DRAG"
+msgstr "スワイプ練習"
+
+msgid "CHERRY_LESSON_SHAKE"
+msgstr "ふる練習"
+
+msgid "CHERRY_LESSON_TOSS"
+msgstr "投げる練習"
+
+msgid "CHERRY_MOVES"
+msgstr "動きの練習"
+
+msgid "CHERRY_RIGHT"
+msgstr "右"
+
+msgid "CHERRY_SHAKE"
+msgstr "ふる"
+
+msgid "CHERRY_SHOW"
+msgstr "チェリー体操"
+
+msgid "CHERRY_SHOW_NOTE"
+msgstr "タップ、長押し、スワイプでプリン"
+
+msgid "CHERRY_SPECIAL"
+msgstr "チェリー特番"
+
+msgid "CHERRY_START"
+msgstr "チェリーショー開始"
+
+msgid "CHERRY_TAP"
+msgstr "トン"
+
+msgid "CHERRY_TIP_FLICK"
+msgstr "上へピッと放す！"
+
+msgid "CHERRY_TIP_LEFT"
+msgstr "左へスッ！"
+
+msgid "CHERRY_TIP_RIGHT"
+msgstr "右へスッ！"
+
+msgid "CHERRY_TIP_SHAKE"
+msgstr "ふるか、ゴシゴシ！"
+
+msgid "CHERRY_TIP_TAP"
+msgstr "軽くトン！"
+
+msgid "CLAW_BOTH"
+msgstr "左 · 右"
+
+msgid "CLAW_COUNT"
+msgstr "ぬいぐるみ{n}個"
+
+msgid "CLAW_DOLL_CHICK"
+msgstr "ひよこ"
+
+msgid "CLAW_DOLL_OCTOPUS"
+msgstr "たこ"
+
+msgid "CLAW_DOLL_PENGUIN"
+msgstr "キンパペンギン"
+
+msgid "CLAW_DOLL_RABBIT"
+msgstr "うさぎ"
+
+msgid "CLAW_DOLL_SEAL"
+msgstr "あざらし"
+
+msgid "CLAW_END_DOUBLE"
+msgstr "2匹同時ゲット！"
+
+msgid "CLAW_END_GOT"
+msgstr "ぬいぐるみ{n}個ゲット！"
+
+msgid "CLAW_END_NONE"
+msgstr "もう一回挑戦！"
+
+msgid "CLAW_GOT"
+msgstr "取れた！"
+
+msgid "CLAW_GOT_DOLL"
+msgstr "{doll}ゲット！"
+
+msgid "CLAW_HURRY"
+msgstr "落ちる前に！"
+
+msgid "CLAW_LEFT_MARK"
+msgstr "左"
+
+msgid "CLAW_LISTEN"
+msgstr "よく聞いて"
+
+msgid "CLAW_LOST"
+msgstr "おしい！"
+
+msgid "CLAW_NEWS_DOUBLE"
+msgstr "2匹同時ゲット！ · 棚 {total}/5"
+
+msgid "CLAW_NEWS_GOT"
+msgstr "ぬいぐるみ{n}個 · 棚 {total}/5"
+
+msgid "CLAW_NEWS_NONE"
+msgstr "ぬいぐるみがたたいた後にまねしよう"
+
+msgid "CLAW_READY"
+msgstr "よーい！"
+
+msgid "CLAW_RESCUE"
+msgstr "救出！"
+
+msgid "CLAW_RIGHT_MARK"
+msgstr "右"
+
+msgid "CLAW_SHELF"
+msgstr "棚  {n} / 5"
+
+msgid "CLAW_TURN_DOLL"
+msgstr "ぬいぐるみの番"
+
+msgid "CLAW_TURN_YOU"
+msgstr "きみの番"
+
+msgid "COIN_AFTER"
+msgstr "購入後は合計{n}枚"
+
+msgid "COIN_COUNT"
+msgstr "{n}枚"
+
+msgid "COIN_FILLED"
+msgstr "コイン{n}枚を補充しました!"
+
+msgid "COIN_OWNED"
+msgstr "残り{n}枚"
+
+msgid "COIN_PACK"
+msgstr "コイン{n}枚"
+
+msgid "COIN_PENDING"
+msgstr "決済が承認されるとコイン{n}枚が届きます"
+
+msgid "COIN_RULE"
+msgstr "ミスした区間からライフ全回復 · 1プレイ{n}回まで"
+
+msgid "COIN_SHOP"
+msgstr "コイン補充"
+
+msgid "COIN_TITLE"
+msgstr "コンティニューコイン"
+
+msgid "COIN_TOAST"
+msgstr "コイン{n}枚補充!   ·   残り{total}枚"
+
+msgid "COUNT_GO"
+msgstr "スタート！"
+
+msgid "COUNT_READY"
+msgstr "よーい"
+
+msgid "CUTIN_LEAKED"
+msgstr "カァー カァー"
+
+msgid "CUTIN_RULE"
+msgstr "寒かったらドクロを落とせ！"
+
+msgid "CUTIN_SKULL"
+msgstr "ドクロ！"
+
+msgid "CUT_AWKWARD"
+msgstr "シーン…"
+
+msgid "CUT_BLANK"
+msgstr "頭まっしろ…"
+
+msgid "CUT_COMBO_GONE"
+msgstr "コンボ消滅！"
+
+msgid "CUT_LEAVING"
+msgstr "もう帰るの？"
+
+msgid "CUT_PANIC_AGAIN"
+msgstr "またパニック…"
+
+msgid "CUT_SOUL"
+msgstr "魂ぬけた"
+
+msgid "CUT_WAKE_UP"
+msgstr "PD、しっかり！"
+
+msgid "DESK_BLEEP_1"
+msgstr "長押し！"
+
+msgid "DESK_BLEEP_2"
+msgstr "ピー中…"
+
+msgid "DESK_BLEEP_BUTTON_HOLD"
+msgstr "長押し！"
+
+msgid "DESK_CAMERA_1"
+msgstr "シュッ！ストップ！"
+
+msgid "DESK_CAMERA_2"
+msgstr "じーっと…"
+
+msgid "DESK_CAMERA_3"
+msgstr "もうすぐ逃げる！"
+
+msgid "DESK_CAMERA_4"
+msgstr "今シュッ！"
+
+msgid "DESK_CAPTION_1"
+msgstr "長いキーは長押し！"
+
+msgid "DESK_CAPTION_2"
+msgstr "入力中…"
+
+msgid "DESK_CUTIN_1"
+msgstr "魂は長押し！"
+
+msgid "DESK_CUTIN_2"
+msgstr "魂ぬけ中…"
+
+msgid "DESK_EDIT_1"
+msgstr "しっかりつかんで！"
+
+msgid "DESK_EDIT_3"
+msgstr "投げる準備"
+
+msgid "DESK_EDIT_4"
+msgstr "ポイッ！"
+
+msgid "DESK_READY_RELEASE"
+msgstr "離す準備"
+
+msgid "DIFF_1"
+msgstr "入門"
+
+msgid "DIFF_2"
+msgstr "ふつう"
+
+msgid "DIFF_3"
+msgstr "挑戦"
+
+msgid "DIFF_4"
+msgstr "緊張"
+
+msgid "DIFF_5"
+msgstr "特番級"
+
+msgid "DIFF_TAG_BURST"
+msgstr "連打"
+
+msgid "DIFF_TAG_COVER"
+msgstr "目かくし"
+
+msgid "DIFF_TAG_GESTURE"
+msgstr "ジェスチャー"
+
+msgid "DIFF_TAG_HOLD"
+msgstr "長押し"
+
+msgid "DIFF_TAG_OFFBEAT"
+msgstr "裏拍"
+
+msgid "DIFF_TAG_ONBEAT"
+msgstr "表拍"
+
+msgid "DIFF_TAG_REST"
+msgstr "休符"
+
+msgid "DIFF_TAG_SWITCH"
+msgstr "切り替え"
+
+msgid "DL_AGAIN"
+msgstr "もう一度ダウンロード"
+
+msgid "DL_CANCEL"
+msgstr "ダウンロード {pct}%  ·  中止"
+
+msgid "DL_CHECK"
+msgstr "通信と空き容量を確認してね"
+
+msgid "DL_FAILED"
+msgstr "ダウンロード失敗"
+
+msgid "DL_GAME"
+msgstr "ゲームをダウンロード"
+
+msgid "DL_KEYS"
+msgstr "キーキャップ演奏会へ"
+
+msgid "DL_OFFLINE"
+msgstr "一度入れればオフラインで遊べます"
+
+msgid "DL_PREVIEW"
+msgstr "プレビューをダウンロード"
+
+msgid "DL_PREVIEW_ONLY"
+msgstr "今はプレビューだけです"
+
+msgid "DL_PROGRESS"
+msgstr "ダウンロード中  {pct}%"
+
+msgid "DL_RECHECK"
+msgstr "もう一度確認"
+
+msgid "DL_SHOW"
+msgstr "番組をダウンロード"
+
+msgid "DL_SINGLE"
+msgstr "1本だけ遊ぶ"
+
+msgid "DL_STOP"
+msgstr "ダウンロード中止"
+
+msgid "DL_TAG_ARCADE"
+msgstr "ゲーセン  ·  {n}"
+
+msgid "DL_TAG_REGULAR"
+msgstr "レギュラー  ·  {n}"
+
+msgid "DL_TAG_STUDIO"
+msgstr "制作室  ·  {n}"
+
+msgid "DL_TO_REGULAR"
+msgstr "レギュラーへ"
+
+msgid "DL_VERIFY"
+msgstr "インストール確認"
+
+msgid "DL_ZERO"
+msgstr "ダウンロード中  0%"
+
+msgid "EDITION_CHANGE_LEVEL"
+msgstr "難易度を変える"
+
+msgid "EDITION_CHANGE_MODE"
+msgstr "放送方法を変える"
+
+msgid "EDITION_COST"
+msgstr "{name} · −1枚"
+
+msgid "EDITION_FACTS"
+msgstr "{bpm} BPM · {sec}秒"
+
+msgid "EDITION_FACTS_BEST"
+msgstr "{facts} · 最高 {pct}%"
+
+msgid "EDITION_FASTER"
+msgstr "もっと速く · {n} BPM"
+
+msgid "EDITION_FIXED_RELAY"
+msgstr "2人交代は標準の速さで遊ぶよ"
+
+msgid "EDITION_FIXED_SERIES"
+msgstr "5番組連続は標準の速さで遊ぶよ"
+
+msgid "EDITION_GOAL_ALL"
+msgstr "すべての速さとハードが解放された！"
+
+msgid "EDITION_GOAL_HARD"
+msgstr "{n} BPMで{ways}ハード解放"
+
+msgid "EDITION_GOAL_NEXT"
+msgstr "{n} BPMで{ways}次の速さ解放"
+
+msgid "EDITION_GOAL_SPEED"
+msgstr "{n} BPMで50%ならもっと速くできる"
+
+msgid "EDITION_HARD"
+msgstr "ハード"
+
+msgid "EDITION_HARD_BPM"
+msgstr "ハード {n} BPM"
+
+msgid "EDITION_HARD_HOW"
+msgstr "70%を1回か50%を3回で解放"
+
+msgid "EDITION_HARD_LOCKED"
+msgstr "ハード · 未解放"
+
+msgid "EDITION_HARD_MODE"
+msgstr "ハードモード"
+
+msgid "EDITION_HARD_OPEN"
+msgstr "ハードが解放された！"
+
+msgid "EDITION_HARD_RATE"
+msgstr "ハード ×{x}"
+
+msgid "EDITION_HARD_TIP"
+msgstr "裏拍と連打がふえる"
+
+msgid "EDITION_LEVEL_UP"
+msgstr "レベルアップ"
+
+msgid "EDITION_LOCKED_SHOW"
+msgstr "放送ロック中"
+
+msgid "EDITION_NEED_BOSS"
+msgstr "特番リミックス視聴率50%で解放"
+
+msgid "EDITION_NEED_MOCHI"
+msgstr "もち視聴率50%で解放"
+
+msgid "EDITION_NEED_PUDDING"
+msgstr "プリン視聴率50%で解放"
+
+msgid "EDITION_NEED_REMIX"
+msgstr "先に制作室リミックスをダウンロードしてね"
+
+msgid "EDITION_NEED_SHOW"
+msgstr "先に本放送を解放してね"
+
+msgid "EDITION_NORMAL"
+msgstr "ふつう"
+
+msgid "EDITION_NORMAL_TIP"
+msgstr "基本のリズムで放送するよ"
+
+msgid "EDITION_OPENED"
+msgstr "{name} 解放"
+
+msgid "EDITION_PRO"
+msgstr "プロPD"
+
+msgid "EDITION_PRO_HOW"
+msgstr "どれかの番組で星3つなら解放"
+
+msgid "EDITION_PRO_LOCKED"
+msgstr "プロ · 未解放"
+
+msgid "EDITION_PRO_TIP"
+msgstr "判定がきびしく、拍ドットが消える"
+
+msgid "EDITION_RATE_BASE"
+msgstr "標準"
+
+msgid "EDITION_RATE_LOCKED"
+msgstr "未解放"
+
+msgid "EDITION_RATE_SLOW"
+msgstr "遅い"
+
+msgid "EDITION_SPEED"
+msgstr "速さ"
+
+msgid "EDITION_SPEED_OPEN"
+msgstr "{n} BPMが解放された！"
+
+msgid "EDITION_TITLE"
+msgstr "{name} 難易度"
+
+msgid "EDITION_WAY_MORE"
+msgstr "50%あと{n}回で"
+
+msgid "EDITION_WAY_ONCE"
+msgstr "70%なら"
+
+msgid "ENCORE_LOCKED"
+msgstr "リミックスひとりで50%なら解放"
+
+msgid "ENCORE_SOLO"
+msgstr "ひとりで挑戦 · ライフ3つ"
+
+msgid "ENCORE_SOLO_BEST"
+msgstr "ひとりで挑戦 · 最高{n}区間"
+
+msgid "ENCORE_TITLE"
+msgstr "無限アンコール"
+
+msgid "ENCORE_WAVE_1"
+msgstr "ライフ3つ"
+
+msgid "ENCORE_WAVE_2"
+msgstr "ウォームアップなし"
+
+msgid "ENCORE_WAVE_3"
+msgstr "拍ドット OFF"
+
+msgid "ENCORE_WAVE_4"
+msgstr "高速ゾーン"
+
+msgid "ENCORE_WAVE_5"
+msgstr "最高速度"
+
+msgid "ENCORE_WAVE_STRICT"
+msgstr "判定きびしめ {n}"
+
+msgid "EXTRAS_BACKED_UP"
+msgstr "記録をバックアップしたよ"
+
+msgid "EXTRAS_BACKUP_FAIL"
+msgstr "バックアップを保存できなかったよ"
+
+msgid "EXTRAS_BAD_BACKUP"
+msgstr "テレビットのバックアップファイルを確認してね"
+
+msgid "EXTRAS_DENIED"
+msgstr "設定で写真の追加を許可してね"
+
+msgid "EXTRAS_DIALOG_BACKUP"
+msgstr "記録をバックアップ"
+
+msgid "EXTRAS_DIALOG_NEWS"
+msgstr "速報を保存"
+
+msgid "EXTRAS_DIALOG_PHOTO"
+msgstr "実績写真を保存"
+
+msgid "EXTRAS_DIALOG_RESTORE"
+msgstr "記録を復元"
+
+msgid "EXTRAS_DISK_FAIL"
+msgstr "端末に保存できなかったよ"
+
+msgid "EXTRAS_IMAGE_FAIL"
+msgstr "画像を保存できなかったよ"
+
+msgid "EXTRAS_NEWS_DONE"
+msgstr "速報画像を保存したよ"
+
+msgid "EXTRAS_NO_PHOTOS"
+msgstr "このバージョンでは写真を保存できないよ"
+
+msgid "EXTRAS_PHOTO_DONE"
+msgstr "写真を保存したよ · 写真アプリでシェアしよう"
+
+msgid "EXTRAS_RESTORED"
+msgstr "高いほうの記録を反映したよ"
+
+msgid "EXTRAS_SAVED"
+msgstr "写真アプリに保存したよ"
+
+msgid "EXTRAS_SAVE_NEWS"
+msgstr "速報画像を保存"
+
+msgid "EXTRAS_SAVING"
+msgstr "写真アプリに保存中…"
+
+msgid "EXTRAS_SHARE_TIP"
+msgstr "画像を保存してシェアしよう"
+
+msgid "EXTRAS_TITLE"
+msgstr "番外編"
+
+msgid "EXTRA_BOSS"
+msgstr "ボス戦"
+
+msgid "EXTRA_BOSS_ENDING"
+msgstr "リモコンを取り返した！"
+
+msgid "EXTRA_BOSS_HELP"
+msgstr "各幕の成功率と全体視聴率70%で勝利！"
+
+msgid "EXTRA_BOSS_TIP"
+msgstr "リモコン大王と3幕勝負"
+
+msgid "EXTRA_BOSS_TITLE"
+msgstr "ボス戦 · リモコン大王"
+
+msgid "EXTRA_CHEER"
+msgstr "応援合戦"
+
+msgid "EXTRA_CHEER_ENDING"
+msgstr "スタンド大爆発！"
+
+msgid "EXTRA_CHEER_HELP"
+msgstr "バッターの一発にペンギンの拍手で応えよう"
+
+msgid "EXTRA_CHEER_TIP"
+msgstr "打者の一発をペンギンが受ける"
+
+msgid "EXTRA_CHEER_TITLE"
+msgstr "ホームラン応援合戦"
+
+msgid "EXTRA_DUB"
+msgstr "通訳室"
+
+msgid "EXTRA_DUB_ENDING"
+msgstr "今日も無事に通訳完了！"
+
+msgid "EXTRA_DUB_HELP"
+msgstr "ピー音はテロップに、テロップはピー音に"
+
+msgid "EXTRA_DUB_TIP"
+msgstr "音は字幕に、字幕は音に"
+
+msgid "EXTRA_DUB_TITLE"
+msgstr "通訳室の言いかえ"
+
+msgid "GOAL_CROWN"
+msgstr "全部カンペキで王冠ゲット"
+
+msgid "GOAL_CROWNED"
+msgstr "王冠までゲット!"
+
+msgid "GOAL_CROWN_LEFT"
+msgstr "カンペキ {hits}/{total} · 王冠まで{left}回"
+
+msgid "GOAL_ENDING"
+msgstr "視聴率90%で特別エンディング"
+
+msgid "GOAL_NEXT"
+msgstr "視聴率50%で次の番組へ"
+
+msgid "GOAL_OPEN_SHOW"
+msgstr "{name}で視聴率50%なら解放"
+
+msgid "GOAL_OPEN_SOLO"
+msgstr "{name}ひとりで50%で解放"
+
+msgid "GOAL_REMIX"
+msgstr "視聴率50%でリミックス解放"
+
+msgid "GOAL_STICKER"
+msgstr "視聴率70%で記念ステッカー"
+
+msgid "GRAPH_ALL_EXACT"
+msgstr "全拍ピッタリ！"
+
+msgid "GRAPH_BAR"
+msgstr "区間{n}"
+
+msgid "GRAPH_BEST"
+msgstr "最高 区間{n}"
+
+msgid "GRAPH_PRACTICE"
+msgstr "区間{n}を練習 >"
+
+msgid "GUEST_CAMERA_BATTER"
+msgstr "撮らないで！"
+
+msgid "GUEST_CAMERA_PENGUIN"
+msgstr "はずかしい…"
+
+msgid "GUEST_CAMERA_RABBIT"
+msgstr "顔洗ってない"
+
+msgid "GUEST_CAPTION_BATTER"
+msgstr "三振じゃないです"
+
+msgid "GUEST_CAPTION_PENGUIN"
+msgstr "合ってたでしょ？"
+
+msgid "GUEST_CAPTION_RABBIT"
+msgstr "腕は平気です"
+
+msgid "GUEST_EDIT_BATTER"
+msgstr "もう一回やります"
+
+msgid "GUEST_EDIT_PENGUIN"
+msgstr "NGじゃないよね？"
+
+msgid "GUEST_EDIT_RABBIT"
+msgstr "あと一回だけ"
+
+msgid "GUEST_LAST_BLEEP"
+msgstr "本気です！"
+
+msgid "GUEST_LAST_CAMERA"
+msgstr "かわいく撮れた？"
+
+msgid "GUEST_LAST_CAPTION"
+msgstr "フェンス越えた！"
+
+msgid "GUEST_LAST_CUTIN"
+msgstr "ブハハハ！"
+
+msgid "GUEST_LAST_EDIT"
+msgstr "うまいでしょ？"
+
+msgid "HARD_BASEBALL_SUBTITLE"
+msgstr "9回裏ツーアウト"
+
+msgid "HARD_BLEEP_SUBTITLE"
+msgstr "放送禁止用語ラッシュ"
+
+msgid "HARD_CAMERA_SUBTITLE"
+msgstr "息をのむ追跡戦"
+
+msgid "HARD_CAPTION_SUBTITLE"
+msgstr "残業の速記係"
+
+msgid "HARD_CUTIN_SUBTITLE"
+msgstr "ドクロ連続落下"
+
+msgid "HARD_EDIT_SUBTITLE"
+msgstr "締切10分前"
+
+msgid "HARD_GIMBAP_SUBTITLE"
+msgstr "夜行急行列車"
+
+msgid "HARD_MOCHI_SUBTITLE"
+msgstr "きね2回、長く1回"
+
+msgid "HARD_PENGUIN_SUBTITLE"
+msgstr "氷上の裏拍行進"
+
+msgid "HARD_PUDDING_SUBTITLE"
+msgstr "2回はねるプリン"
+
+msgid "HARD_REMIX_SUBTITLE"
+msgstr "チャンネル争奪戦"
+
+msgid "HARD_STUDIO_REMIX_SUBTITLE"
+msgstr "5部屋同時締切"
+
+msgid "HEARTS_DOWN"
+msgstr "カット！NG！"
+
+msgid "HUD_AUTO"
+msgstr "自動お手本"
+
+msgid "HUD_COMBO"
+msgstr "コンボ"
+
+msgid "HUD_COOP_READY"
+msgstr "{player} 準備！"
+
+msgid "HUD_COOP_START"
+msgstr "交代でマネしてね！"
+
+msgid "HUD_COOP_TURN"
+msgstr "{player}の番！"
+
+msgid "HUD_COPY"
+msgstr "よく見てマネしてね！"
+
+msgid "HUD_CUE_LONG"
+msgstr "低い音で準備、高い音でタップ"
+
+msgctxt "camera"
+msgid "HUD_CUE_LONG"
+msgstr "低い音で準備、高い音でシュッ"
+
+msgctxt "edit"
+msgid "HUD_CUE_LONG"
+msgstr "低い音で準備、高い音でスッ"
+
+msgid "HUD_CUE_SHORT"
+msgstr "トンで準備、カンでタップ！"
+
+msgctxt "camera"
+msgid "HUD_CUE_SHORT"
+msgstr "トンで準備、カンでシュッ！"
+
+msgctxt "edit"
+msgid "HUD_CUE_SHORT"
+msgstr "トンで準備、カンでスッ！"
+
+msgid "HUD_DOT_LINE"
+msgstr "点はドン！線は長押し！"
+
+msgctxt "camera"
+msgid "HUD_DOT_LINE"
+msgstr "点はシュッ！線はじっと！"
+
+msgctxt "edit"
+msgid "HUD_DOT_LINE"
+msgstr "点はスッ！線はつかむ！"
+
+msgid "HUD_FEVER"
+msgstr "FEVER"
+
+msgid "HUD_FIRST_ANYWHERE"
+msgstr "スプーンが触れたら画面をタップ"
+
+msgid "HUD_FIRST_NOD_HELP"
+msgstr "手を広げたら待つ。うなずいたらタップ！"
+
+msgid "HUD_FIRST_SPOON"
+msgstr "スプーンが触れたらタップ"
+
+msgid "HUD_FIRST_TAP_HELP"
+msgstr "スプーンが触れたら、どこでもタップ！"
+
+msgid "HUD_GOOD_WORK"
+msgstr "おつかれさま！"
+
+msgid "HUD_HOLD_EARS"
+msgstr "耳を寄せたら準備！ドンで長押し、耳が開いたら離す！"
+
+msgid "HUD_HOLD_HELP"
+msgstr "長押しして、吹き出しに合わせて離す！"
+
+msgctxt "camera"
+msgid "HUD_HOLD_HELP"
+msgstr "シュッとしてじっと、逃げたらまたシュッ！"
+
+msgctxt "edit"
+msgid "HUD_HOLD_HELP"
+msgstr "指でつかんでポイッと投げる！"
+
+msgid "HUD_HOLD_RING"
+msgstr "長押しして、白い輪で離す！"
+
+msgid "HUD_LEGEND_HOLD"
+msgstr "● 押す  ─ 長押し  ○ 離す"
+
+msgctxt "camera"
+msgid "HUD_LEGEND_HOLD"
+msgstr "● シュッ  ─ 止まる  ○ またシュッ"
+
+msgctxt "edit"
+msgid "HUD_LEGEND_HOLD"
+msgstr "● なぞる  ─ つかむ  ○ 投げる"
+
+msgid "HUD_LEGEND_TAP"
+msgstr "● 打つ拍   | 休む拍"
+
+msgid "HUD_LESSON"
+msgstr "リズム練習"
+
+msgid "HUD_LESSON_COUNT"
+msgstr "練習 {i}/{n}"
+
+msgid "HUD_LESSON_THEN_LIVE"
+msgstr "練習のあと本番スタート"
+
+msgid "HUD_LIVE_NOW"
+msgstr "本番スタート！"
+
+msgid "HUD_OFF_AIR"
+msgstr "放送終了！"
+
+msgid "HUD_PRACTICE_BAR"
+msgstr "区間{n}を練習"
+
+msgid "HUD_PRACTICE_COUNT"
+msgstr "練習   {i} / {n}"
+
+msgid "HUD_REST_1"
+msgstr "1拍休み"
+
+msgid "HUD_REST_1_HALF"
+msgstr "1拍半休み"
+
+msgid "HUD_REST_2"
+msgstr "2拍休み"
+
+msgid "HUD_REST_HALF"
+msgstr "半拍休み"
+
+msgid "HUD_RESUME_BAR"
+msgstr "この区間の最初から"
+
+msgid "HUD_RESUME_DEMO"
+msgstr "お手本から再開"
+
+msgid "HUD_RING_IF"
+msgstr "輪が重なったらタップ！"
+
+msgctxt "camera"
+msgid "HUD_RING_IF"
+msgstr "輪が重なったらシュッ！"
+
+msgctxt "edit"
+msgid "HUD_RING_IF"
+msgstr "輪が重なったらスッ！"
+
+msgid "HUD_RING_WHEN"
+msgstr "輪が重なるときタップ！"
+
+msgctxt "camera"
+msgid "HUD_RING_WHEN"
+msgstr "輪が重なるときシュッ！"
+
+msgctxt "edit"
+msgid "HUD_RING_WHEN"
+msgstr "輪が重なるときスッ！"
+
+msgid "HUD_ROOM_CAMERA"
+msgstr "カメラ室  ·  左右にシュッ！"
+
+msgid "HUD_ROOM_EDIT"
+msgstr "編集室  ·  上下にスッ！"
+
+msgid "HUD_ROOM_HOLD"
+msgstr "{name}  ·  長押し！"
+
+msgid "HUD_ROOM_TAP"
+msgstr "{name}  ·  タップ！"
+
+msgid "HUD_WATCH"
+msgstr "よく見て"
+
+msgid "HUD_WATCH_DEMO"
+msgstr "お手本を見る"
+
+msgid "HUD_WATCH_FIRST"
+msgstr "見てからマネしてね"
+
+msgid "HUD_YOUR_TURN"
+msgstr "キミの番！"
+
+msgid "ICON_ALBUM"
+msgstr "ステッカーアルバム"
+
+msgid "ICON_LIKE"
+msgstr "いいね"
+
+msgid "ICON_MUTE"
+msgstr "音を消す"
+
+msgid "ICON_PAUSE"
+msgstr "一時停止"
+
+msgid "ICON_RESTART"
+msgstr "はじめから"
+
+msgid "ICON_RESUME"
+msgstr "つづける"
+
+msgid "ICON_SETTINGS"
+msgstr "設定"
+
+msgid "ICON_SHARE"
+msgstr "速報画像を作る"
+
+msgid "ICON_TODAY"
+msgstr "今日の放送"
+
+msgid "ICON_UNMUTE"
+msgstr "音を出す"
+
+msgid "JOKE_1"
+msgstr "布団が…？|ふっとんだ！"
+
+msgid "JOKE_2"
+msgstr "電話に…？|出んわ！"
+
+msgid "JOKE_3"
+msgstr "カエルが…？|帰る！"
+
+msgid "JOKE_4"
+msgstr "イクラは…？|いくら？"
+
+msgid "JOKE_5"
+msgstr "トイレに…？|行っといれ！"
+
+msgid "JOKE_6"
+msgstr "アルミ缶の上に…？|あるミカン！"
+
+msgid "JOKE_LAST"
+msgstr "キンパが日焼けしたら？|キンパツ！"
+
+msgid "JOSA_SUBJECT"
+msgstr "|"
+
+msgid "JUDGE_COMBO_LOST"
+msgstr "コンボ終了"
+
+msgid "JUDGE_EARLY"
+msgstr "離すのが早い！"
+
+msgctxt "camera"
+msgid "JUDGE_EARLY"
+msgstr "動くのが早い！"
+
+msgctxt "edit"
+msgid "JUDGE_EARLY"
+msgstr "投げるのが早い！"
+
+msgid "JUDGE_EXACT"
+msgstr "カンペキ!"
+
+msgid "JUDGE_EXTRA"
+msgstr "おっと！"
+
+msgid "JUDGE_FAST"
+msgstr "ちょっと速い"
+
+msgid "JUDGE_HOLDING"
+msgstr "そのまま…"
+
+msgctxt "camera"
+msgid "JUDGE_HOLDING"
+msgstr "じーっと…"
+
+msgctxt "edit"
+msgid "JUDGE_HOLDING"
+msgstr "しっかり…"
+
+msgid "JUDGE_HOLDING_EARS"
+msgstr "そのまま…耳が開いたら離す！"
+
+msgid "JUDGE_HOLDING_RING"
+msgstr "そのまま…白い輪で離す！"
+
+msgctxt "camera"
+msgid "JUDGE_HOLDING_RING"
+msgstr "じーっと…白い輪でシュッ！"
+
+msgctxt "edit"
+msgid "JUDGE_HOLDING_RING"
+msgstr "しっかり…白い輪でポイ！"
+
+msgid "JUDGE_HOLD_NEXT"
+msgstr "次は長押し！"
+
+msgctxt "camera"
+msgid "JUDGE_HOLD_NEXT"
+msgstr "シュッとしてストップ！"
+
+msgctxt "edit"
+msgid "JUDGE_HOLD_NEXT"
+msgstr "次はつかむ！"
+
+msgid "JUDGE_HOLD_SOON"
+msgstr "もうすぐ長押し！耳が開いたら離す"
+
+msgid "JUDGE_LATE"
+msgstr "遅かった！"
+
+msgid "JUDGE_MISS"
+msgstr "あちゃー！"
+
+msgid "JUDGE_RELEASE"
+msgstr "パッ！離して"
+
+msgctxt "camera"
+msgid "JUDGE_RELEASE"
+msgstr "今シュッ！"
+
+msgctxt "edit"
+msgid "JUDGE_RELEASE"
+msgstr "ポイ！投げて"
+
+msgid "JUDGE_RELEASE_EXACT"
+msgstr "パッ！ピッタリ！"
+
+msgctxt "camera"
+msgid "JUDGE_RELEASE_EXACT"
+msgstr "シュッ！ピッタリ！"
+
+msgctxt "edit"
+msgid "JUDGE_RELEASE_EXACT"
+msgstr "ポイ！ピッタリ！"
+
+msgid "JUDGE_RELEASE_NOW"
+msgstr "今、離して！"
+
+msgid "JUDGE_RESTING"
+msgstr "まだ休みの拍だよ"
+
+msgid "JUDGE_SLOW"
+msgstr "ちょっと遅い"
+
+msgid "JUDGE_SOON"
+msgstr "早かった！"
+
+msgid "JUDGE_STREAK"
+msgstr "{n}連続！"
+
+msgid "JUDGE_TAP_NOW"
+msgstr "タップ！"
+
+msgid "JUDGE_TIMEOUT"
+msgstr "押しすぎ！"
+
+msgctxt "camera"
+msgid "JUDGE_TIMEOUT"
+msgstr "見失った！"
+
+msgctxt "edit"
+msgid "JUDGE_TIMEOUT"
+msgstr "つかみすぎ！"
+
+msgid "JUDGE_WRONG"
+msgstr "逆方向！"
+
+msgid "LEVEL_A11Y"
+msgstr "難易度 {name}"
+
+msgid "LINEUP_BEST"
+msgstr "最高視聴率 {pct}%"
+
+msgid "LINEUP_FIRST"
+msgstr "初放送に挑戦しよう"
+
+msgid "LINEUP_LOCKED"
+msgstr "ロック中  ·  {name}で50%が必要"
+
+msgid "LINEUP_PICK_GAME"
+msgstr "ゲームを選ぶとTVでプレビュー"
+
+msgid "LINEUP_PICK_SHOW"
+msgstr "番組を選ぶとTVでプレビュー"
+
+msgid "LINEUP_ROW_A11Y"
+msgstr "{n}番 {name} · {hint}"
+
+msgid "LINEUP_TITLE"
+msgstr "番組表"
+
+msgid "LINEUP_TOYS_HINT"
+msgstr "集めたぷにをさわろう"
+
+msgid "MAZE_BOTH_OUT"
+msgstr "一緒に脱出！"
+
+msgid "MAZE_ESCAPED"
+msgstr "脱出成功！"
+
+msgid "MAZE_EXIT_HINT"
+msgstr "出口ヒント  ·  {way}"
+
+msgid "MAZE_FAILED"
+msgstr "脱出失敗"
+
+msgid "MAZE_FORK"
+msgstr "出口 {exit}  /  テープ {tape}"
+
+msgid "MAZE_FORK_AHEAD"
+msgstr "{n}マス先  ·  テープは{side}"
+
+msgid "MAZE_FORWARD"
+msgstr "前進"
+
+msgid "MAZE_LEFT"
+msgstr "左折"
+
+msgid "MAZE_LEFT_BEATS"
+msgid_plural "MAZE_LEFT_BEATS"
+msgstr[0] "残り{n}拍"
+
+msgid "MAZE_NEXT_FLOOR"
+msgstr "次の階へ！"
+
+msgid "MAZE_PRACTICE_DONE"
+msgstr "練習おわり！"
+
+msgid "MAZE_RADIO_1"
+msgstr "「もしもし…聞こえますか？」"
+
+msgid "MAZE_RADIO_2"
+msgstr "「わたしも帰りたいです。」"
+
+msgid "MAZE_RADIO_3"
+msgstr "「出口で待ってますね。」"
+
+msgid "MAZE_RIGHT"
+msgstr "右折"
+
+msgid "MAZE_SIGN"
+msgstr "深夜放送局"
+
+msgid "MAZE_TAP"
+msgstr "トン"
+
+msgid "MAZE_TAPE_AHEAD"
+msgstr "直進"
+
+msgid "MAZE_TAPE_LEFT"
+msgstr "左"
+
+msgid "MAZE_TAPE_RIGHT"
+msgstr "右"
+
+msgid "MAZE_TIME_UP"
+msgstr "時間切れ！"
+
+msgid "MAZE_TIP_COMBO"
+msgstr "4コンボで足あとを発見"
+
+msgid "MAZE_TIP_EXIT"
+msgstr "一緒に出口まで！"
+
+msgid "MAZE_TIP_TAPES"
+msgstr "テープ3本で隠しエンディング"
+
+msgid "MAZE_TIP_TRAIL"
+msgstr "紫の足あとを追おう"
+
+msgid "MAZE_TOGETHER"
+msgstr "一緒に退勤成功！"
+
+msgid "MAZE_TURN"
+msgstr "向きを変えよう"
+
+msgid "MENU_BADGE_A11Y"
+msgstr "{name}、変更"
+
+msgid "MENU_BAND_ARCADE"
+msgstr "ゲーセン"
+
+msgid "MENU_BAND_REGULAR"
+msgstr "レギュラー"
+
+msgid "MENU_BAND_STUDIO"
+msgstr "制作室"
+
+msgid "MENU_DEMO"
+msgstr "お手本を見る"
+
+msgid "MENU_DEMO_NOTE"
+msgstr "チケットなしで最後まで見る"
+
+msgid "MENU_DUO_PREFIX"
+msgstr "2人 ·"
+
+msgid "MENU_ENCORE"
+msgstr "アンコール"
+
+msgid "MENU_ENCORE_NOTE"
+msgstr "ライフ3つで終わりなき挑戦"
+
+msgid "MENU_EXTRAS"
+msgstr "番外編"
+
+msgid "MENU_EXTRAS_NOTE"
+msgstr "ひと味ちがうルールで挑戦"
+
+msgid "MENU_FIRST_GOAL"
+msgstr "視聴率50%で野球が開きます"
+
+msgid "MENU_GOTO"
+msgstr "{name}へ行く"
+
+msgid "MENU_GOTO_SHOW"
+msgstr "{name}へ行く"
+
+msgid "MENU_IN_ORDER"
+msgstr "前の番組から順に開きます"
+
+msgid "MENU_MORE"
+msgstr "{name} · もっと見る"
+
+msgid "MENU_MORE_A11Y"
+msgstr "番組メニューを開く · {name}"
+
+msgid "MENU_MORE_PRACTICE"
+msgstr "無料練習 · もっと見る"
+
+msgid "MENU_OPTIONS"
+msgstr "放送スタイル"
+
+msgid "MENU_OPTIONS_NOTE"
+msgstr "ひとりでも、2人で交代でも"
+
+msgid "MENU_PRACTICE"
+msgstr "無料練習"
+
+msgid "MENU_PRACTICE_NOTE"
+msgstr "チケットなしで最初から練習"
+
+msgid "MENU_PREVIEW"
+msgstr "プレビュー"
+
+msgid "MENU_REMIX_OPTIONS"
+msgstr "特番メニュー"
+
+msgid "MENU_START"
+msgstr "放送スタート"
+
+msgid "MENU_START_SERIES"
+msgstr "5本スタート"
+
+msgid "MENU_TAB_A11Y"
+msgstr "{name} 選択中 · 番組表を開く"
+
+msgid "MENU_TOOLS"
+msgstr "番組メニュー"
+
+msgid "MENU_TOOLS_A11Y"
+msgstr "{title}を開く · {name}"
+
+msgid "NEWS_ALL_EXACT"
+msgstr "{name}の全拍をピッタリ！"
+
+msgid "NEWS_AVERAGE"
+msgstr "平均視聴率 {pct}%"
+
+msgid "NEWS_COOP"
+msgstr "[2人生放送] 1P {a}/{b} · 2P {c}/{d}"
+
+msgid "NEWS_ENCORE_BARS"
+msgid_plural "NEWS_ENCORE_BARS"
+msgstr[0] "{n}区間突破"
+
+msgid "NEWS_ENCORE_BEST"
+msgstr "自己ベスト  {n}区間"
+
+msgid "NEWS_ENCORE_OPEN"
+msgstr "無限アンコールが解放されたよ！"
+
+msgid "NEWS_ENCORE_SUB"
+msgstr "ウェーブ {wave}     累計成功 {n}回"
+
+msgid "NEWS_ENDING_OPEN"
+msgstr "{name}の特別エンディング解放！"
+
+msgid "NEWS_ENDING_SEEN"
+msgstr "{name}の特別エンディングを見た！"
+
+msgid "NEWS_FIELD"
+msgstr "現場記録"
+
+msgid "NEWS_FIRST_BAR_OUT"
+msgstr "最初の区間で終了"
+
+msgid "NEWS_LAST_WAVE"
+msgstr "最後のウェーブ"
+
+msgid "NEWS_MOCHI_OPEN"
+msgstr "ペンギンと制作室が解放されたよ！"
+
+msgid "NEWS_OFFBEAT"
+msgstr "ずっとズレるなら音に合わせてみよう"
+
+msgid "NEWS_PRACTICE_BAR"
+msgstr "記録から区間{n}を練習しよう"
+
+msgid "NEWS_RATING"
+msgstr "視聴率 {pct}%"
+
+msgid "NEWS_REMIX_DONE"
+msgstr "特番リミックス完走！視聴率 {pct}%"
+
+msgid "NEWS_REMIX_OPEN"
+msgstr "特番リミックスが解放されたよ！"
+
+msgid "NEWS_ROOM_OPEN"
+msgstr "{name}が解放されたよ！"
+
+msgid "NEWS_SAVE_FAIL"
+msgstr "保存失敗 · 設定でバックアップしてね"
+
+msgid "NEWS_SAVE_FAIL_RECORD"
+msgstr "保存失敗 · 設定でバックアップしてね"
+
+msgid "NEWS_SERIES_DONE"
+msgstr "5番組の放送を終えたよ！"
+
+msgid "NEWS_SERIES_SUB"
+msgstr "5番組合計     ピッタリ率 {pct}%"
+
+msgid "NEWS_SHOW_CHART"
+msgstr "番組別視聴率"
+
+msgid "NEWS_SHOW_DONE"
+msgstr "{name}の放送を終えたよ"
+
+msgid "NEWS_SHOW_OPEN"
+msgstr "{name}が解放されたよ！"
+
+msgid "NEWS_STICKER_GOT"
+msgstr "{name}のステッカーをゲット！"
+
+msgid "NEWS_SUB"
+msgstr "成功 {hits} / {total}     最大{n}コンボ"
+
+msgid "NEWS_TAG_EXCLUSIVE"
+msgstr "独占"
+
+msgid "NEWS_TAG_FLASH"
+msgstr "速報"
+
+msgid "NEWS_TAG_SPECIAL"
+msgstr "特集"
+
+msgid "NEWS_TRY_IT"
+msgstr "次は自分でやってみよう！"
+
+msgid "OFFER_AD"
+msgstr "広告を見て続ける"
+
+msgid "OFFER_BEST"
+msgstr "ここで終わっても自己ベスト!"
+
+msgid "OFFER_COIN"
+msgstr "コイン{n}枚で続ける"
+
+msgid "OFFER_COIN_EMPTY"
+msgstr "コイン0枚 · タップで補充"
+
+msgid "OFFER_COIN_LEFT"
+msgstr "1プレイ{max}回まで · あと{n}回"
+
+msgid "OFFER_COIN_NOTE"
+msgstr "ライフ全回復 · 残り{n}枚"
+
+msgid "OFFER_END"
+msgstr "ここで終わる"
+
+msgid "OFFER_FROM"
+msgstr "ミスした区間からライフ{n}つで!"
+
+msgid "OFFER_FROM_HERE"
+msgstr "止まった場所からライフ{n}つで!"
+
+msgid "OFFER_GO"
+msgstr "すぐ続ける"
+
+msgid "OFFER_NOTE"
+msgstr "ライフ1つ、ミスした区間から1回だけ"
+
+msgid "OFFER_ONE"
+msgstr "あと1区間で自己ベスト!"
+
+msgid "OFFER_PART"
+msgstr "{i}/{n}区間"
+
+msgid "OFFER_RETAKE"
+msgstr "続けますか?"
+
+msgid "OFFER_ROOM"
+msgstr "部屋 {i}/{n}"
+
+msgid "OFFER_SHORT"
+msgid_plural "OFFER_SHORT"
+msgstr[0] "自己ベストまであと{n}区間"
+
+msgid "OFFER_TITLE"
+msgstr "打ち切りの危機!"
+
+msgid "OPTIONS_DUO"
+msgstr "2人交代"
+
+msgid "OPTIONS_DUO_CALL_TIP"
+msgstr "1Pは「ワン・ツー」、2Pは「ホー・イー」のあと"
+
+msgid "OPTIONS_DUO_TIP"
+msgstr "1区間ずつ交代で遊びます"
+
+msgid "OPTIONS_FIXED"
+msgstr "標準速度で固定"
+
+msgid "OPTIONS_LEVEL"
+msgstr "難易度 · 速さ"
+
+msgid "OPTIONS_NORMAL"
+msgstr "ふつう · 標準"
+
+msgid "OPTIONS_REMIX_LOCKED"
+msgstr "キンパで50%なら解放"
+
+msgid "OPTIONS_REMIX_START"
+msgstr "リミックス開始"
+
+msgid "OPTIONS_SOLO"
+msgstr "ひとりで"
+
+msgid "OPTIONS_SOLO_CALL_TIP"
+msgstr "「ワン・ツー」「ホー・イー」の次の拍で"
+
+msgid "OPTIONS_SOLO_TIP"
+msgstr "すべての区間をひとりで"
+
+msgid "OPTIONS_WATCH"
+msgstr "オート再生"
+
+msgid "OPTIONS_WATCH_REMIX"
+msgstr "リミックスをオート再生"
+
+msgid "PASS_A11Y"
+msgstr "無制限パス · 広告なしで遊び放題 · 買い切り · {price} くわしく見る"
+
+msgid "PASS_ACTIVE"
+msgstr "無制限パス利用中"
+
+msgid "PASS_ENDLESS"
+msgstr "遊び放題!"
+
+msgid "PASS_MORE"
+msgstr "くわしく見る"
+
+msgid "PASS_NO_ADS"
+msgstr "広告なしで"
+
+msgid "PASS_ONCE"
+msgstr "買い切り"
+
+msgid "PAUSE_DEMO"
+msgstr "この区間のお手本を見る"
+
+msgid "PAUSE_DONE_PRACTICE"
+msgstr "練習を終える"
+
+msgid "PAUSE_END_PRACTICE"
+msgstr "練習終了"
+
+msgid "PAUSE_END_SHORTS"
+msgstr "特番終了"
+
+msgid "PAUSE_FROM_DEMO"
+msgstr "さっきのお手本から続きます"
+
+msgid "PAUSE_FROM_PART"
+msgstr "この区間の最初から続きます"
+
+msgid "PAUSE_GO_LIVE"
+msgstr "すぐ本番"
+
+msgid "PAUSE_TITLE"
+msgstr "ちょっと休憩?"
+
+msgid "PHOTO_10_GOAL"
+msgstr "視聴率100%、全拍ピッタリ"
+
+msgid "PHOTO_10_MEMO"
+msgstr "1フレームのズレもなかった。"
+
+msgid "PHOTO_10_SHORT"
+msgstr "完ぺき"
+
+msgid "PHOTO_10_TITLE"
+msgstr "完ぺきな生放送"
+
+msgid "PHOTO_11_GOAL"
+msgstr "視聴率20%未満、またはライフ切れ"
+
+msgid "PHOTO_11_HINT"
+msgstr "視聴率どん底？"
+
+msgid "PHOTO_11_MEMO"
+msgstr "申し訳ありません、しばらくお待ちください。"
+
+msgid "PHOTO_11_SHORT"
+msgstr "放送事故"
+
+msgid "PHOTO_11_TITLE"
+msgstr "史上最大の放送事故"
+
+msgid "PHOTO_12_GOAL"
+msgstr "視聴率48～49.9%か88～89.9%で終了"
+
+msgid "PHOTO_12_HINT"
+msgstr "星が目の前…"
+
+msgid "PHOTO_12_MEMO"
+msgstr "あの一拍さえ合っていれば…！"
+
+msgid "PHOTO_12_SHORT"
+msgstr "あと一歩！"
+
+msgid "PHOTO_12_TITLE"
+msgstr "あと一歩だったのに！"
+
+msgid "PHOTO_13_GOAL"
+msgstr "プロPD放送で視聴率90%達成"
+
+msgid "PHOTO_13_MEMO"
+msgstr "メガネをかけたら台本が見えた。"
+
+msgid "PHOTO_13_SHORT"
+msgstr "プロPD"
+
+msgid "PHOTO_13_TITLE"
+msgstr "プロPD任命状"
+
+msgid "PHOTO_14_GOAL"
+msgstr "無限アンコールで20区間突破"
+
+msgid "PHOTO_14_MEMO"
+msgstr "拍手は続く。羽がふるえても。"
+
+msgid "PHOTO_14_SHORT"
+msgstr "生存者"
+
+msgid "PHOTO_14_TITLE"
+msgstr "無限アンコール生存者"
+
+msgid "PHOTO_15_GOAL"
+msgstr "5番組連続放送で平均視聴率80%"
+
+msgid "PHOTO_15_MEMO"
+msgstr "小道具もまとめて退勤します。"
+
+msgid "PHOTO_15_SHORT"
+msgstr "5連勤"
+
+msgid "PHOTO_15_TITLE"
+msgstr "5本連続勤務"
+
+msgid "PHOTO_16_GOAL"
+msgstr "2人交代放送で合計視聴率85%"
+
+msgid "PHOTO_16_MEMO"
+msgstr "息は合ったのにスプーンが…"
+
+msgid "PHOTO_16_SHORT"
+msgstr "PDコンビ"
+
+msgid "PHOTO_16_TITLE"
+msgstr "息ピッタリPDコンビ"
+
+msgid "PHOTO_17_GOAL"
+msgstr "ぷに20種をすべて集める"
+
+msgid "PHOTO_17_MEMO"
+msgstr "ソファにわたしの席は？"
+
+msgid "PHOTO_17_SHORT"
+msgstr "ぷに収集"
+
+msgid "PHOTO_17_TITLE"
+msgstr "ぷにコレクター"
+
+msgid "PHOTO_18_GOAL"
+msgstr "深夜放送局でテープ3本を集めて脱出"
+
+msgid "PHOTO_18_MEMO"
+msgstr "残業の証拠を確保した。"
+
+msgid "PHOTO_18_SHORT"
+msgstr "深夜の真実"
+
+msgid "PHOTO_18_TITLE"
+msgstr "深夜の真実"
+
+msgid "PHOTO_19_GOAL"
+msgstr "ひとくちタワーで罠をよけて90%達成"
+
+msgid "PHOTO_19_MEMO"
+msgstr "ひとくちで食べるにははしごが必要。"
+
+msgid "PHOTO_19_SHORT"
+msgstr "ひとくち塔"
+
+msgid "PHOTO_19_TITLE"
+msgstr "伝説のひとくちタワー"
+
+msgid "PHOTO_1_GOAL"
+msgstr "レギュラー番組で視聴率50%達成"
+
+msgid "PHOTO_1_MEMO"
+msgstr "入社初日、スプーンが震えた。"
+
+msgid "PHOTO_1_SHORT"
+msgstr "初の生放送"
+
+msgid "PHOTO_1_TITLE"
+msgstr "初の生放送、無事終了"
+
+msgid "PHOTO_20_GOAL"
+msgstr "キンパペンギンでむずかしい70%か50コンボ"
+
+msgid "PHOTO_20_MEMO"
+msgstr "雲の上にもキンパをお届け。"
+
+msgid "PHOTO_20_SHORT"
+msgstr "飛べペンギン"
+
+msgid "PHOTO_20_TITLE"
+msgstr "空を飛んだペンギン"
+
+msgid "PHOTO_21_GOAL"
+msgstr "レギュラー5番組すべてで王冠獲得"
+
+msgid "PHOTO_21_MEMO"
+msgstr "今日はみんなが主役！"
+
+msgid "PHOTO_21_SHORT"
+msgstr "王冠収集"
+
+msgid "PHOTO_21_TITLE"
+msgstr "全チャンネル王冠コレクター"
+
+msgid "PHOTO_22_GOAL"
+msgstr "今日の放送1話でチェリーを帽子に着地"
+
+msgid "PHOTO_22_HINT"
+msgstr "チェリーは？"
+
+msgid "PHOTO_22_MEMO"
+msgstr "気づいてないのは本人だけ。"
+
+msgid "PHOTO_22_SHORT"
+msgstr "チェリー帽"
+
+msgid "PHOTO_22_TITLE"
+msgstr "チェリー帽ファッション"
+
+msgid "PHOTO_23_GOAL"
+msgstr "ぷにルームで50回むぎゅっと押す"
+
+msgid "PHOTO_23_HINT"
+msgstr "むぎゅむぎゅ…"
+
+msgid "PHOTO_23_MEMO"
+msgstr "手形も記念に残そうか？"
+
+msgid "PHOTO_23_SHORT"
+msgstr "ぷに愛好家"
+
+msgid "PHOTO_23_TITLE"
+msgstr "ぷに愛好家"
+
+msgid "PHOTO_24_GOAL"
+msgstr "起動してからホームのダイヤルを20回"
+
+msgid "PHOTO_24_HINT"
+msgstr "くるくる回す"
+
+msgid "PHOTO_24_MEMO"
+msgstr "待って、アンテナをほどいてから！"
+
+msgid "PHOTO_24_SHORT"
+msgstr "ダイヤル中毒"
+
+msgid "PHOTO_24_TITLE"
+msgstr "ダイヤルの手ざわり中毒"
+
+msgid "PHOTO_25_GOAL"
+msgstr "基本写真1～12番をすべて集める"
+
+msgid "PHOTO_25_MEMO"
+msgstr "明日もこのメンバーでよろしく！"
+
+msgid "PHOTO_25_SHORT"
+msgstr "帰り道の一枚"
+
+msgid "PHOTO_25_TITLE"
+msgstr "PDの帰り道、みんなでパシャリ"
+
+msgid "PHOTO_26_GOAL"
+msgstr "92%スピードで視聴率70%達成"
+
+msgid "PHOTO_26_MEMO"
+msgstr "カメも自分の拍で着いた。"
+
+msgid "PHOTO_26_SHORT"
+msgstr "カメのリズム"
+
+msgid "PHOTO_26_TITLE"
+msgstr "のんびり一拍目"
+
+msgid "PHOTO_27_GOAL"
+msgstr "ちがう番組3本でハード70%達成"
+
+msgid "PHOTO_27_MEMO"
+msgstr "氷山も3回登れば通勤路。"
+
+msgid "PHOTO_27_SHORT"
+msgstr "ハード三峰"
+
+msgid "PHOTO_27_TITLE"
+msgstr "ハード三峰登頂"
+
+msgid "PHOTO_28_GOAL"
+msgstr "ハード＋124%スピードで視聴率90%"
+
+msgid "PHOTO_28_MEMO"
+msgstr "台本より先に着きました。"
+
+msgid "PHOTO_28_SHORT"
+msgstr "ロケット放送"
+
+msgid "PHOTO_28_TITLE"
+msgstr "ロケット生放送"
+
+msgid "PHOTO_29_GOAL"
+msgstr "ゲーセン3種でむずかしい70%達成"
+
+msgid "PHOTO_29_MEMO"
+msgstr "コインかと思って使うところだった。"
+
+msgid "PHOTO_29_SHORT"
+msgstr "金メダル3種"
+
+msgid "PHOTO_29_TITLE"
+msgstr "ゲーセン金メダル"
+
+msgid "PHOTO_2_GOAL"
+msgstr "放送で30コンボ達成"
+
+msgid "PHOTO_2_MEMO"
+msgstr "観客の拍手が鳴りやまない。"
+
+msgid "PHOTO_2_SHORT"
+msgstr "黄金の手"
+
+msgid "PHOTO_2_TITLE"
+msgstr "スタジオの黄金の手"
+
+msgid "PHOTO_30_GOAL"
+msgstr "空振りなしで、ちょうど1拍だけミス"
+
+msgid "PHOTO_30_MEMO"
+msgstr "一粒、どこへ転がったかな？"
+
+msgid "PHOTO_30_SHORT"
+msgstr "一拍ミス"
+
+msgid "PHOTO_30_TITLE"
+msgstr "チェリーひとつだけポロリ"
+
+msgid "PHOTO_31_GOAL"
+msgstr "全拍成功で、空振りをちょうど1回"
+
+msgid "PHOTO_31_MEMO"
+msgstr "それ、祝砲のボタンですけど！"
+
+msgid "PHOTO_31_SHORT"
+msgstr "もう1回"
+
+msgid "PHOTO_31_TITLE"
+msgstr "もう1回押しただけ"
+
+msgid "PHOTO_32_GOAL"
+msgstr "フィーバーでハートを回復して完走"
+
+msgid "PHOTO_32_MEMO"
+msgstr "ばんそうこう1枚につき15拍。"
+
+msgid "PHOTO_32_SHORT"
+msgstr "ハート救急"
+
+msgid "PHOTO_32_TITLE"
+msgstr "ハート救急室"
+
+msgid "PHOTO_33_GOAL"
+msgstr "ハート1つを残して視聴率50%達成"
+
+msgid "PHOTO_33_MEMO"
+msgstr "心臓の音も伴奏に入れる？"
+
+msgid "PHOTO_33_SHORT"
+msgstr "最後のハート"
+
+msgid "PHOTO_33_TITLE"
+msgstr "最後の鼓動"
+
+msgid "PHOTO_34_GOAL"
+msgstr "ガイド「多め」判定「ゆるめ」で50%"
+
+msgid "PHOTO_34_MEMO"
+msgstr "ひよこ照明班、今日もおつかれさま。"
+
+msgid "PHOTO_34_SHORT"
+msgstr "光の案内"
+
+msgid "PHOTO_34_TITLE"
+msgstr "光をたどって"
+
+msgid "PHOTO_35_GOAL"
+msgstr "ガイド「なし」判定「ふつう」で70%"
+
+msgid "PHOTO_35_MEMO"
+msgstr "羽が先にリズムを覚えていた。"
+
+msgid "PHOTO_35_SHORT"
+msgstr "心のリズム"
+
+msgid "PHOTO_35_TITLE"
+msgstr "心の中のメトロノーム"
+
+msgid "PHOTO_36_GOAL"
+msgstr "ホームで音を消してレギュラー50%達成"
+
+msgid "PHOTO_36_MEMO"
+msgstr "ひよこが寝たのでテロップだけで放送。"
+
+msgid "PHOTO_36_SHORT"
+msgstr "無音放送"
+
+msgid "PHOTO_36_TITLE"
+msgstr "しーっ、収録中"
+
+msgid "PHOTO_37_GOAL"
+msgstr "画面効果「ひかえめ」でレギュラー50%"
+
+msgid "PHOTO_37_MEMO"
+msgstr "今日はカップのお茶も波立たない。"
+
+msgid "PHOTO_37_SHORT"
+msgstr "静かな午後"
+
+msgid "PHOTO_37_TITLE"
+msgstr "静かなスタジオ"
+
+msgid "PHOTO_38_GOAL"
+msgstr "クレーンゲーム最後の拍を全部決めて2匹ゲット"
+
+msgid "PHOTO_38_HINT"
+msgstr "ひとつのアームに2匹？"
+
+msgid "PHOTO_38_MEMO"
+msgstr "ひよこは赤いハチマキを最後まで離さなかった。"
+
+msgid "PHOTO_38_SHORT"
+msgstr "2匹！"
+
+msgid "PHOTO_38_TITLE"
+msgstr "なんで君までいるの？"
+
+msgid "PHOTO_3_GOAL"
+msgstr "レギュラー5番組すべてで視聴率50%"
+
+msgid "PHOTO_3_MEMO"
+msgstr "もう局のみんなの顔を覚えた。"
+
+msgid "PHOTO_3_SHORT"
+msgstr "完走"
+
+msgid "PHOTO_3_TITLE"
+msgstr "全チャンネル完走"
+
+msgid "PHOTO_4_GOAL"
+msgstr "制作室のどれかで視聴率50%達成"
+
+msgid "PHOTO_4_MEMO"
+msgstr "ピー音を入れてたら朝だった。"
+
+msgid "PHOTO_4_SHORT"
+msgstr "残業組"
+
+msgid "PHOTO_4_TITLE"
+msgstr "制作室の残業組"
+
+msgid "PHOTO_5_GOAL"
+msgstr "ゲーセン3種で遊ぶ、またはぷに6個"
+
+msgid "PHOTO_5_MEMO"
+msgstr "収録の合間は、ぷにぷに。"
+
+msgid "PHOTO_5_SHORT"
+msgstr "常連"
+
+msgid "PHOTO_5_TITLE"
+msgstr "ゲーセンの常連"
+
+msgid "PHOTO_6_GOAL"
+msgstr "今日の放送3話で視聴率50%達成"
+
+msgid "PHOTO_6_MEMO"
+msgstr "チェリーはいつも別のスタジオに。"
+
+msgid "PHOTO_6_SHORT"
+msgstr "捜索隊"
+
+msgid "PHOTO_6_TITLE"
+msgstr "チェリー捜索隊"
+
+msgid "PHOTO_7_GOAL"
+msgstr "ハード放送で視聴率70%達成"
+
+msgid "PHOTO_7_MEMO"
+msgstr "待って、楽譜が倍になってるけど？"
+
+msgid "PHOTO_7_SHORT"
+msgstr "ハード初挑戦"
+
+msgid "PHOTO_7_TITLE"
+msgstr "ハードモードデビュー"
+
+msgid "PHOTO_8_GOAL"
+msgstr "124%スピードの放送で視聴率70%"
+
+msgid "PHOTO_8_MEMO"
+msgstr "視聴者の皆さま、倍速ではありません。"
+
+msgid "PHOTO_8_SHORT"
+msgstr "早送り"
+
+msgid "PHOTO_8_TITLE"
+msgstr "早送りの達人"
+
+msgid "PHOTO_9_GOAL"
+msgstr "番外編のボス戦でリモコン大王に勝利"
+
+msgid "PHOTO_9_MEMO"
+msgstr "チャンネル権は局が守り抜いた。"
+
+msgid "PHOTO_9_SHORT"
+msgstr "リモコン大王"
+
+msgid "PHOTO_9_TITLE"
+msgstr "リモコン大王を撃破"
+
+msgid "PHOTO_ARCADE_GOAL"
+msgstr "ゲーム {n} / 3種   ·   ぷに {squishy}個"
+
+msgid "PHOTO_BASIC"
+msgstr "基本写真 {n} / 12枚"
+
+msgid "PHOTO_GROUP_ALL"
+msgstr "すべて"
+
+msgid "PHOTO_GROUP_ARCADE"
+msgstr "ゲーセン"
+
+msgid "PHOTO_GROUP_COUNT"
+msgstr "{group}の写真  {n} / {total}枚"
+
+msgid "PHOTO_GROUP_DARE"
+msgstr "挑戦"
+
+msgid "PHOTO_GROUP_OOPS"
+msgstr "失敗"
+
+msgid "PHOTO_GROUP_SECRET"
+msgstr "秘密"
+
+msgid "PHOTO_GROUP_SETUP"
+msgstr "設定"
+
+msgid "PHOTO_GROUP_SHOW"
+msgstr "放送"
+
+msgid "PHOTO_LIST"
+msgstr "一覧へ"
+
+msgid "PHOTO_MEMO"
+msgstr "PDメモ  ·  {group}"
+
+msgid "PHOTO_MINI_1"
+msgstr "番組 50%"
+
+msgid "PHOTO_MINI_10"
+msgstr "王冠ゲット"
+
+msgid "PHOTO_MINI_13"
+msgstr "プロ 90%"
+
+msgid "PHOTO_MINI_19"
+msgstr "罠をよける"
+
+msgid "PHOTO_MINI_20"
+msgstr "むず 70%"
+
+msgid "PHOTO_MINI_26"
+msgstr "速さ 92%"
+
+msgid "PHOTO_MINI_28"
+msgstr "ハード 124%"
+
+msgid "PHOTO_MINI_30"
+msgstr "一拍だけ"
+
+msgid "PHOTO_MINI_31"
+msgstr "空振り1回"
+
+msgid "PHOTO_MINI_32"
+msgstr "熱で回復"
+
+msgid "PHOTO_MINI_33"
+msgstr "ハート1つ"
+
+msgid "PHOTO_MINI_34"
+msgstr "ガイド多め"
+
+msgid "PHOTO_MINI_35"
+msgstr "ガイドなし"
+
+msgid "PHOTO_MINI_36"
+msgstr "音を消す"
+
+msgid "PHOTO_MINI_37"
+msgstr "効果ひかえめ"
+
+msgid "PHOTO_MINI_38"
+msgstr "2匹同時"
+
+msgid "PHOTO_MINI_4"
+msgstr "制作室 50%"
+
+msgid "PHOTO_MINI_7"
+msgstr "ハード 70%"
+
+msgid "PHOTO_MINI_8"
+msgstr "速さ 124%"
+
+msgid "PHOTO_MINI_9"
+msgstr "ボスに勝利"
+
+msgid "PHOTO_NEW"
+msgstr "{name} · 新着"
+
+msgid "PHOTO_NEW_A11Y"
+msgid_plural "PHOTO_NEW_A11Y"
+msgstr[0] "{name}、新しい実績写真{n}枚"
+
+msgid "PHOTO_NEXT"
+msgstr "次へ"
+
+msgid "PHOTO_OPEN_TIP"
+msgstr "写真をタップしてPDメモを見る"
+
+msgid "PHOTO_PAGE"
+msgstr "{n} / {total}ページ"
+
+msgid "PHOTO_PREV"
+msgstr "前へ"
+
+msgid "PHOTO_SAVE"
+msgstr "写真を保存"
+
+msgid "PHOTO_SECRET_11"
+msgstr "視聴率が底を打ったらどうなる？"
+
+msgid "PHOTO_SECRET_12"
+msgstr "星ひとつに、あと一歩の瞬間"
+
+msgid "PHOTO_SECRET_22"
+msgstr "1話のチェリーがとんでもない所に？"
+
+msgid "PHOTO_SECRET_23"
+msgstr "ぷにをたくさんむぎゅっとして"
+
+msgid "PHOTO_SECRET_24"
+msgstr "ホームでチャンネルを回し続けたら？"
+
+msgid "PHOTO_STICKER_TAB"
+msgstr "シール {n}/5"
+
+msgid "PHOTO_TAB"
+msgstr "実績写真 {n}/{total}"
+
+msgid "PHOTO_TIP_FASTEST"
+msgstr "難易度で速さをいちばん右に"
+
+msgid "PHOTO_TIP_SETUP"
+msgstr "難易度ふつう、標準の速さのまま最後まで"
+
+msgid "PHOTO_TIP_SLOWEST"
+msgstr "難易度で速さをいちばん左に"
+
+msgid "PHOTO_TITLE"
+msgstr "実績写真"
+
+msgid "PHOTO_TOAST_A11Y"
+msgstr "{name} · 実績写真を見る"
+
+msgid "PHOTO_TOAST_MANY"
+msgstr "新しい実績写真が{n}枚できたよ！"
+
+msgid "PHOTO_TOAST_ONE"
+msgstr "パシャ！  {name}"
+
+msgid "PHOTO_UNDEVELOPED"
+msgstr "未現像   ·   {group}"
+
+msgid "RESULT_ACCURACY"
+msgstr "ピッタリ率"
+
+msgid "RESULT_ALBUM"
+msgstr "記念アルバム"
+
+msgid "RESULT_AVERAGE"
+msgstr "平均視聴率"
+
+msgid "RESULT_BACK_A11Y"
+msgstr "番組選択へ戻る"
+
+msgid "RESULT_BARS"
+msgstr "区間"
+
+msgid "RESULT_BAR_CHART"
+msgstr "区間成功率"
+
+msgid "RESULT_BEST_COMBO"
+msgstr "最高  {n}コンボ"
+
+msgid "RESULT_BEST_COMBO_SHORT"
+msgstr "最高{n}コンボ"
+
+msgid "RESULT_CROWN_CLEAN"
+msgstr "空振りなしで全部ピッタリなら王冠！"
+
+msgid "RESULT_DEMO_FIRST"
+msgstr "先にお手本を見る >"
+
+msgid "RESULT_DEMO_OVER"
+msgstr "お手本おわり！"
+
+msgid "RESULT_DETAILS"
+msgstr "記録を見る"
+
+msgid "RESULT_DUO_TIE"
+msgstr "互角の勝負！"
+
+msgid "RESULT_DUO_WIN"
+msgstr "{player}Pがリード！"
+
+msgid "RESULT_EASY_RETRY"
+msgstr "判定ゆるめでもう一度 >"
+
+msgid "RESULT_ENCORE_RETRY"
+msgstr "アンコール再挑戦"
+
+msgid "RESULT_ENCORE_TRY"
+msgstr "無限アンコールに挑戦"
+
+msgid "RESULT_FELL"
+msgstr "NGでカット！撮り直そう！"
+
+msgid "RESULT_FINALE"
+msgstr "集合写真が解放！見に行く  >"
+
+msgid "RESULT_FINALE_LINE"
+msgstr "放送はまだまだ続く！"
+
+msgid "RESULT_FLOP_RIBBON"
+msgstr "生放送 大惨事"
+
+msgid "RESULT_GRAPH_TIP"
+msgstr "グラフをタップで区間練習"
+
+msgid "RESULT_HARD_NAME"
+msgstr "{name} ハード"
+
+msgid "RESULT_HARD_TRY"
+msgstr "ハードに挑戦"
+
+msgid "RESULT_HITS"
+msgstr "成功  {hits} / {total}"
+
+msgid "RESULT_LEAN"
+msgstr "{sec}秒{side} · 手に合わせる  >"
+
+msgid "RESULT_LEANED"
+msgstr "合わせたよ！次の放送から · 元に戻す  >"
+
+msgid "RESULT_LEAN_EARLY"
+msgstr "早め"
+
+msgid "RESULT_LEAN_LATE"
+msgstr "遅れ気味"
+
+msgid "RESULT_MARK_STAR"
+msgstr "視聴率{pct}%で星もう1つ！"
+
+msgid "RESULT_MORE_CROWN"
+msgid_plural "RESULT_MORE_CROWN"
+msgstr[0] "あと{n}回ピッタリで王冠！"
+
+msgid "RESULT_MORE_OPEN"
+msgid_plural "RESULT_MORE_OPEN"
+msgstr[0] "あと{n}回で{name}解放"
+
+msgid "RESULT_MORE_STAR"
+msgid_plural "RESULT_MORE_STAR"
+msgstr[0] "あと{n}回で星もう1つ！"
+
+msgid "RESULT_NEXT"
+msgstr "次の番組"
+
+msgid "RESULT_ONE_MORE"
+msgstr "もう一回！"
+
+msgid "RESULT_PEEK"
+msgstr "{name}   プレビュー  >"
+
+msgid "RESULT_PEEK_A11Y"
+msgstr "{name} 無料プレビュー"
+
+msgid "RESULT_PLAY_MYSELF"
+msgstr "自分でやる"
+
+msgid "RESULT_RECORD_TITLE"
+msgstr "{name} 放送記録"
+
+msgid "RESULT_REPLAY"
+msgstr "やり直す"
+
+msgid "RESULT_REPORT"
+msgstr "リズムレポート"
+
+msgid "RESULT_SAVE_FAIL"
+msgstr "記録の保存に失敗"
+
+msgid "RESULT_SEE_ENDING"
+msgstr "エンディングを見る"
+
+msgid "RESULT_SEE_STICKER"
+msgstr "ステッカーを見る"
+
+msgid "RESULT_SERIES"
+msgstr "5番組連続放送"
+
+msgid "RESULT_SERIES_DONE"
+msgstr "5番組ぜんぶ完走！"
+
+msgid "RESULT_SPECIAL_ENDING"
+msgstr "特別エンディング"
+
+msgid "RESULT_SPEED_TRY"
+msgstr "スピードに挑戦"
+
+msgid "RESULT_TO_OPEN"
+msgstr "遊べる番組へ"
+
+msgid "RESULT_TO_SPECIAL"
+msgstr "特番メニューへ"
+
+msgid "RESULT_TRY_IT"
+msgstr "次は自分でやってみる？"
+
+msgid "RESULT_TUNE"
+msgstr "リズムがズレる？合わせに行く  >"
+
+msgid "RESULT_WATCH_AGAIN"
+msgstr "もう一度見る"
+
+msgid "REVIEW_COUNT_EXACT"
+msgstr "正確 {n}回"
+
+msgid "REVIEW_COUNT_MISS"
+msgstr "{exact} · ミス {n}回"
+
+msgid "REVIEW_EARLY"
+msgstr "早く離した"
+
+msgctxt "camera"
+msgid "REVIEW_EARLY"
+msgstr "早く動いた"
+
+msgctxt "edit"
+msgid "REVIEW_EARLY"
+msgstr "早く投げた"
+
+msgid "REVIEW_EARLY_SHORT"
+msgstr "早い"
+
+msgid "REVIEW_EXACT"
+msgstr "正確"
+
+msgid "REVIEW_EXTRAS"
+msgid_plural "REVIEW_EXTRAS"
+msgstr[0] "余分なタップ {n}回  ·  {note}"
+
+msgid "REVIEW_FAST"
+msgstr "速い"
+
+msgid "REVIEW_FIRST"
+msgstr "最初の区間"
+
+msgid "REVIEW_HITS"
+msgstr "成功"
+
+msgid "REVIEW_HOLD"
+msgstr "長押し"
+
+msgctxt "camera"
+msgid "REVIEW_HOLD"
+msgstr "止まる"
+
+msgctxt "edit"
+msgid "REVIEW_HOLD"
+msgstr "つかむ"
+
+msgid "REVIEW_MISS"
+msgstr "ミス"
+
+msgid "REVIEW_NEXT"
+msgstr "次の区間"
+
+msgid "REVIEW_NOT_SAVED"
+msgstr "練習の記録は保存されません"
+
+msgid "REVIEW_NTH"
+msgstr "{n}番目"
+
+msgid "REVIEW_OVER"
+msgstr "時間切れ"
+
+msgid "REVIEW_OVER_SHORT"
+msgstr "超過"
+
+msgid "REVIEW_RELEASE"
+msgstr "離す"
+
+msgctxt "camera"
+msgid "REVIEW_RELEASE"
+msgstr "またシュッ"
+
+msgctxt "edit"
+msgid "REVIEW_RELEASE"
+msgstr "投げる"
+
+msgid "REVIEW_SLOW"
+msgstr "遅い"
+
+msgid "REVIEW_TAP"
+msgstr "ドン"
+
+msgctxt "camera"
+msgid "REVIEW_TAP"
+msgstr "シュッ"
+
+msgctxt "edit"
+msgid "REVIEW_TAP"
+msgstr "スッ"
+
+msgid "REVIEW_TIP_BIG"
+msgstr "大きな点だけ合わせよう"
+
+msgid "REVIEW_TIP_COPY"
+msgstr "お手本の間隔をマネしよう"
+
+msgid "REVIEW_TIP_LATER"
+msgstr "もう少しだけ遅く"
+
+msgid "REVIEW_TIP_LINE"
+msgstr "線に沿って長押し、白い輪で離す"
+
+msgctxt "camera"
+msgid "REVIEW_TIP_LINE"
+msgstr "線のあいだじっと、白い輪でシュッ！"
+
+msgctxt "edit"
+msgid "REVIEW_TIP_LINE"
+msgstr "線に沿ってつかみ、白い輪でポイ！"
+
+msgid "REVIEW_TIP_LONGER"
+msgstr "白い輪までもう少し長く押そう"
+
+msgctxt "camera"
+msgid "REVIEW_TIP_LONGER"
+msgstr "白い輪まで指を止めておこう"
+
+msgctxt "edit"
+msgid "REVIEW_TIP_LONGER"
+msgstr "白い輪までもう少しつかんでいよう"
+
+msgid "REVIEW_TIP_PERFECT"
+msgstr "ぜんぶの拍がピッタリ！"
+
+msgid "REVIEW_TIP_RELEASE"
+msgstr "白い輪に着いたらすぐ離そう"
+
+msgctxt "camera"
+msgid "REVIEW_TIP_RELEASE"
+msgstr "白い輪に着いたらすぐシュッ"
+
+msgctxt "edit"
+msgid "REVIEW_TIP_RELEASE"
+msgstr "白い輪に着いたらすぐ投げよう"
+
+msgid "REVIEW_TIP_SOONER"
+msgstr "もう少しだけ早く"
+
+msgid "REVIEW_TITLE"
+msgstr "{name}  ·  練習 {i} / {n}"
+
+msgid "REVIEW_TO_RESULT"
+msgstr "結果へ"
+
+msgid "RING_FREEZE"
+msgstr "じっと"
+
+msgid "RING_GRAB"
+msgstr "つかむ"
+
+msgid "RING_HOLD"
+msgstr "長押し"
+
+msgid "RING_RELEASE"
+msgstr "離す！"
+
+msgid "RING_TAP"
+msgstr "カン！"
+
+msgid "SCOOP_BASEBALL"
+msgstr "場外への一発、スタンド騒然"
+
+msgid "SCOOP_BLEEP"
+msgstr "秘密を守ったピー音、ギャラ急騰"
+
+msgid "SCOOP_CANCELED"
+msgstr "電撃打ち切り…リモコンは無事か"
+
+msgid "SCOOP_CAPTION"
+msgstr "テロップ1行で一家爆笑"
+
+msgid "SCOOP_CUTIN"
+msgstr "ドクロのギャラ、主役超え"
+
+msgid "SCOOP_DUO_BLAME"
+msgstr "放送事故の主犯は{player}P…「手がすべった」"
+
+msgid "SCOOP_DUO_EVEN"
+msgstr "事故も半分こ…共同謝罪"
+
+msgid "SCOOP_DUO_PERFECT"
+msgstr "息ピッタリ！PDコンビ結成"
+
+msgid "SCOOP_EXTENDED"
+msgstr "放送延長の要望にPD冷や汗"
+
+msgid "SCOOP_GIMBAP"
+msgstr "キンパ、端っこまで完売"
+
+msgid "SCOOP_MISSING"
+msgstr "生放送直後、PDが行方不明"
+
+msgid "SCOOP_MOCHI"
+msgstr "もち、月の軌道に突入"
+
+msgid "SCOOP_PENGUIN"
+msgstr "南極全域に拍手注意報"
+
+msgid "SCOOP_PUDDING"
+msgstr "スプーン1本、全国を揺らす"
+
+msgid "SCOOP_REMIX"
+msgstr "チャンネル回すたび大当たり"
+
+msgid "SCOOP_SERIES"
+msgstr "5本掛け持ちPD、やっと退勤"
+
+msgid "SCOOP_STUDIO"
+msgstr "締切を守ったPD、伝説に"
+
+msgid "SCOOP_SURVIVED"
+msgstr "ギリギリ生存…来週も放送"
+
+msgid "SECRET_BATTER_1A"
+msgstr "こっそり"
+
+msgid "SECRET_BATTER_2A"
+msgstr "毎日|遅刻"
+
+msgid "SECRET_BATTER_2B"
+msgstr "カツラ|です"
+
+msgid "SECRET_BATTER_2C"
+msgstr "チキン|泥棒"
+
+msgid "SECRET_BATTER_3A"
+msgstr "試合|中に|寝る"
+
+msgid "SECRET_BATTER_3B"
+msgstr "私より|打て|ません"
+
+msgid "SECRET_BATTER_4A"
+msgstr "弁当|二つ|一人で|食べる"
+
+msgid "SECRET_BATTER_LONG_A"
+msgstr "いびきがすごいです"
+
+msgid "SECRET_BATTER_LONG_B"
+msgstr "私のお菓子を食べます"
+
+msgid "SECRET_BLEEP"
+msgstr "ピー！"
+
+msgid "SECRET_BLEEP_LONG"
+msgstr "ピー"
+
+msgid "SECRET_LEAKED"
+msgstr "流れちゃった!!"
+
+msgid "SECRET_OPEN_BATTER"
+msgstr "監督ってね…"
+
+msgid "SECRET_OPEN_PENGUIN"
+msgstr "じつはボク…"
+
+msgid "SECRET_OPEN_RABBIT"
+msgstr "もちの秘伝はね…"
+
+msgid "SECRET_PENGUIN_1A"
+msgstr "ホント"
+
+msgid "SECRET_PENGUIN_2A"
+msgstr "泳げ|ません"
+
+msgid "SECRET_PENGUIN_2B"
+msgstr "寒いの|苦手"
+
+msgid "SECRET_PENGUIN_2C"
+msgstr "運動|キライ"
+
+msgid "SECRET_PENGUIN_3A"
+msgstr "踊りも|全部|デタラメ"
+
+msgid "SECRET_PENGUIN_3B"
+msgstr "水が|ちょっと|こわい"
+
+msgid "SECRET_PENGUIN_4A"
+msgstr "まだ|ママと|一緒に|寝てる"
+
+msgid "SECRET_PENGUIN_LONG_A"
+msgstr "氷がこわいです"
+
+msgid "SECRET_PENGUIN_LONG_B"
+msgstr "家でストーブつけてます"
+
+msgid "SECRET_PRAISE"
+msgstr "監督|マジ|最高！"
+
+msgid "SECRET_RABBIT_1A"
+msgstr "ただの"
+
+msgid "SECRET_RABBIT_2A"
+msgstr "スーパーの|もちです"
+
+msgid "SECRET_RABBIT_2B"
+msgstr "レンジで|チン"
+
+msgid "SECRET_RABBIT_2C"
+msgstr "買って|きました"
+
+msgid "SECRET_RABBIT_3A"
+msgstr "お隣の|もちを|買った"
+
+msgid "SECRET_RABBIT_3B"
+msgstr "つかなくても|味は|同じ"
+
+msgid "SECRET_RABBIT_4A"
+msgstr "実は|パンの|ほうが|好き"
+
+msgid "SECRET_RABBIT_LONG_A"
+msgstr "全部おばあちゃん作です"
+
+msgid "SECRET_RABBIT_LONG_B"
+msgstr "きねは小道具です"
+
+msgid "SECRET_RULE"
+msgstr "失言をピーで隠そう！"
+
+msgid "SERIES_NOTE"
+msgstr "選んだチャンネルから5番組を順番に"
+
+msgid "SERIES_TITLE"
+msgstr "5本連続"
+
+msgid "SET_ADS_NONE"
+msgstr "広告なし"
+
+msgid "SET_ADS_ON"
+msgstr "オン"
+
+msgid "SET_BACKUP"
+msgstr "バックアップ"
+
+msgid "SET_BACKUP_NOTE"
+msgstr "記録をファイルに保存"
+
+msgid "SET_CALLS"
+msgstr "合図の声"
+
+msgid "SET_CALLS_NOTE"
+msgstr "鐘は変化、カチカチは連打の合図"
+
+msgid "SET_CREDITS_FONT"
+msgstr "フォント"
+
+msgid "SET_CREDITS_VOICE"
+msgstr "AI音声"
+
+msgid "SET_CUES"
+msgstr "リズム表示"
+
+msgid "SET_CUES_MORE"
+msgstr "多め"
+
+msgid "SET_CUES_MORE_NOTE"
+msgstr "上のリズム点と出演者のヒントを最後まで表示"
+
+msgid "SET_CUES_OFF"
+msgstr "なし"
+
+msgid "SET_CUES_OFF_NOTE"
+msgstr "音と動きだけで合わせる"
+
+msgid "SET_CUES_ON"
+msgstr "標準"
+
+msgid "SET_CUES_ON_NOTE"
+msgstr "円が重なったらタップ"
+
+msgid "SET_FILES"
+msgstr "記録のバックアップ"
+
+msgid "SET_FX"
+msgstr "画面効果"
+
+msgid "SET_FX_ALL"
+msgstr "すべて"
+
+msgid "SET_FX_ALL_NOTE"
+msgstr "効果をすべて表示"
+
+msgid "SET_FX_AUTO"
+msgstr "自動"
+
+msgid "SET_FX_AUTO_NOTE"
+msgstr "端末の設定に合わせる"
+
+msgid "SET_FX_AUTO_NOW"
+msgstr "自動 · {now}"
+
+msgid "SET_FX_LESS"
+msgstr "控えめ"
+
+msgid "SET_FX_LESS_NOTE"
+msgstr "動きを減らす"
+
+msgid "SET_LANGUAGE"
+msgstr "言語 / Language"
+
+msgid "SET_LANGUAGE_AUTO"
+msgstr "自動 (Auto)"
+
+msgid "SET_LANGUAGE_AUTO_NOTE"
+msgstr "端末の言語に合わせる"
+
+msgid "SET_RESTORE"
+msgstr "復元"
+
+msgid "SET_RESTORE_NOTE"
+msgstr "今と比べて高い記録が残ります"
+
+msgid "SET_SAVE_FAIL"
+msgstr "設定を保存できませんでした"
+
+msgid "SET_TIMING"
+msgstr "判定"
+
+msgid "SET_TIMING_EASY"
+msgstr "ゆるめ"
+
+msgid "SET_TIMING_EASY_NOTE"
+msgstr "レギュラーと制作室で少しズレてもOK"
+
+msgid "SET_TIMING_NORMAL"
+msgstr "ふつう"
+
+msgid "SET_TIMING_NORMAL_NOTE"
+msgstr "もとの判定です"
+
+msgid "SET_TITLE"
+msgstr "設定"
+
+msgid "SHOP_BUY"
+msgstr "{price}  ·  買い切り"
+
+msgid "SHOP_ENCORE"
+msgstr "アンコール{n}区間突破で1回復活"
+
+msgid "SHOP_PITCH"
+msgstr "番組もゲーセンも広告なしで遊び放題!"
+
+msgid "SHOP_RESTORE"
+msgstr "購入を復元"
+
+msgid "SHOP_THANKS"
+msgstr "ありがとう!"
+
+msgid "SHORTS_ALL_HANDS"
+msgstr "全員出動！"
+
+msgid "SHORTS_ALL_HIT"
+msgstr "全部成功！  次の回にも挑戦しよう"
+
+msgid "SHORTS_BEST"
+msgstr "最高 {pct}%"
+
+msgid "SHORTS_BONUS"
+msgstr "ボーナス放送"
+
+msgid "SHORTS_BONUS_BUTTON"
+msgstr "全員出動  ·  5本連続     最高 {pct}%"
+
+msgid "SHORTS_BONUS_START"
+msgstr "ボーナス放送スタート"
+
+msgid "SHORTS_DAILY"
+msgstr "今日の{n}話を見る"
+
+msgid "SHORTS_DAILY_STAMP"
+msgstr "今日の{n}話 · 金スタンプ挑戦"
+
+msgid "SHORTS_FACTS"
+msgstr "{n}シーン  ·  約{sec}秒  ·  {rec}"
+
+msgid "SHORTS_GET"
+msgstr "{name}を受け取る"
+
+msgid "SHORTS_HOME"
+msgstr "番組選択へ"
+
+msgid "SHORTS_ICON_A11Y"
+msgstr "今日の放送 · チェリーのゆくえ"
+
+msgid "SHORTS_LAND_1"
+msgstr "最後は2と4でタップ！"
+
+msgid "SHORTS_LAND_2"
+msgstr "最後は1と3をお休み"
+
+msgid "SHORTS_LAND_3"
+msgstr "着地成功！次は前の連打をねらおう"
+
+msgid "SHORTS_MORE_STARS"
+msgid_plural "SHORTS_MORE_STARS"
+msgstr[0] "あと星{n}個で5本連続に挑戦！"
+
+msgid "SHORTS_NEW_RECORD"
+msgstr "視聴率 · 新記録！"
+
+msgid "SHORTS_PICKED"
+msgstr "{n}話を選択中"
+
+msgid "SHORTS_RECAP"
+msgstr "成功 {hits} / {total}    ·    空振り {n}回"
+
+msgid "SHORTS_RETAKE"
+msgstr "撮り直す"
+
+msgid "SHORTS_SEE"
+msgstr "{n}話を見る"
+
+msgid "SHORTS_STAMPED"
+msgstr "今日の金スタンプをもらった！"
+
+msgid "SHORTS_STAMP_GOAL"
+msgstr "視聴率70%で金スタンプ！"
+
+msgid "SHORTS_STAMP_GOT"
+msgstr "金スタンプ獲得！"
+
+msgid "SHORTS_START"
+msgstr "{n}話スタート"
+
+msgid "SHORTS_START_1"
+msgstr "はじめてなら1話から"
+
+msgid "SHORTS_TAB"
+msgstr "{n}話"
+
+msgid "SHORTS_TAB_A11Y"
+msgstr "{n}話 {name} 星{stars}つ"
+
+msgid "SHORTS_TAB_TODAY"
+msgstr "{name} · 今日の放送"
+
+msgid "SHORTS_TIP_RELAY"
+msgstr "各番組の最後の4区間をつなげて叩こう"
+
+msgid "SHORTS_TITLE"
+msgstr "チェリーの行方"
+
+msgid "SHORTS_TODAY"
+msgstr "今日は{n}話  ·"
+
+msgid "SHORTS_TODAY_TAG"
+msgstr "今日"
+
+msgid "SHORTS_UNLOCKED"
+msgstr "星14個達成！全員出動が解放"
+
+msgid "SHORTS_UNTRIED"
+msgstr "未挑戦"
+
+msgid "SHORT_ARRIVAL_1"
+msgstr "となりの球場でチェリー発見。"
+
+msgid "SHORT_ARRIVAL_2"
+msgstr "シェフの帽子でチェリー発見。"
+
+msgid "SHORT_ARRIVAL_3"
+msgstr "プリンの塔から始球式の球に転職。"
+
+msgid "SHORT_CUT_END"
+msgstr "撮影終了！"
+
+msgid "SHORT_CUT_GREAT"
+msgstr "見事なフィニッシュ！"
+
+msgid "SHORT_CUT_NEXT"
+msgstr "次のシーン準備！"
+
+msgid "SHORT_GOOD_2"
+msgstr "外野スタンドまで飛んだ！"
+
+msgid "SHORT_GOOD_3"
+msgstr "チェリーは抜いて月へ送った。"
+
+msgid "SHORT_GOOD_4"
+msgstr "もちの中にチェリーがすぽっ！"
+
+msgid "SHORT_GOOD_5"
+msgstr "ウサギは目撃者だった！"
+
+msgid "SHORT_GOOD_6"
+msgstr "犯人はリモコンの電源ボタン！"
+
+msgid "SHORT_GOOD_7"
+msgstr "プリン1皿で手を打った。"
+
+msgid "SHORT_GOOD_8"
+msgstr "全国生放送のオファーが来た！"
+
+msgid "SHORT_HOOK_1"
+msgstr "プリンの塔にチェリーをのせて。"
+
+msgid "SHORT_HOOK_2"
+msgstr "マウンドの球、なんだかプニプニ。"
+
+msgid "SHORT_HOOK_3"
+msgstr "試合後、選手団のお弁当注文です。"
+
+msgid "SHORT_HOOK_4"
+msgstr "月のもち屋に誤配されました。"
+
+msgid "SHORT_HOOK_5"
+msgstr "もちにチェリーを入れたのは誰？"
+
+msgid "SHORT_HOOK_6"
+msgstr "赤いボタンが勝手にチャンネルを。"
+
+msgid "SHORT_HOOK_7"
+msgstr "チェリーがギャラを要求しています。"
+
+msgid "SHORT_HOOK_8"
+msgstr "5チームを一気に指揮して！"
+
+msgid "SHORT_OOPS_2"
+msgstr "ホームラン球を逃してペンギンもポカン！"
+
+msgid "SHORT_OOPS_3"
+msgstr "キンパ1本に箱が3つ。"
+
+msgid "SHORT_OOPS_4"
+msgstr "もちが月まで伸びた。"
+
+msgid "SHORT_OOPS_5"
+msgstr "ウサギがチェリーと報道された。"
+
+msgid "SHORT_OOPS_6"
+msgstr "また転がった。生放送なのに！"
+
+msgid "SHORT_OOPS_7"
+msgstr "精算に帽子だけ来た。"
+
+msgid "SHORT_OOPS_8"
+msgstr "視聴者が再放送を希望！"
+
+msgid "SHORT_TIP_BASEBALL"
+msgstr "当たる瞬間カーン！最後に短く2回"
+
+msgid "SHORT_TIP_GIMBAP"
+msgstr "包丁が下りたらタップ！3回ずつ速く"
+
+msgid "SHORT_TIP_MOCHI"
+msgstr "きねで長押し、耳が開いたら離す"
+
+msgid "SHORT_TIP_PENGUIN"
+msgstr "羽を合わせたらタップ！連続拍手に注意"
+
+msgid "SHORT_TIP_PUDDING"
+msgstr "8回タップ！最後は2拍目と4拍目だけ"
+
+msgid "SHORT_TITLE_1"
+msgstr "チェリーはどこへ？"
+
+msgid "SHORT_TITLE_2"
+msgstr "赤い野球ボールの正体"
+
+msgid "SHORT_TITLE_3"
+msgstr "弁当、チェリー抜きで"
+
+msgid "SHORT_TITLE_4"
+msgstr "チェリー1粒、もち1個"
+
+msgid "SHORT_TITLE_5"
+msgstr "ウサギの釈明会見"
+
+msgid "SHORT_TITLE_6"
+msgstr "リモコン没収作戦"
+
+msgid "SHORT_TITLE_7"
+msgstr "1粒のギャラ"
+
+msgid "SHORT_TITLE_8"
+msgstr "全員出動！チェリー生放送"
+
+msgid "SHOW_BASEBALL_CUE"
+msgstr "ボールが来たらカーン！"
+
+msgid "SHOW_BASEBALL_ENDING"
+msgstr "サヨナラ満塁ホームラン"
+
+msgid "SHOW_BASEBALL_HELP"
+msgstr "ボールがバットに当たる瞬間にカーン！"
+
+msgid "SHOW_BASEBALL_SHORT"
+msgstr "野球"
+
+msgid "SHOW_BASEBALL_TITLE"
+msgstr "野球生中継"
+
+msgid "SHOW_BLEEP_CUE"
+msgstr "短ければタップ！長ければ長押し！"
+
+msgid "SHOW_BLEEP_ENDING"
+msgstr "ヒミツは全部守った！"
+
+msgid "SHOW_BLEEP_HELP"
+msgstr "ヒミツが流れないよう「ピー」で隠そう"
+
+msgid "SHOW_BLEEP_SHORT"
+msgstr "音響室"
+
+msgid "SHOW_BLEEP_TITLE"
+msgstr "音響室 ピー音で隠せ！"
+
+msgid "SHOW_CAMERA_CUE"
+msgstr "逃げたらシュッ！止まったらじっと！"
+
+msgid "SHOW_CAMERA_ENDING"
+msgstr "本日の名シーン誕生！"
+
+msgid "SHOW_CAMERA_HELP"
+msgstr "逃げ回る出演者を左右スワイプで追いかけよう"
+
+msgid "SHOW_CAMERA_SHORT"
+msgstr "カメラ室"
+
+msgid "SHOW_CAMERA_TITLE"
+msgstr "カメラ室 逃げたらシュッと追え！"
+
+msgid "SHOW_CAMERA_TOUCH"
+msgstr "追跡"
+
+msgid "SHOW_CAPTION_CUE"
+msgstr "キーごとにタップ！長いのは長押し！"
+
+msgid "SHOW_CAPTION_ENDING"
+msgstr "本日のテロップ職人！"
+
+msgid "SHOW_CAPTION_HELP"
+msgstr "キーボードでテロップ入力。長いキーは長押し！"
+
+msgid "SHOW_CAPTION_SHORT"
+msgstr "テロップ室"
+
+msgid "SHOW_CAPTION_TITLE"
+msgstr "テロップ室 カタカタ！"
+
+msgid "SHOW_CUTIN_CUE"
+msgstr "ドクロはタップ！魂は長押し！"
+
+msgid "SHOW_CUTIN_ENDING"
+msgstr "ドクロも笑って帰った！"
+
+msgid "SHOW_CUTIN_HELP"
+msgstr "寒いギャグにはレバーでドクロを落とそう"
+
+msgid "SHOW_CUTIN_SHORT"
+msgstr "カットイン室"
+
+msgid "SHOW_CUTIN_TITLE"
+msgstr "カットイン室 スベったらドクロ！"
+
+msgid "SHOW_CUTOFF_BANNER"
+msgstr "強制終了!!"
+
+msgid "SHOW_EDIT_CUE"
+msgstr "NGはスッ！長いのはつかんでポイ！"
+
+msgid "SHOW_EDIT_ENDING"
+msgstr "編集で救われた！"
+
+msgid "SHOW_EDIT_HELP"
+msgstr "NGシーンを上下にスッとなぞってカット"
+
+msgid "SHOW_EDIT_SHORT"
+msgstr "編集室"
+
+msgid "SHOW_EDIT_TITLE"
+msgstr "編集室 NGはチョキン！"
+
+msgid "SHOW_EDIT_TOUCH"
+msgstr "なぞり"
+
+msgid "SHOW_EPISODE"
+msgstr "{name}"
+
+msgid "SHOW_GIMBAP_CUE"
+msgstr "包丁が下りたらタップ！"
+
+msgid "SHOW_GIMBAP_ENDING"
+msgstr "終電はキンパ列車"
+
+msgid "SHOW_GIMBAP_HELP"
+msgstr "包丁が下りたらタップ！寝かせたらお休み。"
+
+msgid "SHOW_GIMBAP_SHORT"
+msgstr "キンパ"
+
+msgid "SHOW_GIMBAP_TITLE"
+msgstr "キンパ工場"
+
+msgid "SHOW_MOCHI_CUE"
+msgstr "きねが当たったらドン！"
+
+msgid "SHOW_MOCHI_ENDING"
+msgstr "月までもう一回"
+
+msgid "SHOW_MOCHI_HELP"
+msgstr "きねが当たったらドン！もちが伸びたら長押しして離す。"
+
+msgid "SHOW_MOCHI_SHORT"
+msgstr "もち"
+
+msgid "SHOW_MOCHI_TITLE"
+msgstr "もちつき大会"
+
+msgid "SHOW_PENGUIN_CUE"
+msgstr "羽を合わせたらタップ！"
+
+msgid "SHOW_PENGUIN_ENDING"
+msgstr "氷上のアンコール"
+
+msgid "SHOW_PENGUIN_HELP"
+msgstr "羽を合わせたら拍手みたいにタップ！"
+
+msgid "SHOW_PENGUIN_SHORT"
+msgstr "ペンギン"
+
+msgid "SHOW_PENGUIN_TITLE"
+msgstr "ペンギン体操"
+
+msgid "SHOW_PUDDING_CUE"
+msgstr "スプーンが触れたらタップ"
+
+msgid "SHOW_PUDDING_ENDING"
+msgstr "ひとさじの反動"
+
+msgid "SHOW_PUDDING_HELP"
+msgstr "スプーンがプリンに触れたらタップ"
+
+msgid "SHOW_PUDDING_SHORT"
+msgstr "プリン"
+
+msgid "SHOW_PUDDING_TITLE"
+msgstr "プリン弾力テスト"
+
+msgid "SHOW_REMIX_CUE"
+msgstr "チャンネルに合わせてタップ！"
+
+msgid "SHOW_REMIX_ENDING"
+msgstr "全チャンネル視聴率1位！"
+
+msgid "SHOW_REMIX_HELP"
+msgstr "チャンネルが変わるたび、その番組のリズムで！"
+
+msgid "SHOW_REMIX_SHORT"
+msgstr "リミックス"
+
+msgid "SHOW_REMIX_TITLE"
+msgstr "特番！ チャンネルサーフィン"
+
+msgid "SHOW_STUDIO_REMIX_CUE"
+msgstr "タップ！スッ！左右へシュッ！"
+
+msgid "SHOW_STUDIO_REMIX_ENDING"
+msgstr "本日の編集、締切セーフ！"
+
+msgid "SHOW_STUDIO_REMIX_HELP"
+msgstr "5つの部屋を回ってタップ、なぞり、スワイプ"
+
+msgid "SHOW_STUDIO_REMIX_SHORT"
+msgstr "制作室 リミックス"
+
+msgid "SHOW_STUDIO_REMIX_TITLE"
+msgstr "編集スタジオ大騒動"
+
+msgid "SLOT_LUNCH"
+msgstr "ランチ特番"
+
+msgid "SLOT_MORNING"
+msgstr "朝の生放送"
+
+msgid "SLOT_NIGHT"
+msgstr "深夜の夜食放送"
+
+msgid "STORE_BUSY"
+msgstr "処理中です"
+
+msgid "STORE_CONNECTING"
+msgstr "ストアに接続しています"
+
+msgid "STORE_FAILED"
+msgstr "決済を完了できませんでした"
+
+msgid "STORE_NONE"
+msgstr "このアカウントに購入履歴がありません"
+
+msgid "STORE_PENDING_PACK"
+msgstr "決済が承認されるとチケット{n}枚が届きます"
+
+msgid "STORE_PENDING_PASS"
+msgstr "決済が承認されるとすぐ広告が消えます"
+
+msgid "STORE_RETRY"
+msgstr "ストアに再接続"
+
+msgid "STORE_SAVE_FAIL"
+msgstr "保存に失敗しました · もう一度お試しください"
+
+msgid "STUDIO_PING_PONG"
+msgstr "2拍ピンポン！"
+
+msgid "TAKE_BATTER_1A"
+msgstr "あくび"
+
+msgid "TAKE_BATTER_2A"
+msgstr "あくび|三振"
+
+msgid "TAKE_BATTER_2B"
+msgstr "空振り|ドテッ"
+
+msgid "TAKE_BATTER_3A"
+msgstr "ヒック|ヒック|ヒック"
+
+msgid "TAKE_BATTER_3B"
+msgstr "あくび|鼻ほじ|よそ見"
+
+msgid "TAKE_BATTER_4A"
+msgstr "三振|三振|また|三振"
+
+msgid "TAKE_BATTER_LONG_A"
+msgstr "監督のお説教10分"
+
+msgid "TAKE_BATTER_LONG_B"
+msgstr "バット自慢が長い"
+
+msgid "TAKE_CUTTING"
+msgstr "カット中"
+
+msgid "TAKE_CUT_ALL"
+msgstr "丸ごとカット！"
+
+msgid "TAKE_DONE"
+msgstr "名場面だけが残った！"
+
+msgid "TAKE_LAST"
+msgstr "あくび|よそ見|ヒック"
+
+msgid "TAKE_LEAKED"
+msgstr "NGが流れた!!"
+
+msgid "TAKE_LONG"
+msgstr "全カット"
+
+msgid "TAKE_LOST"
+msgstr "あっ！"
+
+msgid "TAKE_PENGUIN_1A"
+msgstr "ドテッ"
+
+msgid "TAKE_PENGUIN_2A"
+msgstr "ドテッ|ハクション"
+
+msgid "TAKE_PENGUIN_2B"
+msgstr "ボーッ|昼寝"
+
+msgid "TAKE_PENGUIN_3A"
+msgstr "ヨチヨチ|ツルッ|ドテッ"
+
+msgid "TAKE_PENGUIN_3B"
+msgstr "ハクション|ハクション|ズズッ"
+
+msgid "TAKE_PENGUIN_4A"
+msgstr "拍手|拍手|拍子|ズレ"
+
+msgid "TAKE_PENGUIN_LONG_A"
+msgstr "ハチマキ直し中"
+
+msgid "TAKE_PENGUIN_LONG_B"
+msgstr "魚の話30分"
+
+msgid "TAKE_RABBIT_1A"
+msgstr "ハクション"
+
+msgid "TAKE_RABBIT_2A"
+msgstr "もち|こっそり"
+
+msgid "TAKE_RABBIT_2B"
+msgstr "空振り|イタッ！"
+
+msgid "TAKE_RABBIT_3A"
+msgstr "一口|二口|三口"
+
+msgid "TAKE_RABBIT_3B"
+msgstr "セリフ|忘れて|笑う"
+
+msgid "TAKE_RABBIT_4A"
+msgstr "もちが|耳に|くっつ|いた"
+
+msgid "TAKE_RABBIT_LONG_A"
+msgstr "もちが冷めるまで待機"
+
+msgid "TAKE_RABBIT_LONG_B"
+msgstr "おばあちゃんと電話中"
+
+msgid "TAKE_RULE"
+msgstr "NGをスッとカット！"
+
+msgid "TAKE_SNIP"
+msgstr "チョキン！"
+
+msgid "TEST_AD"
+msgstr "テスト広告"
+
+msgid "TEST_AD_CLOSE"
+msgstr "閉じる  ×"
+
+msgid "TEST_AD_NOTE"
+msgstr "公開後はここに本物の広告が出ます"
+
+msgid "TEST_AD_QUIT"
+msgstr "やめる {n}"
+
+msgid "TEST_AD_WAIT"
+msgstr "{n}秒後に閉じる"
+
+msgid "TICKET_AD"
+msgstr "広告を最後まで見て{n}枚"
+
+msgid "TICKET_AFTER"
+msgstr "購入後は合計{n}枚"
+
+msgid "TICKET_ASK"
+msgstr "もう1回どう?"
+
+msgid "TICKET_ASK_SHOW"
+msgstr "{name}、もう1回?"
+
+msgid "TICKET_AUTO_FREE"
+msgstr "{cost} · オート再生は無料"
+
+msgid "TICKET_CHARGING"
+msgstr "チケット補充中"
+
+msgid "TICKET_COST"
+msgstr "チケット −1"
+
+msgid "TICKET_COST_LEFT"
+msgstr "チケット −1 · 残り{n}枚"
+
+msgid "TICKET_COUNT"
+msgstr "{n}枚"
+
+msgid "TICKET_FILLED"
+msgstr "チケット{n}枚を補充しました!"
+
+msgid "TICKET_FREE_IN"
+msgstr "{time}後に無料補充  ·  {min}分ごとに1枚、{max}枚まで"
+
+msgid "TICKET_FREE_RULE"
+msgstr "{max}枚未満なら{min}分ごとに1枚無料"
+
+msgid "TICKET_MANAGE"
+msgstr "チケット管理"
+
+msgid "TICKET_NEXT_A11Y"
+msgstr "次のチケットまで {time}"
+
+msgid "TICKET_NEXT_REFILL"
+msgstr "{cost} · 次の補充 {time}"
+
+msgid "TICKET_OWNED"
+msgstr "残り{n}枚"
+
+msgid "TICKET_PACK"
+msgstr "チケット{n}枚"
+
+msgid "TICKET_PASS"
+msgstr "無制限パス"
+
+msgid "TICKET_PRACTICE"
+msgstr "区間{n}を無料練習"
+
+msgid "TICKET_REFILL"
+msgstr "補充 {time}"
+
+msgid "TICKET_SAVE_FAIL"
+msgstr "保存失敗 · もう一度タップ"
+
+msgid "TICKET_SAVE_FAIL_SHORT"
+msgstr "保存失敗"
+
+msgid "TICKET_TOAST"
+msgstr "チケット{n}枚補充!   ·   残り{total}枚"
+
+msgid "TICKET_UNLIMITED"
+msgstr "無制限"
+
+msgid "TICKET_ZERO_AFTER"
+msgstr "チケット0枚  ·  {time}後に補充"
+
+msgid "TICKET_ZERO_REFILL"
+msgstr "チケット0枚 · 補充 {time}"
+
+msgid "TICKET_ZERO_TAP"
+msgstr "チケット0枚 · タップで補充"
+
+msgid "TICKET_ZERO_TAP_TIME"
+msgstr "チケット0枚 · タップで補充 · {time}"
+
+msgid "TICKET_ZERO_WAIT"
+msgstr "チケット0枚 · {time}後に補充(練習は無料)"
+
+msgid "TIMING_EARLY"
+msgstr "早い"
+
+msgid "TIMING_EXACT"
+msgstr "カンペキ"
+
+msgid "TIMING_FIRST"
+msgstr "最初"
+
+msgid "TIMING_HITS"
+msgstr "成功 {n} / {total}回"
+
+msgid "TIMING_LAST"
+msgstr "最後"
+
+msgid "TIMING_LATE"
+msgstr "遅い"
+
+msgid "TIMING_LEGEND"
+msgstr "黄色はカンペキ、赤はミス"
+
+msgid "TIMING_MEDIAN"
+msgstr "成功した入力の中央値"
+
+msgid "TIMING_MISSES"
+msgstr "ミス {miss}回  ·  余分なタップ {extra}回"
+
+msgid "TIMING_NONE"
+msgstr "記録なし"
+
+msgid "TIMING_NOTE"
+msgstr ""
+"カンペキは±{exact} ms以内。\n"
+"±{window} msを外れた入力は中央値に含みません。\n"
+"手の反応と端末の遅れも含まれます。"
+
+msgid "TIMING_PRESS"
+msgstr "押す"
+
+msgctxt "camera"
+msgid "TIMING_PRESS"
+msgstr "シュッ"
+
+msgctxt "edit"
+msgid "TIMING_PRESS"
+msgstr "なぞる"
+
+msgid "TIMING_RELEASE"
+msgstr "離す"
+
+msgctxt "camera"
+msgid "TIMING_RELEASE"
+msgstr "またシュッ"
+
+msgctxt "edit"
+msgid "TIMING_RELEASE"
+msgstr "投げる"
+
+msgid "TIMING_TIMES"
+msgstr "{n}回"
+
+msgid "TIMING_TITLE"
+msgstr "リズム診断"
+
+msgid "TITLE_BRAND"
+msgstr "テ レ ビ ッ ト"
+
+msgid "TITLE_ENTER_A11Y"
+msgstr "番組選択へ"
+
+msgid "TITLE_LOADING"
+msgstr "放送準備中"
+
+msgid "TITLE_RETRY"
+msgstr "もう一度タップ"
+
+msgid "TITLE_TAP"
+msgstr "タップしてスタート"
+
+msgid "TOY_BEAR"
+msgstr "こぐま"
+
+msgid "TOY_BEAR_FEEL"
+msgstr "ふかふか"
+
+msgid "TOY_BERRY"
+msgstr "いちご"
+
+msgid "TOY_BERRY_FEEL"
+msgstr "ぽんぽん"
+
+msgid "TOY_BREAD"
+msgstr "食パン"
+
+msgid "TOY_BREAD_FEEL"
+msgstr "ふかふか"
+
+msgid "TOY_BUNNY"
+msgstr "うさぎ"
+
+msgid "TOY_BUNNY_FEEL"
+msgstr "ぴょんぴょん"
+
+msgid "TOY_CHICK"
+msgstr "ひよこ"
+
+msgid "TOY_CHICK_FEEL"
+msgstr "ふわふわ"
+
+msgid "TOY_CLOUD"
+msgstr "くも"
+
+msgid "TOY_CLOUD_FEEL"
+msgstr "もくもく"
+
+msgid "TOY_DUMPLING"
+msgstr "ぎょうざ"
+
+msgid "TOY_DUMPLING_FEEL"
+msgstr "むちむち"
+
+msgid "TOY_FROG"
+msgstr "カエル"
+
+msgid "TOY_FROG_FEEL"
+msgstr "ちゃぷちゃぷ"
+
+msgid "TOY_GIMBAP"
+msgstr "キンパ"
+
+msgid "TOY_GIMBAP_FEEL"
+msgstr "もちもち"
+
+msgid "TOY_MACARON"
+msgstr "ミントマカロン"
+
+msgid "TOY_MACARON_FEEL"
+msgstr "さくさく"
+
+msgid "TOY_MOCHI"
+msgstr "もち"
+
+msgid "TOY_MOCHI_FEEL"
+msgstr "もちもち"
+
+msgid "TOY_OCTOPUS"
+msgstr "タコ"
+
+msgid "TOY_OCTOPUS_FEEL"
+msgstr "ふにゃふにゃ"
+
+msgid "TOY_PAW"
+msgstr "ねこの手"
+
+msgid "TOY_PAW_FEEL"
+msgstr "ぷにぷに"
+
+msgid "TOY_PEACH"
+msgstr "もも"
+
+msgid "TOY_PEACH_FEEL"
+msgstr "ぷるんぷるん"
+
+msgid "TOY_PENGUIN"
+msgstr "ペンギン"
+
+msgid "TOY_PENGUIN_FEEL"
+msgstr "よちよち"
+
+msgid "TOY_PUDDING"
+msgstr "プリン"
+
+msgid "TOY_PUDDING_FEEL"
+msgstr "ぷるぷる"
+
+msgid "TOY_SEAL"
+msgstr "赤ちゃんアザラシ"
+
+msgid "TOY_SEAL_FEEL"
+msgstr "ぽってり"
+
+msgid "TUNER_AGAIN"
+msgstr "測り直す"
+
+msgid "TUNER_BIT_FAST"
+msgstr "ちょっと早い"
+
+msgid "TUNER_BIT_SLOW"
+msgstr "ちょっと遅い"
+
+msgid "TUNER_GUIDE"
+msgstr ""
+"いつものイヤホンかスピーカーで聞きながら\n"
+"「コッ」と鳴るたびに画面をタップ。\n"
+"最初の2回は練習、次の8回で測ります。"
+
+msgid "TUNER_HINT"
+msgstr "絵が早い: +(遅く)  ·  遅い: −(早く)"
+
+msgid "TUNER_LISTEN"
+msgstr "音がしたらタップ!"
+
+msgid "TUNER_MANUAL"
+msgstr "手動で調整"
+
+msgid "TUNER_MANUAL_UNMUTE"
+msgstr "音を出して手動調整"
+
+msgid "TUNER_NOW"
+msgstr "今の補正  {shift}"
+
+msgid "TUNER_OFF"
+msgstr "ズレが大きいです。測り直すか手動で調整してね。"
+
+msgid "TUNER_SAVE"
+msgstr "これで保存"
+
+msgid "TUNER_SHAKY"
+msgstr "少しブレました。もう一度やってみる?"
+
+msgid "TUNER_TAP"
+msgstr "音が鳴るたびに1回タップ。"
+
+msgid "TUNER_TITLE"
+msgstr "タイミング調整"
+
+msgid "TUNER_TOO_FAST"
+msgstr "かなり早い"
+
+msgid "TUNER_TOO_SLOW"
+msgstr "かなり遅い"
+
+msgid "TUNER_TRY"
+msgstr "スプーンが触れたらタップ"
+
+msgid "TUNER_WARM"
+msgstr "最初の2回は練習"
+
+msgid "TUNER_ZERO"
+msgstr "0に戻す"
+
+msgid "TOY_STAR"
+msgstr "星のグミ"
+
+msgid "TOY_STAR_FEEL"
+msgstr "びよーん"
+
+msgid "TOY_TANGERINE"
+msgstr "みかん"
+
+msgid "TOY_TANGERINE_FEEL"
+msgstr "ぷちぷち"
+
+msgid "TOY_WHALE"
+msgstr "子くじら"
+
+msgid "TOY_WHALE_FEEL"
+msgstr "ゆらゆら"
+
+msgid "UI_AGAIN"
+msgstr "もう一回"
+
+msgid "UI_AUTO_WATCH"
+msgstr "自動再生"
+
+msgid "UI_CHANNELS"
+msgstr "番組選択"
+
+msgid "UI_CLOSE"
+msgstr "閉じる"
+
+msgid "UI_CLOSE_NAMED"
+msgstr "{name}を閉じる"
+
+msgid "UI_CONTINUE"
+msgstr "つづける"
+
+msgid "UI_LATER"
+msgstr "また今度"
+
+msgid "UI_LOCKED"
+msgstr "ロック中"
+
+msgid "UI_LOCKED_NAMED"
+msgstr "{name} ロック中"
+
+msgid "UI_NICE"
+msgstr "いいね"
+
+msgid "UI_OFF"
+msgstr "オフ"
+
+msgid "UI_ON"
+msgstr "オン"
+
+msgid "UI_PRO_CROWN"
+msgstr "PRO王冠"
+
+msgid "UI_QUIT"
+msgstr "やめる"
+
+msgid "UI_RATING"
+msgstr "視聴率"
+
+msgid "UI_RESTART"
+msgstr "最初から"
+
+msgid "UI_RETRY"
+msgstr "もう一度挑戦"
+
+msgid "UI_ROW_SELECTED"
+msgstr "{name}  選択中"
+
+msgid "UI_SELECTED_NAMED"
+msgstr "{name} 選択中"
+
+msgid "UI_SKIP"
+msgstr "スキップ"
+
+msgid "UI_SKIP_A11Y"
+msgstr "練習を飛ばして始める"
+
+msgid "UI_START"
+msgstr "はじめる"
+
+msgid "UI_START_UNMUTE"
+msgstr "音を出してスタート"
+
+msgid "UI_TO_RESULT"
+msgstr "結果へ"
+
+msgid "UNIT_BARS"
+msgstr "{n}区間"
+
+msgid "WAX_APPLE"
+msgstr "青りんご"
+
+msgid "WAX_COOKIE"
+msgstr "ドバイもちクッキー"
+
+msgid "WAX_COTTON"
+msgstr "わたあめ"
+
+msgid "WAX_MINT"
+msgstr "チョコミント"

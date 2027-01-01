@@ -14,4 +14,9 @@ fi
 if [ ! -d godot/.godot/imported ]; then
   "$engine" --headless --path godot --import
 fi
+# 자동 검사는 한국어 화면을 기준으로 한다. 기기 언어가 달라도 결과가 같아야 한다.
+case "$* " in
+  *" --language "*) ;;
+  *res://tests/*) set -- --language ko "$@" ;;
+esac
 exec "$engine" --path godot "$@"
