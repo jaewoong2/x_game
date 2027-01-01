@@ -1,18 +1,24 @@
-# 채널 쿵짝
+# 테레비트
 
-**오락실**에서 왁뿌볼 뿌시기, 키캡 콘서트, 버거 쌓기, 말랑이 만지기를 할 수 있어요. 홈의 TV 안테나 오른쪽 "오락실"을 누르고 다이얼로 고르세요. [화면](docs/hanip/godot/arcade.png) · [규칙과 구조](docs/hanip/ARCADE.md)
+**오락실 → 백룸 미로 탈출**에서 손전등을 들고 지하 세 층을 빠져나오세요. 한 박에 한 번, 좌회전·전진·우회전 중 하나를 골라요. [바로 실행](scripts/preview-backrooms.command) · [38초 플레이](docs/hanip/godot/backrooms.mp4) · [화면](docs/hanip/godot/backrooms.png) · [원화](assets/arcade/backrooms-concept.png)
 
-**푸딩 1인 본방과 연습**에서는 준비 네 박 뒤부터 직접 쳐요. 요리사가 몸을 세우면 준비하고 숟가락이 닿을 때 톡 누르세요. 반복 구간을 잘 치면 김이나 관객이 요리사를 잠깐 가려요. 설정에서 **요리사 계속 보기**와 **본방 박자 점**을 따로 켤 수 있어요. [첫 19초 영상](docs/hanip/godot/pudding-solo.mp4) · [후반 관객 장면](docs/hanip/godot/pudding-solo-crowd.png) · [박자 가이드 기획](docs/hanip/BEAT-GUIDE.md)
+**TELEBEAT** · [네 박자 타이틀 미리보기](docs/hanip/godot/telebeat.gif) · [타이틀](docs/hanip/godot/telebeat-title.png) · [방송 선택](docs/hanip/godot/telebeat-home.png)
+
+푸딩을 혼자 시청률 50%로 마치면 제목 아래 난이도 배지를 눌러 [난이도와 빠르기](docs/hanip/EDITIONS.md)를 고를 수 있어요. 방송마다 속도를 다섯 단계로 조절하고 전용 하드 채보에 도전해 보세요. **번외편**의 출근 체조와 통역실은 각 60초, 리모컨 대왕 보스전은 97.5초예요. [모두 열고 시험하기](scripts/preview-editions.command) · [보스전 화면](docs/hanip/godot/edition-boss.png) · [오늘의 방송 기획안](docs/hanip/TODAY.md)
+
+**제작실과 오락실 다이얼의 마지막 별**에서 [리믹스](docs/hanip/godot/remix.png)를 골라 보세요. 제작실은 컷인실을 혼자 50%로 마치면 음향·자막·컷인이 교대하는 특집이 열려요. 오락실은 처음부터 왁뿌볼·키캡·버거를 66초 동안 이어서 할 수 있어요. 모은 말랑이는 조물조물 방에서 만져 보세요. [화면](docs/hanip/godot/arcade.png) · [규칙과 구조](docs/hanip/ARCADE.md)
+
+**정규 다섯 편의 1인 본방과 연습**에서는 [준비 → 3 → 2 → 1 → 시작!](docs/hanip/godot/count-in.mp4)에 맞춰 첫 타를 쳐요. 숫자가 바뀔 때마다 캐릭터가 한 번씩 먼저 보여 줘요. 뒤에서 한 박 먼저 준비하면 앞의 동작을 보고 누르세요. 반복 구간을 잘 치면 소품이 힌트를 잠깐 가리고, 놓치면 다시 보여요. 설정에서 **박자 동작 계속 보기**와 **본방 박자 점**을 따로 켤 수 있어요. [직장인·찹쌀떡·펭귄·김밥 29초 영상](docs/hanip/godot/solo-shows.mp4) · [푸딩 19초 영상](docs/hanip/godot/pudding-solo.mp4) · [박자 가이드 기획](docs/hanip/BEAT-GUIDE.md)
 
 [다섯 방송의 칼박과 피버, 마지막 2박 교대 영상 20초](docs/hanip/godot/impact-finale.mp4) · [일반 성공과 칼박 비교](docs/hanip/FEEL_TUNING.md)
 
-예전 이름은 "한입박자"다. 폴더, 파일, 앱 ID의 `hanip`은 예전 이름에서 온 것이고 그대로 쓴다.
+이전 이름은 “한입박자”와 “채널 쿵짝”이다. 기존 저장 기록과 호환되도록 파일의 `hanip` 표기와 앱 ID `com.channelkungjjak.game`을 유지한다.
 
 **다음 세션은 [인계 문서](HANDOFF.md)부터 읽어 주세요.** 12월 31일 인계 당시 최신 게임과 문서는 이 Mac의 기존 작업 폴더에만 있었어요.
 
 iOS와 Android에 출시할 세로형 리듬게임을 [Godot 4.8 프로젝트](godot/project.godot)에서 만들고 있어요. 이 Mac에서는 [게임 실행](scripts/run-godot.command) 파일을 열거나 저장소 루트에서 `./scripts/run-godot.command`를 실행하세요.
 
-**푸딩 → 체리 특집**에서 [끌기, 던지기, 흔들기](docs/hanip/godot/cherry.mp4)를 해 보세요. [메뉴에서 동작을 고르면](docs/hanip/godot/cherry.png) 한 구간씩 연습할 수 있어요. 체리를 좌우로 끌고, 위로 휙 올리며 박자에 맞춰 손을 떼요. 흔들기는 폰을 가볍게 흔들거나 화면을 좌우로 한 번 왕복하면 돼요. Mac에서는 마우스로 같은 동작을 하거나 방향키 왼쪽·오른쪽으로 끌기, 위로 던지기, 아래로 흔들기, 스페이스바로 탭을 할 수 있어요. 혼자 하는 특집이라 정규 방송의 기록과 보상은 그대로예요.
+**번외편 → 체리 특집**에서 [끌기, 던지기, 흔들기](docs/hanip/godot/cherry.mp4)를 해 보세요. [메뉴에서 동작을 고르면](docs/hanip/godot/cherry.png) 한 구간씩 연습할 수 있어요. 체리를 좌우로 끌고, 위로 휙 올리며 박자에 맞춰 손을 떼요. 흔들기는 폰을 가볍게 흔들거나 화면을 좌우로 한 번 왕복하면 돼요. Mac에서는 마우스로 같은 동작을 하거나 방향키 왼쪽·오른쪽으로 끌기, 위로 던지기, 아래로 흔들기, 스페이스바로 탭을 할 수 있어요. 혼자 하는 특집이라 정규 방송의 기록과 보상은 그대로예요.
 
 [타이틀과 TV 방송 선택 21초](docs/hanip/godot/title-tv.mp4)에서 다이얼을 돌려 채널을 바꾸는 모습을 볼 수 있어요. 반주가 이어지면서 방송마다 멜로디와 동작이 바뀌어요. 미리보기가 멈춰 있으면 설정에서 **동작 줄이기**를 확인하세요. [비교표와 출처](docs/hanip/MENU.md)에서 바꾼 이유를 볼 수 있어요.
 
@@ -28,7 +34,7 @@ iOS와 Android에 출시할 세로형 리듬게임을 [Godot 4.8 프로젝트](g
 
 [이전 푸딩 연습 영상 16초](docs/hanip/godot/practice.mp4)에는 한 번 놓치고 같은 구간을 다시 맞히는 과정과 게임 소리가 담겨 있어요. [이전 무대 네 편의 동작 10초](docs/hanip/godot/cast.mp4)는 무음으로 한 화면에서 비교할 수 있어요.
 
-[방송 선택](docs/hanip/godot/menu-compare.png)에서 **연습**을 누르세요. 푸딩 1인 연습에서는 요리사가 계속 보여요. 나머지 정규 네 편은 준비음 세 번 뒤에 시범과 따라 하기가 이어져요. 큰 점에서 누르고 작은 점에서는 쉬어요. 찹쌀떡은 선을 따라 누르고 있다가 빈 원에서 떼세요. 푸딩은 [한 박 쉬고](docs/hanip/godot/rest.png) [숟가락이 닿을 때](docs/hanip/godot/tap.png) 톡 눌러요.
+[방송 선택](docs/hanip/godot/menu-compare.png)에서 **연습**을 누르세요. 정규 1인 연습에서는 뒤쪽 동작과 박자 점이 계속 보여요. 큰 점에서 누르고 작은 점에서는 쉬어요. 찹쌀떡은 선을 따라 누르고 있다가 빈 원에서 떼세요. 푸딩은 [한 박 쉬고](docs/hanip/godot/rest.png) [숟가락이 닿을 때](docs/hanip/godot/tap.png) 톡 눌러요.
 
 한 편을 직접 마치면 [결과](docs/hanip/godot/retry.png)에서 가장 많이 감점된 구간을 바로 연습할 수 있어요. [연습 결과](docs/hanip/godot/rehearsal.png)에서 동작별 판정을 보고 같은 구간을 다시 하거나 다음으로 넘어가세요. 연습은 기록이나 보상에 영향을 주지 않아요.
 

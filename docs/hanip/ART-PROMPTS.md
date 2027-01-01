@@ -1,4 +1,4 @@
-# 채널 쿵짝 그림 제작 기록
+# 테레비트 그림 제작 기록
 
 ## 타이틀과 본방의 박자 신호
 
@@ -487,3 +487,157 @@ STYLE (match the attached reference art exactly; it must look drawn by the same 
 Keep the entire room wall confined to the TOP 32 percent. Place the horizontal rear edge of the desk just ABOVE the upper third of the image, at y=573 on a 1792px tall canvas. The wall is plain dusty navy (#2b2f4a to #3f4467). On the upper left a single small warm wooden shelf holding exactly two plain little lidded jars, no labels. On the upper right a single small round wood-framed window showing a simple soft buttery crescent moon in a quiet blue night sky. Both groupings small and completely visible with generous clearance from all frame edges. Broad blank navy wall between them.
 The entire remaining lower 68 percent is one vast, bare, soft felt cutting-mat tabletop, muted lavender blue extending edge to edge and off the bottom of the canvas. It is a single unbroken surface, very low contrast with just a broad, gentle, slightly lighter oval area of diffuse illumination in the middle, feathered into the felt without any visible boundary. No outlined ellipse, no separate mat or rug. Keep the center empty and calm for gameplay. No tiles, no checks, no grid, no markings, no clutter. No people, text, letters, numbers, toys, cameras, microphones, stars, decorations, lamps, furniture legs or other objects.
 ```
+
+### 왁뿌볼 새 원화 · 2027-01-01
+
+사용자가 첫 볼을 "징그럽다"고 했다. 살색 껍질, 촘촘한 금, 구멍으로 보이는 속살이 피부처럼 보였다. 시안 셋 가운데 A 사탕 껍질 볼을 골랐다. 원본은 `assets/arcade/wax-candy.png`이고 `scripts/arcade_wax.py`가 여기서 테두리, 그림자, 반짝임만 뽑는다. 겉면은 아래의 실물 버전으로 바뀌었다.
+
+#### 왁뿌볼 시안
+
+내장 image_gen에 다음 원화를 순서대로 첨부했다.
+
+1. `godot/art/chef.png`
+2. `godot/art/props.png`
+3. `godot/art/arcade/squish1.png`
+
+#### 생성 프롬프트
+
+Use case: stylized-concept
+Draw one landscape 1536 × 1024 concept sheet for a Korean rhythm arcade game. Six hand-drawn wax candy toys in precisely three aligned columns by two rows. The attached chef (1), pudding props (2), and squishy toys (3) are style references only. Match the same artist's confident warm dark chocolate brown #492828 thick-and-thin ink contours, big clean color shapes, ONE soft cel shadow on the lower right of each form, and a pair of crisp milky white glints on its upper left like the pudding and smooth rice cake. Warm Korean variety show animation cel art. Use the spacing of image 3. Draw only the new objects below, no reference characters or food.
+Background: continuous perfectly flat opaque light indigo-purple solid #8f88cc edge to edge. No floor or cast shadows. No panels, lines, labels, text, letters, numerals or watermark. Each invisible 512 × 512 cell contains one centered, completely visible object group with comfortable clear margins. Front view, consistent scale. Make the shapes deliciously smooth and tactile, with a satisfyingly chunky snap.
+Top row: three pristine, completely intact glossy shells with absolutely no cracks.
+Left: a round pure mint-green hard candy sphere, single color, uninterrupted smooth shiny surface.
+Center: a spherical toy vending-machine capsule, upper hemisphere sky blue, lower hemisphere bright lemon yellow, joined by one simple curved equatorial seam. No button.
+Right: a plump upright chocolate-egg silhouette with a gently tapered rounded top and wider base, smooth lavender wax with ONE wide mint band wrapping around its belly.
+Bottom row: repeat the exact three designs directly below their intact versions, same colors, proportions, seam or band, now each halfway broken open. For each toy show one large continuous opening from its upper right edge where TWO or THREE big curved chunks have just snapped off. Show these detached matching pieces floating a short distance apart next to the remaining shell within its own cell, reading as part of that same object. Give each piece a substantial thick, clean vanilla-cream cross-section edged in brown. The remaining shell has only a couple of bold, simple, widely spaced fracture lines so the whole shell would break into 5–7 large pieces total including detached pieces. One broad unpatterned flat light solid color on the inner wall. Nothing peeking through cracks, no exposed filling, no inner objects. Keep it extremely simple and readable at phone size.
+Strict exclusions: no flesh colors, peach, apricot, pink, red, drips, melting, wet streaks, tiny holes, clustered dots, spiderweb cracks, vein-like lines, splinters, crumbs or small debris. No faces, decorations, patterns, speed lines, sparkles, glow, halos, sticker borders, background gradients, noise, 3D, clay, photorealism or mechanical vector icons.
+
+#### 저장 시 색상 보정
+
+생성 후 FFmpeg로 배경을 단색 `#8f88cc`에 맞췄다. 사용한 색상 키는 `colorkey=0x8d85ce:0.04:0.006`이다.
+
+#### 왁뿌볼 A 완성 원화
+
+내장 image_gen에 `concepts.png` 왼쪽 위 512×512 영역과 `godot/art/chef.png`를 순서대로 첨부했다. 두 번 모두 투명 배경을 지정했다.
+
+#### 첫 생성
+
+Use case: precise-object-edit. Final production transparent game sprite. Repaint ONLY the single intact mint candy wax ball from reference 1 at high resolution, correcting its silhouette to a true perfect circle and removing the purple background completely. Reference 2 is the chef artwork for the warm hand-inked animation cel style only. Preserve the mint color, glint shapes and placement and the simple shadow of reference 1 exactly. No other subjects.
+Square 1024 × 1024 PNG with true transparent alpha. Precisely center the ball at (512,512), with outer radius 450 pixels including its outline, leaving 62 transparent pixels at every edge. Its outer silhouette must be an extremely regular, smooth, mathematically round circle, identical width and height, so the sprite rolls without wobbling. One continuous rich dark warm chocolate-brown (#492828) hand-inked contour around the whole circle, about 23px thick, subtle natural line weight on the inside. Solid opaque object.
+Exactly one even flat luminous mint-green fill like the sample (#94f5b5), one clean gently curving slightly darker mint crescent cel shadow (#79d99c) INSIDE the lower right edge, exactly two crisp pure white glints on the upper left, one long curved rounded brushstroke and a smaller oval just below and to its left as in reference 1. Absolutely uniform smooth flat colors, no grain, mottling, texture, streaks, gradients or extra reflections. Clean antialiased edge. No external shadow, glow, colored fringe, halo, sticker rim, background, floor, checkerboard, extra shapes, drips, holes, cracks, decoration, patterns, seam, face, text or watermark.
+
+#### 최종 원화에 사용한 생성본
+
+Repaint reference 1 as one perfectly round, solid, opaque mint-green candy ball game sprite. The ENTIRE DISK is solid mint candy with a completely solid bright mint-green center. Match the exact colors and drawing of the mint ball in the first reference. Use reference 2 only for the chef artist's warm hand-inked animation cel style. A clean simple sprite, as if from the same Korean rhythm game.
+1024 × 1024 PNG. Center the circle exactly on (512,512), radius 450 including the brown outline. The exterior is a precise circle with identical height and width. Maintain equal clear space on all sides. Fully opaque from the center to the edge of the ink, transparency only OUTSIDE the closed outline.
+Keep the four colors clean and uniform: one smooth uninterrupted field of bright pastel mint green #94f5b5, a single gently curved darker mint #79d99c crescent of cel shading along the lower right inside edge, two crisp white painted highlights on the upper left (one longer rounded tilted brush stroke and one smaller oval beside it below to the left), and a continuous thick dark chocolate brown #492828 ink outline around the entire circumference. Flat untextured colors, perfectly evenly painted. No holes, no patterns, no streaks, no texture, no cracks, no drips, no face or text, no decoration, no external shadow, halo, glow, floor, white rim or backdrop.
+
+#### PNG 출력
+
+생성본의 중심부가 투명해져서 알파 채널을 보정했다. 생성된 외곽을 기준으로 중심 (512, 512), 반지름 450px에 맞춰 1024×1024로 리샘플링했다. 민트 바탕, 그림자, 흰 반짝임, 갈색 윤곽의 색을 고르게 정리하고 경계에 안티앨리어싱을 적용했다. 볼 안쪽은 불투명하고 바깥은 완전히 투명하다.
+
+### 실물을 보고 다시 그린 왁뿌볼 · 2027-01-01
+
+판매 사진을 생김새와 색 참고로만 썼다. 겉면 무늬 `wax-skins.png`, 비닐 매듭 `wax-knot.png`, 연출 기준 `wax-look.png`가 `assets/arcade/`에 있다.
+
+#### 왁뿌볼 원화 세 장
+
+내장 image_gen을 사용했다. 생성 전에 실물 모음 `../ref/sheet.png`와 `../ref/web/`의 i06, i08, i11, i18, i24, i25, i32 사진을 열어 확인했다. 그림체는 `../art/style.txt`와 hanip-look 기준을 따랐다.
+
+#### look.png
+
+참고 이미지 순서
+
+1. `../wax2/ball.png`
+2. `godot/art/chef.png`
+3. `../ref/web/i24.jpg`
+4. `../ref/web/i32.jpg`
+5. `../ref/web/i11.jpg`
+
+Create a polished Korean arcade game animation model sheet, landscape 1536 x 1024. Exactly 3 equal columns x 2 rows on a completely solid opaque light indigo background #8f88cc. NO TEXT of any kind. Six isolated drawings, one per imaginary 512-square cell with clear margins and equal scale.
+Use images 1 (mint ball) and 2 (chef) as the exact drawing style: warm dark chocolate brown #492828 thick-and-thin hand-inked outer contours, big clean flat colors, one soft cel shadow lower right, two crisp milky white glints upper left, warm Korean variety show animation cel. Images 3–5 are real wax-covered squishy toys for construction, color placement and deformation only. Draw the toys alone. NO HANDS, fingers, packaging, brand, labels, characters, faces, letters, numbers, icons, grid or panel lines. No table, cast shadow, glow, sticker rim, motion marks, sparkles, texture, 3D or realism.
+Each is a soft stretchy colored stress ball covered in a very thin brittle wax layer, sealed inside taut clear thin vinyl. A SMALL tied-off twist of icy pale blue and white clear vinyl at twelve o'clock attached to EVERY ball, a short pinched neck with a little crinkled folded-over flared tab like image 3. No ribbon. The thin wrapper clings closely, no extra outline around the ball.
+TOP ROW: pristine unbroken plump perfectly round smooth balls about 365px wide, plus knot. LEFT cotton candy with three large flowing areas, pastel cool candy pink upper left, pale lemon yellow sweeping diagonally through the center, baby sky blue lower right. Clear curved color boundaries. CENTER rich dark chocolate brown shell, no other color visible. RIGHT juicy bright green apple shell, green only.
+BOTTOM ROW: directly below each show the SAME toy after several deep thumb presses, thumbs already removed. Give the three toys distinctly different squashed silhouettes. Convey pressure through shape and shading! Flattened and widened, lopsided with soft bulging sides and pronounced inward thumb-shaped concave dents and folds, a dramatic change in silhouette from above. Like images 4 and 5. The brittle wafer-thin coating has cracked into about 14–20 irregular angular polygonal wax plates that ALL REMAIN STUCK ON the same deformed ball under the vinyl. Show substantial bright smooth stretchy colored material between plates in a connected network of varying width. The plates follow the curved slopes down INTO each thumb dent. Keep the broad darkened color of the recessed area and the curved raised lit lip of the fold readable across those plates. No black outlines between plates. The ball is completely sealed, no holes, no peeled-off or flying pieces, no chips or debris. LEFT has pink yellow blue plates over a pale cool creamy interior with one deep off-center dent. CENTER has dark chocolate plates separated by broad fresh mint green channels just like the mint chocolate toy in the photos, two pressed-in valleys. RIGHT has green apple plates over light lime cream and a deep sideways thumb trough and slumped side. Avoid flesh tones, drips, dense hairline cracks, stippling and tiny details. Keep the art graphic, charming and very readable.
+
+#### skins.png
+
+참고 이미지 순서
+
+1. `look.png 생성 원본`
+2. `../wax2/ball.png`
+
+Extract only the FLAT SURFACE COLOR maps of the intact top-row toys from the first reference for a 2D game texture atlas. The second reference shows the circular silhouette only. Strict technical texture export. Square 1024x1024 PNG, true transparent background. Four flat circular color swatches in an evenly spaced 2 x 2 grid. Each is an opaque perfect disk radius 240 with 16 px breathing room on all four sides of its 512 x 512 cell. Exactly centered at (256,256), (768,256), (256,768), (768,768). Every disk the same size.
+Upper left: faithfully match the top left cotton candy color pattern of reference 1. Three big areas of cool pastel pink upper left, pastel lemon yellow across the middle and pastel sky blue lower right, meeting along clear graceful sweeping S curves diagonally, crisp hard edges, no blending.
+Upper right: solid rich dark chocolate brown #663d31 with one large very slightly lighter chocolate color patch #724538 curving organically across the upper left third.
+Lower left: solid fresh apple green #9dda43 with ONE large subtly lighter apple green #abe54e patch across the upper left third with a gently flowing boundary.
+Lower right: warm cocoa cookie brown #976244 with ONE large subtly lighter cocoa brown #a46e50 color area flowing across the upper left third.
+These are raw unlit color maps only. NO outlines whatsoever, absolutely NO highlights or white glints, no border, no shadows, no lighting, no depth, no gradients, no texture noise, no shine, no knots or wrappers, cracks, extra shapes, text, lines, frames or labels. Each color field flat and uniform. Opaque colors edge-to-edge inside the disks; all else zero alpha.
+
+#### knot.png
+
+참고 이미지 순서
+
+1. `look.png 생성 원본`
+2. `../ref/web/i24.jpg`
+3. `godot/art/chef.png`
+
+Extract and redraw ONLY the tiny white-blue tied vinyl knot sitting on top of the upper middle chocolate ball in reference 1, enlarged as a single isolated game sprite. Reference 2 is the real twist for construction only. Reference 3 is the chef drawing for hand-inked style. No ball at all. 512 x 512 square, real transparent alpha background. Only one small knot of thin clear plastic, fully opaque painted icy pale blue-white so it looks like clear vinyl. Match the little knot in reference 1 exactly: one short pinched wrapped neck at bottom center, the twisted plastic above it fans out to both sides in a single soft asymmetrical crinkled flared shape, a small curve at the top center and two or three tapered blue fold shadows converging into the neck. One crisp milky white glint on the upper left. The short neck ends at the very bottom center of the drawing in a clean shallow curved base where this sprite will attach onto a ball. Wide silhouette, centered horizontally, large in frame, padded so the complete outline is visible. One uninterrupted warm dark chocolate brown #492828 hand-inked outline with thick-and-thin line weight, clean simple color shapes, soft blue-gray cel shadow on lower right. Cute Korean animation cel style. No hands, packaging, ties, string, bow, trailing ends, ball, food, characters, logo, text, shadows outside the object, halo, sticker border, background marks or realism.
+
+#### 출력 보정
+
+- look.png의 배경을 #8f88cc로 통일했다.
+- skins.png의 생성 원본에서 각 무늬를 추출해 색면을 고르게 정리했다. 512×512 칸마다 중앙에 반지름 240px인 원으로 맞췄다. 원 바깥은 투명하며 가장자리에만 안티앨리어싱을 적용했다.
+- knot.png의 외부 알파 잔여물을 제거하고 안쪽을 불투명하게 했다. 부착부가 아래쪽 중앙에 오도록 512×512에 맞췄다.
+
+### 오락실 목숨 하트
+
+`godot/art/arcade/heart.png`. 참고 이미지는 `godot/art/tv/icons.png`, `godot/art/chef.png`다.
+
+Make a single game sprite strip for the lives indicator in a Korean cartoon arcade game. Adapt the soft plump heart silhouette at the lower right of reference 1 (white UI icons, also shown against purple in reference 3 for visibility). Use the warm chocolate hand-inked contours, simple cel coloring, and rounded shapes of the chef in reference 2. Draw just TWO hearts, the active and inactive versions of the very same icon. Do not include any other reference elements.
+Wide 2:1 PNG with real transparent background, target 512 x 256. Exactly two invisible square 256x256 cells side by side. Center one heart at (128,128), one at (384,128). Both hearts have the very same plump silhouette with subtly asymmetric round lobes, one just slightly higher, an obvious dip between lobes, and a softly rounded bottom tip. Match the same outline, same size, same angle, position and baseline in both cells. Each shape is about 220px wide including its outline, leaving at least 16 transparent pixels on every side per cell. Thick, confident, slightly variable hand-drawn dark chocolate brown #492828 outline about 18px wide all around both hearts. Readable even when reduced to only 24px.
+Left heart: opaque flat warm coral #e8735a body. ONE smooth darker coral cel shadow tucked inside the lower right edge. Exactly ONE crisp milky white small curved oval glint on the upper left lobe. No other shine.
+Right depleted heart: identical brown outline, completely solid opaque flat muted gray-purple #8a7f98 inside it. No highlight, no shading of any kind.
+Crisp clean transparent cutout outside the brown ink, fully opaque within. No checkerboard, no white border, no background elements, sticker rims, halos, glow, cast shadows, gradients, textures, patterns, sparks, facial features, characters, writing, numbers, panels, or grid lines.
+
+출력 보정: 512×256 PNG로 축소하면서 생성된 왼쪽 하트의 윤곽을 두 상태에 공통으로 적용했다. 선 굵기를 약 18px로 조정하고 외곽 알파와 색 경계를 안티앨리어싱 처리했다. 선은 `#492828`, 왼쪽 바탕은 `#e8735a`, 그림자는 `#c34d3c`, 반짝임은 `#ffffff`, 오른쪽 바탕은 `#8a7f98`로 정리했다.
+
+## 테레비트 로고 · 2027-01-01
+
+[투명 PNG 원화](../../godot/art/tv/telebeat.png) · [타이틀](godot/telebeat.gif) · [방송 선택](godot/telebeat-home.png)
+
+내장 ImageGen에 `godot/art/chef.png`, `godot/art/props.png`, `godot/art/stickers.png`를 그림체 참고용으로 전달했다. 아래 첫 생성본을 채택했다. 두 번째 간격 조정본은 배경에 무늬가 남아 제외했다. 그림은 수정하지 않고 Godot에서 글자 경계의 기울기에 맞춰 네 조각으로 그린다.
+
+Create a production-ready original hand-illustrated Korean rhythm game title logo on a genuinely transparent background. A single very wide landscape PNG sprite sheet, only ONE horizontal wordmark. The attached game artwork is style reference only, especially the ink outlines, cheerful color palette, hand-painted cel highlights and retro TV at bottom right. Do not depict any of the characters, food, or objects themselves.
+
+The only text reads exactly “테레비트” (Korean Hangul). Design four BIG individually cut out, separately movable, custom hand-lettered syllable blocks, from left to right: 테   레   비   트. First 테 (ㅌ + ㅔ), second 레 (ㄹ + ㅔ), third 비 (ㅂ + ㅣ), fourth 트 (ㅌ above ㅡ). All four belong on ONE row, with equal visual weight. Leave a clear vertical strip of empty alpha between each of the four syllables, including outlines. No overlap and no connecting base. One block per quarter of the canvas. They will each bounce independently on beat. Fill the width of the canvas with the word, don't clip the edges.
+
+Art direction: iconic Japanese 1990s TV variety show title with expressive Korean signwriter strokes, a punchy, cheeky bounce, slightly tilted stances, very fat brush strokes and soft corners, compact silhouettes. Warm deep espresso ink outlines with a slight thicker hand-inked offset underneath, thin warm ivory keyline hugging each individual block, like the supplied game stickers. Paint the entire 테 in vivid tomato coral, 레 in golden egg yolk yellow, 비 in bright mint turquoise, 트 in warm coral red. Restrained little cream-colored brush glints and one shade of cel shadow low on each stroke. A single short pair of V-shaped retro rabbit-ear TV antennas with round knobs grows from the TOP of the turquoise ㅂ of 비 as a signature detail, preserving the legible Korean character. Make it unmistakably custom drawing, not typeset. Clean, high contrast at tiny mobile sizes. No loose decorations, no faces, no extra symbols or punctuation, no English, no subtitles, no frame, no shared border, no background color, no haze, no cast shadows, no mockup.
+
+### 간격 조정 시안 (미사용)
+
+Edit the supplied hand-lettered Korean game logo artwork. Keep exactly the same artwork for 테레비트, colors, highlights, warm ivory sticker rims, dark brown chunky outlines, same golden dual TV antenna sprouting from the third block 비. Make ONE layout change for game sprite use: pull the four separate letter stickers FAR APART so they never touch. This is a horizontal sprite sheet. Preserve the four distinct syllable blocks 테   레   비   트. The lettering is correct in the source. Keep it intact exactly. Shrink each sticker to about 78 percent of its original size, keeping each centered in its own quarter of the canvas, so there is a completely empty, transparent, wide vertical gutter at least a quarter of a letter width between each consecutive pair of syllable stickers. All FOUR stickers must be totally disconnected with NO touching borders or white gaps filled in. Also leave generous transparent margin at every edge of the canvas. One row, large extra wide landscape, equal spacing. Output a clean transparent PNG with smooth precise alpha and no specks. No new marks, no background, no new text, no shadows.
+
+## 2027년 1월 1일 · 백룸 미로 탈출
+
+[복도 콘셉트](../../assets/arcade/backrooms-concept.png)는 무대의 색과 분위기를 잡는 데 썼다. 실제 복도와 조명은 Godot에서 만들고 벽지와 문, 그림자, 손전등은 `godot/art/arcade/`에서 불러온다.
+
+### backrooms-concept.png
+
+Create a single wide cinematic game background illustration, 2.5:1 panoramic banner, edge to edge. Use the attached sprite sheet ONLY as a reference for the bespectacled office worker's design and the original Korean cartoon game's thick deep umber ink and minimal warm cel shading. Draw a new scene, NOT a sprite sheet. An eerie whimsical liminal yellow office labyrinth, endless staggered mustard-yellow partitions with a few faded vertical wallpaper stripes, dark brown skirting, old ochre carpet, low suspended tile ceiling and glowing fluorescent strip lights in strong one point perspective fading into dark olive passage openings. A small glowing green emergency exit pictogram over a door very far away slightly right of center. At the LEFT third x=24% and vertically centered y=51%, the ONE small chibi Korean office worker with dark tousled hair, large rectangular black glasses, ivory white shirt and red necktie from the reference peeks around a yellow wall edge, nervous, wide eyes and one big cartoon sweat drop, fingers gripping the wall. Face occupies about 32% of full image height. His body hidden around the corner. Strong sense of depth, atmospheric pools of yellow light with deep eerie shadows, readable at small size. Dark framing pillars near left and right edges. Charming retro Korean hand drawn cartoon adventure game art. Bold simple shapes. No text, no labels, no logo, no border, no UI, no numbers. No furniture. No desk. No other characters.
+
+### backrooms_wall.png
+
+A finished original hand-painted square 1:1 SEAMLESS TILEABLE TEXTURE for the mustard-yellow wall covering in the supplied game's liminal backrooms corridor. 2D FLAT MATERIAL ONLY, orthographic plane view at exact 90 degrees: fill the entire square edge to edge with just golden yellow, worn old 1970s office WALLPAPER, NOT a scene. Beautiful illustrated background art with painterly, soft gouache and dry brush. A faded geometric Art Deco motif of slender pale butter-yellow and ochre branching vertical herringbone stripes, small repeated stylized abstract chevron ferns in twelve evenly spaced vertical columns across this square. Subtle yet readable from far away. Underlying color bright honey yellow ochre. Age it unevenly with a few small distressed dark pencil scratches, subtle water stain rings, mottled patches, tiny areas of peeling paper, old glue marks, a little grayish water damage concentrated in the lowest 10 percent, that tell of quiet neglect. Creepy yet warm hand illustrated Korean game art. It must tile perfectly horizontally, equal tone on the left and right, flat diffuse albedo, no lighting or directional gradients, no shadows or vignette, NO perspective, NO words, no border, no people, no furniture, no doors, no sockets, no switches, no baseboard, ceiling or floor. One unbroken sheet of illustrated wallpaper.
+
+### backrooms_exit.png
+
+Create a new hand painted game sprite, the eerie EXIT DOOR from the referenced yellow empty office labyrinth, a SINGLE upright dark olive green metal fire door and an illuminated green exit sign directly above it, shown EXACTLY front-facing in elevation, perfectly straight vertical sides, no perspective. It is a door with a thick aged umber doorframe enclosing it, with a rectangular narrow reinforced wire-glass window near the top, light leaking through the glass, shiny ivory and silver horizontal metal push bar across the front. Dramatic thick hand inked umber edges, warm reflected gold light at edges, charmingly distressed cartoon paint chips and scuffs near bottom corners, expressive painterly gouache soft brush texture, atmospheric painted Korean cartoon game art, like the background of a high quality 2D animated feature. Eerie but not bloody. Above it on top edge of doorframe is a single bright emerald green illuminated sign with bold white uppercase text "EXIT" and a tiny white running human pictogram. No other text, no graffiti. Frame, door and attached EXIT sign all fully visible. Entirely isolated standing prop on a fully transparent background, NO floor NO ceiling NO surrounding wall NO room, no people. One asset only. Vertical 1:2 portrait, fill image as much as possible.
+
+### backrooms_shadow.png
+
+Draw ONE small original mildly eerie shadow character for the supplied Korean game. A tall extremely thin, timid, charcoal shadow office worker silhouette, standing still FACING VIEWER FRONT ON, head tilted mildly to the observer's left, sloping narrow shoulders, oversized round head with an unkempt tuft of messy hair, two small glowing warm-ivory round pinpoints for eyes slightly uneven inside thin crooked rectangular glasses, no other facial features. Dark floppy red necktie barely visible in shadow, subtle mustard rim light on the left edge. Very long lanky arms, thin ink-like tapered fingertips, long dark trousers and little black office shoes, slouching rigidly, the figure that might stand watching in the distance at the very end of an empty yellow corridor. Ghostly, a bit spooky yet playful and suitable for a gentle all-ages cartoon. Cute unsettling silhouette, like a shadow of the reference man. Hand painted 2D Korean animated film background style, dry broken edges and brushy dark ink strokes, silhouette mostly near black, very restrained details. No smoke, no props, no blood, no horror violence, no teeth or mouth, no words. Isolated FULL BODY tall narrow sprite centered on strictly transparent background, feet fully visible. No ground shadow, no environment. Portrait 1:2 framing, fill most of image height with the single character.
+
+### backrooms_hand.png
+
+Create an isolated transparent first-person view videogame foreground prop sprite for the illustrated Korean cartoon game in the reference. A single right hand, seen from the viewpoint of the person holding it, gripping a vintage chunky deep petrol-teal flashlight with a black ribbed bezel, small brass rim and a coral red side switch. Show a bit of the white folded business shirt cuff with a single golden button. The hand holds the cylinder pointing AWAY from viewer INTO the distance towards the UPPER LEFT corner. Very important camera angle: seen from BEHIND AND ABOVE the torch from first person, the dark round BACK CAP of the flashlight faces us in the lower right, the wide flared head is in the upper left, its glass lens hidden as it points away from us. NO visible light beam, no glow. The hand and cuff enter the sprite from its bottom right edge while the entire flashlight head fits in frame. Charming chunky cartoon proportions, simple expressive thick chocolate ink lines and warm golden yellow rim light on the fingers, painted cel shading and restrained hand painted brush texture, like the example character art. No head, no face, no body, no background, only hand with torch and bit of white sleeve. Do NOT draw any part of the environment. Crisp clean antialiased silhouette, no outline sticker border, transparent background. Square layout.

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>테레비트 • 마지막 네 박 편성 회의</title>
+<style>
+@font-face{font-family:Jua;src:url('../../godot/art/Jua-Regular.ttf')}
+*{box-sizing:border-box}
+body{background:#162039;color:#fff5df;margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;word-break:keep-all}
+main{max-width:890px;margin:auto;padding:36px 16px 60px}
+a{color:#ffd578}h1,h2,h3,p{margin:0}h1,h2,h3,button,b,output{font:normal 24px/1.25 Jua,sans-serif}h1{font-size:clamp(36px,6vw,56px);margin:8px 0}h2{font-size:29px;margin:36px 0 10px}h3{font-size:23px;margin-bottom:8px}small,.meta{font-weight:650;letter-spacing:.04em;font-size:13px}header p,.sub{color:#cbd7e9}
+.box{padding:22px;background:#fff6e3;color:#35283a;border-radius:20px;box-shadow:0 5px #0c1325}
+.flex{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 10px}
+button{cursor:pointer;border:0;color:#302639;border-radius:12px;background:#eaddc6;padding:10px 4px;font-size:20px;min-height:44px}
+button[aria-pressed=true]{background:#ffc45f}
+button small{display:block;font:600 12px/1.6 sans-serif}
+button:focus-visible,input:focus-visible{outline:3px solid #2776ad;outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.bar button{font-size:16px;padding:8px 12px;border:1px solid #b6a795;background:transparent}
+.tv{background:#263653;color:#fff5df;border:2px solid #526481;display:flex;flex-direction:column;justify-content:center}
+.tv h3{font-size:30px;color:#ffda80;margin:12px 0 8px}.tv .meta{color:#91e3cd}
+.note{font-size:14px;margin-top:10px;opacity:.88}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px}
+#days button{background:#344463;color:#fff6e5}
+#days [aria-pressed=true]{background:#ff9278;color:#302639}
+#copy{margin-top:12px;border-left:4px solid #de815f;padding-left:12px}
+#title{margin:6px 0;font-size:27px}
+label{display:block;margin-top:10px;font-size:14px}
+input{width:100%;display:block;accent-color:#bf492d}
+b{font-size:19px}output{color:#ffda80;font-size:33px;display:block;margin:6px 0 12px}
+footer{margin-top:28px;font-size:14px}strong{color:#ffda80}
+@media(max-width:680px){.flex{grid-template-columns:1fr}.box{padding:17px}main{padding:22px 13px 44px}h2{font-size:25px}.bar button{padding:7px 9px}#days button{font-size:17px}}
+</style>
+<main>
+<header><span class="meta">TELEBEAT　/　편성 회의　01</span>
+<h1>체리가 어디로 갔지?</h1>
+<p>마지막 네 박을 바꿔 보고, 다음 방송과 편집권 실험까지 검토하는 기획 시안입니다. 실제 터치 판정이나 결제는 없습니다.</p></header>
+<h2>01　여덟 번 톡톡, 그다음엔?</h2>
+<div class="flex">
+<section class="box"><small>푸딩 탄력 검사　/　60.000~62.143초</small>
+<h3>둘, 넷에만 숟가락을 내려요.</h3>
+<p>앞선 여덟 박은 모두 쳤어요. 아래 네 칸을 눌러 마지막에 손이 어떻게 움직일지 골라 보세요.</p>
+<div id="beats" class="grid"></div>
+<div class="bar"><button data-code="1111">계속 연타</button><button data-code="0100">끝을 놓침</button><button data-code="0101">둘과 넷만</button></div>
+<p class="note">정시 탭만 가정합니다. 실제 게임에서는 기존 판정 결과를 읽습니다.</p></section>
+<section aria-live="polite" class="box tv"><span class="meta" id="take"></span><h3 id="news"></h3><p id="ending"></p><p class="note" id="tip"></p></section>
+</div>
+<h2>02　첫 주 특집 〈체리의 행방〉</h2>
+<div id="days" aria-label="회차 선택"></div>
+<section class="box"><small id="cast"></small><h3 id="title"></h3><p id="mission"></p><div id="copy"></div><p class="note" id="next"></p></section>
+<p class="note sub">전날의 결과는 첫 대사에만 반영합니다. 오늘 처음 온 사람도 같은 채보로 시작해요.</p>
+<h2>03　편집권 열 장을 쓸 기회가 있을까?</h2>
+<div class="flex"><section class="box"><h3>한 사람이 한 달 동안</h3>
+<label>편집권을 쓸 수 있는 도전 <b id="na"></b><input id="a" type="range" min="0" max="200" value="40"></label>
+<label>이어하기 조건을 만족하는 탈락 비율 <b id="nb"></b><input id="b" type="range" min="0" max="100" value="15"></label>
+<label>그중 무료 편집권을 쓰는 비율 <b id="nc"></b><input id="c" type="range" min="0" max="100" value="50"></label>
+<p class="note">예시 가정입니다. 무료일 때의 사용량으로 상품 크기를 먼저 검토합니다.</p></section>
+<section class="box tv" aria-live="polite"><span class="meta">월 예상 사용량</span><output id="monthly"></output><span class="meta">10장 소진까지</span><output id="duration"></output><p class="note">실제 구매율과 매출은 이 값으로 알 수 없습니다. 무료 지급과 광고 선택이 늘면 유료권 수요는 더 작아질 수 있어요.</p></section></div>
+<footer><a href="PILOT.md">근거 자료와 실험 설계</a>　·　<a href="TODAY.md">기존 편성안</a>　·　<a href="godot/pudding-solo.mp4">기존 푸딩 영상</a></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), put=(id,s)=>el(id).textContent=s;
+const endings=[
+ ['착지 성공','체리가 푸딩 탑 위에 착!','“촬영 끝났습니다. 그런데 체리만 다음 방송 출연료를 달래요.”','다음 방송에서 체리가 알람 버튼을 맡아요.'],
+ ['의상 사고','모자 위에 한 알 더','“계속 두드리셨죠? 요리사 모자까지 디저트로 나갔어요.”','마지막 네 박은 하나와 셋에 손을 쉬어요.'],
+ ['행방불명','접시만 무사합니다','“방금 체리 하나, 옆 스튜디오로 굴러갔는데요?”','둘과 넷, 두 번 모두 숟가락이 닿을 때 톡!']
+];
+let code='1111';
+function play(x){
+ code=x; const miss=x[1]==='0'||x[3]==='0',extra=x[0]==='1'||x[2]==='1';
+ const [tag,head,line,hint]=endings[miss?2:extra?1:0];
+ Array.from(el('beats').children).forEach((btn,i)=>{
+  btn.setAttribute('aria-pressed',x[i]==='1');btn.innerHTML='<small>'+['하나','둘','셋','넷'][i]+'</small>'+(x[i]==='1'?'톡':'쉼')
+ });
+ put('take','방송 직후　/　'+tag);put('news',head);put('ending',line);put('tip',hint);
+}
+for(let i=0;i<4;i++){let btn=document.createElement('button');btn.onclick=()=>play(code.slice(0,i)+(code[i]==='1'?'0':'1')+code.slice(i+1));el('beats').append(btn)}
+document.querySelectorAll('[data-code]').forEach(btn=>btn.onclick=()=>play(btn.dataset.code));play(code);
+const week=[
+ ['푸딩','체리가 어디로 갔지?','여덟 번 친 뒤 둘과 넷에만 톡.','“첫 방송부터 출연료 얘기가 나왔습니다.”','“일단 옆 스튜디오에 전화해 볼게요.”','내일은 체리가 아침 알람으로 출연합니다.'],
+ ['직장인 → 펭귄','알람에 빨간 버튼이 생겼다','꾸벅이던 둘과 넷을 날개로 이어받아요.','“한 번에 일어났어요. 저 말고 옆자리 대리님이요.”','“알람은 껐는데 부장님이 박수를 치세요.”','잠이 덜 깬 채로 도시락을 주문했어요.'],
+ ['펭귄 → 김밥','도시락에 체리 빼 주세요','박수 두 번 뒤 칼질 세 번. 마지막에 한 타를 보태요.','“주문대로 뺐어요. 체리는 택배로 갑니다.”','“김밥은 한 줄인데 배송 박스가 세 개네요.”','배송지는 달나라 떡집입니다.'],
+ ['김밥 → 찹쌀떡','체리 한 알에 떡 하나','짧게 두 번 친 뒤 떡메를 꾹, 표시가 닿을 때 떼요.','“딱 맞는 빨간 소가 들어갔어요.”','“떡이 너무 늘어나서 달까지 이어졌어요.”','토끼가 방송국에 정정 요청을 보냈어요.'],
+ ['찹쌀떡 → 자막실','체리와 토끼는 무관합니다','떡을 놓던 길이만큼 자막 키를 눌렀다 떼요.','“오해가 풀렸습니다. 토끼는 목격자였습니다.”','“토끼가 체리라고 자막이 나갔어요.”','목격자가 지목한 건 리모컨입니다.'],
+ ['푸딩 → 김밥 → 펭귄','리모컨 압수 작전','채널이 바뀌어도 같은 둘과 넷을 유지해요.','“리모컨 전원 버튼이 꼭 체리처럼 생겼네요.”','“버튼이 또 굴러갔어요. 생방송인데!”','내일은 첫날 장면을 다시 틀어 드립니다.'],
+ ['직장인 → 펭귄 → 푸딩','한 알의 출연료','첫날의 연타와 쉼을 다시 만나요. 끝에서 둘, 넷만 쳐요.','“일주일 출연료는 푸딩 한 접시로 합의했습니다.”','“정산하러 갔더니 모자만 회의실에 앉아 있네요.”','첫날과 오늘의 사진을 양쪽에 붙여 특집 표지를 만들어요.']
+];
+function show(i){
+ Array.from(el('days').children).forEach((btn,k)=>btn.setAttribute('aria-pressed',i===k));
+ const [cast,title,mission,yes,no,next]=week[i];put('cast',String(i+1).padStart(2,'0')+'화　/　'+cast);put('title',title);put('mission',mission);
+ el('copy').replaceChildren(...['성공　'+yes,'소동　'+no].map(x=>{let p=document.createElement('p');p.textContent=x;return p}));put('next',next)
+}
+week.forEach((_,i)=>{let btn=document.createElement('button');btn.textContent=(i+1)+'화';btn.onclick=()=>show(i);el('days').append(btn)});show(0);
+function calc(){
+ const [a,b,c]=['a','b','c'].map(id=>{let v=Number(el(id).value);put('n'+id,v+(id==='a'?'회':'%'));return v});
+ let uses=a*b*c/10000;
+ put('monthly',uses>0&&uses<.01?'0.01장 미만':Number(uses.toFixed(2))+'장');put('duration',uses===0?'사용 기회 없음':10/uses<0.1?'0.1개월 미만':'약 '+(10/uses).toFixed(1)+'개월');
+}
+document.querySelectorAll('input').forEach(e=>e.oninput=calc);calc();
+</script>
+</html>

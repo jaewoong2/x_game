@@ -1,4 +1,4 @@
-# 채널 쿵짝 완성도 정밀 피드백 리포트
+# 테레비트 완성도 정밀 피드백 리포트
 
 작성일: 2026년 12월 31일  
 검토 대상: Godot 4.8 프로젝트 전체 코드([main.gd](../../godot/game/main.gd), [round.gd](../../godot/game/round.gd), [stage.gd](../../godot/game/stage.gd), [cast.gd](../../godot/game/cast.gd), [studio_cast.gd](../../godot/game/studio_cast.gd), [effects.gd](../../godot/game/effects.gd), [sound.gd](../../godot/game/sound.gd), [records.gd](../../godot/game/records.gd), [schedule.gd](../../godot/game/schedule.gd), [graph.gd](../../godot/game/graph.gd), [shows.json](../../godot/game/shows.json), [remix.json](../../godot/game/remix.json), [studio_show.json](../../godot/game/studio_show.json)) · 최신 실행 화면 캡처([UI-CHANGES.html](UI-CHANGES.html), [play-review](PLAY-REVIEW.md)) · 아트/사운드 에셋
@@ -9,7 +9,7 @@
 
 > **"뼈대와 자동화 테스트는 놀라울 정도로 탄탄하다. 하지만 ① '재미 기능'을 빠르게 얹은 뒤 UI를 급하게 덜어내는 과정에서 생긴 균열, ② 아직 사람이 한 번도 휴대폰에서 직접 듣고 만져보지 못한 실전 공백이 상용 게임으로서의 완성도를 깎아먹고 있다."**
 
-현재 채널 쿵짝은 **"기능 개수"가 부족한 게임이 아니다.** 5편의 방송, 특집 리믹스, 무한 앙코르, 예능 제작실, 2인 교대, 구간 연습, 시간대 편성, 박자 보정기, 동작 줄이기까지 기능 목록만 보면 이미 풍성하다.
+현재 테레비트는 **"기능 개수"가 부족한 게임이 아니다.** 5편의 방송, 특집 리믹스, 무한 앙코르, 예능 제작실, 2인 교대, 구간 연습, 시간대 편성, 박자 보정기, 동작 줄이기까지 기능 목록만 보면 이미 풍성하다.
 
 문제는 **기능을 늘리는 속도가 마감(Polish)과 검증 속도를 앞질렀다**는 점이다.
 - 114 BPM 개편 때 120 BPM 기준 하드코딩이 남아 **푸딩 편 무대 연출이 박자와 어긋나고**,

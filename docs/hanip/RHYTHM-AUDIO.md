@@ -1,4 +1,4 @@
-# 채널 쿵짝 소리 비교
+# 테레비트 소리 비교
 
 [51초 MP3](godot/rhythm-ab.mp3) · [스테레오 WAV](godot/rhythm-ab.wav)
 

@@ -1,4 +1,4 @@
-# 채널 쿵짝 배경음악
+# 테레비트 배경음악
 
 [97초 비교 MP3](godot/music-ab.mp3) · [스테레오 WAV](godot/music-ab.wav) · [이전 효과음 비교](RHYTHM-AUDIO.md)
 

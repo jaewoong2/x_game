@@ -1,4 +1,4 @@
-# 채널 쿵짝 · 난이도 체계 상세 구현 계획서
+# 테레비트 · 난이도 체계 상세 구현 계획서
 
 작성일: 2027-01-01  
 기반 기획서: [DIFFICULTY-DESIGN.md](DIFFICULTY-DESIGN.md)  

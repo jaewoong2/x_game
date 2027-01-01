@@ -1,4 +1,4 @@
-# 채널 쿵짝 코드·아키텍처·성능 심층 검토 및 피드백
+# 테레비트 코드·아키텍처·성능 심층 검토 및 피드백
 
 작성일: 2026년 12월 31일  
 검토 범위: `godot/game/*.gd` 전수(36개 파일, 6,135줄), `godot/game/*.gdshader`, `godot/project.godot`, `godot/export_presets.cfg`, `godot/art/**/*.png` 및 `.import` 메타데이터(43장 전수), `godot/sound/` 및 `.import`(71개), `godot/tests/*.gd`(10개 스위트) 정적 분석 및 헤드리스 실행 결과  
