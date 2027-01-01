@@ -233,7 +233,7 @@ def finish_break(wave, last_group, bar_samples, fade_seconds=.032):
     assert last_group.startswith('!')
     slot, kind = parse(last_group[1:])[-1]
     assert kind == 'tap'
-    hit = round((28 + (4 + slot) / 8) * bar_samples)
+    hit = round((round(len(wave) / bar_samples) - 2 + (4 + slot) / 8) * bar_samples)
     # Vorbis 인코딩 때 앞 마디의 잔향이 번질 여유를 둔다.
     start = hit - round(.34 * R)
     fade_out = round(fade_seconds * R)
@@ -477,8 +477,11 @@ def save_track(index, samples):
     from tempfile import TemporaryDirectory
     with TemporaryDirectory(dir=OUT, prefix=".vorbis-") as folder:
         pending = Path(folder) / path.name
-        sf.write(pending, np.asarray(samples, dtype=np.float32), R, format="OGG",
-                 subtype="VORBIS", compression_level=compression)
+        # Vorbis의 첫 블록 작업 공간이 긴 방송 전체 크기로 할당되지 않도록 나눈다.
+        with sf.SoundFile(pending, 'w', R, 2, format="OGG", subtype="VORBIS",
+                          compression_level=compression) as stream:
+            for i in range(0, len(samples), 8192):
+                stream.write(np.asarray(samples[i:i+8192], dtype=np.float32))
         info = sf.info(pending)
         if (info.subtype, info.samplerate, info.channels, info.frames) != ("VORBIS", R, 2, len(samples)):
             raise ValueError(f"{path} 코덱, 샘플 수 또는 채널 확인 필요")
@@ -493,18 +496,27 @@ def jingle(notes, inst, tail=.8, extra=()):
     for at, y in extra: k = int(at*R); y = y[:n-k]; x[k:k+len(y)] += y
     return fade(x, .001, .2)
 
-def make(job):
+def make(job, cherry=False):
     global rng
     ch, patterns, bpm = job; tempo(bpm); rng = np.random.default_rng(21+ch)  # 방송마다 따로 만들어도 결과가 같다.
     hit, pop, pull = HITS[ch](), fx_pop(), fx_stretch()
     x, table = build(ch, patterns, hit, pop, pull); g = 1.
     for _ in range(3): g *= 10**((TARGET-loudness(limit(x*g)))/20)
+    if cherry:
+        save_track('0_cherry', limit(x*g))
+        (OUT/'tune0_cherry.json').write_text(json.dumps(table)+'\n')
+        return
     save_track(ch, limit(x*g))
     # 손으로 치는 소리는 시범에 쓴 것과 같은 파형, 같은 크기로 저장한다.
     if ch == 2: save('pop.wav', limit(pop*POP*g)); save('stretch.wav', limit(pull*PULL*g))
     save(f'hit{ch}.wav', limit(hit*HIT[ch]*g)); save(f'tune{ch}.wav', limit(SONGS[ch]['tune'](SONGS[ch]['base'])*TUNE[ch]*g))
     print(ch, SONGS[ch]['name'], 'gain %.2f'%g, len(table), '음', flush=True)
     return table, g
+
+def solo_name(ch):
+    # 김밥 84타 연속판을 보존하고 94타 피날레판은 독립적으로 배포한다.
+    return '4_solo_94' if ch == 4 else f'{ch}_solo'
+
 
 def solo_track(ch, show):
     global rng
@@ -514,7 +526,7 @@ def solo_track(ch, show):
     gain = 1.
     for _ in range(3):
         gain *= 10**((TARGET-loudness(limit(x*gain)))/20)
-    save_track(f'{ch}_solo', limit(x*gain))
+    save_track(solo_name(ch), limit(x*gain))
     (OUT/f'tune{ch}_solo.json').write_text(json.dumps(table)+'\n')
     print(show['short'], '연속 방송', len(table), '타', flush=True)
 
@@ -569,5 +581,8 @@ def save_menu(shows):
     save('menu.wav', limit(seamless(back*g)), rate=32000)
     save('dial.wav', fx_dial()*.24); save('static.wav', fx_static()*.055)
     for i, x in enumerate(leads): save(f'menu{i}.wav', limit(seamless(x*g).mean(1)), rate=32000)
+    # 체리는 47개 제스처에 맞춘 원곡의 시범과 음높이 표를 유지한다.
+    cherry = shows[0]['cherry']
+    make((0, cherry['patterns'].split(), cherry['bpm']), cherry=True)
 
 if __name__ == '__main__': main()

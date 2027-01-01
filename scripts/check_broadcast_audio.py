@@ -24,7 +24,7 @@ def decode(name, channels=1):
     return np.frombuffer(data, "<f4")
 
 
-def check(index, show, hits, pop):
+def check(index, show, hits, pop, channel_id=None):
     stereo = decode(f"show{index}.ogg", 2).reshape(-1, 2)
     signal = np.diff(stereo.mean(axis=1))
     step = RATE * 30 / show["bpm"]
@@ -32,7 +32,7 @@ def check(index, show, hits, pop):
     errors = []
     patterns = show["patterns"].split()
     for bar, group in enumerate(patterns):
-        channel = show["channels"][bar] if "channels" in show else index
+        channel = show["channels"][bar] if "channels" in show else (channel_id if channel_id is not None else index)
         for slot, kind in sound.parse(group.lstrip("!")):
             # 처음 약 52ms의 파형을 대조한다. 차분으로 저음 반주의 영향을 줄인다.
             ref = np.diff((pop if kind == "up" else hits[channel])[:2300])
@@ -56,7 +56,7 @@ def check(index, show, hits, pop):
 
 def check_solo(index, show, hit, pop):
     name = show["short"]
-    stereo = decode(f"show{index}_solo.ogg", 2).reshape(-1, 2)
+    stereo = decode(f"show{sound.solo_name(index)}.ogg", 2).reshape(-1, 2)
     signal = np.diff(stereo.mean(axis=1))
     refs = [np.diff(wave[:2300]) for wave in (hit, pop)]
     step = RATE * 30 / show["bpm"]
@@ -65,14 +65,15 @@ def check_solo(index, show, hit, pop):
     for group in show["solo_patterns"].split():
         span = 4 if group.startswith("!") else 8
         for _ in range(2):
-            taps.extend((round((offset + slot) * step), kind) for slot, kind in sound.parse(group.lstrip("!")))
+            for slot, kind in sound.parse(group.lstrip("!")):
+                taps.append((round((offset + slot) * step), refs[kind == "up"]))
             offset += span
     tune = json.loads((GAME / f"sound/tune{index}_solo.json").read_text())
     if len(taps) != len(tune) or offset != 232 or abs(len(stereo)-240*step) > RATE*.001:
         raise ValueError(f"{name} 연속 방송 타수, 음높이 표 또는 길이 오류")
     # 시범이 남아 있으면 접점에 녹음된 타격음이 기준 파형과 거의 같은 세기로 검출된다.
     scale = max(abs(np.dot(signal[t:t+len(ref)], ref)) / np.dot(ref, ref)
-                for t, kind in taps for ref in [refs[kind == "up"]])
+                for t, ref in taps)
     silence = abs(stereo[taps[-1][0]-round(.29*RATE):taps[-1][0]-round(.01*RATE)]).max()
     if scale > .5 or silence > 10**(-70/20):
         raise ValueError(f"{name} 연속 방송에 시범음 또는 정적 구간의 소리가 남음")
@@ -93,11 +94,39 @@ def check_attacks(hits, pop):
     print(f"타격·떼기 {len(times)}개, 피크의 10%에 도달하기까지 최대 {max(times):.2f}ms")
 
 
+def check_tables(shows):
+    """음원과 별개로 동작 수와 120박을 검사한다. 제작실도 마지막 타격 전 정적을 확인한다."""
+    tracks = [(str(i), show, table) for i, (show, table) in enumerate(zip(
+        shows, json.loads((GAME / "sound/tune.json").read_text()), strict=True))]
+    for index, chart, table in [(5, "remix", "remix"), (6, "studio_show", "studio"),
+                                (7, "caption_show", "caption"), (8, "cutin_show", "cutin"),
+                                (9, "studio_remix", "studio_remix")]:
+        tracks.append((str(index), json.loads((GAME / f"game/{chart}.json").read_text()),
+                       json.loads((GAME / f"sound/tune_{table}.json").read_text())))
+    tracks.append(("0_cherry", shows[0]["cherry"], json.loads((GAME / "sound/tune0_cherry.json").read_text())))
+    for key, show, table in tracks:
+        groups = show["patterns"].split()
+        if len(groups) != 16 or any(g.startswith("!") != (i >= 12) for i, g in enumerate(groups)):
+            raise ValueError(f"show{key} 120박 구성 오류")
+        if sum(len(sound.parse(g.lstrip("!"))) for g in groups) != len(table):
+            raise ValueError(f"show{key} 응답과 음높이 수 불일치")
+        if key in ("6", "7", "8", "9"):
+            x = decode(f"show{key}.ogg", 2).reshape(-1, 2)
+            step = RATE * 30 / show["bpm"]
+            hit = round((228 + sound.parse(groups[-1][1:])[-1][0]) * step)
+            silence = abs(x[hit-round(.29*RATE):hit-round(.01*RATE)]).max()
+            if len(x) != round(240 * step) or silence > 10**(-70/20):
+                raise ValueError(f"show{key} 제작실 길이 또는 마지막 정적 오류")
+            print(f"{show['short']} {len(table)}타, {len(x)}프레임, 끝 타 직전 피크 {silence:.6f}")
+
+
 def main():
     shows = json.loads((GAME / "game/shows.json").read_text())
     hits = [decode(f"hit{i}.wav") for i in range(len(shows))]
     pop = decode("pop.wav")
+    check_tables(shows)
     check_attacks(hits, pop)
+    check("0_cherry", dict(shows[0]["cherry"], short="체리"), hits, pop, channel_id=0)
     for index, show in enumerate(shows):
         check_solo(index, show, hits[index], pop)
         check(index, show, hits, pop)

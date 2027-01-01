@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""오락실 네 게임의 음악, 채보, 효과음을 만든다. numpy, soundfile 0.13 이상과 ffmpeg가 필요하다.
+"""오락실 다섯 게임의 음악, 채보, 효과음을 만든다. numpy, soundfile 0.13 이상과 ffmpeg가 필요하다.
 
   uv run --with numpy --with soundfile python scripts/arcade_sound.py [출력 폴더]    기본값은 godot/sound
 
@@ -8,6 +8,7 @@
   arcade/keys.ogg     키캡 콘서트. 138 BPM, 쉬움·보통(4키), 어려움(6키)이 한 곡을 함께 쓴다.
   arcade/burger.ogg   박자 버거. 120 BPM, 주문 열두 개와 마지막 탑
   arcade/toy.ogg      말랑이 만지기. 84 BPM 열여섯 마디를 끝없이 되풀이한다.
+  arcade/remix.ogg   오락실 리믹스. 120 BPM, 세 게임이 열여섯 구간을 이어받는다.
 시각은 모두 음원 처음부터의 ms, 음높이는 MIDI 번호다. 같은 입력은 매번 같은 소리를 만든다.
 """
 import json, sys
@@ -35,12 +36,12 @@ def ms(step):          # 반 박 단위 위치를 음원의 ms로
     return round(step*S.STEP/R*1000)
 
 
-def master(name, mix, loop=False):
+def master(name, mix, loop=False, quiet=0):
     x = mix.done()
     if loop:           # 끝에 남은 울림을 앞으로 접는다.
         n = int(round(16*S.BAR)); x[:len(x)-n] += x[n:]; x = x[:n]
     g = 1.
-    for _ in range(3): g *= 10**((S.TARGET-(4 if loop else 0)-S.loudness(S.limit(x*g)))/20)
+    for _ in range(3): g *= 10**((S.TARGET-quiet-(4 if loop else 0)-S.loudness(S.limit(x*g)))/20)
     x = S.limit(x*g)
     import soundfile as sf
     path, pending = OUT/f'{name}.ogg', OUT/f'.{name}.pending'
@@ -62,9 +63,9 @@ def groove(m, style, bar, name, level, reply=False, form=None):
 
 
 # ---------- 왁뿌볼 ----------
-# 볼 하나에 두 마디(반 박 16칸). 괄호는 꾹, 마지막 숫자가 와장창 깨는 한 방이다.
-BALLS = ['0 4 8 12', '0 4 8 12', '0 4 6 8 12', '0 2 4 8 12', '0 (4-7) 8 12', '0 4 6 8 10 12',
-         '0 2 4 (6-9) 12', '2 4 6 8 10 12', '0 3 6 8 10 12', '(0-3) 4 6 8 10 12', '0 2 4 6 7 8 10 12', '0 2 3 4 6 8 10 11 12']
+# 볼 하나에 두 마디(반 박 16칸). 괄호는 꾹이다. 늘 박에서 시작해 두 박 뒤에 끝나고, 손을 뗄 틈으로 한 박을 비운다. 마지막 숫자가 와장창 깨는 한 방이다.
+BALLS = ['0 4 8 12', '0 4 8 12', '0 4 6 8 12', '0 2 4 8 12', '0 (4-8) 12', '0 4 6 8 10 12',
+         '0 2 4 (6-10) 12', '2 4 6 8 10 12', '0 3 6 8 10 12', '(0-4) 6 8 10 12', '0 2 4 6 7 8 10 12', '0 2 3 4 6 8 10 11 12']
 WAX_CHORDS = 'Am7 D7 GM7 CM7 F#dim B7 Em7 E7 Am7 D7 GM7 Em7 CM7 D7 Bm7 Em7 CM7 B7 Em7 Em7 Am7 D7 GM7 B7'.split()
 
 
@@ -214,16 +215,17 @@ def keys():
     end = 41*8
     for j, n in enumerate(S.voice('Am', 57)+S.voice('Am', 69)): m.put(end*S.STEP+j*300, S.epiano(n, 1.2), .17, -.4+.13*j, .35)
     m.put(end*S.STEP, S.kick(), .5); m.put(end*S.STEP, band.sample('splash'), .24, .2)
-    length = master('keys', m)
+    length = master('keys', m, quiet=4)         # 키를 누르는 소리가 음악 위로 또렷하게 나온다.
     return dict(bpm=138, start=ms(8), ending=ms(end), end=min(length, ms(end+8)), base=76, levels=[key_chart(i) for i in range(3)])
 
 
 # ---------- 박자 버거 ----------
 # P 패티, C 치즈, L 양상추, T 토마토, O 양파, E 달걀, A 베이컨, B 위쪽 빵. x 양말, y 오리, z 자명종은 보내야 한다.
-ORDERS = ['4P 8L 12B', '0P 4C 8L 12B', '0L 4P 8T 12B', '0P 4C 6C 8T 12B', '0P 4x 8L 12B', '0L 2T 4P 8E 12B',
-          '0P 2C 4P 6C 8y 12B', '0O 4P 6E 8A 10L 12B', '0P 3C 6P 8z 10L 12B', '0L 2T 4P 6C 8O 10x 12B', '0P 2C 4A 6y 8E 10T 12B',
-          '0P 2C 4L 6T 8P 10C 12O 14E 16A 18P 20z 22L 24P 28B']
-BURGER_CHORDS = ('F F Bb C F Dm Gm C F F7 Bb Bbm6 F Dm Gm C Bb C Am7 D7 Gm C F F7 Bb C F C').split()
+ORDERS = ['4P 8L 12B', '4P 8C 12B', '4L 8P 12B', '4P 6C 8T 12B', '4P 8x 10L 12B', '4L 6T 8P 10E 12B',
+          '4P 6C 8P 10C 14y 16L 20B', '4O 8P 10E 12A 14L 18z 20B', '4P 7C 10P 12z 14O 16L 20B', '4L 6T 8P 10C 12O 14x 16A 20B',
+          '4P 6C 8A 10y 12E 14T 16L 20B', '4P 6C 8L 10T 12P 14C 16O 18E 20A 22P 24z 26L 28B']
+LEAD = 2      # 재료가 나오기 전에 화면을 익히는 마디
+BURGER_CHORDS = ('F F Bb C F Dm Gm C F F7 Bb Bbm6 F Dm Gm C Bb C Am7 D7 Gm C F F7 Bb C F Dm Gm C C').split()
 
 
 def quack():
@@ -233,20 +235,23 @@ def quack():
 
 
 def burger():
-    m = begin(120, 28, 303); notes, groups = [], []
-    count_in(m)
-    groove(m, 'ska', 0, 'F', 0, form=1)
-    base = 8
-    for bar in range(26):
+    # 주문 하나는 두 마디나 세 마디다. 첫 재료는 새 빵이 나오고 두 박 뒤에 온다.
+    spans = [-(-(int(text.split()[-1][:-1])+4)//8)*8 for text in ORDERS]
+    bars = sum(spans)//8
+    m = begin(120, LEAD+bars+1, 303); notes, groups = [], []
+    count_in(m, 8*(LEAD-1))
+    for bar in range(LEAD): groove(m, 'ska', bar, 'F', 0, form=1)
+    base = 8*LEAD
+    for bar in range(bars):
         name = BURGER_CHORDS[bar % len(BURGER_CHORDS)]
         level = 0 if bar < 4 else 1 if bar < 8 else 2 if bar < 22 else 3
-        groove(m, 'ska', bar+1, name, level, bool(bar % 2), form=2+bar % 6)
+        groove(m, 'ska', bar+LEAD, name, level, bool(bar % 2), form=2+bar % 6)
     for g, text in enumerate(ORDERS):
-        span = 32 if g == len(ORDERS)-1 else 16
+        span = spans[g]
         groups.append([ms(base), ms(base+span)])
         for j, token in enumerate(text.split()):
             at, item = int(token[:-1]), token[-1]
-            name = BURGER_CHORDS[((base+at)//8-1) % len(BURGER_CHORDS)]
+            name = BURGER_CHORDS[((base+at)//8-LEAD) % len(BURGER_CHORDS)]
             scale = S.voice(name, 65)+S.voice(name, 77)
             n = dict(t=ms(base+at), g=g, i=item, p=scale[min(j, len(scale)-1)])
             if item in 'xyz':
@@ -262,7 +267,7 @@ def burger():
     m.put(end*S.STEP, S.kick(), .45); m.put(end*S.STEP, band.sample('splash'), .22, .2)
     for j, n in enumerate(S.voice('F6', 60)+S.voice('F6', 72)): m.put(end*S.STEP+j*420, S.horn(n, .6, .5), .12, -.4+.1*j, .3)
     length = master('burger', m)
-    return dict(bpm=120, start=ms(8), ending=ms(end), end=min(length, ms(end+8)), base=70, notes=notes, groups=groups)
+    return dict(bpm=120, start=ms(8*LEAD), ending=ms(end), end=min(length, ms(end+8)), base=70, notes=notes, groups=groups)
 
 
 # ---------- 말랑이 ----------
@@ -288,6 +293,9 @@ def toy():
 
 
 # ---------- 효과음 ----------
+GAP = .09     # 키를 누르고 올라올 때까지. arcade.gd의 GAP과 같다.
+
+
 def level(x, peak): return x/np.abs(x).max()*peak
 
 
@@ -334,14 +342,100 @@ def fx():
     # 게임에서 맞힌 음. 반주에 깔린 것과 같은 악기다.
     S.save('arcade/note_wax.wav', level(add(.8*S.marimba(74, .6), .35*S.bell(86, .6)), .3))
     S.save('arcade/note_keys.wav', level(fade(lead(76, .3), .001, .05), .36))
+    # 키캡의 '도'와 '각'. 녹음한 키 소리를 눌러 담아 크게 하고, '도'에는 낮은 울림을, '각'에는 밝은 끝소리를 보탠다.
+    # '각'은 앞의 GAP초를 비워 둔다. 자동 보기는 통째로, 손을 뗄 때는 GAP부터 낸다.
+    import soundfile as sf
+    for i in range(6):
+        low = 176*2**((0, 3, 5, 7, 10, 12)[i]/12)
+        down, up = (sf.read(S.OUT/f'key_{c}{i}.wav')[0] for c in 'du')
+        up = up[int(.09*R):]
+        do = add(np.tanh(4*down/np.abs(down).max()), .55*tone(low+70*np.exp(-90*T(.12)), len(T(.12)))*np.exp(-30*T(.12)), noise(.012, 1800, 6000)*np.exp(-420*T(.012))*.5)
+        gak = add(np.tanh(3.4*up/np.abs(up).max()), .3*tone(2.1*low, len(T(.06)))*np.exp(-60*T(.06)), noise(.01, 3000, 8500)*np.exp(-480*T(.01))*.6)
+        S.save(f'arcade/thock_d{i}.wav', level(fade(do, .0004, .03), .92))
+        S.save(f'arcade/thock_u{i}.wav', np.concatenate([np.zeros(int(GAP*R)), level(fade(gak, .0004, .03), .7)]))
     S.save('arcade/note_burger.wav', level(fade(add(.7*S.horn(70, .2, .6), .5*S.pluck(70, .35, .7)), .001, .04), .3))
     S.save('arcade/note_toy.wav', level(add(.6*S.marimba(72, .7), .3*S.epiano(72, .8)), .28))
+
+
+# ---------- 오락실 리믹스 ----------
+# 두 마디마다 게임을 바꾼다. 첫 네 박은 카운트, 이후에는 두 박 동안 새 조작을 익힌다.
+# 왁뿌볼은 마지막 음에 터지고, 키캡의 숫자는 왼쪽부터 1~4, 버거의 소문자는 함정이다.
+RELAY = [
+    ('wax',    'CM7 Am7', '8 10 12',                ''),
+    ('keys',   'Dm7 G7',  '4 6 8 10 12',            '12342'),
+    ('burger', 'Em7 Am7', '4 8 12',                 'PLB'),
+    ('wax',    'Dm7 G7',  '4 6 8 12',               ''),
+    ('burger', 'CM7 C7',  '4 6 8 10 12',            'PLxCB'),
+    ('keys',   'FM7 Fm6', '4 6 (8-11) 12',          '4321'),
+    ('wax',    'Em7 A7',  '(4-8) 10 12',            ''),
+    ('keys',   'Dm7 G7',  '4 5 6 8 10 12',          '132431'),
+    ('burger', 'Am7 D7',  '4 6 8 10 12',            'LyPEB'),
+    ('keys',   'GM7 G7',  '4 6 7 8 10 (12-14)',     '421324'),
+    ('wax',    'CM7 E7',  '4 5 6 8 10 12',          ''),
+    ('burger', 'Am7 A7',  '4 6 8 10 12',            'PzCTB'),
+    ('wax',    'Dm7 G7',  '(4-8) 10 11 12',         ''),
+    ('burger', 'Em7 Am7', '4 6 8 10 12',            'APyLB'),
+    ('keys',   'Dm7 G7',  '4 5 6 7 8 10 11 12',     '12343213'),
+    ('wax',    'CM7 C6',  '4 5 6 8 9 10 12',        ''),
+]
+
+
+def remix():
+    m = begin(120, 2*len(RELAY)+1, 306)
+    count_in(m)
+    notes, groups = [], []
+    styles = {'wax':'funk', 'keys':'disco', 'burger':'ska'}
+    for g, (game, harmony, pattern, pads) in enumerate(RELAY):
+        base = g*16
+        groups.append([ms(base), ms(base+16)])
+        chords = harmony.split()
+        for half, name in enumerate(chords):
+            groove(m, styles[game], 2*g+half, name, min(3, 1+g//5), bool(half), 2+(2*g+half)%6)
+        # 매 전환에 같은 세 음을 새 악기로 받아 준다.
+        if g:
+            cue = {'wax':S.marimba, 'keys':S.epiano, 'burger':S.horn}[game]
+            scale = S.voice(chords[0], 65)
+            for j, degree in enumerate((0, 2, 1)):
+                m.put((base+j)*S.STEP, cue(scale[degree], .28), .16, -.25+.25*j, .18)
+        hits = list(tokens(pattern))
+        assert game == 'wax' or len(pads) == len(hits)
+        for j, (at, end) in enumerate(hits):
+            step = base+at
+            scale = S.voice(chords[at//8], 69)
+            pitch = scale[(j+g)%len(scale)]
+            n = dict(t=ms(step), g=g, p=pitch)
+            if end:
+                n.update(k='hold', e=ms(base+end))
+            if game == 'wax':
+                if j == len(hits)-1:
+                    n.update(smash=True, p=scale[0]+12)
+            elif game == 'keys':
+                n['l'] = int(pads[j])-1
+                m.put(step*S.STEP, lead(pitch, (end-at)*.25 if end else .22), .12, .1, .22)
+            else:
+                n['i'] = pads[j]
+                if pads[j] in 'xyz':
+                    n['k'] = 'trap'
+                    m.put((step-2)*S.STEP, quack(), .24, .1, .1)
+                else:
+                    m.put((step-1)*S.STEP, S.brush(), .2, -.3 if j%2 else .3)
+            notes.append(n)
+        for tick in (14, 15):
+            m.put((base+tick)*S.STEP, S.block(980 if tick == 14 else 1310), .19)
+    end = len(RELAY)*16
+    m.put(end*S.STEP, S.kick(), .45)
+    m.put(end*S.STEP, band.sample('splash'), .22, .2)
+    for j, p in enumerate(S.voice('C6', 60)+S.voice('C6', 72)):
+        m.put(end*S.STEP+j*650, S.epiano(p, 1.2), .17, -.4+.1*j, .3)
+    length = master('remix', m, quiet=2)
+    return dict(bpm=120, start=0, ending=ms(end), end=length, lanes=4, notes=notes,
+                groups=groups, games=[row[0] for row in RELAY])
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(5) as pool:
-        jobs = {f.__name__: pool.submit(f) for f in (wax, keys, burger, toy, fx)}
+        jobs = {f.__name__: pool.submit(f) for f in (wax, keys, burger, toy, remix, fx)}
         charts = {name: job.result() for name, job in jobs.items() if name != 'fx'}
         jobs['fx'].result()
     (OUT/'charts.json').write_text(json.dumps(charts, separators=(',', ':'))+'\n')

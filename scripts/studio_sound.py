@@ -221,9 +221,9 @@ OPENINGS = {
 BASE = 74
 
 
-def build(track):
+def build(track, show=None, output=None):
     spec = TRACKS[track]
-    show = json.loads((ROOT / f"godot/game/{spec['show']}.json").read_text())
+    show = show or json.loads((ROOT / f"godot/game/{spec['show']}.json").read_text())
     S.rng = np.random.default_rng(60 + track)   # 편마다 따로 만들어도 결과가 같다.
     groups = show["patterns"].split()
     step = R * 60.0 / show["bpm"] / 2.0
@@ -286,10 +286,11 @@ def build(track):
     m.put(fin, S.kick(), 0.42, 0, 0.1)
     m.put(fin, S.bass(S.root(spec["end"], 36) + 12, 0.8, 1.0), 0.34)
     m.put(fin, S.fx_cheer(1.4), 0.36, 0, 0.1)
-    x = m.done()
+    x = S.finish_break(m.done(), groups[-1], bar4)
     x = S.limit(x * 10 ** ((S.TARGET - S.loudness(x)) / 20.0))
-    S.save_track(track, x)
-    (S.OUT / f"{spec['tune']}.json").write_text(json.dumps(table))
+    S.save_track(output or track, x)
+    tune = f"tune{output}" if output else spec["tune"]
+    (S.OUT / f"{tune}.json").write_text(json.dumps(table))
     print(f"{track} {show['title']}: {len(table)}개 동작, {len(x) / R:.2f}초 ({show['bpm']} BPM)")
 
 

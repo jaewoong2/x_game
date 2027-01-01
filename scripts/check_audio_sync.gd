@@ -14,6 +14,7 @@ func _initialize() -> void:
 		check_track(i)
 	for i in Catalog.REGULAR:
 		check_track(i,true)
+	check_track(0,false,true)
 	check_clock()
 	print("Ogg 시크 %d개와 시계 보정 검사, 실패 %d개"%[seeks,errors])
 	quit(1 if errors else 0)
@@ -23,8 +24,8 @@ func check(ok: bool, label: String) -> void:
 		errors += 1
 		printerr("실패  ",label)
 
-func check_track(i: int, continuous := false) -> void:
-	var path := Content.song(i,continuous)
+func check_track(i: int, continuous := false, cherry := false) -> void:
+	var path := Content.song(i,continuous,cherry)
 	var stream: AudioStreamOggVorbis = load(path)
 	var straight := stream.instantiate_playback()
 	straight.start()

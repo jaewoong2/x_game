@@ -1,4 +1,4 @@
-"""채널 쿵짝 하우스 밴드. 숫자 시각은 반 박 단위, 음높이는 MIDI 번호다."""
+"""테레비트 하우스 밴드. 숫자 시각은 반 박 단위, 음높이는 MIDI 번호다."""
 from functools import lru_cache
 from pathlib import Path
 import wave

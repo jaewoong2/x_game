@@ -22,14 +22,6 @@ OUT = S.OUT
 REMIX = json.loads((ROOT / "godot/game/remix.json").read_text())
 R = S.R
 BPM = int(REMIX["bpm"])
-STEP_F = R * 60.0 / BPM / 2.0   # 반 박 샘플 수 (128 BPM = 10335.9375)
-BAR_F = 8.0 * STEP_F
-TOTAL_SAMPLES = int(round(30.0 * BAR_F))
-
-# sound.py의 Mix/backing이 참조하는 전역 박자 길이를 리믹스 BPM에 맞춘다.
-S.STEP = STEP_F
-S.BAR = BAR_F
-S.LONG = TOTAL_SAMPLES
 
 
 def fx_zap():
@@ -58,20 +50,23 @@ def save_voice(name, gain_db):
         out.writeframes(np.round(x * 10 ** (gain_db / 20)).astype("<i2").tobytes())
 
 
-def build_remix(zap_wave):
-    patterns = REMIX["patterns"].split()
-    channels = REMIX["channels"]
-    answers = [REMIX.get("answers", {}).get(str(i), ch) for i, ch in enumerate(channels)]
+def build_remix(zap_wave, show=REMIX, output=None):
+    patterns = show["patterns"].split()
+    channels = show["channels"]
+    answers = [show.get("answers", {}).get(str(i), ch) for i, ch in enumerate(channels)]
+    S.tempo(show["bpm"])
+    bars = 2 + sum(1 if g.startswith("!") else 2 for g in patterns)
+    S.LONG = round(bars * S.BAR)
     hits = [fn() for fn in S.HITS]
     pop = S.fx_pop()
-    pull = S.fx_stretch(BPM)
+    pull = S.fx_stretch(show["bpm"])
     m = S.Mix()
     table = []
     # 인트로 4박: 신나는 방송 시작 카운트 + 상승 화음
     S.logo(m, channels[0], 0)
-    S.house_band.groove(m, "funk", 0, STEP_F, 0, 36, S.voice("C6",55))
+    S.house_band.groove(m, "funk", 0, S.STEP, 0, 36, S.voice("C6",55))
     for k in range(4):
-        at = round(2 * k * STEP_F)
+        at = round(2 * k * S.STEP)
         m.put(at, S.block(1040 if k < 3 else 1420), 0.25, 0, 0.2)
 
     assert len(channels) == len(patterns)
@@ -81,45 +76,48 @@ def build_remix(zap_wave):
         names = S.SONGS[0]["chords"].split()   # 바뀌는 악기 아래로 한 조성의 반주를 잇는다.
         quick = group.startswith("!")
         acts = S.parse(group.lstrip("!"))
-        a = names[bar - 1]
-        b = a if quick else names[bar]
+        a = names[(bar - 1) % len(names)]
+        b = a if quick else names[bar % len(names)]
         ask = S.melody(ch, a, len(acts), 2*g, True)
         reply = S.SONGS[answers[g]]
         answer = S.melody(answers[g], b, len(acts), 2*g+1, True)
         table += [int(n - reply["base"]) for n in answer]
-        lvl = min(3, S.LEVEL[(bar - 1) // 2] + (1 if g >= 6 else 0))
+        lvl = min(3, S.LEVEL[min((bar - 1) // 2, len(S.LEVEL)-1)] + (1 if g >= 6 else 0))
         S.arrange(m, ch, bar, a, b, lvl, quick, g == len(patterns)-1, acts, answers[g] != ch)
         # 채널이 바뀌는 마디의 시작 직전에 리모컨 전환음 삽입
         # 교대 반 박 전에 화면과 함께 바꾼다. 첫 응답과 피니시 정적은 비운다.
         if answers[g] != ch:
-            handoff = (bar + (0.5 if quick else 1)) * BAR_F
-            m.put(round(handoff - STEP_F), zap_wave, 0.34, 0.0, 0.0)
+            handoff = (bar + (0.5 if quick else 1)) * S.BAR
+            late = acts[-1][0] == (3 if quick else 7)
+            gap = S.STEP * (0.5 if late else 1.0)
+            cue = S.fade(zap_wave[:round(gap - .02*R)], .001, .015) if late else zap_wave
+            m.put(round(handoff - gap), cue, 0.34, 0.0, 0.0)
         if g > 0 and ch != answers[g - 1]:
-            zap_at = round(bar * BAR_F - 0.11 * R)
+            zap_at = round(bar * S.BAR - 0.11 * R)
             m.put(max(0, zap_at), zap_wave, 0.42, 0.0, 0.05)
         S.demo(m, ch, bar, acts, ask, hits[ch], pop, pull)
         bar += 1 if quick else 2
-    assert bar == 29
+    assert bar == bars - 1
     # 엔딩 4박: 전 채널 피날레 팡파레
-    o = round(29 * BAR_F)
+    o = round(bar * S.BAR)
     last_song = S.SONGS[answers[-1]]
     for k in (0, 1, 2):
-        at = round(o + k * STEP_F)
+        at = round(o + k * S.STEP)
         m.put(at, S.kick(), 0.36, 0, 0.05)
         for n in S.voice("C6", 60 + 2 * k)[:3]:
             m.put(at, last_song["tune"](n), 0.11, 0, 0.2)
-    fin = round(o + 4 * STEP_F)
+    fin = round(o + 4 * S.STEP)
     m.put(fin, S.kick(), 0.42, 0, 0.1)
     m.put(fin, S.bass(S.root("C6", 36) + 12, 0.8, 1.0), 0.34)
     for j, n in enumerate(S.voice("C6", 60) + S.voice("C6", 72)):
         m.put(fin + j * 400, last_song["tune"](n), 0.14, -0.4 + 0.12 * j, 0.35)
     m.put(fin, S.fx_cheer(1.4), 0.32, 0, 0.1)
 
-    wave = S.finish_break(m.done(), patterns[-1], BAR_F)
+    wave = S.finish_break(m.done(), patterns[-1], S.BAR)
     gain = 10 ** ((S.TARGET - S.loudness(wave)) / 20.0)
     wave = S.limit(wave * gain)
-    S.save_track(5, wave)
-    (OUT / "tune_remix.json").write_text(json.dumps(table))
+    S.save_track(output or 5, wave)
+    (OUT / (f"tune{output}.json" if output else "tune_remix.json")).write_text(json.dumps(table))
     return len(table), len(wave) / R
 
 
