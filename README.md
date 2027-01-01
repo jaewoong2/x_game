@@ -1,16 +1,30 @@
 # 테레비트
 
-**오락실 → 백룸 미로 탈출**에서 손전등을 들고 지하 세 층을 빠져나오세요. 한 박에 한 번, 좌회전·전진·우회전 중 하나를 골라요. [바로 실행](scripts/preview-backrooms.command) · [38초 플레이](docs/hanip/godot/backrooms.mp4) · [화면](docs/hanip/godot/backrooms.png) · [원화](assets/arcade/backrooms-concept.png)
+**낮은 ‘톡’에 준비하고 높은 ‘딱’에 맞춰 눌러요.** 연타를 마치면 음악이 이어지는 동안 1~1.5초 정도 손을 쉬어요. [푸딩 비교 듣기](docs/hanip/godot/pudding-flow-ab.mp3)에서 0초는 이전 버전, 14초는 새 버전이에요. 28초부터는 반주에 맞춰 직접 쳐 보세요.
+
+**[시청권](docs/hanip/MONETIZATION.md#공용-시청권)은 한 판을 시작할 때마다 1장씩 써요.** 처음에는 5장이 있어요. 보유량이 5장 미만일 때만 10분마다 1장씩 자동으로 충전돼요. 구간 연습과 자동 보기는 무료예요.
+
+방송을 시작하면 그 곡에 나오는 박자부터 짧게 연습해요. **건너뛰기**를 누르면 바로 본방으로 가요. **본방 첫 박부터 틀리거나 놓칠 때마다 하트가 하나씩 줄어요.** 쉬는 박을 눌러도 하트와 콤보는 그대로예요. 피버에 들어가면 하트가 하나 돌아와요. [떡메치기 연습부터 본방까지 18초](docs/hanip/godot/opening-lessons.mp4)
+
+**정규 채널 → 오늘**에서 [체리의 행방](docs/hanip/SHORTS.md)을 해 보세요. 13초 푸딩에서 여덟 번 연달아 친 뒤 마지막에 둘과 넷만 눌러요. 일곱 편에서 별을 14개 모으면 다섯 팀이 연달아 나옵니다. [바로 실행](scripts/preview-shorts.command) · [다시 찍기와 2화 예고 영상](docs/hanip/godot/shorts.mp4)
+
+**오락실 → [매판 새 코스](docs/hanip/ARCADE-VARIETY.md)**에서 **톡톡! 말랑 개봉쇼**와 **도전! 한입 타워**를 즐겨 보세요. 아래 세 게임까지 다섯 편은 난이도를 따로 고를 수 있어요. 결과에서 **새 맵 도전!**을 누르면 새 코스가 나오고, **같은 맵 재도전**을 누르면 방금 플레이한 코스를 다시 연습할 수 있어요.
+
+**오락실 → 아슬아슬! 인형뽑기**에서 인형이 두드린 박자를 따라 쳐 보세요. 하나 놓쳤다면 노란 고리가 줄어들 때 한 번 더 눌러 구할 수 있어요. [바로 실행](scripts/preview-claw.command) · [14초 플레이 영상](docs/hanip/godot/claw.mp4) · [진열장](docs/hanip/godot/claw-result.png)
+
+**오락실 → 날아라! 김밥펭귄**에서 펭귄을 위아래로 날려 김밥 기둥 사이를 지나가세요. 화살표가 닿는 박에 그쪽을 누르면 나는 길이 멜로디가 돼요. [바로 실행](scripts/preview-bird.command) · [화면과 규칙](docs/hanip/ARCADE.md#날아라-김밥펭귄)
+
+**오락실 → 긴급탈출 심야 방송국**에서 손전등을 들고 지하 세 층을 빠져나오세요. 한 박에 한 번, 좌회전·전진·우회전 중 하나를 골라요. 4콤보로 보라색 발자국을 찾아 테이프 세 개를 모으면 비밀 엔딩이 열려요. [바로 실행](scripts/preview-backrooms.command) · [46초 수집 경로](docs/hanip/godot/backrooms-tapes.mp4) · [화면](docs/hanip/godot/backrooms-tapes.png) · [원화](assets/arcade/backrooms-concept.png)
 
 **TELEBEAT** · [네 박자 타이틀 미리보기](docs/hanip/godot/telebeat.gif) · [타이틀](docs/hanip/godot/telebeat-title.png) · [방송 선택](docs/hanip/godot/telebeat-home.png)
 
-푸딩을 혼자 시청률 50%로 마치면 제목 아래 난이도 배지를 눌러 [난이도와 빠르기](docs/hanip/EDITIONS.md)를 고를 수 있어요. 방송마다 속도를 다섯 단계로 조절하고 전용 하드 채보에 도전해 보세요. **번외편**의 출근 체조와 통역실은 각 60초, 리모컨 대왕 보스전은 97.5초예요. [모두 열고 시험하기](scripts/preview-editions.command) · [보스전 화면](docs/hanip/godot/edition-boss.png) · [오늘의 방송 기획안](docs/hanip/TODAY.md)
+푸딩을 혼자 시청률 50%로 마치면 제목 아래 난이도 배지를 눌러 [난이도와 빠르기](docs/hanip/EDITIONS.md)를 고를 수 있어요. 방송마다 속도를 다섯 단계로 조절하고 전용 하드 채보에 도전해 보세요. **번외편**의 응원전와 통역실은 각 60초, 리모컨 대왕 보스전은 97.5초예요. [모두 열고 시험하기](scripts/preview-editions.command) · [보스전 화면](docs/hanip/godot/edition-boss.png) · [오늘의 방송 기획안](docs/hanip/TODAY.md)
 
 **제작실에서 혼자 할 때**는 3·2·1에 맞춰 준비하고 첫 박부터 끝까지 직접 쳐요. [제작실 리믹스 21초 보기](docs/hanip/godot/studio-solo.mp4)
 
-**제작실과 오락실 다이얼의 마지막 별**에서 [리믹스](docs/hanip/godot/remix.png)를 골라 보세요. 제작실은 컷인실을 혼자 50%로 마치면 음향·자막·컷인이 교대하는 특집이 열려요. 오락실은 처음부터 왁뿌볼·키캡·버거를 66초 동안 이어서 할 수 있어요. 모은 말랑이는 조물조물 방에서 만져 보세요. [화면](docs/hanip/godot/arcade.png) · [규칙과 구조](docs/hanip/ARCADE.md)
+**제작실과 오락실 다이얼의 마지막 별**에서 [리믹스](docs/hanip/godot/remix.png)를 골라 보세요. 제작실은 컷인실을 혼자 50%로 마치면 음향·자막·컷인·[편집](docs/hanip/godot/remix-edit.png)·[카메라](docs/hanip/godot/remix-camera.png) 다섯 방이 교대하는 특집과 필름을 쓱 긋는 편집실이 열려요. 편집실 다음은 도망가는 출연자를 밀며 따라가는 카메라실이에요. 오락실은 처음부터 말랑 개봉쇼·키캡·한입 타워·김밥펭귄·심야 방송국·[인형뽑기](docs/hanip/godot/remix-claw.mp4)를 74초 동안 이어서 할 수 있어요. 모은 말랑이는 조물조물 방에서 만져 보세요. [화면](docs/hanip/godot/arcade.png) · [규칙과 구조](docs/hanip/ARCADE.md)
 
-**정규 다섯 편의 1인 본방과 연습**에서는 [준비 → 3 → 2 → 1 → 시작!](docs/hanip/godot/count-in.mp4)에 맞춰 첫 타를 쳐요. 숫자가 바뀔 때마다 캐릭터가 한 번씩 먼저 보여 줘요. 뒤에서 한 박 먼저 준비하면 앞의 동작을 보고 누르세요. 반복 구간을 잘 치면 소품이 힌트를 잠깐 가리고, 놓치면 다시 보여요. 설정에서 **박자 동작 계속 보기**와 **본방 박자 점**을 따로 켤 수 있어요. [직장인·찹쌀떡·펭귄·김밥 29초 영상](docs/hanip/godot/solo-shows.mp4) · [푸딩 19초 영상](docs/hanip/godot/pudding-solo.mp4) · [박자 가이드 기획](docs/hanip/BEAT-GUIDE.md)
+**정규 다섯 편의 1인 본방과 연습**에서는 [준비 → 3 → 2 → 1 → 시작!](docs/hanip/godot/count-in.mp4)에 맞춰 첫 타를 쳐요. 숫자가 바뀔 때마다 캐릭터가 한 번씩 먼저 보여 줘요. 뒤에서 한 박 먼저 준비하면 앞의 동작을 보고 누르세요. 반복 구간을 잘 치면 소품이 힌트를 잠깐 가리고, 놓치면 다시 보여요. 설정의 **박자 안내**를 ‘많이’로 바꾸면 박자 점이 나오고 힌트도 가리지 않아요. [직장인·찹쌀떡·펭귄·김밥 29초 영상](docs/hanip/godot/solo-shows.mp4) · [푸딩 19초 영상](docs/hanip/godot/pudding-solo.mp4) · [박자 가이드 기획](docs/hanip/BEAT-GUIDE.md)
 
 [다섯 방송의 칼박과 피버, 마지막 2박 교대 영상 20초](docs/hanip/godot/impact-finale.mp4) · [일반 성공과 칼박 비교](docs/hanip/FEEL_TUNING.md)
 
@@ -22,7 +36,7 @@ iOS와 Android에 출시할 세로형 리듬게임을 [Godot 4.8 프로젝트](g
 
 **번외편 → 체리 특집**에서 [끌기, 던지기, 흔들기](docs/hanip/godot/cherry.mp4)를 해 보세요. [메뉴에서 동작을 고르면](docs/hanip/godot/cherry.png) 한 구간씩 연습할 수 있어요. 체리를 좌우로 끌고, 위로 휙 올리며 박자에 맞춰 손을 떼요. 흔들기는 폰을 가볍게 흔들거나 화면을 좌우로 한 번 왕복하면 돼요. Mac에서는 마우스로 같은 동작을 하거나 방향키 왼쪽·오른쪽으로 끌기, 위로 던지기, 아래로 흔들기, 스페이스바로 탭을 할 수 있어요. 혼자 하는 특집이라 정규 방송의 기록과 보상은 그대로예요.
 
-[타이틀과 TV 방송 선택 21초](docs/hanip/godot/title-tv.mp4)에서 다이얼을 돌려 채널을 바꾸는 모습을 볼 수 있어요. 반주가 이어지면서 방송마다 멜로디와 동작이 바뀌어요. 미리보기가 멈춰 있으면 설정에서 **동작 줄이기**를 확인하세요. [비교표와 출처](docs/hanip/MENU.md)에서 바꾼 이유를 볼 수 있어요.
+[타이틀과 TV 방송 선택 21초](docs/hanip/godot/title-tv.mp4)에서 다이얼을 돌려 채널을 바꾸는 모습을 볼 수 있어요. 반주가 이어지면서 방송마다 멜로디와 동작이 바뀌어요. 미리보기가 멈춰 있으면 설정의 **화면 효과**를 확인하세요. [비교표와 출처](docs/hanip/MENU.md)에서 바꾼 이유를 볼 수 있어요.
 
 **[찹쌀떡 떡메치기 12초 영상](docs/hanip/godot/mochi.mp4)**에서 토끼가 떡메를 들면 준비하고, 떡메가 닿을 때 한 번 눌러요. [선으로 이어진 박자](docs/hanip/godot/mochi.png)에서는 길게 누르다가 [흰 선이 빈 원에 닿으면](docs/hanip/godot/hold.png) 떼세요. [연습 결과](docs/hanip/godot/hold-review.png)에서 일찍 뗐는지, 너무 오래 눌렀는지 확인할 수 있어요. Mac에서 [떡메치기 실행](scripts/preview-mochi.command)을 열거나 아래 명령을 쓰면 다섯 편을 모두 플레이할 수 있어요. 시험용 점수는 본방 기록과 따로 저장해요.
 

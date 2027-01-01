@@ -113,6 +113,36 @@ A giant wooden-handled rubber stamp for slamming TV captions, held by the produc
 CRITICAL layout correction: Make the top illustrations SMALLER than usual, with generous clear space around every stamp! Fit the complete hand including navy cuff AND stamp in just the top 44% of the canvas, max 395px tall and 300px wide total per hand-stamp. Stubby short knob, minimal exposed wrist. Ready silhouette bbox (106,45)-(406,440), impact silhouette (605,82)-(931,470), dragging silhouette (1117,82)-(1443,470). Lower row ribbon and pad must both be centered at 75% height. Keep the horizontal band between 46% and 60% of the canvas ENTIRELY EMPTY of any art. Neither row may encroach on the other. No external light.
 ```
 
+### [scissors.png](../../assets/poses/scissors.png)
+
+편집실의 가위와 필름. Codex가 요리사, 푸딩 소품, 스티커, 버튼, 레버 원화를 참고로 그렸다.
+
+```text
+Match the reference art exactly: thick-and-thin warm dark chocolate brown (#492828) hand-inked contours, big clean color shapes, ONE soft cel shadow per shape, a couple of crisp milky glints. It must look drawn by the same artist as the pudding, the chef and the red buzzer button. Not vector icons, not clay, not 3D, no texture, no tiny details. No text, letters, numbers, speed lines, sparkles, floor, cast shadows, sticker rims, halos, glow, panels or grid lines. Actual transparent alpha, hard clean edge.
+Landscape 1536x1024 transparent PNG game sprite sheet, invisible 3 columns by 2 rows of 512x512 cells. At least 30px clear padding inside every cell, nothing crossing a cell boundary.
+TOP ROW: the producer's right hand (the SAME bare peach chubby hand and rolled navy #3f4467 cuff as buzzer.png) coming straight down from above, holding chunky toy-like scissors that point STRAIGHT DOWN. Coral red (#e2674e) finger loops, short fat ivory-silver blades, one navy pivot screw. Same hand, same scale, pivot screw at the SAME spot in all three cells (horizontal center of the cell, y=300). Cuff fully inside the cell.
+- TOP LEFT: scissors wide open, blades in a clear big V pointing down.
+- TOP MIDDLE: half closed.
+- TOP RIGHT: fully closed, blades together as one point straight down, fingers squeezed tight.
+BOTTOM ROW: film strip pieces seen flat from the front, no hand. Dusty navy strip, big simple rounded-square sprocket holes along the top and bottom edge (only 4 per edge), one large EMPTY ivory (#f7ecd8) picture window.
+- BOTTOM LEFT: one straight intact film frame, about 400 wide x 300 tall, left and right ends cut perfectly straight so copies can sit side by side.
+- BOTTOM MIDDLE: the same frame after being snipped off: slightly curled, both ends cut in a simple zigzag.
+- BOTTOM RIGHT: a loose crumpled ball of film strip, round and plump, about 300 wide.
+```
+
+### [camera.png](../../assets/poses/camera.png)
+
+카메라실의 카메라. 윗줄만 쓴다.
+
+```text
+Match the reference art exactly: thick-and-thin warm dark chocolate brown (#492828) hand-inked contours, big clean color shapes, ONE soft cel shadow per shape, a couple of crisp milky glints. It must look drawn by the same artist as the pudding, the chef and the red buzzer button. Not vector icons, not clay, not 3D, no texture, no tiny details. No text, letters, numbers, speed lines, sparkles, floor, cast shadows, sticker rims, halos, glow, panels or grid lines. Actual transparent alpha, hard clean edge.
+Landscape 1536x1024 transparent PNG game sprite sheet, invisible 3 columns by 2 rows of 512x512 cells. At least 30px clear padding inside every cell, nothing crossing a cell boundary.
+TOP ROW: one chunky retro TV studio camera seen from the FRONT and slightly above, same camera angle as the red buzzer. Rounded ivory body (#efdfc3) with dusty navy (#3f4467) trim, a big round navy lens facing the viewer, one plump coral red push button on the TOP CENTER of the body, one small round tally lamp at the upper left of the body front. IDENTICAL body, bottom edge at y=460, centered at x=256, 768, 1280, body about 380 wide. No tripod, no face, no hand.
+- TOP LEFT: at rest. Button standing up, lens small and short, lamp dark navy.
+- TOP MIDDLE: button pushed all the way down, lens barrel popped out toward the viewer so the lens is MUCH bigger and covers most of the body front, lamp dark.
+- TOP RIGHT: same as TOP MIDDLE, tally lamp lit coral red and a warm peach reflection inside the lens glass.
+```
+
 ### [lever.png](../../assets/poses/lever.png)
 
 ```text
@@ -641,3 +671,97 @@ Draw ONE small original mildly eerie shadow character for the supplied Korean ga
 ### backrooms_hand.png
 
 Create an isolated transparent first-person view videogame foreground prop sprite for the illustrated Korean cartoon game in the reference. A single right hand, seen from the viewpoint of the person holding it, gripping a vintage chunky deep petrol-teal flashlight with a black ribbed bezel, small brass rim and a coral red side switch. Show a bit of the white folded business shirt cuff with a single golden button. The hand holds the cylinder pointing AWAY from viewer INTO the distance towards the UPPER LEFT corner. Very important camera angle: seen from BEHIND AND ABOVE the torch from first person, the dark round BACK CAP of the flashlight faces us in the lower right, the wide flared head is in the upper left, its glass lens hidden as it points away from us. NO visible light beam, no glow. The hand and cuff enter the sprite from its bottom right edge while the entire flashlight head fits in frame. Charming chunky cartoon proportions, simple expressive thick chocolate ink lines and warm golden yellow rim light on the fingers, painted cel shading and restrained hand painted brush texture, like the example character art. No head, no face, no body, no background, only hand with torch and bit of white sleeve. Do NOT draw any part of the environment. Crisp clean antialiased silhouette, no outline sticker border, transparent background. Square layout.
+
+
+## 2027년 1월 1일 · 야구 생중계 (2번 방송 본편 무대)
+
+[타자](../../assets/poses/baseball.png), [투수와 소품](../../assets/poses/baseball_props.png), [배경](../../assets/sets/set1.png)은 Codex의 내장 이미지 생성 도구로 그렸다. 프롬프트와 참고 순서는 [생성 기록](../../assets/poses/studies/baseball/PROMPTS.md)에 있다. 첫 그림은 선이 가늘고 옷 주름과 실밥이 많아 다른 방송과 어울리지 않아 모두 바꿨다. [이전 그림](../../assets/poses/studies/baseball/gemini/)은 보관만 한다.
+
+| 파일 | 칸 |
+| --- | --- |
+| `baseball.png` | 대기, 다리 들기, 맞는 순간 / 끝까지 휘두름, 기쁨, 헛스윙 |
+| `baseball_props.png` | 곰 투수의 대기, 와인드업, 던짐 / 공, 홈플레이트, 빈 전광판 |
+| `set1.png` | 잔디 구장. 생성 기록의 `set_b2.png`에서 맨 위 24줄만 고르게 폈다. 긴 화면에서는 맨 윗줄을 늘여 쓰므로 알갱이가 세로줄로 보였다 |
+
+공이 맞는 자리는 [cast.gd](../../godot/game/cast.gd)의 `sweet`이고 세 번째 칸의 방망이 위에 있다. 타자 원화를 바꾸면 함께 맞춘다. 흙 바닥 시안 `set_a2.png`는 푸딩 편과 색이 비슷해 쓰지 않았다.
+
+### 야구 스티커와 특별 엔딩
+
+성공·실패 스티커와 엔딩의 프롬프트는 [PROMPTS.md](../../assets/poses/studies/baseball/PROMPTS.md) 끝에 있다. 성공 스티커는 `stickers.png` 2번 칸, 엔딩은 `endings.png` 2번 칸, 실패 그림은 `baseball_flop.png`에 넣었다.
+단체 사진과 업적 사진 다섯 장에서 직장인을 타자로 바꾼 프롬프트도 같은 파일에 있다.
+
+## 업적 사진 36장과 퇴근길 보너스
+
+2027년 1월 1일. [업적 사진](ACHIEVEMENTS.md)용 원화. endings.png, stickers.png, chef.png, props.png를 참고했다. 다음 공통 문장에 시트 규격과 장면 여섯 개를 순서대로 붙였다. 보너스에는 공통 문장 뒤에 단일 장면 지시만 붙였다.
+
+```text
+Using supplied game art as reference for exact character designs and style, draw NEW moments for same game's achievement album. Thick dark warm brown hand ink outlines, simple chunky shapes, subtle printed texture, bold warm flat colors single cel shadow, playful expressive poses clear readable at 90px. Food NEVER has faces. No words letters numbers borders captions UI logos or stickers.
+
+Exactly 1536x1024 landscape full bleed contact sheet, 3 equal columns x 2 equal rows, SIX independent square illustrations touch directly with zero gutters. Strict cuts at thirds horizontally and half vertically. Strong color background unique per scene. Keep main subjects centered with generous safe margins within each square. Left to right then second row:
+```
+
+### achievements1.png
+
+```text
+Smiling chef proudly holding striped movie clapperboard over a pudding in a mint studio; cat rabbit chick audience cheering with glow sticks in red seats under confetti; chef office man rabbit penguin carrying scripts and kimbap in sunny TV hallway; sleepy rabbit and chick at night sharing kimbap beside mixing console; caramel pudding buried under soft colorful toy squishies on break room desk; chef and penguin detectives with magnifying glass following tiny tracks of escaping cherry.
+```
+
+### achievements2.png
+
+```text
+Sweating rabbit with mallet and office man with baseball bat in intense pose; headband penguin speeding alongside kimbap train in wind; triumphant chef and rabbit raising golden TV remote while crow flees; gold crown on caramel pudding trophy below glowing red studio lamp surrounded by celebrating animals; chaotic empty wrecked set with papers splattered pudding mochi and lone abandoned director baseball cap; dismayed penguin and rabbit stretching but just missing a falling gold star.
+```
+
+### achievements3.png
+
+```text
+Chef as serious bespectacled director pointing at clipboard; exhausted penguins still smiling clapping under blue spotlights; chef struggling to push prop cart piled with bat mallet rice rolls pudding and skates; penguin and chef high five dropping a red spoon; twelve tiny colorful squishy animal toys crammed together on sofa watching TV; triumphant rabbit with flashlight holding up three cassette tapes just outside dark studio emergency exit.
+```
+
+### achievements4.png
+
+```text
+Penguin craning neck at towering impossible giant layered hamburger; red headband penguin flying through fluffy clouds with airborne kimbap rolls; chef office worker rabbit penguin and chick wearing gold crowns on red carpet; oblivious happy chef with tiny red cherry perched on top of tall chef hat; squashed soft pudding and mochi toys stuck to wall while laughing rabbit presses them; dizzy penguin with spiral eyes turning dial on yellow retro television with tangled antennas.
+```
+
+### achievements5.png
+
+```text
+1. The bob-haired chef laughing on the back of a friendly tiny slow green turtle carrying a plate of caramel pudding, sunny mint garden. 2. Red headband penguin plants a red pennant atop three snowy mountain peaks after a hard climb against a pink sunrise. 3. Bespectacled white shirt and red tie office man riding a racing red rocket through an orange speed tunnel at maximum speed, papers flying, exhilarated. 4. Pink apron rabbit proudly holding three gold arcade tokens among colorful purple arcade cabinets, joystick visible. 5. The worried chef looks down at ONE fallen red cherry on the floor next to near-perfect caramel pudding on countertop in a yellow kitchen. 6. Shocked chick stepping on the big wrong red console button by accident setting off the studio confetti cannon over its head, teal studio.
+```
+
+[야구 타자](../../godot/art/poses/baseball.png)를 두 번째 참조 이미지로 넣어 최종 원화를 수정했다.
+
+```text
+Edit the FIRST image (a full bleed 3x2 square picture grid, 1536 x 1024 landscape). The second image is a character reference only. Replace the bespectacled adult office man in the upper RIGHT picture riding a red rocket. Replace flying office papers with baseballs. In each specified place draw instead the same cute young baseball batter as the reference, with his shiny bright red batting helmet with red ear guard, brown hair, simple cute happy smiling face without glasses, red raglan sleeves and cream buttoned uniform and cream pants, red socks, brown shoes. No tie, no eyewear, no bat. Retain the poses and the emotion, same illustrated style. Keep all other panels, backgrounds, other characters and composition identical. Critical: preserve 3 columns and 2 rows of SQUARE images, divisions at exactly x=512,1024 and y=512. No borders, gutters, lettering, watermarks or labels.
+```
+
+### achievements6.png
+
+```text
+1. Pink apron rabbit nurse puts an adhesive bandage on a red heart shaped cushion lovingly held by red headband penguin, mint first aid room. 2. Bespectacled office worker with tie exhausted and relieved crossing a red finish tape clutching one last little red heart in his hand, at sunset. 3. The smiling chef learns to tap a red spoon on the beat guided by a row of glowing golden light dots held up by tiny chicks like a runway, indigo kitchen. 4. Red headband penguin with eyes confidently closed clapping its wings to the rhythm on an empty stage under a single amber spotlight, no props. 5. The chef gesturing for silence with index finger to lips next to sleeping chick in television sound booth, blue night. 6. Bespectacled office man and pink apron rabbit relaxing on a low couch in a peaceful softly sunlit TV studio with cup of tea and still curtains, warm pastel peach.
+```
+
+[야구 타자](../../godot/art/poses/baseball.png)를 두 번째 참조 이미지로 넣어 최종 원화를 수정했다.
+
+```text
+Edit the FIRST image (a full bleed 3x2 square picture grid, 1536 x 1024 landscape). The second image is a character reference only. Replace the bespectacled adult office man in TWO pictures: upper MIDDLE running through red finish tape holding the heart, AND lower RIGHT sitting sipping tea with the rabbit. In each specified place draw instead the same cute young baseball batter as the reference, with his shiny bright red batting helmet with red ear guard, brown hair, simple cute happy smiling face without glasses, red raglan sleeves and cream buttoned uniform and cream pants, red socks, brown shoes. No tie, no eyewear, no bat. Retain the poses and the emotion, same illustrated style. Keep all other panels, backgrounds, other characters and composition identical. Critical: preserve 3 columns and 2 rows of SQUARE images, divisions at exactly x=512,1024 and y=512. No borders, gutters, lettering, watermarks or labels.
+```
+
+### achievements_ex.png
+
+```text
+Square 1:1 single full bleed special bonus illustration. Cozy candid team photograph outside a rounded TV station after work at dusk, deep periwinkle sky with peach sunset and warm lights, a little distant tower. All four characters laughing close together in foreground with relaxed poses walking home: bob haircut chef with toque, office worker with glasses red tie, rabbit in pink apron, red headband penguin. The little chick sits on the chef hat. Charming hand drawn group snapshot, no text.
+```
+
+시트 6개는 각 1536×1024, 단체 스냅은 1254×1254다. 각 칸 가장자리 3px을 제외하고 읽는다. 썸네일에는 밉맵을 쓰고 프레임, 번호, 새 사진 표시, 날짜는 [사진 카드](../../godot/game/ui/photo_card.gd)에서 그린다.
+
+### squish3.png
+
+기존 `squish1.png`와 `squish2.png`를 참고한 [말랑이 13~20번](../../godot/art/arcade/squish3.png)이다. 1774×887 투명 시트를 4열 2행으로 읽는다. 첫 시안의 고래에만 눈과 웃는 입, 볼을 추가했다.
+
+```text
+Extend these two supplied squishy toy game sprite sheets with ONE NEW transparent wide 2:1 PNG sprite sheet of eight more toys, same artist. Change layout to exactly FOUR columns by TWO rows, all equal square cells. At x=12.5%,37.5%,62.5%,87.5% and y=25%,75% center ONE complete isolated sprite per cell, each about 75% cell width, similar height, as large as practical with clear transparent gutters and margins. No cropping. No dividers, no lettering, no backdrop or cast shadows. Keep the exact simple soft brown outlines, big rounded shapes with one band of shading along lower right and one or two white jelly glints upper left of the reference. Flat 2D hand drawn, pastel and juicy. Very few details. No sticker stroke, no detached bits. Friendly tiny dark brown eyes and rosy cheeks ONLY on animals. Foods and star absolutely NO faces. Each squishy a fat solid blob, centered, facing viewer, sitting flat, as broad as tall or slightly broader.
+Top row left to right: (1) a cute round white bunny head, short pink lined stubby ears, tiny smile. (2) bright orange tangerine fruit with one tiny green leaf touching top, no face. (3) chubby sky blue baby whale front view with little flippers, ivory belly and its tail peeking up to one side; no water. (4) lavender purple five-point star jelly candy with extremely fat rounded points, no face.
+Bottom row left to right: (5) sweet round caramel brown bear cub head, small round ears, cream muzzle. (6) thick plump mint macaron with a stripe of cream filling seen from side, no face. (7) small plump navy blue baby penguin sitting, white tummy, small orange beak and feet. (8) a fat round slice of Korean gimbap rice roll, black seaweed outline, ivory rice and three chunky colorful fillings yellow pink green in the middle, no face.
+```

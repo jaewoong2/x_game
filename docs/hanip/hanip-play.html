@@ -289,11 +289,11 @@ const shows = [
 function chartFor(show) {
   const notes=[];
   for (const [i,pattern] of show.patterns.split(' ').entries()) {
-    for (const demo of [true,false]) {
-      const base=2000+i*4000+(demo?0:2000);
+    for (const part of [0,1]) {
+      const base=2000+i*4000+part*2000;
       for(const [j,n] of [...pattern].entries()){
         const kind=!show.hold?'tap':j%2?'up':'down';
-        notes.push({at:base+250*Number(n),kind,demo,side:j%2});
+        notes.push({at:base+250*Number(n),kind,side:j%2});
       }
     }
   }
@@ -306,10 +306,11 @@ class Round {
     this.active=null;
     this.penalties=[];
     this.feedback=null;
-    for(const n of this.notes) if(watch||n.demo)n.hit=n.at;
+    this.start=2000;
+    if(watch)for(const n of this.notes)n.hit=n.at;
   }
   input(t,id,up=false){
-    if(this.watch||t<0||t>=58000)return;
+    if(this.watch||t<this.start-120||t>=58000)return;
     let n;
     if(up){
       if(!this.active||this.active.id!==id)return;
@@ -317,9 +318,9 @@ class Round {
       this.active=null;
     }else{
       if(this.active)return;
-      n=this.notes.find(x=>!x.demo&&x.kind!=='up'&&x.hit==null&&Math.abs(t-x.at)<=120);
+      n=this.notes.find(x=>x.at>=this.start&&x.kind!=='up'&&x.hit==null&&Math.abs(t-x.at)<=120);
       if(!n){
-        if(t>=4000&&t%4000<2000){
+        if(t>=this.start){
           this.penalties.push(t);
           this.feedback={text:'엇!',at:t,ok:false};
         }
@@ -344,7 +345,8 @@ class Round {
   }
   rewind(from){
     if(this.watch)return;
-    for(const n of this.notes)if(!n.demo&&n.at>=from)delete n.hit;
+    this.start=Math.max(2000,from);
+    for(const n of this.notes)if(n.at>=from)delete n.hit;
     this.penalties=this.penalties.filter(time=>time<from);
     this.active=null;
     this.feedback=null;
@@ -362,7 +364,6 @@ class Round {
     }
     let nextPenalty=0;
     for(const note of this.notes){
-      if(note.demo)continue;
       total++;
       if(note.hit==null||note.hit>t){
         if(t>note.at+120)combo=0;
@@ -499,14 +500,15 @@ class BroadcastAudio {
   start(channel,round,from){
     this.stop();
     this.channel=channel;
+    const countIn=from>0&&from<58000?2000:0;
     const ctx=this.ctx;
     if(!ctx||ctx.state!=='running'||!this.track){
-      this.wall=performance.now()-from+100;
+      this.wall=performance.now()-from+countIn+100;
       return;
     }
     this.sources=[];
     this.bus=ctx.createGain();this.bus.connect(this.volume);
-    const start=ctx.currentTime+.12;
+    const start=ctx.currentTime+.12+countIn/1000;
     this.origin=start-from/1000;
     const music=ctx.createBufferSource(),gain=ctx.createGain();
     music.buffer=this.track;music.loop=true;
@@ -519,14 +521,13 @@ class BroadcastAudio {
     music.connect(gain).connect(this.bus);
     music.start(start,channel*8+(from%8000)/1000);
     music.stop(this.origin+60);this.sources.push(music);
-    for(let t=Math.ceil(from/500)*500;t<58000;t+=500)this.cue('tick',this.origin+t/1000);
-    let count=0;
-    for(const n of round.notes){
-      if(!n.demo)count++;
-      if(n.at<from||(!n.demo&&!round.watch))continue;
+    for(let t=from-countIn;t<58000;t+=500)this.cue('tick',this.origin+t/1000);
+    if(!round.watch)return;
+    for(const [i,n] of round.notes.entries()){
+      if(n.at<from)continue;
       const when=this.origin+n.at/1000;
       this.cue(n.kind,when);
-      if(!n.demo&&count%10===0)this.cheer(when);
+      if((i+1)%10===0)this.cheer(when);
     }
   }
   time(timestamp=performance.now()){
@@ -683,7 +684,7 @@ function pose(round,t,side=null){
     }
     if(n.kind==='down'&&n.hit!=null&&t>=n.hit){
       const end=notes[i+1];
-      if(t<(end.hit??end.at+120)&&(round.watch||n.demo||round.active?.index===i)){
+      if(t<(end.hit??end.at+120)&&(round.watch||round.active?.index===i)){
         stretch=clamp((t-n.hit)/(end.at-n.hit));
         holding=true;
       }
@@ -859,7 +860,7 @@ const puddingFrames=[
   [197,28,370,274], [925,115,444,182], [212,333,350,352], [938,398,383,281]
 ];
 function cook(t,floor,wall){
-  // 네 박 시범이 시작될 때 큰 동작을 보여 주고 응답 중에는 잔동작만 남긴다.
+  // 요리사는 입력과 별개로 반주에 맞춰 움직인다.
   const beat=Math.floor(t/500);
   const tick=Math.floor(t/80)*80;
   const phase=beat%32;
@@ -1326,14 +1327,14 @@ async function launch(i,resuming=false){
 }
 function pause(){
   if(mode!=='playing')return;
-  const t=Math.max(0,sound.time());
+  const t=Math.max(from,sound.time());
 
-  // 중단된 묶음만 시범부터 다시 들려준다.
+  // 중단된 묶음만 되감고 네 박을 센다.
   from=t<2000?0:Math.min(58000,2000+4000*Math.floor((t-2000)/4000));
   round.rewind(from);
   sound.stop();
   showText('heading','잠시 쉬어 갈게요');
-  showText('report','계속하면 방금 본 시범부터 다시 시작해요.');
+  showText('report','네 박을 세고 이 구간 처음부터 다시 쳐요.');
   $('retry').hidden=false;
   showText('retry','처음부터');
   layout('paused');
@@ -1437,20 +1438,20 @@ window.addEventListener('blur',pause);
 main.addEventListener('contextmenu',e=>{if(mode==='playing')e.preventDefault()});
 function render(t){
   round.expire(t);
-  const intro=t<2000,outro=t>=58000;
-  const player=!intro&&!outro&&t%4000<2000;
-  const soon=!intro&&!outro&&!player&&t%4000>=3500;
-  showText('turn',intro?'준비!':outro?'방송 끝!':player?(auto?'따라 하기':'내 차례!'):soon?'곧 내 차례':'잘 봐요');
-  $('turn').classList.toggle('mine',player);
+  const first=Math.max(2000,from);
+  const intro=t<first,outro=t>=58000;
+  const left=Math.ceil((first-t)/500);
+  showText('turn',intro?(left>=4?'준비!':String(left)):outro?'방송 끝!':auto?'자동 보기':'내 차례!');
+  $('turn').classList.toggle('mine',!intro&&!outro&&!auto);
   const feedback=round.feedback;
-  const missed=round.notes.some(n=>!n.demo&&n.hit==null&&t-n.at>145&&t-n.at<375);
-  let message=player?'':'시범을 봐요';
+  const missed=round.notes.some(n=>n.at>=first&&n.hit==null&&t-n.at>145&&t-n.at<375);
+  let message='';
   if(round.active)message='잎에 닿으면 떼요!';
-  else if(auto&&round.notes.some(n=>!n.demo&&n.at<=t&&t-n.at<240))message='딱 맞아요!';
+  else if(auto&&round.notes.some(n=>n.at<=t&&t-n.at<240))message='딱 맞아요!';
   else if(feedback&&t-feedback.at<285)message=feedback.text;
   else if(missed)message='아차!';
   showText('judge',intro?shows[channel].title:outro?'수고했어요!':message);
-  const current=tally(t);
+  const current=tally(Math.max(from,t));
   showText('left',Math.ceil((60000-t)/1000)+'초');
   $('meter').firstElementChild.style.transform='scaleX('+t/60000+')';
   drawScene(channel,t,round);
@@ -1467,7 +1468,7 @@ function loop(){
     const t=(performance.now()-previewStart)%60000;
     drawScene(channel,(t+2400)%60000,round,true);
   }else if(mode==='playing'){
-    const t=Math.max(from,sound.time());
+    const t=Math.max(0,sound.time());
     if(t>=60000)finish();else render(t);
   }
   requestAnimationFrame(loop);

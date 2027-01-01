@@ -117,7 +117,7 @@ flowchart TD
 
 ### 2-4. 검증 & 완료 기준 (DoD)
 - **테스트 추가**:
-  - `difficulty_test.gd`: `PRO` 프로파일에서 `38ms` 정확 / `39ms` 빠름·늦음 / `85ms` 성공 / `86ms` 미스 경계 검증. `PRO` 모드에서 `guide=true` 설정이 있어도 본방 박자 점이 숨겨지는지 검증.
+  - `difficulty_test.gd`: `PRO` 프로파일에서 `42ms` 정확 / `43ms` 빠름·늦음 / `92ms` 성공 / `93ms` 미스 경계 검증. `PRO` 모드에서 `guide=true` 설정이 있어도 본방 박자 점이 숨겨지는지 검증.
   - `records_test.gd`: 구버전 `hanip: 1` 백업(`"pro"` 없음) 복원 성공 + `"pro"` 포함 백업 내보내기·복원·위변조 차단 검증.
 - **시각 캡처 확인**: `options`, `play:0:6500` (PRO 배지), `result:0` (50% 미만 원탭 제안 / PRO 완주) 3개 해상도 확인.
 
@@ -150,7 +150,7 @@ flowchart TD
   ```
 - **Wave 전환 흐름 (`next_encore_wave`)**:
   1. 현재 웨이브에서 실제 통과한 구간 수 `game.play.patterns.size() - wave_start_bar`를 `encore_bars`에 누적.
-  2. 목숨 회복 판정: `wave <= 5`이면 돌파 시 `encore_lives = mini(3, encore_lives + 1)`, `wave >= 6`이면 `wave_mistakes == 0`일 때만 +1.
+  2. 15콤보 피버 진입 시 빈 하트 하나를 채운다. 웨이브 전환에는 남은 목숨을 유지한다.
   3. `encore_wave += 1`, `spec = wave_spec(encore_wave)`, `wave_mistakes = 0`.
   4. `wave_start_bar = spec.start_bar`, `start_pos = roundi(game.play.bar_starts[wave_start_bar])`.
   5. `game.play.apply_profile(spec)` + `game.play.rewind(start_pos)`.
@@ -161,7 +161,7 @@ flowchart TD
 
 ### 3-2. 검증 & 완료 기준 (DoD)
 - **테스트 업데이트**: `godot/tests/encore_studio_test.gd`
-  - Wave 1(16구간, 1.00x) → Wave 2(14구간, `bar_starts[2]` 시작, 1.06x, 목숨 회복) → Wave 3(12구간, `bar_starts[4]` 시작, 1.12x, 박자 점 OFF) → Wave 5(1.22x 상한) → Wave 6(`exact=51, window=112`, 노미스 시에만 회복) → Wave 8(`exact=44, window=96` 하한) 전수 검증.
+  - Wave 1(16구간, 1.00x) → Wave 2(14구간, `bar_starts[2]` 시작, 1.06x, 남은 목숨 유지) → Wave 3(12구간, `bar_starts[4]` 시작, 1.12x, 박자 점 OFF) → Wave 5(1.22x 상한) → Wave 6(`exact=51, window=112`, 무실수여도 전환 보너스 없음) → Wave 8(`exact=44, window=96` 하한) 전수 검증.
   - 일시정지 후 복귀 시 `start_pos >= bar_starts[wave_start_bar]` 및 배속·판정 프로파일 유지 확인.
 - **시크 정확도 검증**:
   ```sh
@@ -249,7 +249,7 @@ flowchart TD
    - **안 A (권장)**: `찹쌀떡 50%` 이후 해금 + 저장 ID 유지한 채 BPM만 오름차순 재조정 (`음향 116 → 자막 120 → 컷인 122 → 대소동 126`).
    - **안 B**: 현행 `직장인 50%` 해금 유지 + 음향실만 `Lv.2~3` 입문 홀드로 낮춤.
 2. **프로 PD 모드 수치 & 해금 조건**:
-   - 제안: `EXACT ±38ms / WINDOW ±85ms / 박자 점 강제 OFF`, 아무 편 별 3개(90%) 달성 시 해금.
+   - 제안: `EXACT ±42ms / WINDOW ±92ms / 박자 점 강제 OFF`, 아무 편 별 3개(90%) 달성 시 해금.
    - 더 매운맛(`±33ms / ±75ms`)이나 `1.1x 배속` 병행을 원하시는지?
 3. **착수 범위**:
    - **1차 스프린트**: Phase 1~3 (음원 무변경 — 난이도 배지 + 프로 PD 모드 + 무한 앙코르 다층 에스컬레이션) 먼저 구현·시각 검증 후,
