@@ -12,7 +12,7 @@ const puddingFrames=[
   [197,28,370,274], [925,115,444,182], [212,333,350,352], [938,398,383,281]
 ];
 function cook(t,floor,wall){
-  // 네 박 시범이 시작될 때 큰 동작을 보여 주고 응답 중에는 잔동작만 남긴다.
+  // 요리사는 입력과 별개로 반주에 맞춰 움직인다.
   const beat=Math.floor(t/500);
   const tick=Math.floor(t/80)*80;
   const phase=beat%32;

@@ -1,5 +1,6 @@
 extends Control
 
+const I18n = preload("res://game/i18n.gd")
 const Palette = preload("res://game/palette.gd")
 const HEIGHT := 28
 const PX := 16
@@ -14,9 +15,9 @@ var choosable: bool
 static func feature(info: Dictionary) -> String:
 	if info.level>1:
 		for tag in info.tags:
-			if tag!="가림":
+			if tag!=I18n.t("DIFF_TAG_COVER"):
 				return tag
-	return info.name
+	return I18n.t(info.name)
 
 static func caption(info: Dictionary) -> String:
 	return "Lv.%d · %s"%[info.level,feature(info)]
@@ -33,7 +34,7 @@ func _init(info: Dictionary, said := "", can_choose := false) -> void:
 	level = info.level
 	label = "Lv.%d · %s"%[level,said] if said else caption(info)
 	choosable = can_choose
-	accessibility_name = "난이도 "+label
+	accessibility_name = tr("LEVEL_A11Y").format({"name":label})
 	var label_width := Palette.FONT.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,PX).x
 	custom_minimum_size = Vector2(ceilf(label_width+PAD_X*2+(ARROW if choosable else 0)),HEIGHT)
 	size_flags_horizontal = SIZE_SHRINK_CENTER

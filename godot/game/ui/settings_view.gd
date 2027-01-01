@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Motion = preload("res://game/motion_settings.gd")
+const I18n = preload("res://game/i18n.gd")
 const Palette = preload("res://game/palette.gd")
 const Catalog = preload("res://game/show_catalog.gd")
 const Track = Catalog.Track
@@ -15,6 +16,15 @@ const SOFT := Palette.SOFT   # 카드 위의 보통 단추
 const Session = preload("res://game/session.gd")
 const Mode = Session.Mode
 
+# 셀렉트에서 고르는 것. 번호가 그대로 저장값이나 단계가 된다.
+const CUES := [["SET_CUES_OFF","SET_CUES_OFF_NOTE"],["SET_CUES_ON","SET_CUES_ON_NOTE"],["SET_CUES_MORE","SET_CUES_MORE_NOTE"]]
+const TIMING := [["SET_TIMING_NORMAL","SET_TIMING_NORMAL_NOTE"],["SET_TIMING_EASY","SET_TIMING_EASY_NOTE"]]
+const EFFECTS := [["SET_FX_AUTO","SET_FX_AUTO_NOTE"],["SET_FX_LESS","SET_FX_LESS_NOTE"],["SET_FX_ALL","SET_FX_ALL_NOTE"]]
+const FILES := [["SET_BACKUP","SET_BACKUP_NOTE"],["SET_RESTORE","SET_RESTORE_NOTE"]]
+
+# 글꼴 이름과 저작권 표시는 번역하지 않는다. 전문은 art/fonts/OFL-LICENSES.txt에 있다.
+const CREDITS := "{fonts} Jua · Fredoka · Zen Maru Gothic · jf open 粉圓 · Resource Han Rounded · SIL OFL 1.1\n{voice} Inworld · Minji, Yoona"
+
 var game: BroadcastGame
 var paused_ms := 0
 
@@ -24,58 +34,92 @@ func _init(owner: BroadcastGame) -> void:
 func mute() -> void:
 	game.muted = not game.muted
 	game.sound.set_muted(game.muted)
+	game.Achievements.restrict_options(game)
 	if game.hud.has("sound"):
 		game.hud.sound.set_kind(AirButton.Icon.MUTED if game.muted else AirButton.Icon.SOUND)
 	if game.hud.has("manual"):
-		game.hud.manual.text = "소리 켜고 직접 조절" if game.muted else "직접 조절"
-		game.hud.start.text = "소리 켜고 시작" if game.muted else "시작하기"
+		game.hud.manual.text = tr("TUNER_MANUAL_UNMUTE") if game.muted else tr("TUNER_MANUAL")
+		game.hud.start.text = tr("UI_START_UNMUTE") if game.muted else tr("UI_START")
 
-# 푸딩에서 먼저 제공한 가림 해제 설정의 저장 키를 유지한다.
+# 첫 칸은 기기 언어를 따른다. 언어 이름은 어느 화면에서든 그 나라 말로 적는다.
+func language_row(rows: Container) -> void:
+	var options := [["SET_LANGUAGE_AUTO","SET_LANGUAGE_AUTO_NOTE"]]
+	options.append_array(I18n.locales().map(func(item): return [item.native,""]))
+	var chosen := func(): return I18n.codes().find(I18n.chosen)+1
+	game.hud.language = game.kit.select_row(rows,tr("SET_LANGUAGE"),options,chosen,func(i: int): set_language(I18n.codes()[i-1] if i else ""))
+	game.hud.language.show_state(tr(options[chosen.call()][0]))
+
+func set_language(code: String) -> void:
+	I18n.set_locale(code)
+	save_settings()
+	game.relocalize()
+
+# 박자 원, 박자 점, 가림 해제의 예전 저장 키를 그대로 쓴다. 따로 켜 두었던 설정은 가까운 단계로 맞춘다.
 func load_motion() -> void:
 	var settings := Motion.read(game.motion_file)
 	game.motion_mode = Motion.mode(settings)
 	game.guide = settings.get_value("screen","guide",false)==true
+	game.easy_timing = settings.get_value("screen","easy_timing",false)==true
 	game.beat_ring = settings.get_value("screen","beat_ring",true)==true
 	game.stage.keep_guide = settings.get_value("screen","keep_chef",false)==true
+	apply_cues(cues())
+	game.sound.calls_enabled = settings.get_value("sound","calls",true)==true
 	game.shift = Motion.shift(settings)
 	apply_motion()
+	var before := I18n.current
+	I18n.set_locale(Motion.locale(settings))
+	if I18n.current!=before:
+		game.reread()   # 아직 화면을 열기 전이라 글만 다시 읽는다.
 
 func apply_motion() -> void:
 	game.stage.reduced = Motion.reduced(game.motion_mode)
 	game.update_render_mode()
 	game.effects.reduced = game.stage.reduced
 	game.stage.queue_redraw()
-	update_settings("motion")
+	update_settings()
 
-# 0 자동, 1 켬, 2 끔
+# 0 자동, 1 줄임, 2 모두
 func set_motion(mode: int) -> void:
 	game.motion_mode = mode
 	save_settings()
 	apply_motion()
 
-func toggle_guide() -> void:
-	game.guide = not game.guide
-	save_settings()
-	update_settings("guide")
+# 박자 안내는 한 단계로 묶는다. 0 없음, 1 박자 원, 2 박자 점까지 보이고 가리지 않음
+func cues() -> int:
+	return 2 if game.guide or game.stage.keep_guide else int(game.beat_ring)
 
-func ring_switch(rows: Container, note := "") -> void:
-	game.hud.ring_switch = game.kit.menu_row(rows,Kind.SWITCH,"정규·제작실 박자 원",note,toggle_ring)
-	game.hud.ring_switch.turn(game.beat_ring)
+func apply_cues(level: int) -> void:
+	game.beat_ring = level>0
+	game.guide = level==2
+	game.stage.keep_guide = level==2
 
-func toggle_ring() -> void:
-	game.beat_ring = not game.beat_ring
+func set_cues(level: int) -> void:
+	apply_cues(level)
 	save_settings()
-	game.hud.ring_switch.turn(game.beat_ring,game.stage.reduced)
-	update_settings("beat_ring")
+	update_settings()
 
-func toggle_background_guide() -> void:
-	game.stage.keep_guide = not game.stage.keep_guide
+func set_timing(level: int) -> void:
+	game.easy_timing = level==1
 	save_settings()
-	update_settings("background_guide")
+	if game.screen==Mode.PAUSE and game.clock.can_ease():
+		game.clock.fit_window()
+	update_settings()
+
+func cue_row(rows: Container) -> void:
+	game.hud.cues = game.kit.select_row(rows,tr("SET_CUES"),CUES,cues,set_cues)
+
+func timing_row(rows: Container) -> void:
+	game.hud.timing = game.kit.select_row(rows,tr("SET_TIMING"),TIMING,func(): return int(game.easy_timing),set_timing)
 
 func set_coop(on: bool) -> void:
 	game.session.relay = on
 	update_options("coop")
+
+func toggle_calls() -> void:
+	game.sound.calls_enabled = not game.sound.calls_enabled
+	game.hud.calls.turn(game.sound.calls_enabled,game.stage.reduced)
+	save_settings()
+	update_settings()
 
 func set_shift(amount: int) -> void:
 	game.shift = amount
@@ -86,9 +130,12 @@ func save_settings() -> void:
 	file.load(game.motion_file)   # 다른 설정은 그대로 둔다. 없거나 깨진 파일이면 새로 만든다.
 	file.set_value("screen","reduce",game.motion_mode)
 	file.set_value("screen","guide",game.guide)
+	file.set_value("screen","easy_timing",game.easy_timing)
 	file.set_value("screen","beat_ring",game.beat_ring)
 	file.set_value("screen","keep_chef",game.stage.keep_guide)
+	file.set_value("sound","calls",game.sound.calls_enabled)
 	file.set_value("sound","shift",game.shift)
+	file.set_value("general","locale",I18n.chosen)
 	game.save_error = file.save(game.motion_file)!=OK
 
 func settings() -> void:
@@ -125,116 +172,140 @@ func close_settings() -> void:
 		game.menu_view.home(game.picked())
 
 func settings_ui() -> void:
-	var column := game.kit.card_column("설정",close_settings)
+	var column := game.kit.card_column(tr("SET_TITLE"),close_settings)
 	var rows := game.kit.row_group(column)
-	ring_switch(rows,"두 원이 겹칠 때 눌러요")
-	game.hud.guide = game.kit.menu_row(rows,Kind.SWITCH,"본방 박자 점","위쪽에 박자를 점으로 보여 줘요",toggle_guide)
-	game.hud.background_guide = game.kit.menu_row(rows,Kind.SWITCH,"박자 동작 계속 보기","뒤쪽 박자 힌트를 가리지 않아요",toggle_background_guide)
-	game.hud.motion = game.kit.menu_row(rows,Kind.PICK,"동작 줄이기","",game.cycle_motion)
-	game.hud.motion.mouse_filter = Control.MOUSE_FILTER_STOP
-	game.hud.motion_choices = game.kit.choices(game.hud.motion,["자동","켬","끔"],set_motion,17)
-	var track: Control = game.hud.motion.get_child(0)
-	track.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	track.offset_left = -MenuRow.SIDE-162
-	track.offset_right = -MenuRow.SIDE
-	track.offset_top = -26
-	track.offset_bottom = 26
-	game.hud.tune = game.kit.menu_row(rows,Kind.LINK,"박자 맞추기","소리와 박자가 어긋날 때 맞춰요",tune.bind("settings"))
+	cue_row(rows)
+	game.hud.calls = game.kit.menu_row(rows,Kind.SWITCH,tr("SET_CALLS"),tr("SET_CALLS_NOTE"),toggle_calls)
+	game.hud.calls.turn(game.sound.calls_enabled)
+	timing_row(rows)
+	game.hud.motion = game.kit.select_row(rows,tr("SET_FX"),EFFECTS,func(): return game.motion_mode,set_motion)
+	game.hud.tune = game.kit.menu_row(rows,Kind.LINK,tr("TUNER_TITLE"),"",tune.bind("settings"))
 	game.hud.tune.show_state(Tuner.label(game.shift))
 	rows = game.kit.row_group(column)
+	var manage_tickets := game.tickets.open_modal.bind("manage")
+	game.hud.ticket_row = game.kit.menu_row(rows,Kind.LINK,"","",manage_tickets)
+	game.tickets.refresh()
 	if game.sponsor.on_sale():
-		game.hud.shop = game.kit.menu_row(rows,Kind.LINK,"광고 없음" if game.sponsor.owned else "광고 없애기","",game.sponsor.shop)
-		game.hud.shop.show_state("켜짐" if game.sponsor.owned else game.sponsor.link.price())
-	game.kit.menu_row(rows,Kind.LINK,"기록 백업","",Extras.pick.bind(game,"backup"))
-	game.kit.menu_row(rows,Kind.LINK,"기록 복원","",Extras.pick.bind(game,"restore"))
-	game.hud.transfer = game.kit.row_text(column,"복원해도 더 높은 기록이 남아요")
-	game.hud.save_warning = game.kit.row_text(column,"설정을 저장하지 못했어요")
+		var action: Callable = game.sponsor.shop if game.sponsor.owned else manage_tickets
+		game.hud.shop = game.kit.menu_row(rows,Kind.LINK,tr("SET_ADS_NONE") if game.sponsor.owned else tr("TICKET_PASS"),"",action)
+		game.hud.shop.show_state(tr("SET_ADS_ON") if game.sponsor.owned else game.sponsor.link.price())
+	if game.coins.sells():
+		game.hud.coin_row = game.kit.menu_row(rows,Kind.LINK,tr("COIN_TITLE"),"",game.coins.open)
+		game.hud.coin_row.show_state(tr("COIN_COUNT").format({"n":game.coins.count()}))
+	language_row(rows)
+	game.hud.files = game.kit.select_row(rows,tr("SET_FILES"),FILES,func(): return -1,func(i: int): Extras.pick(game,["backup","restore"][i]))
+	game.hud.transfer = game.kit.row_text(column,"")
+	game.hud.transfer.hide()   # 백업이나 복원을 마치면 결과를 적는다.
+	game.hud.save_warning = game.kit.row_text(column,tr("SET_SAVE_FAIL"))
 	game.hud.save_warning.add_theme_color_override("font_color",RED.darkened(0.16))
-	var credits := game.kit.row_text(column,"글꼴 Jua · SIL OFL 1.1 · © 2018 The Jua Project Authors\nAI 음성 Inworld · Minji, Yoona",13,36)
+	var credits := game.kit.row_text(column,CREDITS.format({"fonts":tr("SET_CREDITS_FONT"), "voice":tr("SET_CREDITS_VOICE")}),13,36)
 	credits.add_theme_color_override("font_color",Color(INK,0.72))
 	update_settings()
 
-func update_settings(changed := "") -> void:
-	if not game.hud.has("guide"):
-		return
-	game.hud.save_warning.visible = game.save_error
-	if changed in ["","guide"]:
-		game.hud.guide.turn(game.guide,changed=="" or game.stage.reduced)
-	if changed in ["","background_guide"]:
-		game.hud.background_guide.turn(game.stage.keep_guide,changed=="" or game.stage.reduced)
-	if changed in ["","motion"]:
-		game.kit.pick(game.hud.motion_choices,game.motion_mode)
-		# 자동일 때는 기기 설정을 따라 지금 켜졌는지 함께 알린다.
-		var now := "지금 켜짐" if game.stage.reduced else "지금 꺼짐"
-		game.hud.motion.show_state("","동작 줄이기",["자동 · "+now,"효과를 줄여요","효과를 다 보여요"][game.motion_mode])
+func update_settings() -> void:
+	game.Achievements.restrict_options(game)
+	if game.hud.has("cues"):
+		game.hud.cues.show_state(tr(CUES[cues()][0]))
+	if game.hud.has("timing"):
+		game.hud.timing.show_state(tr(TIMING[int(game.easy_timing)][0]))
+	if game.hud.has("motion"):
+		# 자동일 때는 기기 설정을 따라 지금 줄였는지 함께 알린다.
+		var now := tr(EFFECTS[1 if game.stage.reduced else 2][0])
+		game.hud.motion.show_state(tr("SET_FX_AUTO_NOW").format({"now":now}) if game.motion_mode==0 else now)
+	if game.hud.has("save_warning"):
+		game.hud.save_warning.visible = game.save_error
 
 func options_ui() -> void:
-	var column := game.kit.card_column("특집 메뉴" if game.remix_mode else "방송 방식",game.menu_view.home.bind(game.picked()))
+	var column := game.kit.card_column(tr("MENU_REMIX_OPTIONS") if game.remix_mode else tr("MENU_OPTIONS"),game.menu_view.home.bind(game.picked()))
 	var rows := game.kit.row_group(column)
 	if game.remix_mode:
 		var best := int(game.records.best(Catalog.ENCORE,"bars"))
-		var solo := "혼자 도전 · 목숨 3개로 시작" if best==0 else "혼자 도전 · 최고 %d구간 돌파"%best
+		var solo := tr("ENCORE_SOLO") if best==0 else tr("ENCORE_SOLO_BEST").format({"n":int(best)})
 		var unlocked := game.records.unlocked(Catalog.ENCORE)
-		game.hud.encore = door(rows,"무한 앙코르",solo if unlocked else "리믹스 혼자 하기 50%에 열려요",unlocked,game.encore.start_encore)
+		game.hud.encore = door(rows,tr("ENCORE_TITLE"),solo if unlocked else tr("ENCORE_LOCKED"),unlocked,game.encore.start_encore.bind(true))
 	elif not game.studio_mode and game.records.unlocked(Track.GIMBAP):
-		game.hud.series = game.kit.menu_row(rows,Kind.SWITCH,"5편 이어서","",toggle_series)
-	game.kit.menu_row(rows,Kind.LINK,"리믹스 자동 보기" if game.remix_mode else "자동 보기","",game.begin.bind(true))
-	var pair := game.kit.choices(column,["혼자 하기","2인 교대"],func(i: int): set_coop(i==1))
+		game.hud.series = game.kit.menu_row(rows,Kind.SWITCH,tr("SERIES_TITLE"),tr("SERIES_NOTE"),toggle_series)
+	var unlocked_diff: bool = game.records.unlocked(game.session.record_id(game.channel)) and not (game.picked()==Track.PUDDING and game.records.best(Track.PUDDING)<game.Records.NEXT)
+	if unlocked_diff:
+		game.hud.options_level = game.kit.menu_row(rows,Kind.LINK,tr("OPTIONS_LEVEL"),"",game.editions.open)
+	game.kit.menu_row(rows,Kind.LINK,tr("OPTIONS_WATCH_REMIX") if game.remix_mode else tr("OPTIONS_WATCH"),"",game.begin.bind(true))
+	var pair := game.kit.choices(column,[tr("OPTIONS_SOLO"),tr("OPTIONS_DUO")],func(i: int): set_coop(i==1))
 	game.hud.solo = pair[0]
 	game.hud.coop = pair[1]
 	game.hud.coop_tip = game.kit.row_text(column,"")
 	var locked := game.remix_mode and not game.records.unlocked(Track.REMIX)
-	game.hud.launch = game.kit.row_button(column,"",game.editions.go,SOFT if locked else RED,22,56)
+	game.hud.launch = game.kit.row_button(column,"",Callable(),SOFT if locked else RED,22,56)
 	game.hud.launch.disabled = locked
 	if not locked:
-		game.kit.button_icon(game.hud.launch,AirButton.Icon.PLAY)
+		game.tickets.attach(game.hud.launch,game.editions.go,AirButton.Icon.PLAY)
 	update_options()
 
 # 잠기면 이름을 흐리게 하고 여는 방법을 적는다.
 func door(rows: Container, title: String, note: String, open: bool, action: Callable) -> Button:
-	var row := game.kit.menu_row(rows,Kind.LINK,title,note,action)
-	row.disabled = not open
-	row.show_state("" if open else "잠김")
+	var row := game.kit.menu_row(rows,Kind.LINK,title,note)
+	if open:
+		row.pressed.connect(game.sound.tap.play)
+		return game.tickets.guard(row,action)
+	row.disabled = true
+	row.show_state(tr("UI_LOCKED"))
 	return row
 
 func update_options(changed := "") -> void:
 	if not game.hud.has("coop"):
 		return
+	if game.hud.has("options_level"):
+		# 교대와 연속 방송은 기본 빠르기다. 혼자로 돌아오면 저장해 둔 선택을 다시 보여 준다.
+		game.editions.sync(game.picked())
+		var tag := game.editions.badge()
+		game.hud.options_level.show_state(tag if tag else (tr("OPTIONS_FIXED") if game.editions.fixed() else tr("OPTIONS_NORMAL")))
 	if changed!="series":
 		game.kit.pick([game.hud.solo,game.hud.coop] as Array[Button],int(game.coop_mode))
-		game.hud.coop_tip.text = "둘이 한 구간씩 번갈아 해요" if game.coop_mode else "모든 구간을 혼자 해요"
+		game.hud.coop_tip.text = tr("OPTIONS_DUO_TIP") if game.coop_mode else tr("OPTIONS_SOLO_TIP")
+		if not game.muted and game.sound.use_turn_calls(game.cherry_mode,game.picked()):
+			game.hud.coop_tip.text = tr("OPTIONS_DUO_CALL_TIP") if game.coop_mode else tr("OPTIONS_SOLO_CALL_TIP")
 	if changed!="coop" and game.hud.has("series"):
 		game.hud.series.turn(game.series,changed=="" or game.stage.reduced)
-	game.hud.launch.text = "김밥 편 50%에 열려요" if game.hud.launch.disabled else ("리믹스 시작" if game.remix_mode else game.menu_view.start_label())
+	game.hud.launch.text = tr("OPTIONS_REMIX_LOCKED") if game.remix_mode and not game.records.unlocked(Track.REMIX) else (tr("OPTIONS_REMIX_START") if game.remix_mode else game.menu_view.start_label())
+	game.tickets.refresh()
 
 func pause_ui() -> void:
 	game.kit.panel(Rect2(Vector2.ZERO,game.board.size),Color("191b2ea8"),0,0)
 	game.hud.sound = game.kit.sound_button(334)
-	var column := game.kit.card_column("잠깐 쉴까요?",Callable(),game.hud.sound)
-	game.kit.row_text(column,"이 구간 처음부터 이어져요" if game.play.continuous else "방금 본 시범부터 이어져요")
-	game.kit.button_icon(game.kit.row_button(column,"계속하기",game.clock.count_in,RED,24,64),AirButton.Icon.PLAY)
+	var column := game.kit.card_column(tr("PAUSE_TITLE"),Callable(),game.hud.sound)
+	game.kit.row_text(column,tr("PAUSE_FROM_PART") if game.play.continuous else tr("PAUSE_FROM_DEMO"))
+	game.kit.button_icon(game.kit.row_button(column,tr("UI_CONTINUE"),game.clock.count_in,RED,24,64),AirButton.Icon.PLAY)
 	if not game.play.watch:
-		game.hud.demo = game.kit.row_button(column,"시범 보기",game.clock.show_demo)
-	if game.play.practice>=0:
-		game.kit.button_icon(game.kit.row_button(column,"연습 마치기",game.review_view.exit_practice),AirButton.Icon.TV)
+		game.hud.demo = game.kit.row_button(column,tr("PAUSE_DEMO"),game.clock.show_demo)
+	if not game.play.lessons.is_empty():
+		var pair := game.kit.row_pair(column)
+		game.kit.row_button(pair,tr("PAUSE_GO_LIVE"),game.clock.go_live)
+		var leave := game.shorts.close if game.shorts.active else game.editions.close if game.editions.active else game.review_view.exit_practice
+		game.kit.row_button(pair,tr("PAUSE_END_PRACTICE"),leave)
+	elif game.shorts.active:
+		var pair := game.kit.row_pair(column)
+		game.tickets.attach(game.kit.row_button(pair,tr("UI_RESTART"),Callable()),game.shorts.start)
+		game.kit.row_button(pair,tr("PAUSE_END_SHORTS"),game.shorts.close)
+	elif game.play.practice>=0:
+		game.kit.button_icon(game.kit.row_button(column,tr("PAUSE_DONE_PRACTICE"),game.review_view.exit_practice),AirButton.Icon.TV)
 	else:
 		var row := game.kit.row_pair(column)
-		game.kit.button_icon(game.kit.row_button(row,"처음부터",game.encore.start_encore if game.encore_mode else game.clock.launch.bind(game.play.watch)),AirButton.Icon.RETRY)
-		game.kit.button_icon(game.kit.row_button(row,"번외편" if game.editions.active and game.editions.extra>=0 else "방송 선택",game.editions.close if game.editions.active else game.menu_view.home.bind(game.picked())),AirButton.Icon.TV)
-	# 치다가 불편한 것은 멈춘 자리에서 바로 고친다. 연습은 점이 늘 켜져 있고 프로 PD는 쓸 수 없다.
+		if game.play.watch:
+			game.kit.button_icon(game.kit.row_button(row,tr("UI_RESTART"),game.launch.bind(game.play.watch)),AirButton.Icon.RETRY)
+		else:
+			game.tickets.attach(game.kit.row_button(row,tr("UI_RESTART"),Callable()),game.encore.start_encore if game.encore_mode else game.launch.bind(game.play.watch))
+		var leave := game.editions.close if game.editions.active else game.menu_view.home.bind(game.picked())
+		if game.cherry_mode:
+			leave = game.cherry_view.close.bind(true)
+		game.kit.button_icon(game.kit.row_button(row,tr("MENU_EXTRAS") if game.editions.active and game.editions.extra>=0 else tr("UI_CHANNELS"),leave),AirButton.Icon.TV)
+	# 치다가 불편한 것은 멈춘 자리에서 바로 고친다. 프로 PD는 쓸 수 없다.
 	var rows := game.kit.row_group(column)
-	if game.play_hud.allows_ring():
-		ring_switch(rows)
-	if game.play.practice<0 and game.play.allow_guide:
-		var dots: MenuRow = game.kit.menu_row(rows,Kind.SWITCH,"본방 박자 점","")
-		dots.pressed.connect(func():
-			game.sound.tap.play()
-			toggle_guide()
-			dots.turn(game.guide,game.stage.reduced))
-		dots.turn(game.guide)
-		game.hud.dots = dots
-	game.hud.tune = game.kit.menu_row(rows,Kind.LINK,"박자 맞추기","",tune.bind("pause"))
+	if game.play_hud.allows_ring() or game.play.practice<0 and game.play.allow_guide:
+		cue_row(rows)
+	if not game.play.watch and game.play.practice<0 and game.clock.can_ease():
+		timing_row(rows)
+	game.hud.tune = game.kit.menu_row(rows,Kind.LINK,tr("TUNER_TITLE"),"",tune.bind("pause"))
 	game.hud.tune.show_state(Tuner.label(game.shift))
+	update_settings()
 
 func options() -> void:
 	game.screen = Mode.OPTIONS

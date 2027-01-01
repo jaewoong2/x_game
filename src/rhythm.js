@@ -14,11 +14,11 @@ const shows = [
 function chartFor(show) {
   const notes=[];
   for (const [i,pattern] of show.patterns.split(' ').entries()) {
-    for (const demo of [true,false]) {
-      const base=2000+i*4000+(demo?0:2000);
+    for (const part of [0,1]) {
+      const base=2000+i*4000+part*2000;
       for(const [j,n] of [...pattern].entries()){
         const kind=!show.hold?'tap':j%2?'up':'down';
-        notes.push({at:base+250*Number(n),kind,demo,side:j%2});
+        notes.push({at:base+250*Number(n),kind,side:j%2});
       }
     }
   }
@@ -31,10 +31,11 @@ class Round {
     this.active=null;
     this.penalties=[];
     this.feedback=null;
-    for(const n of this.notes) if(watch||n.demo)n.hit=n.at;
+    this.start=2000;
+    if(watch)for(const n of this.notes)n.hit=n.at;
   }
   input(t,id,up=false){
-    if(this.watch||t<0||t>=58000)return;
+    if(this.watch||t<this.start-120||t>=58000)return;
     let n;
     if(up){
       if(!this.active||this.active.id!==id)return;
@@ -42,9 +43,9 @@ class Round {
       this.active=null;
     }else{
       if(this.active)return;
-      n=this.notes.find(x=>!x.demo&&x.kind!=='up'&&x.hit==null&&Math.abs(t-x.at)<=120);
+      n=this.notes.find(x=>x.at>=this.start&&x.kind!=='up'&&x.hit==null&&Math.abs(t-x.at)<=120);
       if(!n){
-        if(t>=4000&&t%4000<2000){
+        if(t>=this.start){
           this.penalties.push(t);
           this.feedback={text:'엇!',at:t,ok:false};
         }
@@ -69,7 +70,8 @@ class Round {
   }
   rewind(from){
     if(this.watch)return;
-    for(const n of this.notes)if(!n.demo&&n.at>=from)delete n.hit;
+    this.start=Math.max(2000,from);
+    for(const n of this.notes)if(n.at>=from)delete n.hit;
     this.penalties=this.penalties.filter(time=>time<from);
     this.active=null;
     this.feedback=null;
@@ -87,7 +89,6 @@ class Round {
     }
     let nextPenalty=0;
     for(const note of this.notes){
-      if(note.demo)continue;
       total++;
       if(note.hit==null||note.hit>t){
         if(t>note.at+120)combo=0;

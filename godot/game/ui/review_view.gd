@@ -1,5 +1,6 @@
 extends RefCounted
 
+const EditionArt = preload("res://game/ui/edition_art.gd")
 const Palette = preload("res://game/palette.gd")
 const Track = preload("res://game/show_catalog.gd").Track
 const Round = preload("res://game/round.gd")
@@ -23,6 +24,8 @@ func _init(owner: BroadcastGame) -> void:
 func practice(group: int) -> void:
 	if game.encore_mode or not game.records.unlocked(game.session.record_id(game.channel)) or group<0 or group>=game.show_data().patterns.split(" ").size():
 		return
+	if not game.clock.available():
+		return
 	if game.screen==Mode.RESULT:
 		game.original_play = game.play
 	game.clock.launch(false,group)
@@ -40,79 +43,86 @@ func exit_practice() -> void:
 	else:
 		game.menu_view.home(game.picked())
 
+func practice_note(index: int) -> Dictionary:
+	return game.play.notes[index if game.play.continuous else game.play.total+index]
+
 func review_notes(offsets: Array, y: float) -> void:
 	var width := minf(76,336.0/offsets.size())
-	var actions: PackedStringArray = game.play.kinds[game.play.practice]
-	if game.play.continuous:
-		actions = actions + actions
-	var bar_ch: int = game.play.answer_channels[game.play.practice] if game.play.is_remix else game.channel
 	for i in offsets.size():
+		var note := practice_note(i)
 		var x := 210+width*(i-offsets.size()/2.0)
-		var caption: String = {"tap":"쿵", "down":"꾹", "up":"떼기"}[actions[i]] if game.play.is_studio or bar_ch==Track.MOCHI else "%d번째"%(i+1)
+		var room: int = note.get("ch",-1)
+		var caption: String = game.play_hud.strokes.say({"tap":"REVIEW_TAP", "down":"REVIEW_HOLD", "up":"REVIEW_RELEASE"}[note.kind],room) if game.play.is_studio or note.get("ch",game.channel)==Track.MOCHI else tr("REVIEW_NTH").format({"n":i+1})
 		if game.cherry_mode:
-			caption = Round.Cherry.LABEL[actions[i]]
-		var mark := "정확"
+			caption = tr(Round.Cherry.LABEL[note.kind])
+		var mark := tr("REVIEW_EXACT")
 		var color := Color("cfe0d3")
 		if offsets[i]==null:
-			mark = "놓침"
-			if actions[i]=="up":
-				var note: Dictionary = game.play.notes[i if game.play.continuous else i+offsets.size()]
+			mark = tr("REVIEW_MISS")
+			if note.kind=="up":
 				if note.has("release_miss"):
-					mark = "일찍 뗌" if note.release_miss=="early" else "시간 초과"
+					# 칸이 좁으면 짧은 말을 쓴다.
+					var early: bool = note.release_miss=="early"
+					mark = game.play_hud.strokes.say("REVIEW_EARLY" if early else "REVIEW_OVER",room) if width>=70 else tr("REVIEW_EARLY_SHORT") if early else tr("REVIEW_OVER_SHORT")
 			color = Color("f4cdbd")
-		elif absi(offsets[i])>game.play.notes[i if game.play.continuous else i+offsets.size()].exact_ms:
-			mark = "빠름" if offsets[i]<0 else "늦음"
+		elif absi(offsets[i])>note.exact_ms:
+			mark = tr("REVIEW_FAST") if offsets[i]<0 else tr("REVIEW_SLOW")
 			color = GOLD
 		game.kit.panel(Rect2(x+2,y,width-4,54),color,12,1)
 		game.kit.words(caption,y+3,21,13 if width<50 else 15,INK,x,width)
-		if width<70 and mark in ["시간 초과","일찍 뗌"]:
-			mark = "초과" if mark=="시간 초과" else "일찍"
+
 		game.kit.words(mark,y+22,28,16 if width<50 else 18,INK,x,width)
 
 func review_ui() -> void:
 	var r = game.play.result()
 	var data = game.play.timing_report()
-	var tip := "모든 박자가 딱 맞았어요!"
+	var tip := tr("REVIEW_TIP_PERFECT")
 	# 다음 탭이 성공해도 앞서 놓친 떼기의 원인을 연습 결과에 남긴다.
 	var release_miss := ""
 	for note in game.play.notes:
 		if note.has("release_miss"):
 			release_miss = note.release_miss
 	if game.cherry_mode and r.hits<r.total:
-		tip = game.cherry_view.tip(game.play.kinds[game.play.practice][data.offsets.find(null)])
+		tip = game.cherry_view.tip(practice_note(data.offsets.find(null)).kind)
 	elif release_miss=="early":
-		tip = "빈 원까지 조금 더 길게 눌러요"
+		tip = tr("REVIEW_TIP_LONGER")
 	elif release_miss=="late":
-		tip = "빈 원에 닿으면 바로 떼요"
+		tip = tr("REVIEW_TIP_RELEASE")
 	elif r.hits<r.total:
-		tip = "선을 따라 꾹, 빈 원에서 떼요" if "down" in game.play.kinds[game.play.practice] else (game.show_data().cue if game.studio_mode else game.shows[game.play.answer_channels[game.play.practice] if game.play.is_remix else game.channel].cue)
+		var missed := practice_note(data.offsets.find(null))
+		tip = tr("REVIEW_TIP_LINE") if missed.kind in ["down","up"] else (game.show_data().cue if game.studio_mode else game.shows[missed.get("ch",game.channel)].cue)
 	elif data.extras:
-		tip = "큰 점에만 맞춰 보세요"
+		tip = tr("REVIEW_TIP_BIG")
 	elif data.early or data.late:
-		tip = game.show_data().cue if game.play.continuous else "시범의 간격을 따라 해 봐요"
+		tip = game.show_data().cue if game.play.continuous else tr("REVIEW_TIP_COPY")
 		if data.early!=data.late:
-			tip = "조금만 더 늦게 해 봐요" if data.early>data.late else "조금만 더 일찍 해 봐요"
-	game.kit.panel(Rect2(Vector2.ZERO,game.board.size),Color("191b2e88"),0,0)
-	var card = game.kit.panel(Rect2(22,0,376,10),PAPER,24,3)
-	game.kit.words("%s  ·  연습 %d / %d"%["체리 특집" if game.cherry_mode else game.show_data().short,game.play.practice+1,game.play.patterns.size()],PAD,24,18,NIGHT)
-	game.play_hud.step_button("back","<",28,PAD-15,game.play.practice-1)
-	game.play_hud.step_button("skip",">",344,PAD-15,game.play.practice+1)
-	game.kit.words("성공 %d / %d"%[r.hits,r.total],52,48,38)
-	var marks_text := "정확 %d회"%r.exact
-	if r.total>r.hits:
-		marks_text += "  ·  놓침 %d회"%(r.total-r.hits)
-	if data.extras:
-		marks_text += "  ·  추가 탭 %d회"%data.extras
-	game.kit.words(marks_text,104,24,17)
-	review_notes(data.offsets,142)
-	game.hud.tip = game.kit.words(tip,210,30,21,NIGHT)
-	game.kit.words("연습 기록은 저장하지 않아요",242,22,15)
+			tip = tr("REVIEW_TIP_LATER") if data.early>data.late else tr("REVIEW_TIP_SOONER")
+	var kit := game.kit
+	kit.panel(Rect2(Vector2.ZERO,game.board.size),Color(NIGHT,0.64),0,0)
+	var card := kit.panel(Rect2(18,0,384,10),PAPER,26,0)
+	var title: String = tr("CHERRY_SPECIAL") if game.cherry_mode else game.show_data().short
+	kit.words(tr("REVIEW_TITLE").format({"name":title, "i":int(game.play.practice+1), "n":game.play.patterns.size()}),PAD,28,21)
+	game.play_hud.step_button("back","<",30,PAD-10,game.play.practice-1)
+	game.play_hud.step_button("skip",">",342,PAD-10,game.play.practice+1)
 	var clear: bool = r.hits==r.total and data.extras==0
+	var art := EditionArt.new(game,game.picked(),"",clear,r.hits*2<r.total)
+	var score := kit.score_panel(kit.panel(Rect2(42,64,336,156),Palette.LIGHT,18,0),art,tr("REVIEW_HITS"),"%d / %d"%[r.hits,r.total])
+	var marks := tr("REVIEW_COUNT_EXACT").format({"n":int(r.exact)})
+	if r.total>r.hits:
+		marks = tr("REVIEW_COUNT_MISS").format({"exact":marks, "n":r.total-r.hits})
+	kit.row_text(score,marks,16)
+	review_notes(data.offsets,220+GAP)
+	game.hud.tip = kit.words(tip,298,30,20,NIGHT)
+	var note := tr("REVIEW_NOT_SAVED")
+	if data.extras:
+		note = tr_n("REVIEW_EXTRAS","REVIEW_EXTRAS",data.extras).format({"n":data.extras, "note":note})
+	kit.words(note,330,22,15,Color(INK,0.72))
 	var next: int = (game.play.practice+1)%game.play.patterns.size()
-	game.hud.retry = game.kit.button_icon(game.kit.button("한 번 더",Rect2(46,282,158,52),practice.bind(game.play.practice),SOFT if clear else RED,20),AirButton.Icon.RETRY)
-	game.hud.next = game.kit.button_icon(game.kit.button("다음 구간" if next else "첫 구간",Rect2(216,282,158,52),practice.bind(next),RED if clear and next else SOFT,20),AirButton.Icon.PLAY)
-	game.kit.button_icon(game.kit.button(game.menu_view.start_label(),Rect2(46,334+GAP,328,52),game.begin.bind(false),RED if clear and not next else SOFT,20),AirButton.Icon.PLAY)
-	var leave := game.kit.button("결과로" if game.original_play else ("체리 특집" if game.cherry_mode else "방송 선택"),Rect2(46,398+GAP,328,48),exit_practice)
+	game.hud.retry = kit.button_icon(kit.button(tr("UI_AGAIN"),Rect2(42,368,162,54),practice.bind(game.play.practice),SOFT if clear else RED,20),AirButton.Icon.RETRY)
+	game.hud.next = kit.button_icon(kit.button(tr("REVIEW_NEXT") if next else tr("REVIEW_FIRST"),Rect2(216,368,162,54),practice.bind(next),RED if clear and next else GOLD,20),AirButton.Icon.PLAY)
+	game.tickets.attach(kit.button(game.menu_view.start_label(),Rect2(42,422+GAP,336,62),Callable(),RED if clear and not next else SOFT,20),game.begin.bind(false),AirButton.Icon.PLAY)
+	var leave := kit.button(tr("REVIEW_TO_RESULT") if game.original_play else (tr("CHERRY_SPECIAL") if game.cherry_mode else tr("UI_CHANNELS")),Rect2(42,496+GAP,336,48),exit_practice)
+	leave.add_theme_stylebox_override("normal",kit.empty)
 	if not game.original_play:
-		game.kit.button_icon(leave,AirButton.Icon.TV)
-	game.kit.settle(card,458)
+		kit.button_icon(leave,AirButton.Icon.TV)
+	kit.settle(card,556)

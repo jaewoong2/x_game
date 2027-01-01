@@ -154,14 +154,14 @@ async function launch(i,resuming=false){
 }
 function pause(){
   if(mode!=='playing')return;
-  const t=Math.max(0,sound.time());
+  const t=Math.max(from,sound.time());
 
-  // 중단된 묶음만 시범부터 다시 들려준다.
+  // 중단된 묶음만 되감고 네 박을 센다.
   from=t<2000?0:Math.min(58000,2000+4000*Math.floor((t-2000)/4000));
   round.rewind(from);
   sound.stop();
   showText('heading','잠시 쉬어 갈게요');
-  showText('report','계속하면 방금 본 시범부터 다시 시작해요.');
+  showText('report','네 박을 세고 이 구간 처음부터 다시 쳐요.');
   $('retry').hidden=false;
   showText('retry','처음부터');
   layout('paused');
@@ -265,20 +265,20 @@ window.addEventListener('blur',pause);
 main.addEventListener('contextmenu',e=>{if(mode==='playing')e.preventDefault()});
 function render(t){
   round.expire(t);
-  const intro=t<2000,outro=t>=58000;
-  const player=!intro&&!outro&&t%4000<2000;
-  const soon=!intro&&!outro&&!player&&t%4000>=3500;
-  showText('turn',intro?'준비!':outro?'방송 끝!':player?(auto?'따라 하기':'내 차례!'):soon?'곧 내 차례':'잘 봐요');
-  $('turn').classList.toggle('mine',player);
+  const first=Math.max(2000,from);
+  const intro=t<first,outro=t>=58000;
+  const left=Math.ceil((first-t)/500);
+  showText('turn',intro?(left>=4?'준비!':String(left)):outro?'방송 끝!':auto?'자동 보기':'내 차례!');
+  $('turn').classList.toggle('mine',!intro&&!outro&&!auto);
   const feedback=round.feedback;
-  const missed=round.notes.some(n=>!n.demo&&n.hit==null&&t-n.at>145&&t-n.at<375);
-  let message=player?'':'시범을 봐요';
+  const missed=round.notes.some(n=>n.at>=first&&n.hit==null&&t-n.at>145&&t-n.at<375);
+  let message='';
   if(round.active)message='잎에 닿으면 떼요!';
-  else if(auto&&round.notes.some(n=>!n.demo&&n.at<=t&&t-n.at<240))message='딱 맞아요!';
+  else if(auto&&round.notes.some(n=>n.at<=t&&t-n.at<240))message='딱 맞아요!';
   else if(feedback&&t-feedback.at<285)message=feedback.text;
   else if(missed)message='아차!';
   showText('judge',intro?shows[channel].title:outro?'수고했어요!':message);
-  const current=tally(t);
+  const current=tally(Math.max(from,t));
   showText('left',Math.ceil((60000-t)/1000)+'초');
   $('meter').firstElementChild.style.transform='scaleX('+t/60000+')';
   drawScene(channel,t,round);
@@ -295,7 +295,7 @@ function loop(){
     const t=(performance.now()-previewStart)%60000;
     drawScene(channel,(t+2400)%60000,round,true);
   }else if(mode==='playing'){
-    const t=Math.max(from,sound.time());
+    const t=Math.max(0,sound.time());
     if(t>=60000)finish();else render(t);
   }
   requestAnimationFrame(loop);

@@ -3,11 +3,13 @@ extends RefCounted
 # 홈의 난이도 배지가 여는 난이도 창과 번외편 목록. 방송마다 고른 난이도와 빠르기를 앱을 끌 때까지 기억한다.
 # 일반의 기본 빠르기와 프로 PD는 본방이고, 하드와 다른 빠르기는 기록을 따로 남긴다.
 const Catalog = preload("res://game/show_catalog.gd")
+const Content = preload("res://game/show_content.gd")
 const Session = preload("res://game/session.gd")
 const Palette = preload("res://game/palette.gd")
 const Round = preload("res://game/round.gd")
 const Records = preload("res://game/records.gd")
 const Difficulty = preload("res://game/difficulty.gd")
+const EditionArt = preload("res://game/ui/edition_art.gd")
 const Goals = preload("res://game/goals.gd")
 const LevelBadge = preload("res://game/ui/level_badge.gd")
 const MenuRow = preload("res://game/ui/menu_row.gd")
@@ -15,12 +17,13 @@ const AirButton = preload("res://game/air_button.gd")
 const RATES := Records.RATES
 const BASE := 1
 const ACTS := preload("res://game/ui/edition_tag.gd").ACTS
-const EXTRAS := ["출근 체조","통역실","보스전"]
-const EXTRA_TIPS := ["직장인의 꾸벅을 펭귄이 받아요","소리는 자막으로, 자막은 소리로","리모컨 대왕과 세 막 승부"]
-var library: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/editions.json"))
+const EXTRAS := ["EXTRA_CHEER","EXTRA_DUB","EXTRA_BOSS"]
+const EXTRA_TIPS := ["EXTRA_CHEER_TIP","EXTRA_DUB_TIP","EXTRA_BOSS_TIP"]
+var library: Dictionary = Content.read("res://game/editions.json")
 var game: BroadcastGame
 var active := false
 var listing := false   # 번외편 목록을 보여 주는 중
+var from_options := false
 var origin := 0
 var track := 0
 var extra := -1
@@ -35,6 +38,12 @@ var result := {}
 func _init(owner: BroadcastGame) -> void:
 	game = owner
 
+# 고른 방송과 난이도는 그대로 두고 글만 새 언어로 읽는다.
+func relocalize() -> void:
+	library = Content.read("res://game/editions.json")
+	if not chart.is_empty():
+		sync(track,extra)
+
 func open() -> void:
 	origin = game.picked()
 	select(-1)
@@ -44,6 +53,7 @@ func select(index: int) -> void:
 	configure()
 
 func configure() -> void:
+	from_options = game.screen==Session.Mode.OPTIONS and extra<0
 	active = false
 	listing = false
 	game.encore_speed = 1.0
@@ -65,8 +75,11 @@ func extras() -> void:
 	game.refresh_ui()
 	game.menu_view.menu_music()
 
-# 번외편에서 나오면 목록으로, 그 밖에는 홈으로 간다.
+# 난이도 설정은 열었던 화면으로, 방송을 시작한 뒤에는 홈이나 번외편 목록으로 돌아간다.
 func close() -> void:
+	if from_options and game.screen==Session.Mode.EDITIONS and not listing and result.is_empty():
+		game.settings_view.options()
+		return
 	if extra>=0 and not listing:
 		extras()
 		return
@@ -74,19 +87,14 @@ func close() -> void:
 	listing = false
 	game.home(origin)
 
-func cherry() -> void:
-	game.channel = Catalog.Track.PUDDING
-	game.regular_pick = Catalog.Track.PUDDING
-	game.cherry_view.open()
-
 # 난이도를 고를 수 없는 까닭. 비어 있으면 고를 수 있다.
 func fixed() -> String:
 	if extra>=0:
 		return ""
 	if game.session.relay:
-		return "2인 교대는 기본 빠르기로 해요"
+		return tr("EDITION_FIXED_RELAY")
 	if game.session.series and track<Catalog.REGULAR and game.records.unlocked(Catalog.Track.GIMBAP):
-		return "5편 이어서는 기본 빠르기로 해요"
+		return tr("EDITION_FIXED_SERIES")
 	return ""
 
 # 고른 방송의 채보와 음원 이름을 준비한다. 화면과 내려받기는 건드리지 않는다.
@@ -129,15 +137,15 @@ func challenge() -> bool:
 
 func level_info() -> Dictionary:
 	var show: Dictionary = chart.merged({"bpm":bpm(speed)},true)
-	return Difficulty.analyze(show,{"solo":not game.coop_mode})
+	return Difficulty.analyze(show,{"solo":extra>=0 or not game.coop_mode})
 
 # 배지에 적을 말. 일반의 기본 빠르기는 방송의 특징을 그대로 보여 준다.
 func badge() -> String:
 	if game.session.is_pro():
-		return "프로 PD"
+		return tr("EDITION_PRO")
 	if speed==BASE:
-		return "하드" if hard else ""
-	return "하드 %d"%bpm(speed) if hard else "%d BPM"%bpm(speed)
+		return tr("EDITION_HARD") if hard else ""
+	return tr("EDITION_HARD_RATE").format({"x":"%.2f"%(RATES[speed]/100.0)}) if hard else "%d BPM"%bpm(speed)
 
 # 고른 난이도에서 딴 별과 왕관. 왕관은 본방에만 있다.
 func goals() -> Goals:
@@ -154,14 +162,14 @@ func go() -> void:
 	if extra<0:
 		sync(game.picked())
 		if not challenge():
-			game.begin(false)
+			game.begin(false,true)
 			return
 		origin = track
 		var downloads := game.menu_view.downloads
 		if downloads and downloads.missing(track,audio) and game.screen!=Session.Mode.EDITIONS:
 			open()   # 받을 음원이 있으면 창에서 크기를 보여 준다.
 			return
-	start()
+	start(true)
 
 func slot() -> String:
 	return ("hard" if hard else "live")+str(RATES[speed])
@@ -196,8 +204,8 @@ func next_level(rating: float, from_hard := false, from_speed := BASE) -> Array:
 
 func level_label(pick: Array) -> String:
 	if not pick[0]:
-		return "더 빠르게 · %d BPM"%bpm(pick[1])
-	return "하드 모드" if pick[1]==BASE else "하드 %d BPM"%bpm(pick[1])
+		return tr("EDITION_FASTER").format({"n":int(bpm(pick[1]))})
+	return tr("EDITION_HARD_MODE") if pick[1]==BASE else tr("EDITION_HARD_BPM").format({"n":int(bpm(pick[1]))})
 
 func level_up(pick: Array) -> void:
 	picks[key()] = pick
@@ -225,11 +233,11 @@ func choose_hard(index: int) -> void:
 
 func closed(index: int) -> String:
 	if index==2 and not game.records.pro_unlocked():
-		return "아무 편 별 셋에 열려요"
+		return tr("EDITION_PRO_HOW")
 	if index==1 and fixed():
 		return fixed()
 	if index==1 and not hard_open():
-		return "70% 한 번이나 50% 세 번이면 열려요"
+		return tr("EDITION_HARD_HOW")
 	return ""
 
 func choose_speed(index: int) -> void:
@@ -243,42 +251,42 @@ func bpm(index: int) -> int:
 func locked() -> String:
 	var downloads := game.menu_view.downloads
 	if downloads and downloads.missing(track) and not (audio and downloads.rooms.has("lite")):
-		return "제작실 리믹스를 먼저 내려받아 주세요"
+		return tr("EDITION_NEED_REMIX")
 	match chart.get("id",""):
 		"boss":
 			if game.records.best(Catalog.Track.REMIX)<Records.NEXT:
-				return "정규 리믹스 시청률 50%에 열려요"
+				return tr("EDITION_NEED_BOSS")
 		"dub":
 			if not game.records.unlocked(Catalog.FIRST_DESK):
-				return "찹쌀떡 시청률 50%에 열려요"
+				return tr("EDITION_NEED_MOCHI")
 		"wake":
 			if not game.records.unlocked(Catalog.Track.OFFICE):
-				return "푸딩 시청률 50%에 열려요"
+				return tr("EDITION_NEED_PUDDING")
 		_:
 			if not game.records.unlocked(Catalog.record(track)):
-				return "본방을 먼저 열어 주세요"
+				return tr("EDITION_NEED_SHOW")
 	return ""
 
 func next_goal() -> String:
 	if not locked().is_empty():
 		return locked()
 	if best("live100")<Records.NEXT:
-		return "%d BPM에서 50%%면 더 빠르게 할 수 있어요"%bpm(BASE)
+		return tr("EDITION_GOAL_SPEED").format({"n":int(bpm(BASE))})
 	if not hard_open():
-		return "%d BPM에서 %s 하드가 열려요"%[bpm(BASE),ways("100")]
+		return tr("EDITION_GOAL_HARD").format({"n":int(bpm(BASE)), "ways":ways("100")})
 	var limit := max_speed()
 	if limit<RATES.size()-1:
-		return "%d BPM에서 %s 다음 빠르기가 열려요"%[bpm(limit),ways(str(RATES[limit]))]
-	return "모든 빠르기와 하드가 열렸어요!"
+		return tr("EDITION_GOAL_NEXT").format({"n":int(bpm(limit)), "ways":ways(str(RATES[limit]))})
+	return tr("EDITION_GOAL_ALL")
 
 # 70% 한 번 또는 50% 세 번. 50%를 넘긴 적이 있으면 남은 횟수를 알려 준다.
 func ways(rate: String) -> String:
 	var done := int(best("clears"+rate))
-	return "70%면" if done==0 else "50%% %d번 더면"%(3-done)
+	return tr("EDITION_WAY_ONCE") if done==0 else tr("EDITION_WAY_MORE").format({"n":int(3-done)})
 
-func start() -> void:
+func start(warmup := false) -> void:
 	if not challenge():
-		game.begin(false)
+		game.begin(false,warmup)
 		return
 	if not locked().is_empty() or speed>max_speed() or (hard and not hard_open()):
 		return
@@ -287,13 +295,16 @@ func start() -> void:
 		if downloads.pack:
 			downloads.toggle()
 		return
+	if not game.tickets.spend():
+		return
+	from_options = false
 	active = true
 	game.original_play = null
 	game.scores.clear()
 	game.remaining = 0
 	game.show_finale = false
 	game.encore_speed = RATES[speed]/100.0
-	game.clock.launch(false)
+	game.clock.launch(false,-1,warmup)
 
 func act_at(ms: int) -> int:
 	var act := 0
@@ -322,7 +333,11 @@ func finish() -> void:
 			result.won = result.won and result.acts[i]>=Records.STICKER
 	var old_speed := max_speed()
 	var had_hard := hard_open()
-	game.records.record_edition(key(),slot(),result.rating,result.won and chart.has("acts"))
+	var fresh: Array[int] = []
+	if not play.watch and play.practice<0:
+		game.Achievements.take(game.records,play,result)
+		game.records.record_edition(key(),slot(),result.rating,result.won and chart.has("acts"))
+		fresh = game.photos.evaluate()
 	result.new_speed = max_speed()>old_speed
 	result.new_hard = not had_hard and hard_open()
 	active = false
@@ -331,6 +346,8 @@ func finish() -> void:
 	game.refresh_ui()
 	game.menu_view.menu_music()
 	game.sound.ending("win" if result.won else "fine")
+	game.photos.notify(fresh)
+	game.tickets.prompt_if_empty(0.55)
 
 func menu() -> void:
 	if listing:
@@ -341,102 +358,129 @@ func menu() -> void:
 		summary()
 
 func extra_list() -> void:
-	var column := game.kit.card_column("번외편",close)
+	var column := game.kit.card_column(tr("EXTRAS_TITLE"),close)
 	var rows := game.kit.row_group(column)
-	game.hud.cherry = game.kit.menu_row(rows,MenuRow.Kind.LINK,"체리 특집","톡, 꾹, 밀기로 푸딩을 만나요",cherry)
+	game.hud.cherry = game.kit.menu_row(rows,MenuRow.Kind.LINK,tr("CHERRY_SHOW"),tr("CHERRY_SHOW_NOTE"),game.cherry_view.open)
 	game.hud.extras = []
 	for i in EXTRAS.size():
 		sync(origin,i)
 		var why := locked()
 		var row := game.kit.menu_row(rows,MenuRow.Kind.LINK,EXTRAS[i],why if why else EXTRA_TIPS[i],select.bind(i))
 		row.disabled = why!=""
-		row.show_state("잠김" if why else "")
+		row.show_state(tr("UI_LOCKED") if why else "")
 		game.hud.extras.append(row)
 	sync(origin)
 
 func level_card() -> void:
 	var kit := game.kit
-	var title: String = EXTRAS[extra] if extra>=0 else "%s 난이도"%chart.short
+	var title := tr(EXTRAS[extra]) if extra>=0 else tr("EDITION_TITLE").format({"name":chart.short})
 	var column := kit.card_column(title,close)
 	var pro := extra<0 and game.session.is_pro()
-	var names := ["일반","하드" if not closed(1) or fixed() else "하드 · 잠김"]
+	var names := [tr("EDITION_NORMAL"),tr("EDITION_HARD") if not closed(1) or fixed() else tr("EDITION_HARD_LOCKED")]
 	if extra<0:
-		names.append("프로 PD" if not closed(2) else "프로 · 잠김")
+		names.append(tr("EDITION_PRO") if not closed(2) else tr("EDITION_PRO_LOCKED"))
 	game.hud.edition_types = kit.choices(column,names,choose_hard,18 if extra>=0 else 17)
 	kit.pick(game.hud.edition_types,2 if pro else int(hard))
 	for i in names.size():
 		if closed(i):
 			game.hud.edition_types[i].add_theme_color_override("font_color",Color(Palette.INK,0.5))
-	var tip: String = chart.help if extra>=0 else "기본 박자로 방송해요"
+	var tip: String = chart.help if extra>=0 else tr("EDITION_NORMAL_TIP")
 	if pro:
-		tip = "판정이 엄격하고 박자 점이 꺼져요"
+		tip = tr("EDITION_PRO_TIP")
 	elif hard:
-		tip = "엇박과 연타가 늘어나요"
+		tip = tr("EDITION_HARD_TIP")
 	game.hud.level_tip = kit.row_text(column,tip,16)
 	if fixed():
 		kit.row_text(column,fixed(),16)
+		kit.row_button(column,tr("EDITION_CHANGE_MODE"),game.settings_view.options,Palette.SOFT,16,48)
 	elif not pro:
 		speeds(column)
+	if chart.has("acts"):
+		kit.row_text(column,tr("BOSS_DONE") if best(slot()+"_win")>0 else tr("BOSS_TIP"),15)
 	var open := locked().is_empty()
-	var caption := game.menu_view.start_label() if open else "방송 잠김"
+	var caption := game.menu_view.start_label() if open else tr("EDITION_LOCKED_SHOW")
 	var downloads := game.menu_view.downloads
 	var waiting := downloads and downloads.pack
 	if waiting:
 		caption = downloads.caption_for(true)
-	game.hud.launch = kit.row_button(column,caption,go,Palette.RED if open else Palette.SOFT,22,58)
+	game.hud.launch = kit.row_button(column,caption,go if waiting else Callable(),Palette.RED if open else Palette.SOFT,22,58)
 	game.hud.launch.disabled = not open
 	if open and not waiting:
-		kit.button_icon(game.hud.launch,AirButton.Icon.PLAY)
-	if chart.has("acts"):
-		kit.row_text(column,"대왕 격파 완료!" if best(slot()+"_win")>0 else "까마귀의 막대가 차면 이번 막 성공!",15)
+		game.tickets.attach(game.hud.launch,go,AirButton.Icon.PLAY)
 
 func speeds(column: Container) -> void:
 	var kit := game.kit
 	var row := kit.row_pair(column)
-	kit.row_text(row,"빠르기",19).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	kit.row_text(row,tr("EDITION_SPEED"),19).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var seconds := roundi(Round.new(chart,false,-1,false,true).end/10.0/RATES[speed])
 	var top: float = best(slot()) if challenge() else float(game.records.best(Catalog.record(track)))
-	var facts := "%d BPM · %d초"%[bpm(speed),seconds]+(" · 최고 %d%%"%floori(top) if top>0 else "")
+	var facts := tr("EDITION_FACTS").format({"bpm":int(bpm(speed)), "sec":seconds})
+	if top>0:
+		facts = tr("EDITION_FACTS_BEST").format({"facts":facts, "pct":floori(top)})
 	kit.row_text(row,facts,16).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var names := []
+	const RATE_LABELS := ["EDITION_RATE_SLOW","EDITION_RATE_BASE","×1.08","×1.16","×1.24"]
 	for i in RATES.size():
-		names.append(str(bpm(i)) if i<=max_speed() else "잠김")
-	game.hud.rates = kit.choices(column,names,choose_speed)
+		names.append(RATE_LABELS[i] if i<=max_speed() else tr("EDITION_RATE_LOCKED"))
+	game.hud.rates = kit.choices(column,names,choose_speed,15)
 	kit.pick(game.hud.rates,speed)
 	for i in RATES.size():
 		var b: Button = game.hud.rates[i]
 		b.disabled = i>max_speed()
-		b.accessibility_name = "%d BPM"%bpm(i)+(" 잠김" if b.disabled else "")
+		b.accessibility_name = "%d BPM"%bpm(i)
 		if b.disabled:
+			b.accessibility_name = tr("UI_LOCKED_NAMED").format({"name":b.accessibility_name})
 			b.add_theme_color_override("font_disabled_color",Color(Palette.INK,0.5))
 	kit.row_text(column,next_goal(),15)
 
 func summary() -> void:
 	var kit := game.kit
-	var column := kit.card_column("방송 결과",close)
-	kit.row_text(column,chart.title,24,34)
-	kit.row_text(column,"%s  ·  %d BPM"%["하드" if hard else "일반",bpm(speed)],18)
-	kit.row_text(column,"시청률 %.1f%%"%result.rating,36,52)
-	var stars := Goals.new(Goals.earned(result.rating),false)
-	stars.crownless = true
-	stars.custom_minimum_size = Vector2(36*0.83*3,36)
-	stars.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(stars)
-	game.hud.stars = stars
-	kit.row_text(column,"성공 %d / %d     최고 %d콤보"%[result.hits,result.total,result.longest],18)
+	var edition := "%s  ·  %d BPM"%[tr("EDITION_HARD") if hard else tr("EDITION_NORMAL"),bpm(speed)]
+	var column := kit.card_column(chart.title,Callable(),null,edition)
+	if extra>=0:
+		game.result_view.back_link(tr("EXTRAS_TITLE"))
+	else:
+		game.result_view.back_link(tr("UI_CHANNELS"),tr("RESULT_BACK_A11Y"))
+	var panel := Panel.new()
+	panel.custom_minimum_size.y = 168
+	column.add_child(panel)
+	var art := EditionArt.new(game,track,key(),result.won,result.fell or result.rating<Records.NEXT)
+	var score := kit.score_panel(panel,art,tr("UI_RATING"),"%.1f%%"%result.rating)
+	game.hud.stars = kit.score_stars(score,result.rating)
+	var stats := kit.row_pair(column)
+	kit.row_text(stats,tr("RESULT_HITS").format({"hits":int(result.hits), "total":int(result.total)}),18,32)
+	var rule := ColorRect.new()
+	rule.color = Palette.SOFT
+	rule.custom_minimum_size = Vector2(2,18)
+	rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	stats.add_child(rule)
+	kit.row_text(stats,tr("RESULT_BEST_COMBO").format({"n":result.longest}),18,32)
 	if result.has("acts"):
-		kit.row_text(column,"1막 %d%%     2막 %d%%     3막 %d%%"%result.acts,19)
-		kit.row_text(column,"리모컨을 되찾았다!" if result.won else "각 막 성공률과 전체 시청률 70%에 승리!",19)
-	var news := "목숨이 다 됐어요. 조금 더!" if result.fell else next_goal()
-	if result.new_speed:
-		news = "%d BPM이 열렸어요!"%bpm(max_speed())
-	if result.new_hard:
-		news = "하드와 %d BPM이 열렸어요!"%bpm(max_speed()) if result.new_speed else "하드가 열렸어요!"
-	kit.row_text(column,"기록 저장 실패" if game.records.save_error else news,17 if result.new_speed or result.new_hard else 15)
+		kit.row_text(column,tr("BOSS_ACTS_RESULT").format({"a":int(result.acts[0]), "b":int(result.acts[1]), "c":int(result.acts[2])}),17)
+		kit.row_text(column,tr("EXTRA_BOSS_ENDING") if result.won else tr("EXTRA_BOSS_HELP"),17)
 	var target := next_level(result.rating,hard,speed)
+	# 바로 도전할 수 있는 새 단계는 단추에서만 알린다. 다른 해금 소식은 따로 남긴다.
+	var faster: bool = not target.is_empty() and target[1]>speed
+	var harder: bool = not target.is_empty() and target[0] and not hard
+	if game.records.save_error:
+		kit.row_text(column,tr("RESULT_SAVE_FAIL"),17)
+	elif result.fell:
+		kit.row_text(column,tr("RESULT_FELL"),17)
+	elif result.new_speed and not faster:
+		kit.row_text(column,tr("EDITION_SPEED_OPEN").format({"n":int(bpm(max_speed()))}),17)
+	elif result.new_hard and not harder:
+		kit.row_text(column,tr("EDITION_HARD_OPEN"),17)
 	var row: Container = kit.row_pair(column) if not target.is_empty() else column
-	kit.button_icon(kit.row_button(row,"한 번 더",start,Palette.RED,22,58),AirButton.Icon.RETRY)
+	game.tickets.attach(kit.row_button(row,tr("UI_AGAIN"),Callable(),Palette.RED,22,62),start)
 	if not target.is_empty():
-		game.hud.level_up = kit.row_button(row,"레벨업",level_up.bind(target),Palette.GOLD,22,58)
-		kit.button_note(game.hud.level_up,level_label(target))
-	game.hud.change = kit.row_button(column,"난이도 바꾸기",configure)
+		var detail := tr("EDITION_HARD_MODE") if harder else "%d BPM"%bpm(target[1])
+		if (faster and result.new_speed) or (harder and result.new_hard):
+			detail = tr("EDITION_OPENED").format({"name":detail})
+		game.hud.level_up = kit.row_button(row,tr("EDITION_LEVEL_UP"),Callable(),Palette.DUSK,22,62)
+		# 충전 시간은 재도전 단추에서 갱신하고, 시청권이 없어도 다음 단계는 보인다.
+		kit.button_note(game.hud.level_up,detail if game.tickets.unlimited() else tr("EDITION_COST").format({"name":detail}))
+		game.tickets.guard(game.hud.level_up,level_up.bind(target),null,detail)
+	var change := kit.row_button(column,tr("EDITION_CHANGE_LEVEL"),configure,Palette.SOFT,17,48)
+	for state in ["normal","hover","pressed","disabled"]:
+		change.add_theme_stylebox_override(state,kit.empty)
+	game.hud.change = kit.button_icon(change,AirButton.Icon.GEAR)

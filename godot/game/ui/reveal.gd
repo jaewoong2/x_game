@@ -65,7 +65,9 @@ func show_at() -> void:
 	if after>=0 and not landed:
 		landed = true
 		if party:
-			game.kit.put(Confetti.new(),Rect2(Vector2.ZERO,game.board.size))
+			var confetti := game.kit.put(Confetti.new(),Rect2(Vector2.ZERO,game.board.size))
+			if game.hud.has("photo_toast"):
+				game.ui.move_child(confetti,game.hud.photo_toast.get_index())
 	number(after)
 	if game.hud.has("stars"):
 		for i in game.hud.stars.stars:
@@ -107,6 +109,10 @@ func picture(after: float) -> void:
 
 # 방송 자막처럼 왼쪽부터 써진다. 새로 얻은 것이 있으면 노란 줄이 먼저 그어진다.
 func caption(after: float) -> void:
+	if game.hud.has("peek"):
+		var peek: Button = game.hud.peek
+		peek.visible = after>=300
+		peek.modulate.a = smoothstep(300,460,after)
 	if game.hud.has("tape"):
 		game.hud.tape.scale.x = smoothstep(60,320,after)
 	if game.hud.has("line"):

@@ -2,7 +2,7 @@ extends Control
 
 # 시각은 곡 기준이다. 프레임을 건너뛰거나 화면을 다시 만들어도 그 박만 그린다.
 const Palette = preload("res://game/palette.gd")
-const WORDS := ["시작!", "1", "2", "3", "준비"]
+const WORDS := ["COUNT_GO", "1", "2", "3", "COUNT_READY"]
 const FONT = Palette.FONT
 var text := ""
 var remaining := 0
@@ -22,14 +22,16 @@ func refresh(left: int, beat: float, reduced: bool) -> void:
 		return
 	remaining = beats_left(left,beat)
 	var phase := (roundi(remaining*beat)-left)/beat
-	if text!=WORDS[remaining]:
-		text = WORDS[remaining]
+	var word := tr(WORDS[remaining])
+	if text!=word:
+		text = word
 		accessibility_name = text
 		size_px = 96 if remaining in [1,2,3] else 64
 		if size.y<=60:
 			size_px = roundi(size_px*0.5)
 		elif size.y<100:
 			size_px = roundi(size_px*0.8)
+		size_px = preload("res://game/cutin.gd").fit(text,size.x-20,size_px)
 		color = Palette.MINT if remaining==0 else Palette.LIGHT if remaining==4 else Palette.BEAT_GOLD
 		queue_redraw()
 	pivot_offset = size/2

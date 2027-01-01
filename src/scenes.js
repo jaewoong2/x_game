@@ -145,7 +145,7 @@ function pose(round,t,side=null){
     }
     if(n.kind==='down'&&n.hit!=null&&t>=n.hit){
       const end=notes[i+1];
-      if(t<(end.hit??end.at+120)&&(round.watch||n.demo||round.active?.index===i)){
+      if(t<(end.hit??end.at+120)&&(round.watch||round.active?.index===i)){
         stretch=clamp((t-n.hit)/(end.at-n.hit));
         holding=true;
       }

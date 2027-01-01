@@ -52,14 +52,15 @@ class BroadcastAudio {
   start(channel,round,from){
     this.stop();
     this.channel=channel;
+    const countIn=from>0&&from<58000?2000:0;
     const ctx=this.ctx;
     if(!ctx||ctx.state!=='running'||!this.track){
-      this.wall=performance.now()-from+100;
+      this.wall=performance.now()-from+countIn+100;
       return;
     }
     this.sources=[];
     this.bus=ctx.createGain();this.bus.connect(this.volume);
-    const start=ctx.currentTime+.12;
+    const start=ctx.currentTime+.12+countIn/1000;
     this.origin=start-from/1000;
     const music=ctx.createBufferSource(),gain=ctx.createGain();
     music.buffer=this.track;music.loop=true;
@@ -72,14 +73,13 @@ class BroadcastAudio {
     music.connect(gain).connect(this.bus);
     music.start(start,channel*8+(from%8000)/1000);
     music.stop(this.origin+60);this.sources.push(music);
-    for(let t=Math.ceil(from/500)*500;t<58000;t+=500)this.cue('tick',this.origin+t/1000);
-    let count=0;
-    for(const n of round.notes){
-      if(!n.demo)count++;
-      if(n.at<from||(!n.demo&&!round.watch))continue;
+    for(let t=from-countIn;t<58000;t+=500)this.cue('tick',this.origin+t/1000);
+    if(!round.watch)return;
+    for(const [i,n] of round.notes.entries()){
+      if(n.at<from)continue;
       const when=this.origin+n.at/1000;
       this.cue(n.kind,when);
-      if(!n.demo&&count%10===0)this.cheer(when);
+      if((i+1)%10===0)this.cheer(when);
     }
   }
   time(timestamp=performance.now()){

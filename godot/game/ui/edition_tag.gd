@@ -4,7 +4,7 @@ const Palette = preload("res://game/palette.gd")
 const Cutin = preload("res://game/cutin.gd")
 const Round = preload("res://game/round.gd")
 const TARGET := preload("res://game/records.gd").STICKER
-const ACTS := ["탐색","가로채기","최종 결전"]
+const ACTS := ["BOSS_ACT_1","BOSS_ACT_2","BOSS_ACT_3"]
 var starts: Array[int] = []
 var targets: Array[int] = []
 var text := ""
@@ -15,7 +15,7 @@ var bump := 0.0
 func _init(play: Round, chart: Dictionary, bpm: int, difficult: bool) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hard = difficult
-	text = "%s%d BPM"%["하드 " if hard else "",bpm]
+	text = tr("EDITION_HARD_BPM").format({"n":bpm}) if hard else "%d BPM"%bpm
 	for first in chart.get("acts",[]):
 		starts.append(play.bar_times[int(first)])
 	for i in starts.size():
@@ -39,9 +39,9 @@ func refresh(play: Round, ms: int, still: bool) -> void:
 			if not n.demo and n.at>=starts[act] and n.hit>=0 and n.hit<=ms and (act==starts.size()-1 or n.at<starts[act+1]):
 				count += 1
 		ratio = minf(1.0,float(count)/targets[act])
-		text = "%d막 %s"%[act+1,ACTS[act]] if ms<starts[act]+play.beat_ms*3 else "%d막 %d/%d"%[act+1,count,targets[act]]
+		text = tr("BOSS_ACT_NAME").format({"n":int(act+1), "name":tr(ACTS[act])}) if ms<starts[act]+play.beat_ms*3 else tr("BOSS_ACT_COUNT").format({"n":int(act+1), "hits":count, "goal":int(targets[act])})
 		if ratio>=1.0:
-			text = "%d막 돌파!"%[act+1]
+			text = tr("BOSS_ACT_CLEAR").format({"n":int(act+1)})
 	if text!=before or pulse!=bump or accessibility_name=="" or prior_ratio!=ratio:
 		bump = pulse
 		accessibility_name = text
