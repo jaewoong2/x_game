@@ -137,6 +137,11 @@ func run() -> void:
 			check(absi(roundi(game.sound.music.stream.get_length()*1000)-game.play.end)<=2,label+" 길이")
 			check(game.sound.tune.size()==game.play.total,label+" 음높이 수")
 			check(game.play.total>count,label+" 하드 타수")
+			if i in [6,7,8,9]:
+				check(game.play.continuous and game.play.total==game.play.notes.size(),label+" 제작실 하드도 첫 박부터 입력")
+				check(game.play.notes.all(func(n): return n in game.play.frame_at(n.at).phrase),label+" 마지막 엇박까지 해당 도구 표시")
+			elif i==11:
+				check(not game.play.continuous and game.play.notes[0].demo,label+" 통역실은 다른 도구로 응답")
 			count = game.play.total
 			if i==12:
 				check(game.play.end==97500 and game.play.patterns.size()==28,"보스 3막 길이")

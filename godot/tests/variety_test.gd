@@ -2,6 +2,7 @@ extends SceneTree
 
 # 예능 후반작업을 검사한다: 본방 멘붕 컷인, 앙코르 강제 종영, 대참사 결과, 제작실 네 방의 박자와 소리와 기록.
 const Round = preload("res://game/round.gd")
+const Content = preload("res://game/show_content.gd")
 const Records = preload("res://game/records.gd")
 const Backup = preload("res://game/backup.gd")
 const Cutin = preload("res://game/cutin.gd")
@@ -122,7 +123,7 @@ func fair():
 		game.channel = id if id<5 else 0
 		game.launch(false)
 		game.play.hearts = false   # 점수만 비교한다
-		var plain = Round.new(game.show_data(),false,-1,false,id<5)
+		var plain = Round.new(game.show_data(),false,-1,false,true)
 		var k := 0
 		for n in answers():
 			k += 1
@@ -209,7 +210,21 @@ func desks():
 	game.records.data.set_value("2","rating",50.0)
 	for i in 4:
 		check(game.records.unlocked(7+i) and (i==3 or not game.records.unlocked(8+i)),"%d번째 방까지만 열림"%(i+1))
+		game.session.relay = true
 		game.start_studio(false,i)
+		var old: Round = game.play
+		check(not old.continuous and old.notes[0].demo and game.sound.music.stream.resource_path==Content.song(6+i) and game.sound.tune.size()==old.total,"제작실 %d번 방 2인 시범과 응답"%(i+1))
+		game.session.relay = false
+		game.start_studio(false,i)
+		var play: Round = game.play
+		check(play.continuous and play.total==2*old.total and play.end==old.end and play.finish_ms==old.finish_ms,"제작실 %d번 방 곡 길이와 마지막 박 유지"%(i+1))
+		check(play.notes.all(func(n): return not n.demo and n.hit<0 and play.is_responding(n.at)),"제작실 %d번 방 첫 타부터 끝까지 직접 입력"%(i+1))
+		check(game.sound.music.stream.resource_path==Content.song(6+i,true),"제작실 %d번 방 연속 반주"%(i+1))
+		game.update_play(play.intro_ms-roundi(play.beat_ms))
+		check(game.hud.countdown.text=="1" and not game.stage.demo_notes().is_empty() and play.result().hits==0,"제작실 %d번 방 시작 전 시범은 무득점"%(i+1))
+		await process_frame
+		game.update_play(play.intro_ms)
+		check(game.hud.countdown.text=="시작!" and game.hud.ring.visible and not game.hud.turn.visible,"제작실 %d번 방 시작과 첫 박자 원"%(i+1))
 		check(game.mode=="play" and game.play.is_studio and game.play.patterns.size()==16,"%d번째 방 시작"%(i+1))
 		check(game.sound.tune.size()==game.play.total,"%d번째 방 멜로디 음 수"%(i+1))
 		check(absf(game.sound.music.stream.get_length()-game.play.end/1000.0)<0.15,"%d번째 방 음원 길이"%(i+1))
@@ -221,8 +236,11 @@ func desks():
 			if k!=4:
 				game.press(n.at+(70 if k==5 else 0),1,n.kind=="up")
 			game.update_play(n.at+80)
+			if k==1:
+				check(n.hit==n.at and play.result().hits==1,"첫 타를 채점")
 			if k%4==0:
 				await process_frame
+		check(play.result().hits==play.total-1 and not game.hud.turn.visible,"제작실 %d번 방 한 번 놓치고 끝까지 연속 진행"%(i+1))
 		game.finish()
 		check(game.records.best(7+i)>=90 and game.records.count()==0,"%d번째 방 기록은 따로 저장"%(i+1))
 	game.home(9)
@@ -239,16 +257,15 @@ func desks():
 		game.update_play(roundi(game.play.bar_starts[g]+10))
 		seen[game.stage.studio_cast.scene_at(game.play,game.stage.t)] = true
 	check(seen.keys().size()==3,"제작실 리믹스에 세 방이 모두 나옴")
-	# 음향실의 모든 구간에서 동작마다 가릴 말이 하나씩 있고, 시범과 내 차례의 말이 같다.
+	# 음향실의 모든 구간에서 동작마다 가릴 말이 하나씩 있고, 앞뒤 마디의 말이 같다.
 	for desk in [0,3]:
 		game.start_studio(true,desk)
 		for g in game.play.patterns.size():
 			if desk==3 and game.play.bar_channels[g]!=6: continue
-			var from: float = game.play.bar_starts[g]
-			var all: Array = game.play.notes.filter(func(n): return n.at>=from-2 and n.at<from+game.play.bar_spans[g]-2)
-			var shown: Array = SecretDesk.cells(g,all.filter(func(n): return n.demo)).map(func(c): return c.text)
-			var mine: Array = SecretDesk.cells(g,all.filter(func(n): return not n.demo)).map(func(c): return c.text)
-			var starts: int = all.filter(func(n): return n.demo and n.kind!="up").size()
+			var first: Array = game.play.phrases[2*g]
+			var shown: Array = SecretDesk.cells(g,first).map(func(c): return c.text)
+			var mine: Array = SecretDesk.cells(g,game.play.phrases[2*g+1]).map(func(c): return c.text)
+			var starts: int = first.filter(func(n): return n.kind!="up").size()
 			check(shown==mine and shown.size()==starts and shown.all(func(w): return w!="" and w.length()<=11),"음향실 %d번 방 %d구간의 비밀"%[desk+1,g+1])
 	# 떼는 시각은 박자 점이 없어도 반 박 전부터 알 수 있다.
 	for i in 3:
@@ -263,13 +280,11 @@ func desks():
 		check(not game.hud.judge.visible and game.stage.studio_cast.hold_prompt(game.play,game.stage.t,game.stage.Cast.motion(game.play,game.stage.t))=="떼기 준비","%d번째 방 떼기 예고"%(i+1))
 		game.press(up.at-400,1,true)
 		check(game.sound.last=="miss" and game.sound.pull<0,"%d번째 방 일찍 떼면 실패음"%(i+1))
-	# 자막실과 컷인실도 시범과 내 차례에 같은 글자와 해골이 나온다. 키캡에 적을 글은 두 글자까지다.
+	# 자막실과 컷인실도 앞뒤 마디에 같은 글자와 해골이 나온다. 키캡에 적을 글은 두 글자까지다.
 	for desk in [1,2]:
 		game.start_studio(true,desk)
 		for g in game.play.patterns.size():
-			var from: float = game.play.bar_starts[g]
-			var all: Array = game.play.notes.filter(func(n): return n.at>=from-2 and n.at<from+game.play.bar_spans[g]-2)
-			var lists := [all.filter(func(n): return n.demo),all.filter(func(n): return not n.demo)]
+			var lists := [game.play.phrases[2*g],game.play.phrases[2*g+1]]
 			var starts: int = lists[0].filter(func(n): return n.kind!="up").size()
 			if desk==1:
 				var texts: Array = lists.map(func(l): return CaptionDesk.keys(g,l).map(func(c): return c.text))
@@ -284,7 +299,11 @@ func desks():
 	game.press(end.at-400,1,true)
 	var cast = game.stage.studio_cast
 	check(cast.held_until(game.play,end,end.at-400)==end.at-400 and cast.held_until(game.play,end,end.at+300)==end.at-400,"일찍 뗀 자리에서 멈춤")
-	check(cast.just_lost(game.play,end.at) and not cast.just_lost(game.play,end.at+1500),"놓친 뒤 1초 동안만 말풍선으로 알림")
+	check(cast.just_lost(game.play,end.at),"일찍 뗀 박은 실패 말풍선으로 알림")
+	# 다음 마디도 직접 친다. 이어지는 꾹을 맞히면 앞선 실패 안내만 사라진다.
+	var next_hold = game.play.notes[game.play.notes.find(end)+1]
+	game.press(next_hold.at,1,false)
+	check(next_hold.hit==next_hold.at and not cast.just_lost(game.play,end.at+1500),"다음 꾹을 맞히면 앞서 놓친 박의 안내는 1초 뒤 사라짐")
 	# 키는 손을 떼어야 올라오고, 그때 '각' 소리가 난다. 판정은 누를 때 끝나 점수와는 상관없다.
 	game.start_studio(false,1)
 	var desk_keys = cast.captions

@@ -122,6 +122,14 @@ func judging():
 			check(slow.crown(),"%s 끊겨도 같은 판정 %d"%[id,level])
 
 # 목숨은 틀리면 하나 줄고, 세 번 맞히면 돌아온다.
+# 같은 칸을 반 박으로 이어 칠 때 늘 늦는 사람도 앞 음부터 차례로 맞힌다.
+func late_runs():
+	var j := only([{"t":2000,"g":0,"p":69},{"t":2217,"g":0,"p":69},{"t":2434,"g":0,"p":69}],138.0,4)
+	for at in [2112,2329,2546]:
+		check(whats(j.press(at,0,1)).has("hit"),"늦은 연타를 놓침 %d"%at)
+		j.release(at+40,1)
+	check(j.notes.map(func(n): return n.hit)==[2112,2329,2546] and j.extras.is_empty(),"늦은 연타가 앞 음부터 채움")
+
 func hearts():
 	var list := []
 	for i in 40:
@@ -711,6 +719,7 @@ func run():
 	charts = JSON.parse_string(FileAccess.get_file_as_string("res://sound/arcade/charts.json"))
 	chart_rules()
 	judging()
+	late_runs()
 	rewinding()
 	hearts()
 	fair()

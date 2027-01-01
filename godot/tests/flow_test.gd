@@ -96,7 +96,7 @@ func level_up() -> void:
 	play(true)
 	check(button("다음 방송").accessibility_name=="다음 방송 · 제작실 리믹스" and button("레벨업").accessibility_name=="레벨업 · 하드 모드","컷인실에서 다음 방과 하드를 구분")
 	button("레벨업").pressed.emit()
-	check(game.mode=="play" and game.picked()==Track.CUTIN and view.hard and view.audio=="_hard8" and game.play.total==57,"레벨업은 컷인실 하드 채보와 음원으로")
+	check(game.mode=="play" and game.picked()==Track.CUTIN and view.hard and view.audio=="_hard8" and game.play.total==114,"레벨업은 컷인실 하드 채보와 음원으로")
 	for speed in range(view.BASE+1,view.RATES.size()):
 		play(true)
 		game.hud.level_up.pressed.emit()
@@ -121,8 +121,8 @@ func level_up() -> void:
 	view.picks.clear()
 
 func demo_taps() -> void:
-	reset({2:75.0})
-	game.start_studio(false,0)
+	reset({4:75.0})
+	game.start_remix()
 	check(game.judgment(100,game.play.live_result(100),false,false,9999)=="잘 보고 따라 해요!","교대 방송은 첫머리에 순서를 알린다")
 	var at: int = game.play.bar_times[0]+150
 	game.press(at,1,false)

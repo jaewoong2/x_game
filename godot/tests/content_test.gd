@@ -73,7 +73,7 @@ func run() -> void:
 		check(FileAccess.file_exists(Content.chart(id)) and FileAccess.file_exists(Content.tune(id)) and ResourceLoader.exists(Content.song(id)),"%d번 채보·음높이·본방 파일" % id)
 		game.home(id)
 		game.begin(true)
-		check(game.sound.music.stream.resource_path==Content.song(id,id<Catalog.REGULAR),"%d번 자동 보기 음원" % id)
+		check(game.sound.music.stream.resource_path==Content.song(id,id!=Track.REMIX),"%d번 자동 보기 음원" % id)
 		check(content.textures.size()==files.size() and content.textures.has_all(files.keys()) and not content.textures.values().has(null),"%d번 재생 전 필요한 원화만 준비" % id)
 		await process_frame
 	check(Content.images(Track.PENGUIN).has(Content.pose("props")),"체육관 매트를 재생 전 준비")

@@ -157,6 +157,9 @@ func check_show(game: BroadcastGame, ch: int) -> void:
 	check(not game.hud.ring.visible,name+"2인 시범에는 박자 원 숨김")
 	game.update_play(game.play.notes.filter(func(n): return not n.demo)[0].at)
 	check(game.hud.ring.visible,name+"2인 응답에는 박자 원 표시")
+	var last_demo: int = game.play.notes.filter(func(n): return n.demo)[game.play.patterns[0].length()-1].at
+	game.hud.ring.prepare(game.play,last_demo+Ring.CONTACT_MS+10,false,0)
+	check(game.hud.ring.modulate.a<0.2,name+"시범이 끝난 직후 원은 흐리게 시작")
 
 func check_ring(game: BroadcastGame) -> void:
 	game.session.relay = false

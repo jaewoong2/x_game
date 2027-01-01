@@ -717,7 +717,14 @@ func tuner_checks():
 				game.play.tap(n.at+item[0],1)
 		game.finish()
 		check(game.news.contains("소리에 맞춰")==item[2] and game.offbeat==item[2],"결과의 보정 안내 %s"%str(item))
-		check(game.hud.has("tune")==item[2] and game.hud.has("guide_retry" if item[1]==3 else "line")!=item[2],"보정 안내는 한 줄 자리에서 바로 누른다")
+		check(game.hud.has("tune")==item[2] and game.hud.has("guide_retry" if item[1]==3 else "lean")!=item[2],"보정 안내는 한 줄 자리에서 바로 누른다")
+		if item[0]==40:
+			# 조금씩 늘 늦으면 한 번에 맞추고, 다시 누르면 되돌린다.
+			var was: int = game.shift
+			game.hud.lean.pressed.emit()
+			check(game.shift==was+40 and game.hud.lean.text.contains("맞췄어요"),"결과에서 한 번에 내 손에 맞추기")
+			game.hud.lean.pressed.emit()
+			check(game.shift==was and game.hud.lean.text.contains("늦게"),"다시 누르면 되돌림")
 		if item[2]:
 			# 결과에서 연 박자 맞추기는 저장해도 닫아도 그 결과로 돌아온다.
 			for keep in [true,false]:

@@ -57,7 +57,7 @@ func run():
 	check(game.mode == "play" and game.studio_mode and game.play.is_studio,"제작실 삐처리 스테이지 시작")
 	game.play.hearts = false   # 치지 않고 건너뛰는 검사라 목숨을 끈다
 	check(game.play.bpm == 116 and game.play.patterns.size() == 16,"제작실 116 BPM, 16구간")
-	check(game.play.total == 42 and game.sound.studio_tune.size() == 42,"제작실 42개 동작과 멜로디 일치")
+	check(game.play.total == 84 and game.sound.tune.size() == 84,"제작실 84개 동작과 멜로디 일치")
 	check(absf(game.sound.music.stream.get_length() - 62.07) < 0.15,"제작실 음원 길이 62.07초")
 	check(game.sound.hold_sound == game.sound.FX.bleep,"제작실 홀드 사운드는 삐— 검열음")
 	# 1~12구간은 4박(8스텝), 13~16구간은 2박 핑퐁 앙코르(4스텝)
@@ -93,6 +93,7 @@ func run():
 	game.press(rel_note.at, 1, true)
 	check(game.play.active < 0 and game.sound.pull < 0,"빈 원에서 떼면 삐— 검열음 종료")
 	game.practice(4)
+	check(game.play.continuous and game.play.total==6 and game.clock.count_beat==4,"음향실 연습은 네 박 준비 후 두 마디 모두 입력")
 	game.resume()
 	game.finish()
 	var labels: Array = game.ui.get_children().filter(func(n):return n is Label).map(func(n):return n.text)
