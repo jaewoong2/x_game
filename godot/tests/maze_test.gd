@@ -4,6 +4,7 @@ const Arcade = preload("res://game/arcade/arcade.gd")
 const Maze = preload("res://game/arcade/maze_judge.gd")
 const Shelf = preload("res://game/arcade/shelf.gd")
 const ROUTES := ["FFFFRFFFFRFFLFF","FFFFRFFLFFRFFFFLFF","FFRFFFFFFLFFFFFFRFFFF"]
+const TAPES := ["FFFFRFFFFRFFLFF","FFFFRFFRFFLFFLFFFFRFFLFF","FFRFFFFRFFLFFLFFFFFFFFRFFFF"]
 var count := 0
 var failed := 0
 var temp := "user://maze-test-%d.cfg"%OS.get_process_id()
@@ -22,7 +23,7 @@ func rules(data: Dictionary) -> void:
 		var trial := Maze.new(data)
 		trial.press(3000+off,0,1)
 		check(trial.hits==int(absi(off)<=120) and trial.exact==int(absi(off)<=55),"판정 %dms"%off)
-		check(trial.lives==(5 if absi(off)<=120 else 4),"박자 밖 입력 %dms"%off)
+		check(trial.lives==5,"박자 밖 입력은 이동도 감점도 없음 %dms"%off)
 	var j := Maze.new(data)
 	check(j.notes.size()==80 and j.beat==600 and j.start==2400 and j.notes[-1].at==49800,"네 박 준비와 80박")
 	var original := j.cell
@@ -42,10 +43,20 @@ func rules(data: Dictionary) -> void:
 	j.press(5400,Maze.RIGHT,1)
 	j.press(6000,Maze.RIGHT,1)
 	j.press(6600,Maze.FORWARD,1)
-	check(j.facing==2 and j.cell==original and j.lives==5 and j.rating()==best,"돌아서 되돌아오기와 하트 회복")
+	check(j.facing==2 and j.cell==original and j.lives==4 and j.rating()==best,"돌아서 되돌아와도 하트는 그대로")
 	var demo := Maze.new(data,true)
 	demo.advance(demo.ending)
 	check(demo.escaped and demo.hits==54 and demo.crown(),"프레임을 건너뛴 시범도 완주")
+	var repeat := Maze.new(data)
+	repeat.combo = 7
+	repeat.lives = 4
+	var ms := repeat.start
+	for key in "FFFFRFFFFRRF":
+		repeat.press(ms,"FLR".find(key),1)
+		ms += 600
+	check(repeat.lives==4,"15콤보에 테이프를 주워도 목숨 유지")
+	check(repeat.cell==repeat.tape and repeat.tapes==[0] and repeat.picked_at==6600,"되돌아와도 한 번만 줍는다")
+	check(repeat.notes[7].item=="tape" and repeat.notes[11].item=="","테이프 효과음은 처음만")
 
 func check_camera(node, data: Dictionary) -> void:
 	var j := Maze.new(data)
@@ -66,6 +77,36 @@ func check_camera(node, data: Dictionary) -> void:
 	hall.render(j,3600,true,0.0,area)
 	check(is_equal_approx(hall.camera.rotation.y,-PI/2),"동작 줄이기에서 즉시 회전")
 
+func rescue(arc: Arcade) -> void:
+	arc.begin(false,false,true)
+	var j := arc.judge as Maze
+	var node = arc.view()
+	var hall = node.corridor
+	var at := j.start
+	check(j.tapes.is_empty(),"재도전은 빈 테이프 칸으로 시작")
+	for i in TAPES.size():
+		for key in TAPES[i]:
+			arc.update(at-150)
+			var lane := "FLR".find(key)
+			check(j.direction(i not in j.tapes)==lane,"발자국과 탈출 경로 %d"%at)
+			arc.strike(at,lane,0,true)
+			arc.update(at+140)
+			if j.hits in [3,4,8,51]:
+				hall.render(j,at+140,true,0.0,Vector2(420,800))
+				check(hall.prints[0].visible==(j.hits in [4,51]),"발자국 시작·회수·동반 탈출 %d"%j.hits)
+				check(hall.cassette.visible==(j.hits<8),"테이프 표시 %d"%j.hits)
+			if j.hits in [20,44]:
+				check("2칸 앞" in node.fork_hint(),"샛길 두 칸 전 예고")
+			if j.hits in [22,46]:
+				check("테이프 우회전" in node.fork_hint() and j.direction()!=j.direction(true),"갈림길의 두 선택지")
+			at += 600
+		check(j.cell==j.door and j.tapes.size()==i+1,"층마다 테이프 하나씩")
+		at += 600
+	check(j.together() and j.hits==66 and j.rating()==100,"66동작에 비밀 엔딩")
+	arc.update(j.end)
+	check("비밀 엔딩" in arc.news and node.before.has("worker"),"구출 그림과 제목")
+	check(Shelf.new(temp+".arcade").best("backrooms/1","tapes")==3,"한 판에 모아 탈출한 최고 개수")
+
 func run() -> void:
 	var game: BroadcastGame = load("res://main.tscn").instantiate()
 	game.records = preload("res://game/records.gd").new(temp)
@@ -77,7 +118,7 @@ func run() -> void:
 	game.set_process(false)
 	game.home(0)
 	arc.open(Arcade.MAZE)
-	check(arc.record_key()=="backrooms" and game.dial.value==4 and game.dial.slots==6,"다섯 번째 눈금")
+	check(arc.record_key()=="backrooms/1" and game.dial.value==4 and game.dial.slots==8,"다섯 번째 눈금")
 	rules(arc.chart(Arcade.MAZE))
 	game.stage.reduced = true
 	arc.open()
@@ -90,7 +131,9 @@ func run() -> void:
 		if arc.step==Arcade.Step.RESULT:
 			break
 		arc.update(at)
-	check(demo.escaped and arc.step==Arcade.Step.RESULT and arc.shelf.best("backrooms")==0,"자동 보기 결과와 기록 보호")
+	check(demo.escaped and arc.step==Arcade.Step.RESULT and arc.shelf.best("backrooms/1")==0,"자동 보기 결과와 기록 보호")
+	# 아래의 고정 입력·카메라 회귀 검사는 원본 복도에서 진행한다. 새 맵은 course_test에서 전수 검사한다.
+	arc.course.data = arc.chart(Arcade.MAZE)
 	game.hud.go.pressed.emit()
 	var j := arc.judge as Maze
 	check(absf(game.sound.music.stream.get_length()*1000-j.end)<2,"음원과 박자표 길이")
@@ -140,7 +183,9 @@ func run() -> void:
 			at += 600
 	check(j.escaped and j.steps==44 and j.turns==10 and j.hits==54 and j.rating()==100 and j.crown(),"터치와 키보드로 세 층 탈출")
 	arc.update(j.end)
-	check(arc.step==Arcade.Step.RESULT and Shelf.new(temp+".arcade").best("backrooms")==100,"탈출 기록 저장")
+	check(arc.step==Arcade.Step.RESULT and Shelf.new(temp+".arcade").best("backrooms/1")==100,"탈출 기록 저장")
+	check(not j.together() and arc.shelf.best("backrooms/1","tapes")==1,"빠른 탈출도 만점과 테이프 한 개")
+	rescue(arc)
 	arc.begin(false)
 	arc.update(arc.judge.end)
 	check(arc.step==Arcade.Step.RESULT and "시간 끝" in arc.news and arc.judge.rating()==0,"입력 없이 시간 초과")
@@ -150,7 +195,8 @@ func run() -> void:
 		arc.strike(3000+i*600,Maze.FORWARD,1,true)
 	check(arc.step==Arcade.Step.DOWN and arc.judge.lives==0,"벽에 다섯 번 부딪히면 종료")
 	arc.finish()
-	check(arc.shelf.best("backrooms")==100 and arc.shelf.best("remix")==0,"최고 기록과 리믹스 보호")
+	check(arc.shelf.best("backrooms/1")==100 and arc.shelf.best("remix")==0,"최고 기록과 리믹스 보호")
+	check(arc.shelf.best("backrooms/1","tapes")==3,"실패해도 비밀 엔딩 기록 보호")
 	game.home(0)
 	game.sound.stop()
 	await process_frame

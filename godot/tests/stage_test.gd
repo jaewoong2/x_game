@@ -40,7 +40,7 @@ func check_cues(stage, shows):
 		var end := roundi(pudding.bar_starts[i]+pudding.bar_spans[i])
 		for at in [start,end-1]:
 			stage.refresh(at,pudding.result(at))
-			check(pudding.group_of(at)==i and stage.twins_on()==(i>=4 and i<10),"112 BPM %d구간 접시 경계 %dms"%[i+1,at])
+			check(pudding.group_of(at)==i and stage.twins_on()==(i>=4 and i<10),"100 BPM %d구간 접시 경계 %dms"%[i+1,at])
 		if i>=12:
 			var handoff := roundi(pudding.bar_starts[i]+2*pudding.beat_ms)
 			stage.refresh(handoff-340,pudding.result(handoff-340))
@@ -373,7 +373,7 @@ func run():
 	await check_pudding_end(shows)
 	check_closing(shows)
 	check_reveal()
-	for name in ["office","penguin","rice","props","gimbap","mochi"]:
+	for name in ["office","penguin","rice","props","gimbap","mochi","baseball","baseball_props"]:
 		var sheet = stage.cast.poses.get(name)
 		check(sheet != null and sheet.tex != null and sheet.boxes.size() == 6 and sheet.feet.size() == 6,"원화 여섯 칸 "+name)
 	for channel in 5:

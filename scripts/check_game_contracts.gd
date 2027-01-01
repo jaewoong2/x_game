@@ -44,10 +44,10 @@ func check_toggles() -> void:
 	game.mute()
 	game.settings()
 	var motion: Button = game.hud.motion
-	var guide: Button = game.hud.guide
-	game.cycle_motion()
-	game.toggle_guide()
-	check(motion==game.hud.motion and guide==game.hud.guide and game.guide,"설정 단추 유지")
+	var cues: Button = game.hud.cues
+	game.set_motion(1)
+	game.settings_view.set_cues(2)
+	check(motion==game.hud.motion and cues==game.hud.cues and game.guide,"설정 단추 유지")
 	game.records.data.set_value("3","rating",50)
 	game.options()
 	var launch: Button = game.hud.launch
@@ -88,14 +88,13 @@ func check_buttons() -> void:
 func check_results() -> void:
 	game.home(0)
 	game.toggle_coop()
-	game.records.save_error = true
 	game.begin(false)
+	game.records.save_error = true
 	game.finish()
 	check(game.news.contains("2인") and game.next_goal()=="막상막하예요!","저장 실패와 교대 결과 분리")
 	game.toggle_coop()
-	for desk in 4:
-		var track := 6+desk
-		var id := 7+desk
+	for track in [6,7,8,9,10,11]:
+		var id: int = track+1
 		game.records.data.clear()
 		game.records.data.set_value(str(id),"rating",89.99)
 		check(game.records.special_endings().is_empty(),"제작실 %d번 엔딩 경계 미만"%id)
@@ -113,4 +112,4 @@ func check_results() -> void:
 				node.pressed.emit()
 				found = true
 				break
-		check(found and game.selected==track+1 and Catalog.album_track(game.selected)==track,"제작실 %d번 앨범 선택"%id)
+		check(found and game.selected==Catalog.album_slot(track) and Catalog.album_track(game.selected)==track,"제작실 %d번 앨범 선택"%id)

@@ -52,12 +52,12 @@ func run():
 	# 2. 예능 제작실 1호 '음향실 삐— 처리!' & 2박 핑퐁 앙코르 검사
 	game.go_back()
 	game.hud.bands[1].pressed.emit()
-	check(game.mode=="home" and game.studio_mode and game.dial.slots==4 and game.records.unlocked(7) and not game.records.unlocked(8),"제작실 네 방 가운데 첫 방만 열림")
+	check(game.mode=="home" and game.studio_mode and game.dial.slots==6 and game.records.unlocked(7) and not game.records.unlocked(8),"제작실 여섯 방 가운데 첫 방만 열림")
 	game.begin(false)
 	check(game.mode == "play" and game.studio_mode and game.play.is_studio,"제작실 삐처리 스테이지 시작")
 	game.play.hearts = false   # 치지 않고 건너뛰는 검사라 목숨을 끈다
 	check(game.play.bpm == 116 and game.play.patterns.size() == 16,"제작실 116 BPM, 16구간")
-	check(game.play.total == 84 and game.sound.tune.size() == 84,"제작실 84개 동작과 멜로디 일치")
+	check(game.play.total == 80 and game.sound.tune.size() == 80,"제작실 80개 동작과 멜로디 일치")
 	check(absf(game.sound.music.stream.get_length() - 62.07) < 0.15,"제작실 음원 길이 62.07초")
 	check(game.sound.hold_sound == game.sound.FX.bleep,"제작실 홀드 사운드는 삐— 검열음")
 	# 1~12구간은 4박(8스텝), 13~16구간은 2박 핑퐁 앙코르(4스텝)
@@ -112,14 +112,14 @@ func run():
 	game.records.data.set_value("0","rating",96.2)
 	game.refresh_ui()
 	var buttons := func(): return game.ui.get_children().filter(func(n):return n is Button)
-	var forward = buttons.call().filter(func(n):return n.text=="다음 방송" and n.get_child_count()==1 and n.get_child(0).text=="자막실")
+	var forward = buttons.call().filter(func(n):return n.text=="다음 방송" and n.get_child_count()==1 and n.get_child(0).text=="자막실 · 시청권 -1")
 	check(forward.size()==1 and game.picked()==6,"음향실 결과에서 다음 자막실을 안내한다")
 	game.open_news()
 	var card = game.hud.preview.get_child(0).get_child(0)
 	check(card.station=="CH.07" and card.tag=="단독" and card.art.atlas==game.reward_art(7,true).atlas,"제작실 100%의 단독 기사와 엔딩 그림")
 	game.go_back()
 	game.go_back()
-	check(game.mode=="home" and game.picked()==6 and game.dial.slots==4,"결과에서 제작실 다이얼로 복귀")
+	check(game.mode=="home" and game.picked()==6 and game.dial.slots==6,"결과에서 제작실 다이얼로 복귀")
 	game.hud.album.pressed.emit()
 	check(game.mode=="album" and game.selected==-1,"잘못된 푸딩 엔딩 대신 앨범 목록")
 	game.close_album()
@@ -131,6 +131,9 @@ func run():
 	game.hud.coop.pressed.emit()
 	check(game.coop_mode,"특집 메뉴 2인 교대 선택")
 	game.hud.encore.pressed.emit()
+	game.update_play(game.play.end-1)
+	check(game.encore_lives==3 and game.play.practice==0,"앙코르 연습 중 실수는 제외")
+	game.hud.skip_lessons.pressed.emit()
 	check(not game.coop_mode and game.session.relay,"무한 앙코르는 1인 전용, 교대 선택 보존")
 	var pitch: float = game.sound.note_pitch(0)
 	check(game.mode == "play" and game.encore_mode and game.encore_lives == 3 and game.encore_wave == 1,"무한 앙코르 3라이프 1웨이브 시작")
@@ -146,22 +149,24 @@ func run():
 	game.pause()
 	var now := Time.get_ticks_msec()
 	game.count_in()
-	check(game.mode=="countdown" and absf(game.count_until-now-3*game.play.beat_ms/1.06)<100,"2웨이브 복귀 세 박 길이")
+	check(game.mode=="countdown" and absf(game.count_until-now-4*game.play.beat_ms/1.06)<100,"2웨이브 복귀 네 박 길이")
 	game.resume()
 	check(is_equal_approx(game.sound.note_pitch(0),1.06*pitch),"복귀 후에도 가속 음정 유지")
-	# 두 번째 웨이브는 3구간부터 시작한다. 첫 박을 맞히고 빈 박에서 세 번 헛친다.
-	var resp_t: int = game.play.turn_at(2)+180
-	game.press(game.play.turn_at(2),1,false)
-	game.press(resp_t, 1, false)
-	check(game.encore_lives == 2 and game.mode == "play","1회 방송사고 -> 2라이프")
-	game.press(resp_t + 50, 1, false)
-	check(game.encore_lives == 1 and game.mode == "play","2회 방송사고 -> 1라이프")
-	game.press(resp_t + 100, 1, false)
-	check(game.encore_lives == 0 and game.encore_failed and game.mode == "result","3회 방송사고 -> 즉시 강제 종영")
+	# 첫 타를 맞히고 빈 박을 세 번 눌러도 목숨은 유지한다. 다음 세 음을 놓치면 끝난다.
+	var due: Array = game.play.notes.filter(func(n): return n.at>=game.play.start)
+	game.press(due[0].at,1,false)
+	for gap in [180,230,280]:
+		game.press(due[0].at+gap,1,false)
+	check(game.encore_lives==3 and game.encore.wave_mistakes==0,"앙코르 빈 박은 실수가 아님")
+	for i in range(1,4):
+		game.update_play(due[i].at+due[i].window_ms+1)
+		check(game.encore_lives==3-i and game.mode==("play" if i<3 else "result"),"앙코르 %d번째 놓침"%i)
+	check(game.encore_failed,"세 번 놓치면 즉시 강제 종영")
 	check(int(game.records.best(6, "bars")) == 16 and game.records.count() == 0,"무한 앙코르 최고 돌파 구간 분리 저장")
 
 	var retry = buttons.call().filter(func(n):return n.text=="앙코르 재도전")
 	check(retry.size()==1 and buttons.call().size()==3 and game.hud.has("share"),"앙코르 재도전은 한 곳만 표시")
+	check(game.hud.back.text=="방송 선택","앙코르 결과에서 방송 선택으로 복귀 가능")
 	game.guide = true
 	game.session.tier = Difficulty.Tier.PRO
 	retry[0].pressed.emit()
@@ -176,7 +181,12 @@ func run():
 		var exact: int = [55,55,55,55,55,51,47,44,44][wave-1]
 		var window: int = [120,120,120,120,120,112,104,96,96][wave-1]
 		var title := "웨이브 %d "%wave
-		check(game.encore_wave==wave and game.encore.wave_start_bar==first and game.start_ms==pos,title+"시작 구간과 시크")
+		var lead: int = game.play.intro_ms if wave==1 else roundi(game.play.beat_ms)
+		check(game.encore_wave==wave and game.encore.wave_start_bar==first and game.play.start==pos and game.start_ms==pos-lead,title+"첫 타 전 준비와 시크")
+		if wave>1:
+			game.press(pos-50,1,false)
+			check(game.play.result().hits==1 and game.encore_lives==expected_lives,title+"첫 박 직전 입력 허용")
+			game.play.rewind(pos)
 		check(game.encore_bars==passed and game.encore_hits==hits and game.play.result().hits==0,title+"실제 구간과 성공 수만 누적")
 		check(game.encore_lives==expected_lives and game.effects.encore_lives==expected_lives and game.encore.wave_mistakes==0,title+"회복과 실수 초기화")
 		check(is_equal_approx(game.encore_speed,rate) and is_equal_approx(game.sound.music.pitch_scale,rate),title+"배속")
@@ -196,30 +206,29 @@ func run():
 		check(game.play.window_ms==window and game.play.exact_ms==exact and is_equal_approx(game.sound.music.pitch_scale,rate) and game.hud.beats.visible==(wave<3),title+"복귀 판정·배속·가이드")
 		if wave==9:
 			break
-		# 1~5는 실수해도 회복, 6과 8은 회복 없음, 7은 무실수 회복.
+		# 첫 실수는 15콤보로 만회하고 8차 마지막 실수는 다음 차수에도 남는다.
 		var mistake := wave in [1,2,3,4,5,6,8]
 		var played := 0
 		for n in game.play.notes:
 			if n.demo or n.at<pos:
 				continue
-			if mistake and played==0:
+			if mistake and played==(game.play.total-1 if wave==8 else 0):
 				game.update_play(n.at+window+1)
 			else:
 				game.press(n.at,1,n.kind=="up")
 				hits += 1
 			played += 1
 		check(game.play.total==played and game.play.result().hits==played-int(mistake),title+"생략한 응답 제외")
-		check(game.encore.wave_mistakes==int(mistake) and game.encore_lives==expected_lives-int(mistake),title+"놓침 한 번에 목숨 하나")
-		expected_lives -= int(mistake)
-		if wave<=5 or not mistake:
-			expected_lives = mini(3,expected_lives+1)
+		if wave==8:
+			expected_lives -= 1
+		check(game.encore.wave_mistakes==int(mistake) and game.encore_lives==expected_lives,title+"피버만 한 목숨 회복")
 		passed += 16-first
 		game.next_encore_wave(game.play.ending_ms)
 	# 9웨이브에서 첫 구간만 완료하고 다음 구간에서 프레임이 밀려 남은 두 목숨 소진.
 	for n in game.play.notes:
 		if not n.demo and game.play.group_of(n.at)==4:
 			game.press(n.at,1,n.kind=="up")
-	# 둘째 구간의 꾹은 통째로 놓쳐도 목숨 하나만 깎인다. 놓침과 한 박 뒤 헛침을 같은 프레임에서 처리한다.
+	# 둘째 구간의 꾹은 통째로 놓쳐도 목숨 하나만 깎인다. 두 번의 꾹을 같은 프레임에서 놓친다.
 	game.press(game.play.turn_at(5)+roundi(game.play.beat_ms),1,false)
 	check(game.encore_failed and game.encore_bars==16+14+6*12+1 and game.encore.wave_passed==1,"9웨이브 둘째 구간의 탈락까지 완료한 구간만 계산")
 	check(game.records.best(6,"bars")==103 and game.records.best(6,"wave")==9,"후반 앙코르 기록")

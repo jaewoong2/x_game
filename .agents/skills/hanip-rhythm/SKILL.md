@@ -1,18 +1,28 @@
 ---
 name: hanip-rhythm
-description: 테레비트의 박자, 판정, 소리, 저장을 고치거나 검토할 때 지킬 규칙과 전체 검사 방법. round.gd, sound.gd, main.gd의 시계, tempo.gd, tuner.gd, shows.json, sound.py를 만지거나 "박자가 안 맞아", "판정이 이상해", "소리", "싱크", "진동", "타격감", "테스트 돌려" 같은 요청을 받으면 사용한다. Use before changing timing, judgement, audio sync, haptics or hit feedback in this Godot rhythm game.
+description: 테레비트에서 새 게임·미니게임 만들기, 버전 추가·리메이크, 레벨·난이도·채보·방송·오락실 코스 추가와 조정에 사용한다. 쉬는 간격, 소리로 예측하는 박자, 판정·싱크·진동·타격감·저장 변경과 전체 검사도 다룬다. Use for new games, variants, levels, rhythm charts, timing, audio cues and gameplay tests in this Godot project.
 ---
 
 # 테레비트 박자와 소리
 
 자세한 구조는 `docs/ARCHITECTURE.md`, 명령은 `docs/WORKFLOW.md`에 있다. 고칠 부분의 절만 찾아 읽는다. 이 문서와 코드가 다르면 코드를 믿고 이 문서를 고친다.
 
+## 버전·레벨·게임을 만들 때
+
+새 편을 추가하거나 리메이크하면 [한 편 제작 스킬](../hanip-game/SKILL.md)과 [제작 기준](../../../docs/hanip/GAME-CHECKLIST.md)의 기획표를 함께 본다. 전용 곡·현장음과 스티커·업적·엔딩 조건이 해당 모드의 결과에 연결되는지 확인한다.
+
+기획부터 [리듬 콘텐츠 설계 기준](../../../docs/hanip/RHYTHM-DESIGN.md)을 읽는다. 기존 버전에서 유지할 손동작, 새로 익힐 변화, 연타 뒤에 쉴 위치, 다음 입력을 알려 줄 소리를 먼저 정한다.
+
+- 짧게 몰아친 뒤 기본 속도에서 **약 1~1.5초** 손을 쉬게 한다. 연타 자체는 촘촘하게 둔다. 반주와 다음 동작은 계속 이어 간다. 난이도가 올라가도 손을 풀 곳을 남긴다.
+- 소리만으로 다음 입력을 예상할 수 있게 한다. 낮은 준비음 → 높은 입력음 → 실제 성공 반응을 구분한다. 같은 채보에서 소리와 그림, 판정을 만든다. 무음·동작 줄이기에서도 읽혀야 한다.
+- 음원 생성 전에 아래 채보 검사를 돌려 가장 긴 공백과 연속 구간을 함께 본다. 오락실은 조작별 검사로 확인한다. 임의 코스, 시범 교대, 홀드, 자유 놀이의 차이는 설계 문서를 따른다.
+
 ## 깨면 안 되는 것
 
-1. **플레이 시계는 하나다.** `main.gd`의 `run_clock`이 기준을 잡고 그림, 판정, 놓침, 결말이 모두 `elapsed()`를 읽는다. 두 번째 시계, `delta` 누적, `Timer`로 박자를 재지 않는다.
+1. **플레이 시계는 하나다.** `godot/game/clock_controller.gd`의 `run_clock`이 기준을 잡고 그림, 판정, 놓침, 결말이 모두 `elapsed()`를 읽는다. 두 번째 시계, `delta` 누적, `Timer`로 박자를 재지 않는다.
 2. **보정값은 `run_clock` 한 곳에서만 더한다.** 판정 범위나 `shows.json`의 시각을 옮겨 지연을 맞추지 않는다.
-3. **판정은 `round.gd`에서만 정한다.** `sound.gd`, `stage.gd`, `effects.gd`는 결과를 받기만 한다. 연출만 고쳤다면 같은 입력의 점수가 전과 같아야 한다.
-4. **시범과 음원은 같은 박자표를 쓴다.** `shows.json`의 박자를 바꾸면 `python3 scripts/sound.py`로 음원도 다시 만든다. 이 명령은 `godot/sound/`를 덮어쓰므로 먼저 다른 폴더를 인자로 주고 비교한다.
+3. **방송은 `round.gd`, 오락실은 `arcade/judge.gd`와 각 게임의 판정 코드에서 채점한다.** 소리와 그림은 결과를 받기만 한다. 연출만 고쳤다면 같은 입력의 점수가 전과 같아야 한다.
+4. **채보와 음원을 함께 관리한다.** 고정된 입력음은 최신 생성기로 임시 폴더에 렌더링한 뒤 비교해서 관련 파일만 반영한다. 매판 바뀌는 입력음은 선택한 코스에서 예약한다.
 5. **`mochi-sound.cjs`와 `godot-assets.cjs`는 실행하지 않는다.** 새 소리와 그림을 옛것으로 덮어쓴다.
 6. **사용자 기록을 건드리지 않는다.** 시험할 때는 `user://broadcast-v1.cfg`와 `user://motion.cfg` 대신 임시 파일을 쓴다.
 
@@ -35,6 +45,7 @@ description: 테레비트의 박자, 판정, 소리, 저장을 고치거나 검�
 저장소 루트에서 실행한다. 모든 Godot 검사와 웹 검사를 동시에 돌리고, 종료 코드가 0이어도 `SCRIPT ERROR`가 있으면 실패로 센다.
 
 ```sh
+./scripts/run-godot.command --headless --script "$PWD/.agents/skills/hanip-rhythm/scripts/check_pacing.gd"
 sh .agents/skills/hanip-rhythm/scripts/check.sh            # 전부
 sh .agents/skills/hanip-rhythm/scripts/check.sh sound tempo # 고른 것만
 ```

@@ -37,7 +37,7 @@ func run() -> void:
 	check(game.sound.tune.size()==play.total and absf(game.sound.music.stream.get_length()*1000-play.end)<1,"멜로디 수와 반주 길이")
 	check(game.sound.music.stream.resource_path==Content.song(0,true),"연속 방송 전용 반주")
 	var first := play.note_times[0]
-	check(abs(first-2679)<=1 and play.is_responding(first) and play.is_responding(play.turn_at(0)),"첫 박부터 양쪽 모두 내 입력")
+	check(play.bpm==112 and abs(first-roundi(5*play.beat_ms))<=1 and play.is_responding(first) and play.is_responding(play.turn_at(0)),"첫 박부터 양쪽 모두 내 입력")
 	check(Kitchen.chef_frame(play,first-500,true)==Kitchen.Chef.READY and Kitchen.pose(play,first-500,false).due==999,"요리사가 먼저 준비")
 	check(Kitchen.pose(play,first-250,false).due==250 and Kitchen.chef_frame(play,first,true)==Kitchen.Chef.NOD,"숟가락은 반 박 전 준비")
 	game.update_play(first-100)
@@ -47,7 +47,9 @@ func run() -> void:
 		game.update_play(n.at)
 	check(play.result().hits==68 and play.result().exact==68 and play.result().rating==100,"전부 직접 쳐서 100%")
 	check(play.bar_stats().points.all(func(p): return p==100.0),"모든 구간 분모에 두 마디 합산")
-	check(BeatGuide.cover(play,4000)==0 and BeatGuide.cover(play,7600)>0 and BeatGuide.cover(play,7600)<0.5 and BeatGuide.cover(play,9200)==1,"김이 단계적으로 올라옴")
+	var rising := play.bar_times[1]+roundi(2*play.beat_ms)
+	var covered := play.bar_times[1]+roundi(5*play.beat_ms)
+	check(BeatGuide.cover(play,play.bar_times[1])==0 and BeatGuide.cover(play,rising)>0 and BeatGuide.cover(play,rising)<0.5 and BeatGuide.cover(play,covered)==1,"김이 단계적으로 올라옴")
 	check(BeatGuide.cover(play,play.bar_times[2])==0 and BeatGuide.cover(play,play.turn_at(14))==1 and BeatGuide.cover(play,play.turn_at(15))==0,"새 패턴 전에 복귀, 막판 관객과 피니시")
 	game.records.data.set_value("0","exact",45)
 	game.records.record(0,play)
@@ -59,23 +61,25 @@ func run() -> void:
 		check(part.total==play.group_total(g) and part.notes[0].order==cursor and part.notes[-1].order==cursor+part.total-1 and BeatGuide.cover(part,part.start+500)==0,"연습 %d 입력 수와 음높이 순서"%g)
 		cursor += part.total
 	play.rewind(play.bar_times[1])
-	check(play.result().hits==4 and BeatGuide.cover(play,9200)==0,"되감은 마디의 누락으로 가림 해제")
+	check(play.result().hits==4 and BeatGuide.cover(play,covered)==0,"되감은 마디의 누락으로 가림 해제")
 	play.tap(play.note_times[4],1)
 	play.tap(play.note_times[5],1)
 	var miss := play.note_times[6]+Round.WINDOW
-	check(BeatGuide.cover(play,miss)==1 and BeatGuide.cover(play,miss+270)==0,"놓치고 반 박 뒤에는 요리사가 보인다")
-	play.tap(miss+300,1)
-	check(BeatGuide.cover(play,miss+310)==0,"추가 헛손질로 김이 다시 생기지 않는다")
+	check(BeatGuide.cover(play,miss)==1 and BeatGuide.cover(play,miss+302)==0,"놓치고 반 박 뒤에는 요리사가 보인다")
+	play.tap(miss+336,1)
+	check(BeatGuide.cover(play,miss+347)==0,"추가 헛손질로 김이 다시 생기지 않는다")
 	play.rewind(play.bar_times[1])
 	for i in range(4,8):
 		play.tap(play.note_times[i],1)
-	check(play.penalties.is_empty() and BeatGuide.cover(play,9200)==1,"되감은 뒤 다시 성공하면 김도 복원")
+	check(play.penalties.is_empty() and BeatGuide.cover(play,covered)==1,"되감은 뒤 다시 성공하면 김도 복원")
 	game.home(0)
 	game.settings()
-	game.settings_view.toggle_background_guide()
-	game.stage.keep_guide = false
+	var old := ConfigFile.new()
+	old.set_value("screen","beat_ring",false)
+	old.set_value("screen","keep_chef",true)
+	old.save(game.motion_file)
 	game.settings_view.load_motion()
-	check(game.stage.keep_guide and not game.guide,"요리사 설정과 상단 점은 독립 저장")
+	check(game.settings_view.cues()==2 and game.stage.keep_guide and game.guide and game.beat_ring,"예전에 따로 켠 요리사 설정은 많이로 이어짐")
 	game.home(0)
 	game.practice(2)
 	check(game.clock.count_beat==4 and game.play.total==6,"연습 네 박 준비와 6타")
@@ -88,9 +92,22 @@ func run() -> void:
 	game.session.relay = true
 	game.begin(false)
 	check(not game.play.continuous and game.play.total==42 and game.play.notes[0].demo and game.sound.music.stream.resource_path==Content.song(0),"2인 교대와 기존 반주 유지")
+	var calls = game.voice.calls
+	check(calls.events.size()>=2 and calls.events[1].target==game.play.phrases[1][0].at,"푸딩 교대에서 시범 뒤 첫 입력을 예고")
+	if not calls.events.is_empty():
+		game.update_play(calls.events[0].at)
+	check(game.sound.cue_fx.playing,"교대 구령 재생")
+	# 교대 반주와 음성 재생을 바로 종료해도 믹서에서 해제되어야 한다.
+	var playing: Array[WeakRef] = []
+	for player in [game.sound.music,game.sound.fx,game.sound.cue_fx]:
+		playing.append(weakref(player.get_stream_playback()))
 	game.sound.stop()
-	game.queue_free()
-	await create_timer(0.3).timeout
+	game.free()
+	var deadline := Time.get_ticks_msec()+2000
+	for playback in playing:
+		while playback.get_ref()!=null and Time.get_ticks_msec()<deadline:
+			await process_frame
+		check(playback.get_ref()==null,"교대 반주·효과음·음성 재생 객체 해제")
 	for ext in [".cfg",".motion",".sponsor"]:
 		if FileAccess.file_exists(tmp+ext):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp+ext))

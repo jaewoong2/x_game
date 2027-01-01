@@ -2,7 +2,7 @@ extends SceneTree
 
 # 무대가 직접 쓰는 원화 여섯 장, 각 칸의 기준점과 배경 네 장을 확인한다.
 const Stage = preload("res://game/stage.gd")
-const SHEETS := ["office","rice","penguin","gimbap","props","mochi"]
+const SHEETS := ["office","rice","penguin","gimbap","props","mochi","baseball","baseball_props"]
 var checks := 0
 var failed := 0
 

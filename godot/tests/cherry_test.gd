@@ -54,7 +54,7 @@ func perform(n: Dictionary) -> void:
 			touch(t+20,"end")
 
 func boundaries() -> void:
-	var play := Round.new(game.shows[0],false,0,true)
+	var play := Round.new(game.shows[0],false,0,true,true)
 	var at: int = play.notes[2].at
 	for diff in [-121,-120,-56,-55,0,55,56,120,121]:
 		play.rewind(play.start)
@@ -121,14 +121,16 @@ func run() -> void:
 	check(game.play.practice==1 and game.play.kinds[1][0]=="flick","던지기 단추는 던지기 연습으로")
 	game.exit_practice()
 	game.hud.launch.pressed.emit()
+	check(game.play.lessons==[0,1,2],"체리 세 가지 동작 연습")
+	game.hud.skip_lessons.pressed.emit()
 	var p := game.play
 	var normal := Round.new(game.shows[0].cherry)
-	check(game.sound.music.stream.resource_path.ends_with("show0_cherry.ogg") and game.sound.tune.size()==p.total,"체리 전용 원곡과 응답 멜로디")
-	check(p.total==47 and p.note_times==normal.note_times and p.end==normal.end and game.remaining==0,"원곡 16구간 시각과 개수 유지")
+	check(game.sound.music.stream.resource_path.ends_with("show0_cherry.ogg") and game.sound.tune.size()==p.total,"체리 전용 반주와 전체 멜로디")
+	check(p.total==88 and p.note_times==normal.note_times and p.end==normal.end and game.remaining==0,"원곡 16구간의 앞뒤 88동작")
 	var first: int = p.notes[2].at
-	check(p.cherry_cue(p.bar_times[2]-50).is_empty(),"응답 중에는 다음 시범의 화살표 숨김")
+	check(p.cherry_cue(p.bar_times[2]-50).kind=="shake","구간 경계에서도 흔들기 예고")
 	check(p.cherry_cue(p.turn_at(2)-160).kind=="shake","차례가 오기 전에 첫 흔들기 예고")
-	check(p.notes[0].demo and not p.notes[2].demo,"특집은 시범 유지")
+	check(p.continuous and not game.hud.has("ring") and p.notes.all(func(n): return not n.demo),"체리 특집은 동작 화살표로 연속 플레이")
 	touch(first-100,"start")
 	touch(first,"drag",Vector2(-75,0),1)
 	touch(first,"cancel",Vector2(-75,0))
@@ -148,8 +150,8 @@ func run() -> void:
 			check(n.hit>=0 and absi(n.hit-n.at)<=Round.EXACT,"실제 입력 경로 %s %d"%[n.kind,n.at])
 	check(p.result().score==100 and p.penalties.is_empty(),"터치로 전체 만점")
 	game.finish()
-	check(game.mode=="cherry" and game.cherry_view.result.score==100 and not FileAccess.file_exists(file) and game.records.best(0)==50.0 and game.records.best(1)==0,"특집 결과와 정규 방송 분리")
-	check(game.hud.score.text=="47" and not game.hud.has("again"),"만점이면 다시 연습할 구간 없음")
+	check(game.mode=="cherry" and game.cherry_view.result.score==100 and Records.new(file).best(0)==50.0 and game.records.best(0)==50.0 and game.records.best(1)==0,"특집 결과와 정규 방송 분리")
+	check(game.hud.score.text=="88" and not game.hud.has("again"),"만점이면 다시 연습할 구간 없음")
 	game.practice(1)
 	game.resume()
 	p = game.play
@@ -167,6 +169,13 @@ func run() -> void:
 	check(p.result().hits==1 and p.feedback=="slow","던진 시각으로 판정")
 	game.finish()
 	check(game.mode=="review" and game.hud.tip.text.contains("위로"),"연습에 놓친 동작 안내")
+	game.hud.retry.pressed.emit()
+	game.resume()
+	p = game.play
+	for i in p.kinds[p.practice].size():
+		perform(p.notes[i])
+	game.finish()
+	check(p.result().hits*2==p.total and game.hud.tip.text.contains("위로"),"뒷마디에서 처음 놓친 던지기도 안내")
 	game.hud.retry.pressed.emit()
 	game.resume()
 	p = game.play

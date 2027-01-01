@@ -42,9 +42,10 @@ func _initialize():
 	check(Extras.transfer(game,"restore",copy).contains("반영했어요"),"기록 파일 가져오기")
 	check(rec.best(0,"crown") and rec.best(6,"bars")==25 and Records.new(path).best(7)==100,"왕관과 특집 기록 복원, 높은 점수 유지")
 	var doc = JSON.parse_string(Backup.encode(rec))
-	check(not doc.has("pro") and doc.hanip==1 and doc.records.size()==11,"기존 11줄은 pro 키 없이 내보내기")
+	check(not doc.has("pro") and doc.hanip==1 and doc.records.size()==Backup.ROWS,"일반 기록은 전체 행을 pro 키 없이 내보내기")
 	var restored := Records.new(path+".pro")
-	check(not restored.pro_unlocked() and Backup.merge(restored,JSON.stringify(doc)) and restored.pro_unlocked(),"일반 11줄 복원과 프로 해금")
+	var previous := {"hanip":1,"records":doc.records.slice(0,11)}
+	check(not restored.pro_unlocked() and Backup.merge(restored,JSON.stringify(previous)) and restored.pro_unlocked(),"일반 11줄 복원과 프로 해금")
 	restored.data.clear()
 	var old := {"hanip":1,"records":doc.records.slice(0,8)}
 	old.records[0] = {}
@@ -59,7 +60,7 @@ func _initialize():
 	restored.record(0,play,true)
 	var copy_pro := Backup.encode(restored)
 	var exported = JSON.parse_string(copy_pro)
-	check(exported.pro.size()==11 and exported.pro[0].pro_rating==100 and exported.pro[0].pro_crown and not exported.records[0].has("pro_rating"),"일반 행을 바꾸지 않고 프로 성적 별도 저장")
+	check(exported.pro.size()==Backup.ROWS and exported.pro[0].pro_rating==100 and exported.pro[0].pro_crown and not exported.records[0].has("pro_rating"),"일반 행을 바꾸지 않고 프로 성적 별도 저장")
 	check(Records.new(restored.path).best(0,"pro_exact")==1 and restored.best(0,"crown") and restored.best(0)==100,"프로와 기본 기록 함께 저장")
 	restored.data.clear()
 	check(Backup.merge(restored,copy_pro) and restored.best(0,"pro_crown") and restored.best(0,"pro_exact")==1,"프로 백업 복원")

@@ -36,20 +36,54 @@ func close() -> void:
 func rules():
 	var show: Dictionary = game.shows[0]
 	var play := Round.new(show,false,-1,false,true)
-	var safe: int = play.bar_times[1]
-	check(play.result(safe).lives==Round.LIVES,"첫 구간은 놓쳐도 그대로")
-	var late: Array = answers(play).filter(func(n): return n.at>=safe)
+	var late := answers(play)
 	var first: int = late[0].at+late[0].window_ms+1
 	check(play.result(first-1).lives==5 and play.result(first).lives==4,"놓침이 정해지는 순간 하나 줄어듦")
-	check(play.result(first+Round.MERCY-1).lives==4,"이어진 실수는 봐줌")
+	var second: int = late[1].at+late[1].window_ms+1
+	check(play.result(second-1).lives==4 and play.result(second).lives==3,"첫 구간도 한 박마다 차감")
 	check(play.result(play.ending_ms).lives==0,"계속 놓치면 모두 잃음")
-	# 하나 놓치고 나머지를 맞히면 두 번 만에 돌아온다.
-	for i in range(1,late.size()):
+	# 두 목숨을 잃고도 연속 15타를 치기 전까지는 돌아오지 않는다.
+	for i in range(2,late.size()):
 		play.tap(late[i].at,1,late[i].kind=="up")
-	check(play.result(late[1].at).lives==4 and play.result(late[2].at).lives==5,"두 번 맞히면 하나 회복")
-	check(play.result(play.ending_ms).lives==5,"다섯을 넘지 않음")
-	play.rewind(safe)
-	check(play.result(safe).lives==5,"되감으면 그때의 목숨으로")
+	check(play.result(late[15].at).lives==3,"14콤보까지 회복 없음")
+	var fever := play.result(late[16].at)
+	check(fever.combo==15 and fever.lives==4 and fever.healed==late[16].at,"피버 진입에 하나 회복")
+	check(play.result(late[26].at).lives==4 and play.result(play.ending_ms).lives==4,"슈퍼 피버와 연속 성공은 추가 회복 없음")
+	play.hearts = true
+	var resume_at := play.resume_at(late[16].at)
+	play.pause_at(resume_at,late[16].at)
+	check(play.result(resume_at).lives==4,"멈추기 직전 목숨을 유지")
+	for n in late:
+		if n.at>=resume_at and n.at<=late[16].at:
+			play.tap(n.at,1)
+	check(play.result(late[16].at).lives==4,"되감은 피버는 두 번 지급하지 않음")
+	var replay := Round.new(show,false,-1,false,true)
+	replay.hearts = true
+	var safe := replay.resume_at(first)
+	replay.pause_at(safe,first)
+	check(replay.result(safe).lives==4,"멈추고 다시 시작해도 잃은 목숨 유지")
+	for n in late:
+		replay.tap(n.at,1)
+	check(replay.result(late[14].at).lives==5 and replay.result().lives==5,"다시 쳐서 새 피버를 얻으면 최대 다섯")
+	var full := Round.new(show,false,-1,false,true)
+	full.hearts = true
+	var taps := answers(full)
+	for i in 20:
+		full.tap(taps[i].at,1)
+	var lost: int = taps[20].at+taps[20].window_ms+1
+	check(full.result(lost).lives==4,"가득 찬 채 피버 후 한 번 놓침")
+	var restart := full.resume_at(lost)
+	full.pause_at(restart,lost)
+	check(full.result(restart).lives==4,"가득 찬 채 지나간 피버를 나중에 지급하지 않음")
+	var again := Round.new(show,false,-1,false,true)
+	for i in range(2,35):
+		if i!=19:
+			again.tap(late[i].at,1)
+	check(again.result(late[33].at).lives==3 and again.result(late[34].at).lives==4,"끊긴 뒤 다시 피버에 들어가면 하나 회복")
+	var failed_run := Round.new(show,false,-1,false,true)
+	for n in late.slice(5):
+		failed_run.tap(n.at,1)
+	check(failed_run.result().combo>=15 and failed_run.result().lives==0,"목숨이 0이면 피버로 살아나지 않음")
 	# 처음부터 놓친 꾹은 떼는 박에서 한 번 더 깎지 않는다.
 	var hold := Round.new(game.shows[2],false,-1,false,true)
 	var down: Dictionary = answers(hold).filter(func(n): return n.kind=="down" and n.at>=hold.bar_times[1])[0]
@@ -61,24 +95,50 @@ func rules():
 	for ms in range(down.at,hold.ending_ms,20):
 		low = mini(low,hold.result(ms).lives)
 	check(low==4,"놓친 꾹은 목숨 하나")
-	# 누르기를 맞히고 너무 일찍 뗀 꾹은 콤보만 끊긴다.
+	# 일찍 놓는 순간에 확정하고 원래 끝나는 박에는 한 번 더 깎지 않는다.
 	hold = Round.new(game.shows[2],false,-1,false,true)
 	for n in answers(hold):
 		if n.at<up.at:
 			hold.tap(n.at,1,n.kind=="up")
-	var release: Dictionary = hold.tap(up.at-up.window_ms-100,1,true).back()
-	# 놓친 박의 콤보는 판정 범위 마지막 시각을 지난 뒤 확정된다.
-	var settled := hold.result(up.at+up.window_ms+1)
-	check(release.why=="early" and hold.result(up.at).lives==5 and settled.lives==5 and settled.combo==0,"일찍 뗀 꾹은 목숨을 깎지 않음")
-	# 헛치기만 해도 줄어든다.
+	var at: int = up.at-up.window_ms-100
+	var release: Dictionary = hold.tap(at,1,true).back()
+	check(release.why=="early" and hold.result(at-1).lives==5 and hold.result(at).lives==4 and hold.result(at).combo==0,"조기 떼기 즉시 차감")
+	check(hold.advance(up.at+up.window_ms+1).is_empty() and hold.result(up.at+up.window_ms+1).lives==4,"조기 떼기 중복 차감 없음")
 	var mash := Round.new(show,false,-1,false,true)
-	for n in answers(mash):
-		mash.tap(n.at,1,n.kind=="up")
-	var at: int = mash.bar_times[1]
-	while answers(mash).any(func(n): return absi(n.at-at)<=Round.NEAR):
-		at += 10
-	mash.penalties.append(at)
-	check(mash.result(at-1).lives==5 and mash.result(at).lives==4,"쉬는 박에 헛치면 하나 줄어듦")
+	mash.tap(late[0].at,1)
+	for gap in [220,300,350]:
+		at = late[0].at+gap
+		check(mash.tap(at,1).is_empty() and mash.result(at).lives==5 and mash.result(at).combo==1,"빈 박의 연타는 목숨과 콤보 유지")
+	var cherry := Round.new(show,false,-1,true,true)
+	at = cherry.notes[0].at
+	check(cherry.tap(at,1,false,"right").back().why=="wrong" and cherry.result(at).lives==4,"반대 손짓에 즉시 차감")
+	check(cherry.tap(at+1,1,false,"left").is_empty() and cherry.advance(at+121).is_empty() and cherry.result(at+121).lives==4,"같은 동작을 다시 판정하지 않음")
+	cherry.rewind(0)
+	check(cherry.tap(at,1,false,"left").back().what=="hit" and cherry.result(at).lives==5,"되감으면 오답도 지워짐")
+	var rush := Round.new({"patterns":"01234"},false,-1,false,true)
+	var last: int = rush.notes[4].at+Round.WINDOW+1
+	check(rush.advance(last).size()==5 and rush.result(last-1).lives==1 and rush.result(last).lives==0,"한 프레임에 처리한 다섯 번의 놓침")
+
+	var finish := Round.new({"patterns":"012345"},false,-1,false,true)
+	finish.hearts = true
+	var events := finish.tap(finish.notes[5].at,1)
+	check(events.size()==5 and events.all(func(ev): return ev.what=="miss") and finish.result().hits==0,"다섯 번째 놓침을 처리한 입력은 다음 박으로 넘어가지 않음")
+
+func immediate():
+	game.home(0)
+	game.cherry_view.open()
+	game.begin(false)
+	var play: Round = game.play
+	for i in 5:
+		var note := play.notes[i]
+		game.play_hud.press(note.at,1,false,"tap")
+		check(game.hud.hearts.lives==4-i and play.result(note.at).lives==4-i,"손짓 오답 즉시 하트 표시 %d"%i)
+		if i<4:
+			check(game.sound.last=="miss","틀린 손짓에 바로 실패음")
+			game.update_play(note.at+note.window_ms+1)
+			check(game.hud.hearts.lives==4-i,"손짓 시간 초과로 또 깎이지 않음")
+	check(play.fell_at==play.notes[4].at and game.hud.has("down"),"마지막 오답을 입력한 시각에 종영")
+	close()
 
 # 방송마다 열고, 아무것도 안 치면 도중에 끝나는지 본다.
 func everywhere():
@@ -92,14 +152,19 @@ func everywhere():
 		"음향실":func(): game.start_studio(false,0),
 		"자막실":func(): game.start_studio(false,1),
 		"컷인실":func(): game.start_studio(false,2),
-		"제작실 리믹스":func(): game.start_studio(false,3),
+		"편집실":func(): game.start_studio(false,3),
+		"카메라실":func(): game.start_studio(false,4),
+		"제작실 리믹스":func(): game.start_studio(false,5),
 		"체리 특집":func(): game.home(0); game.cherry_view.open(); game.begin(false),
 		"하드":func(): game.home(0); game.editions.open(); game.editions.choose_hard(1); game.editions.go(),
-		"출근 체조":func(): game.home(0); game.editions.select(0); game.editions.go(),
+		"응원전":func(): game.home(0); game.editions.select(0); game.editions.go(),
 		"통역실":func(): game.home(0); game.editions.select(1); game.editions.go(),
 		"보스전":func(): game.home(0); game.editions.select(2); game.editions.go()}
 	for name in ways:
+		game.records.data.set_value("tickets","count",5)
 		ways[name].call()
+		if game.hud.has("skip_lessons"):
+			game.hud.skip_lessons.pressed.emit()
 		check(game.mode=="play" and game.play.hearts and game.hud.hearts.lives==5,name+" 하트 다섯 개로 시작")
 		idle(game.play.ending_ms)
 		check(game.play.fell_at>0 and game.play.fell_at<game.play.ending_ms and game.hud.has("down") and game.hud.hearts.lives==0,name+" 목숨이 다 되면 멈춤")
@@ -122,7 +187,7 @@ func results():
 	close()
 	check(game.mode=="result" and game.flopped() and game.sound.last!="","끝난 판도 결과 화면")
 	check(game.play.practice_target()<=group,"치지 못한 구간은 연습으로 권하지 않음")
-	check(game.next_goal()=="목숨이 다 됐어요. 조금 더!","까닭을 한 줄로 알림")
+	check(game.next_goal()=="NG로 컷됐어요. 다시 찍어 봐요!","까닭을 한 줄로 알림")
 	check(not game.sponsor.due(),"끝난 판 뒤에는 광고 없음")
 	game.result_view.retry()
 	check(game.mode=="play" and game.play.fell_at<0 and game.hud.hearts.lives==5,"다시 도전하면 다섯 개로")
@@ -172,10 +237,12 @@ func run():
 	game.motion_file = file+".motion"
 	root.add_child(game)
 	game.set_process(false)
-	for i in 11:
+	for i in 13:
 		game.records.data.set_value(str(i),"rating",75)
 	rules()
+	immediate()
 	everywhere()
+	game.records.data.set_value("tickets","count",5)
 	results()
 	series()
 	without()

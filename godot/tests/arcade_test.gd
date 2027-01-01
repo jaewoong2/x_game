@@ -2,6 +2,7 @@ extends SceneTree
 
 # 오락실 공통 검사. 백룸의 세부 규칙은 maze_test.gd 참고. 채보, 판정 경계, 여러 손가락, 되감기, 홈과 결과, 저장, 말랑이 몸을 확인한다.
 const Arcade = preload("res://game/arcade/arcade.gd")
+const Claw = preload("res://game/arcade/claw_judge.gd")
 const Judge = preload("res://game/arcade/judge.gd")
 const Shelf = preload("res://game/arcade/shelf.gd")
 const Toys = preload("res://game/arcade/toys.gd")
@@ -31,6 +32,15 @@ func only(list: Array, bpm := 120.0, lanes := 1) -> Judge:
 func whats(events: Array) -> Array:
 	return events.map(func(e): return e.what)
 
+# 인형이 들려주는 박자도 포함해서 실제로 조용한 간격을 잰다.
+func rhythm_events(j: Judge) -> Array:
+	var timeline := j.notes.duplicate()
+	for n in j.notes:
+		if not j.games.is_empty() and j.games[n.group]=="claw":
+			timeline.append({"at":n.at-Claw.CALL,"until":n.until-Claw.CALL,"kind":"demo"})
+	timeline.sort_custom(func(a,b): return a.at<b.at)
+	return timeline
+
 # 채보가 연주할 수 있는 모양인지. 손가락 하나로 같은 키캡을 너무 빨리 두 번 누르게 하지 않는다.
 func chart_rules():
 	for id in ["wax","keys0","keys1","keys2","burger","remix"]:
@@ -38,6 +48,15 @@ func chart_rules():
 		var last := {}
 		var free := {}
 		var before := -1
+		var released := -1
+		var rests := 0
+		for n in rhythm_events(j):
+			if n.kind=="trap":
+				continue
+			if released>=0:
+				check(n.at-released<=1501,id+" 1.5초 안에 다음 박 %d"%n.at)
+				rests += int(n.at-released>=1000)
+			released = maxi(released,n.until)
 		for n in j.notes:
 			check(n.at>=before and n.at>=j.start and n.until<j.ending,id+" 음의 순서와 범위 %d"%n.at)
 			check(n.lane>=0 and n.lane<j.lanes,id+" 레일 번호")
@@ -48,10 +67,14 @@ func chart_rules():
 			before = n.at
 			if id!="keys2" and not id.begins_with("keys"):
 				check(n.at>=j.groups[n.group][0] and n.until<j.groups[n.group][1],id+" 묶음 안의 음 %d"%n.at)
+		check(rests>=8,id+" 여덟 번 이상 짧게 숨 고르기")
 		check(j.group_of(0)==0 and j.group_of(j.end)==j.groups.size()-1,id+" 묶음 찾기")
 		var song: AudioStream = load("res://sound/arcade/%s.ogg"%(id.left(4) if id.begins_with("keys") else id))
 		check(song.get_length()*1000>=j.end-1 and song.get_length()*1000<j.end+3000,id+" 음원 길이")
-	check(judge_of("wax").groups.size()==Toys.LIST.size() and Toys.ORDER.size()==Toys.LIST.size(),"왁뿌볼 하나에 말랑이 하나")
+	check(judge_of("wax").groups.size()==12 and charts.remix.games.count("wax")==6,"왁뿌볼 단독 열두 개와 리믹스 여섯 개")
+	var order := Toys.ORDER.duplicate()
+	order.sort()
+	check(Toys.LIST.size()==20 and order==range(Toys.LIST.size()),"말랑이 수집 순서에 모든 종류가 한 번씩 등장")
 	check(charts.keys.levels.map(func(l): return int(l.lanes))==[4,4,6],"난이도별 키캡 수")
 	var sizes: Array = charts.keys.levels.map(func(l): return l.notes.size())
 	check(sizes[0]<sizes[1] and sizes[1]<sizes[2],"난이도가 오를수록 음이 많다")
@@ -69,17 +92,17 @@ func judging():
 			var hit: bool = off<=120
 			check(j.hits==int(hit) and j.exact==int(off<=55),"판정 경계 %d"%[sign*off])
 			# 늦은 121은 이미 놓친 뒤라 같은 박을 두 번 벌하지 않는다.
-			check(j.extras.size()==int(off>180),"헛친 수 %d"%[sign*off])
+			check(j.extras.is_empty(),"빈 박은 감점 없음 %d"%[sign*off])
 	var trap := only([{"t":2000,"g":0,"p":60,"k":"trap"},{"t":2500,"g":0,"p":60}])
 	check(whats(trap.advance(2200))==["pass"] and trap.total==1,"보내야 할 것을 보냄")
 	trap = only([{"t":2000,"g":0,"p":60,"k":"trap"},{"t":2500,"g":0,"p":60}])
-	check(whats(trap.press(2010,0,1))==["trap"] and trap.extras.size()==1 and not trap.clean(0),"함정을 치면 실수")
+	check(whats(trap.press(2010,0,1))==["trap"] and trap.lives==4 and trap.extras.size()==1 and not trap.clean(0),"함정을 치면 실수")
 	trap.press(2500,0,1)
 	check(trap.rating()==50.0 and not trap.crown(),"함정 뒤의 점수")
 	var hold := only([{"t":2000,"g":0,"p":60,"k":"hold","e":3000}])
 	hold.press(2000,0,7)
 	check(hold.release(2400,8).is_empty() and hold.notes[0].held==7,"다른 손가락을 떼도 이어짐")
-	check(hold.release(2749,7)[0].why=="early" and hold.combo==0 and hold.lives==Judge.LIVES,"일찍 떼면 콤보만 끊김")
+	check(hold.release(2749,7)[0].why=="early" and hold.combo==0 and hold.lives==4 and hold.hurt_at==2749,"일찍 떼면 바로 하나 차감")
 	check(whats(hold.press(2700,0,9))==["grab"] and whats(hold.advance(3000))==["tail"] and hold.hits==2 and not hold.clean(0),"다시 잡으면 끝은 살림")
 	hold = only([{"t":2000,"g":0,"p":60,"k":"hold","e":3000},{"t":4000,"g":0,"p":60}])
 	check(whats(hold.press(2200,0,7))==["miss","grab"] and hold.extras.is_empty() and hold.holding(),"늦게 눌러도 꾹을 이어 잡음")
@@ -121,8 +144,19 @@ func judging():
 				ms += 137
 			check(slow.crown(),"%s 끊겨도 같은 판정 %d"%[id,level])
 
-# 목숨은 틀리면 하나 줄고, 세 번 맞히면 돌아온다.
 # 같은 칸을 반 박으로 이어 칠 때 늘 늦는 사람도 앞 음부터 차례로 맞힌다.
+func reasons():
+	var j := only([{"t":2000,"g":0,"p":69},{"t":4000,"g":0,"p":69}])
+	j.press(2150,0,1)
+	check(j.says=="late" and j.extras.is_empty(),"늦은 탭은 늦었다고 알림")
+	j.press(3850,0,1)
+	check(j.says=="soon","이른 탭은 빨랐다고 알림")
+	j.press(3000,0,1)
+	check(j.extras.is_empty() and j.lives==4,"빈 박에는 추가 실수 없음")
+	var k := judge_of("keys",1)
+	k.press(k.notes[0].at+150,k.notes[0].lane,1)
+	check(k.says=="late" and k.extras.is_empty() and k.lives==Judge.LIVES-1,"키캡도 첫 음부터 놓치면 한 개")
+
 func late_runs():
 	var j := only([{"t":2000,"g":0,"p":69},{"t":2217,"g":0,"p":69},{"t":2434,"g":0,"p":69}],138.0,4)
 	for at in [2112,2329,2546]:
@@ -131,6 +165,10 @@ func late_runs():
 	check(j.notes.map(func(n): return n.hit)==[2112,2329,2546] and j.extras.is_empty(),"늦은 연타가 앞 음부터 채움")
 
 func hearts():
+	var keys := only([{"t":2000,"g":0,"p":60,"l":0},{"t":2000,"g":0,"p":61,"l":2},{"t":2250,"g":0,"p":62,"l":3}],120,4)
+	check(keys.press(2000,1,1)[0].why=="wrong" and keys.lives==4,"틀린 키는 화음 중 한 음만 즉시 차감")
+	check(keys.press(2001,2,2)[0].what=="hit" and keys.advance(2121).is_empty() and keys.lives==4,"남은 화음은 칠 수 있고 오답 재차감 없음")
+	check(keys.advance(2371)[0].what=="miss" and keys.lives==3,"250ms 뒤 다음 음도 놓치면 차감")
 	var list := []
 	for i in 40:
 		list.append({"t":5000+i*600,"g":1,"p":60})
@@ -138,25 +176,20 @@ func hearts():
 	var j := Judge.new(chart)
 	check(whats(j.press(1500,0,1))==["idle"] and j.extras.is_empty(),"첫 음이 오기 전에 눌러 보는 것은 실수가 아님")
 	j.advance(4800)
-	check(j.lives==Judge.LIVES and not j.clean(0),"첫 묶음은 연습이라 목숨이 그대로")
+	check(j.lives==3 and not j.clean(0),"첫 묶음도 두 번 놓치면 두 개")
 	j.advance(5000+Judge.WINDOW+1)
-	check(j.lives==4,"놓치면 하나 줄어듦")
+	check(j.lives==2,"놓치면 하나 줄어듦")
 	j.press(5150,0,1)
 	j.press(5300,0,1)
-	check(j.lives==4,"곧바로 이어진 실수는 봐줌")
-	for i in range(1,3):
+	check(j.lives==2,"놓친 뒤 늦은 탭과 빈 박은 추가 차감 없음")
+	for i in range(1,21):
 		j.press(5000+i*600,0,1)
-	check(j.lives==4,"두 번으로는 아직")
-	j.press(5000+3*600,0,1)
-	check(j.lives==5,"세 번 맞히면 회복")
-	for i in range(4,21):
-		j.press(5000+i*600,0,1)
-	check(j.lives==5,"다섯을 넘지 않음")
+	check(j.lives==2,"피버 없는 게임은 연속으로 맞혀도 회복 없음")
 	j.advance(20000)
 	j.advance(22000)
 	var then := j.lives
 	j.rewind(20000)
-	check(then<5 and j.lives==5,"되감으면 그때의 목숨으로")
+	check(then<2 and j.lives==then,"되감아도 목숨은 그대로")
 	for ms in range(20000,40000,100):
 		j.advance(ms)
 	check(j.lives==0,"계속 놓치면 끝")
@@ -164,22 +197,34 @@ func hearts():
 	auto.advance(40000)
 	check(auto.lives==5,"자동 보기는 목숨이 줄지 않음")
 
-# 별 기준과 맞는지 본다. 열에 하나 놓치는 사람은 끝까지 가고, 하나 걸러 놓치면 끝난다.
+	for kind in ["keys","burger"]:
+		var target := 30 if kind=="keys" else 15
+		var notes := []
+		for i in 40:
+			notes.append({"t":2000+500*i,"g":1,"p":65,"i":"T" if kind=="burger" else ""})
+		var run := Judge.new({"bpm":120,"start":2000,"ending":23000,"end":24000,"notes":notes,"lanes":4 if kind=="keys" else 1})
+		run.advance(2200)
+		run.advance(2700)
+		for i in range(2,40):
+			run.press(run.notes[i].at,0,1)
+			check(run.lives==(3 if run.combo<target else 4),"%s 피버 한 번만 회복 %d"%[kind,run.combo])
+
+# 전부 맞히면 완주하고, 하나 걸러 놓치면 끝난다.
 func fair():
 	for key in ["wax","burger","keys0","keys1","keys2"]:
-		for gap in [10,2]:
+		for gap in [0,2]:
 			var j := judge_of(key) if not key.begins_with("keys") else judge_of("keys",int(key[-1]))
 			var low := 5
 			for i in j.notes.size():
 				var n: Dictionary = j.notes[i]
 				j.advance(n.at)
-				if n.kind!="trap" and i%gap!=gap-1:
-					j.press(n.at,n.lane,1)
+				if n.kind!="trap" and (gap==0 or i%gap!=gap-1):
+					j.press(n.at,n.lane,n.lane)
 					if n.kind!="hold":
-						j.release(n.at+20,1)
+						j.release(n.at+20,n.lane)
 				low = mini(low,j.lives)
 			j.advance(j.end)
-			check(low>0 if gap==10 else low==0,"%s: %d개마다 하나 놓칠 때 목숨 %d"%[key,gap,low])
+			check(low==5 if gap==0 else low==0,"%s 완주와 탈락 (누락 간격 %d, 목숨 %d)"%[key,gap,low])
 
 # 버거는 새 빵이 나오고 두 박 뒤에 첫 재료가 오고, 그때까지 재료는 화면 밖에서 들어온다.
 func burger_pace():
@@ -187,7 +232,7 @@ func burger_pace():
 	check(j.notes[0].at>=5000,"첫 재료까지 5초")
 	for g in j.groups.size():
 		var own := j.notes.filter(func(n): return n.group==g)
-		check(own[0].at-j.groups[g][0]>=990 and j.groups[g][1]-own[-1].at>=990,"주문 %d 앞뒤의 틈"%g)
+		check(own[0].at-j.groups[g][0]==(1000 if g==0 else 500) and j.groups[g][1]-own[-1].at>=990,"주문 %d 앞뒤의 틈"%g)
 	var v = load("res://game/arcade/burger_stage.gd").new()
 	v.size = Vector2(420,800)
 	v.live = true
@@ -249,10 +294,11 @@ func screens():
 		check(game.hud.bands[i].size.x>=48 and game.hud.bands[i].get_rect().end.x<=420,"탭 크기")
 	var regular: int = game.regular_pick
 	game.hud.bands[2].pressed.emit()
-	check(game.screen==Mode.ARCADE and arc.in_menu() and game.dial.visible and game.dial.slots==6 and game.dial.star,"오락실 홈")
-	check(game.hud.bands[2].disabled and game.hud.bands[2].accessibility_name=="오락실 선택됨","고른 탭 표시")
+	check(game.screen==Mode.ARCADE and arc.in_menu() and game.dial.visible and game.dial.slots==8 and game.dial.star,"오락실 홈")
+	check(game.hud.bands[2]==game.hud.schedule and "오락실 선택됨" in game.hud.schedule.accessibility_name,"선택한 오락실 이름으로 편성표 열기")
 	for i in 4:
 		game.menu_view.turn_dial(i)
+		check(arc.stages.size()<=2,"다이얼은 현재와 직전 무대만 유지")
 		check(arc.pick==i and arc.stages[i].visible and game.hud.name.get_minimum_size().x<=190,"다이얼 %d번"%i)
 		if i<3:
 			arc.preview(1200)
@@ -287,6 +333,12 @@ func opening_beats():
 		arc.begin(false)
 		var j := arc.judge
 		var first: int = j.notes[0].at
+		check(arc.cues[0].at==first-roundi(j.beat/2) and arc.cues[0].file=="arcade/ready.wav","오락실 %d 반 박 전 예고"%ch)
+		check(arc.cues[1].at==first and arc.cues[1].file=="arcade/tap.wav","오락실 %d 첫 입력음"%ch)
+		var previous := -1
+		for cue in arc.cues:
+			check(previous<=cue.at and cue.at<j.end,"오락실 %d 신호 순서와 끝 시각"%ch)
+			previous = cue.at
 		for left in [4,3,2,1,0]:
 			arc.update(first-roundi(left*j.beat)+30)
 			var word: String = ["시작!","1","2","3","준비"][left]
@@ -297,11 +349,35 @@ func opening_beats():
 		check(not game.hud.countdown.visible,"오락실 %d 시작 자막 종료"%ch)
 	game.stage.reduced = reduced
 
+func empty_taps():
+	var arc = game.arcade
+	for channel in [Arcade.KEYS, Arcade.BURGER, Arcade.MAZE, Arcade.BIRD, Arcade.CLAW]:
+		game.records.data.set_value("tickets","count",5)
+		arc.open(channel)
+		arc.begin(false)
+		var j: Judge = arc.judge
+		var at: int = j.notes[0].at - 300
+		arc.update(at)
+		arc.strike(at,0,3,true)
+		arc.strike(at+5,0,3,false)
+		arc.update(at+40)
+		check(arc.view().swing()>0 and j.hits==0 and j.extras.is_empty() and j.lives==5, "%d 빈 탭은 떼어도 잠깐 움직이고 점수 유지"%channel)
+		arc.update(at+200)
+		check(arc.view().swing()==0, "%d 빈 탭 복귀"%channel)
+
 func playing():
 	var arc = game.arcade
-	# 왁뿌볼: 화면을 직접 눌러 앞의 볼을 다 깨고, 뒤는 놓친다.
-	arc.open(Arcade.WAX)
-	game.hud.go.pressed.emit()
+	for channel in [Arcade.KEYS,Arcade.BURGER,Arcade.MAZE,Arcade.BIRD,Arcade.REMIX,Arcade.WAX]:
+		game.records.data.set_value("tickets","count",5)
+		arc.open(channel)
+		game.hud.go.pressed.emit()
+		var practice: Judge = arc.judge
+		check(practice.lesson and game.hud.has("skip_lessons") and not game.hud.hearts.visible,"오락실 %d 첫 묶음을 따로 연습"%channel)
+		arc.update(practice.end-1)
+		check(practice.lives==5 and arc.judge==practice,"오락실 %d 놓쳐도 끝까지 연습"%channel)
+		arc.update(practice.end)
+		check(arc.judge!=practice and not arc.judge.lesson and arc.judge.hits==0 and arc.judge.lives==5,"오락실 %d 연습 후 본게임으로"%channel)
+	# 왁뿌볼에서 화면을 직접 눌러 앞의 볼을 다 깨고, 뒤는 놓친다.
 	check(arc.step==Arcade.Step.PLAY and not arc.judge.watch and game.sound.music.stream==arc.stream("arcade/wax.ogg"),"왁뿌볼 시작")
 	var j: Judge = arc.judge
 	for n in j.notes:
@@ -339,7 +415,7 @@ func playing():
 	check(arc.step==Arcade.Step.PLAY and arc.from_ms<=j.groups[3][0] and arc.from_ms>=j.groups[3][0]-j.beat*2-1,"묶음 두 박 앞에서 이어짐")
 	arc.update(j.end)
 	check(arc.step==Arcade.Step.RESULT and arc.fresh_toys==[0,2,5] and arc.shelf.count()==6,"말끔히 깬 볼의 말랑이만 얻음")
-	check(arc.news=="새 말랑이 3개를 꺼냈어요!" and game.wall.visible and is_equal_approx(arc.shelf.best("wax"),j.rating()),"왁뿌볼 결과와 기록")
+	check(arc.news=="새 말랑이 3개를 꺼냈어요!" and game.wall.visible and is_equal_approx(arc.shelf.best("wax/1"),j.rating()),"왁뿌볼 결과와 기록")
 	check(Shelf.new(arc.shelf.path).count()==6,"다시 켜도 말랑이가 남음")
 	# 키캡: 키보드와 손가락을 함께 쓴다.
 	arc.shelf.choose("level",1)
@@ -390,11 +466,11 @@ func playing():
 	var odd: int = j.notes.filter(func(m): return m.kind=="trap")[0].group
 	check("버거?!" in arc.view().verdict(odd) and arc.view().verdict(0)=="명품 버거!","버거 이름")
 	arc.update(j.end)
-	check(arc.step==Arcade.Step.RESULT and j.extras.size()>=1 and j.rating()<100 and arc.shelf.best("burger")>90,"버거 결과")
-	var saved: float = arc.shelf.best("burger")
+	check(arc.step==Arcade.Step.RESULT and j.extras.size()>=1 and j.rating()<100 and arc.shelf.best("burger/1")>90,"버거 결과")
+	var saved: float = arc.shelf.best("burger/1")
 	arc.begin(true)
 	arc.update(arc.judge.end)
-	check(arc.step==Arcade.Step.RESULT and game.hud.go.text=="직접 하기" and arc.shelf.best("burger")==saved,"자동 보기 뒤 기록 변경 없이 직접 하기 안내")
+	check(arc.step==Arcade.Step.RESULT and game.hud.go.text=="직접 하기" and arc.shelf.best("burger/1")==saved,"자동 보기 뒤 기록 변경 없이 직접 하기 안내")
 
 # 콤보 연출은 판정을 읽기만 한다. 30에 피버, 80에 슈퍼 피버, 50마다 알림이 뜨고 끊기면 꺼진다.
 func fever():
@@ -519,10 +595,10 @@ func remix():
 	arc.open(Arcade.REMIX)
 	check(game.dial.value==Arcade.REMIX and game.hud.name.text=="오락실","마지막 별은 오락실 리믹스")
 	var preview := {}
-	for ms in [2200,5200,9200,13600,2400]:
+	for ms in [1200,3200,5200,9200,11200,13600,1200]:
 		arc.preview(ms)
 		preview[arc.active] = true
-	check(preview.size()==3 and arc.active==Arcade.WAX,"리믹스 미리보기 세 게임과 반복")
+	check(preview.size()==6 and arc.active==Arcade.WAX,"리믹스 미리보기 여섯 게임과 반복")
 	game.stage.reduced = true
 	arc.open()
 	var frozen: int = arc.preview_ms
@@ -530,15 +606,18 @@ func remix():
 	check(arc.active==Arcade.WAX and frozen==arc.preview_ms,"동작 줄이기에서는 리믹스 미리보기 정지")
 	game.stage.reduced = false
 	var toys: int = arc.shelf.count()
-	var wax: float = arc.shelf.best("wax")
+	var wax: float = arc.shelf.best("wax/1")
 	arc.begin(true)
 	var j: Judge = arc.judge
-	check(j.groups.size()==16 and j.games.size()==16 and j.end==66000,"리믹스 16구간 66초")
+	check(j.groups.size()==18 and j.games.size()==18 and j.end==74000,"리믹스 18구간 74초")
 	for ms in range(0,j.end,100):
 		arc.update(ms)
-		if ms%4000==3200 and ms<60000:
+		if ms>=4000 and ms%4000==500:
+			check(not game.hud.help.visible,"전환 뒤 첫 타에 조작 안내 종료")
+		if ms%4000==3200 and ms<j.ending-4000:
 			check(game.hud.help.visible and "다음은" in game.hud.help.text,"다음 게임을 두 박 전부터 안내")
 	arc.update(j.end)
+	check(arc.shelf.setting("dolls",[]).is_empty(),"시범에서 뽑은 인형은 저장하지 않음")
 	check(j.crown() and arc.step==Arcade.Step.RESULT and arc.shelf.best("remix")==0 and arc.shelf.count()==toys,"자동 보기 완주와 기록 보호")
 	game.hud.go.pressed.emit()
 	j = arc.judge
@@ -547,15 +626,16 @@ func remix():
 		var start := int(j.groups[g][0])
 		arc.update(start)
 		check(arc.active==Arcade.ACTS[j.games[g]] and arc.view().visible and arc.view().judge==j,"리믹스 %d구간 전환과 판정 공유"%g)
-		if g in [1,2,3]:
+		if g in [1,2,3,4,5,6,7,13,14]:
+			var lead := start if j.games[g-1]=="claw" else start-1000
 			at_ms(start+700)
 			arc.pause()
-			check(arc.step==Arcade.Step.PAUSE and arc.from_ms==start-1000,"전환 직후 멈추면 앞 게임 두 박부터")
+			check(arc.step==Arcade.Step.PAUSE and arc.from_ms==lead,"전환 재개 시 직전 인형의 구출 박자는 반복하지 않음")
 			game.hud.demo.pressed.emit()
 			arc.update(start+500)
 			check(arc.judge.watch and arc.active==Arcade.ACTS[j.games[g]],"시범도 리믹스의 같은 게임으로 전환")
 			game.go_back()
-			check(arc.step==Arcade.Step.PAUSE and arc.view().judge==j and arc.from_ms==start-1000,"시범 중단 뒤 리믹스 판정 복원")
+			check(arc.step==Arcade.Step.PAUSE and arc.view().judge==j and arc.from_ms==lead,"시범 중단 뒤 리믹스 판정 복원")
 			arc.resume()
 			arc.count_until = 0
 			arc.tick()
@@ -567,15 +647,21 @@ func remix():
 			arc.update(n.at-10)
 			at_ms(n.at)
 			var x: float = arc.view().lane_x(n.lane) if arc.active==Arcade.KEYS else 210.0
-			touch(Vector2(x,500),0,true)
+			var point: Vector2 = arc.view().button(n.lane).get_center() if arc.active in [Arcade.BIRD,Arcade.MAZE] else Vector2(x,500)
+			if arc.active==Arcade.CLAW:
+				point.x = 100+220*n.lane
+			if arc.active==Arcade.MAZE:
+				check(arc.view().maze.direction()==n.lane,"복도와 진행 방향 일치")
+			touch(point,0,true)
 			at_ms(n.until)
-			touch(Vector2(x,500),0,false)
+			touch(point,0,false)
 			arc.update(n.until+1)
-	check(j.hits==j.total and j.combo==j.total and j.lives==5,"세 게임을 터치로 완주하고 콤보와 목숨 유지")
+	check(j.hits==j.total and j.combo==j.total and j.lives==5,"여섯 게임을 터치로 완주하고 콤보와 목숨 유지")
 	arc.update(j.ending)
 	check(arc.view().still and arc.view().before.toys.size()==6,"마지막 네 박에 이번 판의 말랑이 모음")
 	arc.update(j.end)
-	check(arc.step==Arcade.Step.RESULT and arc.shelf.best("remix")==100 and arc.shelf.best("wax")==wax,"리믹스 결과와 개별 기록 분리")
+	check(arc.step==Arcade.Step.RESULT and arc.shelf.best("remix")==100 and arc.shelf.best("wax/1")==wax,"리믹스 결과와 개별 기록 분리")
+	check(Shelf.new(arc.shelf.path).setting("dolls",[])==[0,4] and arc.shelf.best("claw/1")==0,"리믹스에서 진열장만 공유하고 중복 인형 제외")
 	check(arc.fresh_toys.size()==6 and arc.shelf.count()==toys+6,"왁뿌볼 여섯 개에서만 말랑이 보상")
 	arc.open()
 	check(arc.pick==Arcade.REMIX and game.dial.crowns[Arcade.REMIX],"리믹스 별로 돌아와 왕관 표시")
@@ -588,11 +674,183 @@ func remix():
 	arc.down_until = 0
 	arc.tick()
 	check(arc.step==Arcade.Step.RESULT and arc.fresh_toys.is_empty() and arc.shelf.best("remix")==100,"도중 탈락해도 보상과 최고 기록 보호")
+	for game_id in ["bird","backrooms"]:
+		var trial: Judge = arc.make_judge(charts.remix,false)
+		var group := trial.games.find(game_id)
+		var begin := int(trial.groups[group][0])
+		var first: Dictionary = trial.notes.filter(func(n): return n.group==group)[0]
+		trial.rewind(begin)
+		trial.press(first.at,1-first.lane,0)
+		check(first.missed and trial.lives==4,game_id+" 리믹스 반대 방향은 한 번만 감점")
+		trial.advance(first.at+Judge.WINDOW+1)
+		trial.rewind(begin)
+		trial.press(first.at,first.lane,0)
+		check(first.hit==first.at and not first.missed and trial.lives==4,game_id+" 리믹스 재개 후 첫 타와 남은 목숨")
 	var rules := judge_of("remix")
 	rules.press(4200,0,1)
 	check(rules.extras.is_empty(),"리믹스 키캡은 빈 키 허용")
 	rules.press(8200,0,1)
-	check(rules.extras.size()==1,"리믹스 버거는 헛치기 판정")
+	check(rules.extras.is_empty(),"리믹스 버거도 빈 박 허용")
+
+func remix_claw():
+	var arc = game.arcade
+	var mix = arc.mix
+	for mode in [mix.NORMAL,mix.HARD,mix.PRO]:
+		mix.version = mode
+		var crane := arc.make_judge(arc.course_data(),false) as Claw
+		check(crane.games.count("claw")==2,"리믹스에서 집게 두 번")
+		for g in [6,13]:
+			var r := crane.rounds[g]
+			var start := int(crane.groups[g][0])
+			crane.rewind(start)
+			check(r.notes.size()==(5 if mode==mix.HARD else 3) and r.duet==(g==13),"버전별 집게 응답과 좌우 조작")
+			for i in r.notes.size():
+				var n: Dictionary = r.notes[i]
+				check(n.lane==(i%2 if r.duet else 0) and n.at==start+Claw.CALL+i*(250 if mode==mix.HARD else 500),"인형 시범과 응답 간격")
+				if i>0 or r.duet:
+					crane.press(n.at,1-n.lane if i==0 else n.lane,1)
+			check(r.state==Claw.State.SLIP and crane.lives==5,"한 번 놓치거나 좌우를 틀리면 구출 기회")
+			var score := crane.hits
+			crane.press(r.rescue+crane.window_ms,0,1)
+			check(r.state==Claw.State.SAVED and crane.lives==5 and crane.hits==score,"구출 경계에서 하트와 인형만 유지")
+			crane.rewind(start)
+			check(r.state==Claw.State.WAIT and r.notes[0].hit<0,"다시 들을 때 집게 초기화")
+			for n in r.notes:
+				if not n.smash:
+					crane.press(n.at,n.lane,1)
+			crane.press(r.rescue+crane.window_ms+1,0,1)
+			crane.advance(start+4000)
+			check(r.state==Claw.State.LOST and crane.lives==4,"구출 범위를 벗어나면 한 번만 감점")
+			crane = arc.make_judge(arc.course_data(),false) as Claw
+	mix.version = mix.NORMAL
+
+func remix_options():
+	var arc = game.arcade
+	var previous = arc.shelf
+	var mix = arc.mix
+	arc.shelf = Shelf.new(temp+".mix")
+	game.records.data.set_value("tickets","count",5)
+	arc.open(Arcade.REMIX)
+	game.hud.links[0].pressed.emit()
+	check(arc.step==Arcade.Step.MIX and game.menu_view.in_menu() and not game.dial.visible and not arc.layer.visible,"오락실 리믹스 버전과 빠르기 창")
+	check(not game.hud.rates[0].disabled and game.hud.rates[2].disabled,"기본과 느림으로 시작")
+	game.hud.edition_types[1].pressed.emit()
+	check(mix.version==mix.NORMAL and "70%" in game.hud.level_tip.text,"잠긴 하드 안내")
+	game.hud.edition_types[2].pressed.emit()
+	check(mix.version==mix.NORMAL and "별 셋" in game.hud.level_tip.text,"잠긴 프로 안내")
+	game.hud.rates[0].pressed.emit()
+	game.hud.watch.pressed.emit()
+	check(is_equal_approx(game.sound.music.pitch_scale,0.92) and arc.judge.watch,"느리게 자동 보기")
+	arc.update(arc.judge.end)
+	check(arc.shelf.data.get_sections().is_empty() and game.tickets.left()==5,"시범과 선택은 시청권과 기록 보존")
+	var half := only([{"t":2000,"g":0,"p":70},{"t":3000,"g":0,"p":72}])
+	half.press(2000,0,1)
+	for i in 3:
+		arc.shelf.record("remix",half)
+		check(mix.max_speed()==2 and mix.locked(mix.HARD).is_empty()==(i==2),"기본 50%% %d번으로 다음 빠르기와 하드 열기"%(i+1))
+	arc.shelf = Shelf.new(arc.shelf.path)
+	check(mix.locked(mix.HARD).is_empty(),"하드 해금 횟수 저장")
+	arc.shelf.data.clear()
+	arc.shelf.data.set_value("remix","rating",70)
+	arc.open()
+	game.hud.links[0].pressed.emit()
+	game.hud.edition_types[1].pressed.emit()
+	game.hud.rates[2].pressed.emit()
+	check(arc.record_key()=="remix/hard108" and game.hud.rates[3].disabled,"기존 70% 기록으로 하드와 ×1.08 열기")
+	game.hud.go.pressed.emit()
+	check(arc.judge.lesson and arc.judge.total==5 and game.tickets.left()==4,"하드 연습부터 선택한 채보와 시청권 한 장")
+	arc.update(arc.judge.end)
+	var j: Judge = arc.judge
+	check(not j.lesson and j.total==133 and game.tickets.left()==4,"하드 본게임으로 전환")
+	check(is_equal_approx(game.sound.music.pitch_scale,1.08) and mix.bpm()==130,"음원과 표시 빠르기")
+	at_ms(0)
+	game.clock.start_us -= 1000000
+	check(absi(game.clock.elapsed()-1080)<10,"판정 시계에 배속 적용")
+	at_ms(4700)
+	arc.pause()
+	game.hud.demo.pressed.emit()
+	check(arc.judge.watch and arc.judge.total==133 and is_equal_approx(game.encore_speed,1.08),"하드 시범도 같은 채보와 빠르기")
+	game.go_back()
+	arc.resume()
+	check(arc.step==Arcade.Step.COUNT and absi(arc.count_until-Time.get_ticks_msec()-1389)<40,"배속에 맞춰 세 박 세기")
+	arc.count_until = 0
+	arc.tick()
+	check(arc.judge==j and is_equal_approx(game.sound.music.pitch_scale,1.08),"재개 후 채보와 배속 유지")
+	# 첫 구간까지 포함해 실제 여섯 무대를 모두 잇는다.
+	game.hud.pause.pressed.emit()
+	arc.begin(false)
+	j = arc.judge
+	for n in j.notes:
+		arc.update(n.at-40)
+		if n.has("level"):
+			check(n.level>=0 and n.level<=4,"하드 비행 높이")
+		if n.kind!="trap":
+			arc.strike(n.at,n.lane,1,true)
+			arc.strike(n.until,n.lane,1,false)
+	arc.update(j.end)
+	check(j.crown() and j.combo==133 and game.encore_speed==1.0,"하드 완주와 결과에서 배속 해제")
+	check(arc.shelf.best("remix")==70 and Shelf.new(arc.shelf.path).best("remix/hard108")==100 and arc.best(arc.REMIX,"crown")==1,"버전과 빠르기별 최고 기록 및 왕관 분리")
+	check(mix.max_speed()==3 and mix.locked(mix.PRO).is_empty(),"하드 ×1.08 왕관으로 ×1.16과 프로 PD 열림")
+	for i in 3:
+		arc.shelf.record(mix.key(i%2,3),half)
+		check(mix.max_speed()==(4 if i==2 else 3),"일반과 하드 ×1.16 성공 횟수 합산")
+	arc.open()
+	game.hud.links[0].pressed.emit()
+	game.hud.rates[4].pressed.emit()
+	game.hud.edition_types[2].pressed.emit()
+	check(not game.hud.has("rates") and mix.rate()==1.0 and arc.record_key()=="remix/pro","프로 PD는 기본 빠르기")
+	for offset in [42,43,92,93]:
+		var pro: Judge = arc.make_judge(arc.course_data(),false)
+		pro.press(pro.notes[0].at+offset,0,0)
+		check(pro.total==91 and pro.hits==int(offset<=92) and pro.exact==int(offset<=42),"프로 PD 판정 경계 %dms"%offset)
+		var hold: Dictionary = pro.notes.filter(func(n): return n.kind=="hold")[0]
+		check(Judge.free_at(hold)==hold.until-92,"프로 PD 꾹 끝 판정")
+	game.hud.go.pressed.emit()
+	arc.go_live()
+	play_all(arc.judge)
+	arc.update(arc.judge.end)
+	check(arc.shelf.best("remix/pro")==100 and arc.shelf.best("remix")==70,"프로 PD 완주와 기록 분리")
+	arc.open()
+	arc.mix_menu()
+	game.hud.edition_types[0].pressed.emit()
+	check(mix.rate()==1.24 and arc.record_key()=="remix/live124","프로를 나가면 빠르기 복원")
+	game.go_back()
+	check(arc.step==Arcade.Step.HUB and arc.judge.total==91 and game.dial.visible,"닫으면 일반 채보 미리보기")
+	arc.begin(true)
+	check(is_equal_approx(game.sound.music.pitch_scale,1.24),"최고 빠르기 재생")
+	arc.pause()
+	arc.open(arc.BIRD)
+	arc.begin(true)
+	check(game.encore_speed==1.0 and game.sound.music.pitch_scale==1.0 and arc.judge.window_ms==Judge.WINDOW,"개별 게임은 원래 빠르기와 판정")
+	arc.open(arc.REMIX)
+	arc.mix_menu()
+	for mode in [mix.NORMAL,mix.HARD]:
+		game.hud.edition_types[mode].pressed.emit()
+		var test: Judge = arc.make_judge(arc.course_data(),false)
+		var last := -1
+		for n in rhythm_events(test):
+			if last>=0:
+				check(n.at-last>=250 and n.at-last<=1500,"리믹스 음 사이 간격 %d"%n.at)
+			last = n.until
+		for i in mix.RATES.size():
+			game.hud.rates[i].pressed.emit()
+			game.hud.watch.pressed.emit()
+			var rate: float = mix.RATES[i]/100.0
+			check(is_equal_approx(game.sound.music.pitch_scale,rate) and is_equal_approx(game.encore_speed,rate),"재생과 판정 배속 "+mix.label())
+			var watch: Judge = arc.judge
+			var knocks: Array = arc.cues.filter(func(c): return c.file.ends_with("claw_knock.wav"))
+			var answers := watch.notes.filter(func(n): return watch.games[n.group]=="claw")
+			check(knocks.map(func(c): return c.at+Claw.CALL)==answers.map(func(n): return n.at),"배속별 시범 노크와 응답 일치 "+mix.label())
+			for t in range(0,watch.end,250):
+				arc.update(t)
+			arc.update(watch.end)
+			check(watch.crown() and watch.total==test.total,"자동 보기 완주 "+mix.label())
+			arc.open()
+			arc.mix_menu()
+	mix.choose_version(mix.NORMAL)
+	mix.choose_speed(mix.BASE)
+	arc.shelf = previous
+	arc.open()
 
 func falling():
 	var arc = game.arcade
@@ -611,7 +869,7 @@ func falling():
 	check(arc.step==Arcade.Step.DOWN and arc.judge.hits==hits,"끝난 뒤의 입력은 받지 않음")
 	arc.down_until = 0
 	arc.tick()
-	check(arc.step==Arcade.Step.RESULT and "목숨" in arc.news,"결과로 이어짐")
+	check(arc.step==Arcade.Step.RESULT and "NG" in arc.news,"결과로 이어짐")
 	arc.begin(true)
 	check(not game.hud.hearts.visible,"자동 보기에는 하트가 없음")
 	arc.open()
@@ -655,13 +913,16 @@ func squishies():
 	var arc = game.arcade
 	arc.open(Arcade.TOY)
 	game.hud.go.pressed.emit()
-	check(arc.step==Arcade.Step.TOY and game.hud.toys.size()==12 and game.sound.music.stream.loop,"말랑이 방")
+	check(arc.step==Arcade.Step.TOY and game.hud.toys.size()==Toys.LIST.size() and game.sound.music.stream.loop,"말랑이 방")
 	for pad in game.hud.toys:
 		check(pad.size.x>=44 and pad.size.y>=44 and pad.get_rect().end.y<=game.board.size.y,"말랑이 고르는 칸 크기")
 	arc.take_toy(1)
-	check(arc.view().kind==3 and "왁뿌볼" in game.hud.tip.text,"없는 말랑이는 얻는 법을 알려 줌")
-	for index in 12:
+	check(arc.view().kind==3 and "말랑 개봉쇼" in game.hud.tip.text,"없는 말랑이는 얻는 법을 알려 줌")
+	var sounds := {}
+	var pulses := {}
+	for index in Toys.LIST.size():
 		arc.view().choose(index)
+		var toy: Dictionary = Toys.LIST[index]
 		var jelly = arc.view().jelly
 		for i in 180:
 			jelly.update(1/60.0)
@@ -688,13 +949,65 @@ func squishies():
 			inside = inside and p.is_finite() and p.x>-60 and p.x<480 and p.y>-60 and p.y<jelly.room.end.y+40
 		check(inside and jelly.stretch()<1.15,"%s 던져도 방 안에서 제 모양 %.2f"%[Toys.LIST[index].name,jelly.stretch()])
 		press_edges(jelly,Toys.LIST[index].name)
+		jelly.place(jelly.room.get_center())
+		check(arc.view().press(4,jelly.center) and jelly.grabs.has(4),"누르면 잡음")
+		check(game.sound.last=="arcade/toy_%s_press.wav"%toy.sound,"%s 누르는 소리"%toy.name)
+		sounds[game.sound.last] = true
+		jelly.update(1.0/30)
+		check(intact(jelly) and jelly.span.x<jelly.size.x,"%s 가운데를 누르면 오므라듦"%toy.name)
+		arc.view().release(4)
+		check(game.sound.last=="arcade/toy_%s_lift.wav"%toy.sound,"%s 놓는 소리"%toy.name)
+		sounds[game.sound.last] = true
+		pulses[toy.buzz] = true
+	check(arc.view().masks.size()==Toys.LIST.size(),"말랑이별 충돌점 보관")
+	for mask in arc.view().masks.values():
+		check(mask is PackedByteArray and mask.size()==Jelly.N*Jelly.N,"충돌점만 보관")
+	check(pulses.size()==Toys.LIST.size(),"재질마다 다른 진동 길이")
+	check(sounds.size()==2*Toys.LIST.size(),"말랑이마다 전용 누름·놓기 효과음")
+	for path in sounds:
+		var clip = arc.stream(path)
+		check(clip is AudioStreamWAV and clip.get_length()>0 and not clip.loop_mode,path+" 재생 가능")
 	var c: Vector2 = game.board.get_global_transform().affine_inverse()*(arc.view().get_global_transform()*arc.view().jelly.center)
+	var before: int = arc.pokes
 	touch(c,4,true)
-	check(arc.pokes==1 and arc.view().jelly.grabs.has(4),"누르면 세고 잡음")
+	check(arc.pokes==before+1 and arc.view().jelly.grabs.has(4),"누르면 세고 잡음")
 	touch(c,4,false)
 	check(arc.view().jelly.grabs.is_empty(),"떼면 놓음")
 	game.go_back()
 	check(game.screen==Mode.ARCADE and arc.in_menu(),"말랑이 방에서 오락실로")
+
+func collect_toys():
+	var arc := game.arcade
+	arc.shelf = Shelf.new(temp+".collection")
+	game.records.data.set_value("tickets","count",5)
+	for expected in [12,5,0]:
+		arc.open(Arcade.WAX)
+		arc.begin(false)
+		var prizes: Array = arc.view().toys
+		check(prizes.size()==12 and prizes.all(func(i): return prizes.count(i)==1),"한 판의 볼 열두 개에 중복 없음")
+		play_all(arc.judge)
+		arc.finish()
+		check(arc.fresh_toys.size()==expected,"개봉쇼 완주 때 미보유 말랑이 %d개"%expected)
+		arc.shelf = Shelf.new(arc.shelf.path)
+		check(arc.shelf.count()==(15 if expected==12 else 20),"재시작해도 수집 개수 유지")
+		if expected==5:
+			arc.visit(arc.fresh_toys[0])
+			check(arc.view().kind==15,"두 번째 판의 첫 새 말랑이는 별 젤리")
+			game.hud.toys[19].pressed.emit()
+			check(arc.view().kind==19 and Shelf.new(arc.shelf.path).setting("toy",-1)==19,"마지막 칸 김밥 선택 저장")
+	# 이전 버전에서 열두 개를 모은 기록에 새 번호만 추가된다.
+	arc.shelf = Shelf.new(temp+".legacy")
+	for i in 12:
+		arc.shelf.add_toy(i)
+	arc.shelf.choose("toy",10)
+	arc.shelf = Shelf.new(arc.shelf.path)
+	arc.open(Arcade.TOY)
+	check(arc.view().kind==10 and arc.shelf.count()==12,"기존 선택과 열두 종 유지")
+	arc.open(Arcade.WAX)
+	arc.begin(false)
+	play_all(arc.judge)
+	arc.finish()
+	check(arc.fresh_toys==range(12,20) and arc.shelf.count()==20,"기존 수집가의 첫 완주에서 새 여덟 종 지급")
 
 func shelf_rules():
 	var file := temp+".broken"
@@ -720,6 +1033,7 @@ func run():
 	chart_rules()
 	judging()
 	late_runs()
+	reasons()
 	rewinding()
 	hearts()
 	fair()
@@ -734,14 +1048,23 @@ func run():
 	root.add_child(game)
 	await process_frame
 	game.set_process(false)
-	var before := FileAccess.get_file_as_string(temp)
+	var before := game.records.data.encode_to_text()
 	screens()
 	opening_beats()
+	empty_taps()
 	playing()
+	game.records.data.set_value("tickets","count",5)
 	falling()
 	squishies()
 	remix()
-	check(FileAccess.get_file_as_string(temp)==before,"정규 방송 기록은 그대로")
+	remix_claw()
+	remix_options()
+	collect_toys()
+	var saved := preload("res://game/records.gd").new(temp).data
+	saved.erase_section("tickets")
+	check(saved.has_section_key("achievements","stat_toy") and saved.has_section_key("achievements","stat_wax"),"오락실 업적을 방송 기록과 별도 섹션에 보관")
+	saved.erase_section("achievements")
+	check(saved.encode_to_text()==before,"정규 방송 기록은 그대로")
 	game.home(0)
 	check(game.arcade.stages.is_empty() and Toys.sheets.is_empty(),"나가면 오락실 그림을 놓음")
 	# 같은 프레임에 여러 곡을 교체했다. 마지막 오디오 정지를 처리한 뒤 종료한다.

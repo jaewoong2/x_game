@@ -34,7 +34,7 @@ func picks() -> void:
 	game.hud.edition_types[1].pressed.emit()
 	game.hud.rates[2].pressed.emit()
 	game.go_back()
-	check(game.mode=="home" and game.hud.level.label.ends_with("하드 121"),"홈 배지에 고른 난이도")
+	check(game.mode=="home" and game.hud.level.label.ends_with("하드 ×1.08"),"홈 배지에 고른 난이도")
 	check(game.hud.level.get_rect().end.x<=game.dial.position.x+8,"긴 배지도 다이얼과 겹치지 않음")
 	check(game.hud.goals.stars==1 and game.hud.goals.crownless,"별은 하드 기록")
 	game.home(1)
@@ -94,6 +94,7 @@ func run() -> void:
 	view.choose_speed(1)
 	check(not view.challenge(),"일반의 기본 빠르기는 본방")
 	view.go()
+	game.hud.skip_lessons.pressed.emit()
 	check(game.mode=="play" and not view.active,"본방으로 시작")
 	complete()
 	check(game.mode=="result" and game.records.best(0)==100 and view.max_speed()==2 and view.hard_open(),"본방 완주로 별과 하드, 가속")
@@ -113,11 +114,14 @@ func run() -> void:
 		complete()
 		check(view.max_speed()==mini(4,i+1),"속도 해금 %d"%i)
 	check(Records.new(path).edition_best("0","live124")==100,"재실행 기록")
-	view.close()
+	game.hud.back.pressed.emit()
+	check(game.mode=="home" and game.picked()==0,"배속 결과에서 방송 선택으로 복귀")
+	game.records.data.set_value("tickets","count",5)
 	picks()
 	for i in 11:
 		game.records.data.set_value(str(i),"rating",80)
 	for i in 13:
+		game.records.data.set_value("tickets","count",5)
 		# 번외편은 2인 교대와 프로 PD를 켜 두어도 혼자 기본 판정으로 한다.
 		game.session.relay = i>=10
 		game.session.tier = Difficulty.Tier.PRO if i>=10 else Difficulty.Tier.NORMAL
@@ -137,11 +141,10 @@ func run() -> void:
 			check(absi(roundi(game.sound.music.stream.get_length()*1000)-game.play.end)<=2,label+" 길이")
 			check(game.sound.tune.size()==game.play.total,label+" 음높이 수")
 			check(game.play.total>count,label+" 하드 타수")
-			if i in [6,7,8,9]:
-				check(game.play.continuous and game.play.total==game.play.notes.size(),label+" 제작실 하드도 첫 박부터 입력")
-				check(game.play.notes.all(func(n): return n in game.play.frame_at(n.at).phrase),label+" 마지막 엇박까지 해당 도구 표시")
-			elif i==11:
-				check(not game.play.continuous and game.play.notes[0].demo,label+" 통역실은 다른 도구로 응답")
+			check(game.play.continuous and game.play.total==game.play.notes.size(),label+" 첫 박부터 입력")
+			check(game.play.notes.all(func(n): return not n.demo and game.play.is_responding(n.at) and n in game.play.frame_at(n.at).phrase),label+" 마지막 엇박까지 직접 입력")
+			if game.play.is_remix:
+				check(game.play.notes.all(func(n): return n.ch==game.play.channel_of(n.at)),label+" 도구와 채널이 바뀌어도 무대와 타격음 일치")
 			count = game.play.total
 			if i==12:
 				check(game.play.end==97500 and game.play.patterns.size()==28,"보스 3막 길이")
@@ -155,6 +158,7 @@ func run() -> void:
 			view.configure()
 		if i==12:
 			view.start()
+			game.play.hearts = false   # 2막 전체를 생략해도 3막 집계까지 검사한다.
 			complete(1)
 			check(not view.result.won and view.result.acts==[100,0,100],"2막 실패")
 		view.close()

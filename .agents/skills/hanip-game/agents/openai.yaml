@@ -1,0 +1,4 @@
+interface:
+  display_name: "테레비트 새 게임 제작"
+  short_description: "조작과 BPM, 전용 음악부터 스티커·업적·엔딩까지 한 편을 설계하고 점검합니다"
+  default_prompt: "$hanip-game 테레비트 새 미니게임의 조작, BPM, 음악, 스티커와 업적 해금 조건을 함께 기획해 줘."

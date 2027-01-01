@@ -31,7 +31,7 @@ func run():
 	var rplay = Round.new(remix_data)
 	check(rplay.is_remix and rplay.bpm==128,"리믹스 128 BPM 설정")
 	check(rplay.intro_ms==1875 and rplay.ending_ms==54375 and rplay.end==56250,"128 BPM 구간 시각")
-	check(rplay.total==45 and game.sound.remix_tune.size()==45,"리믹스 동작 수와 멜로디 수 일치")
+	check(rplay.total==42 and game.sound.remix_tune.size()==42,"리믹스 동작 수와 멜로디 수 일치")
 	for key in remix_data.answers:
 		var g := int(key)
 		var part = Round.new(remix_data,false,g)
@@ -43,14 +43,17 @@ func run():
 	var track: AudioStream = load("res://sound/show5.ogg")
 	check(absf(track.get_length()-56.25)<0.001,"리믹스 음원 길이 56.25초")
 	for key in ["go","fever","super","oops","zap"]:
-		check(game.sound.VOICE.has(key) and game.sound.VOICE[key].get_length()>0.1,"보이스/전환음 "+key)
+		check(game.sound.voice_streams.has(key) and game.sound.voice_streams[key].get_length()>0.1,"보이스/전환음 "+key)
 
 	# 2. 홈 화면에서 바로 리믹스 시작 & 채널 전환 확인
 	game.records.data.set_value("4","rating",50.0)
 	game.home(5)
 	check(game.mode=="home" and game.picked()==5,"다이얼 여섯 번째 칸이 특집 리믹스")
 	game.ui.get_children().filter(func(n): return n is Button and n.text=="방송 시작")[0].pressed.emit()
-	check(game.mode=="play" and game.remix_mode and game.play.is_remix,"리믹스 바로 시작")
+	if game.hud.has("skip_lessons"):
+		game.hud.skip_lessons.pressed.emit()
+	check(game.mode=="play" and game.remix_mode and game.play.is_remix and game.play.practice<0,"리믹스 본방 시작")
+	game.play.hearts = false  # 입력 없이 모든 무대의 배치를 확인한다.
 	check(game.stage.active_channel()==0,"첫 구간은 푸딩 채널")
 
 	# 16개 구간 순회하며 채널 전환과 TV 노이즈/OSD 동작 확인
@@ -96,7 +99,8 @@ func run():
 	check(saw_chat,"10콤보 이상에서 푸딩·직장인에 댓글 한 개 등장")
 	game.update_play(game.play.bar_times[10]+1)
 	check(game.stage.active_channel()==3 and game.effects.chats.all(func(c):return c.text not in game.effects.CHAT_SHOW[0] and c.text not in game.effects.CHAT_SHOW[1]),"펭귄 무대로 넘어가면 이전 댓글 제거")
-	# 9구간의 마지막 입력 뒤 한 박 반 이상 남아 컷인이 다음 준비를 가리지 않는다.
+	# 2인 교대에서는 9구간의 마지막 입력 뒤 컷인이 다음 준비를 가리지 않는다.
+	game.session.relay = true
 	game.start_remix(false)
 	game.effects.reduced = false
 	for n in game.play.notes:
@@ -108,6 +112,7 @@ func run():
 		game.press(n.at, 1, n.kind=="up")
 		game.update_play(n.at+5)
 	check(game.effects.glitch_age==0.0,"큰 콤보가 끊기고 다음 예고까지 여유가 있으면 컬러바 발동")
+	game.session.relay = false
 	for id in 5:
 		game.records.data.set_value(str(id),"rating",60.0)
 	game.home(3)
@@ -127,6 +132,7 @@ func run():
 
 	# 대사는 어느 방송에서도 시범, 내 박자와 앞뒤로 겹치지 않는다. 소리가 늦는 이어폰에서도 같다.
 	for id in 6:
+		game.records.data.set_value("tickets","count",5)
 		for setup in [[0,16],[0,33],[180,16],[180,33]]:
 			var lead: int = setup[0]
 			game.session.kind = game.Kind.REMIX if id==5 else game.Kind.STANDARD
@@ -153,10 +159,8 @@ func run():
 					var to: int = from+game.voice_ms(game.sound.spoken)
 					clean = clean and not game.play.notes.any(func(n): return n.at>from-(30 if n.demo else 100) and n.at<to+50)
 			print("  %d번 방송 대사 %d번, 그중 간다 %d번 (지연 %d, 화면 간격 %dms)"%[id+1,talked,go,lead,setup[1]])
-			if id<5:
-				check(clean and go==0,"%d번 연속 방송에 교대 대사 없음 (지연 %d)"%[id+1,lead])
-			else:
-				check(clean and go>=8,"%d번 방송 대사가 박자를 가리지 않고 빠지지도 않는다 (지연 %d)"%[id+1,lead])
+			check(clean and go==0,"%d번 연속 방송에 교대 대사 없음 (지연 %d)"%[id+1,lead])
+	game.records.data.set_value("tickets","count",5)
 	# 축하 대사를 기다리는 동안 콤보가 끊기면 버린다.
 	game.session.kind = game.Kind.STANDARD
 	game.channel = 0
@@ -175,22 +179,30 @@ func run():
 	game.start_remix(false)
 	game.finish()
 	check("기념 앨범" in labels.call() and not "특별 엔딩 보기" in labels.call(),"특집 결과에서 다른 방송의 보상을 권하지 않는다")
+	check(game.hud.has("watch") and game.hud.watch.text=="시범 보기","특집 결과 아래에 시범 보기 링크 표시")
+	var left_before: int = game.tickets.left()
+	game.hud.watch.pressed.emit()
+	check(game.mode=="play" and game.play.watch and game.remix_mode and game.tickets.left()==left_before,"결과 아래 시범 보기는 시청권 없이 특집 시범 시작")
+	game.finish()
+	check(not game.hud.has("watch") and "다시 보기" in labels.call(),"시범 결과에는 시범 보기 중복 없이 다시 보기만 표시")
 	game.home(5)
 	game.practice(0)
 	game.resume()
 	game.finish()
 	game.exit_practice()
 	check(game.picked()==5,"특집 연습을 마치면 특집 채널로 돌아온다")
-	# 교대가 남은 2인 방송은 멈췄다가 이어 해도 "간다!"가 다시 나온다.
+	# 2인 방송은 멈췄다가 이어 해도 시범 뒤 첫 입력 앞에 원·투가 다시 나온다.
 	game.session.kind = game.Kind.STANDARD
-	game.channel = 0
+	game.channel = game.Track.MOCHI
 	game.session.relay = true
-	game.begin(false)
+	check(game.begin(false),"차례 구령이 있는 떡메치기 교대 시작")
 	for again in 2:
-		game.sound.spoken = ""
-		for t in range(2000,game.play.turn_at(0),16):
+		var calls = game.voice.calls
+		var first: int = game.play.phrases[1][0].at
+		check(calls.next==0 and calls.events[0].name=="one" and calls.events[1].name=="two","이어 해도 첫 구령부터 %d"%again)
+		for t in range(2000,first-game.lead,16):
 			game.update_play(t)
-		check(game.sound.spoken=="go","이어 해도 차례 앞의 대사 %d"%again)
+		check(calls.next==2 and calls.last_end<first and calls.events[0].at>game.play.phrases[0][-1].at and calls.events[1].target==first and game.sound.cue_fx.playing,"시범 뒤 첫 타를 예고 %d"%again)
 		game.start_ms = 2000
 		game.play.rewind(2000)
 		game.resume()

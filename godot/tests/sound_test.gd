@@ -54,8 +54,10 @@ func check_tracks() -> void:
 	var tracks: Array = shows.duplicate()
 	for name in ["remix"]+Catalog.DESK_FILES:
 		tracks.append(JSON.parse_string(FileAccess.get_file_as_string("res://game/%s.json"%name)))
-	for i in tracks.size():
-		var play := fresh(i,tracks[i])
+	for place in tracks.size():
+		# 제작실은 다이얼 순서와 음원 번호가 다르다.
+		var i: int = place if place<Catalog.CHANNELS else Catalog.desk_track(place-Catalog.CHANNELS)
+		var play := fresh(i,tracks[place])
 		check(sound.music.stream is AudioStreamOggVorbis and not sound.music.stream.loop,"%d번 Vorbis 본방"%i)
 		check(absf(sound.music.stream.get_length()*1000-play.end)<2.0,"%d번 채보와 재생 길이"%i)
 		check(play.total>0 and play.notes.size()==2*play.total and sound.tune.size()==play.total,"%d번 시범·응답·음높이 수"%i)
@@ -72,10 +74,11 @@ func check_tracks() -> void:
 		check(sound.tunes[i].all(func(n): return absf(n)<=12),"멜로디가 한 옥타브 안에 있다")
 		check(absf(sound.music.stream.get_length()-play.end/1000.0)<0.06 and sound.hit_sound.get_length()<0.35,"%d번 음악과 타격음 길이"%(i+1))
 
-	for i in 6:
-		var play := Round.new(shows[i%5],false,-1,i==5,i<5)
-		sound.setup(i%5,i<5,i==5)
-		var label := "체리" if i==5 else "%d번 연속판"%i
+	for i in 7:
+		var track := i if i<6 else 0
+		var play := Round.new(tracks[track],false,-1,i==6,true)
+		sound.setup(track,true,i==6)
+		var label := "체리" if i==6 else "%d번 연속판"%i
 		check(sound.music.stream is AudioStreamOggVorbis and not sound.music.stream.loop,label+" 전용 Vorbis")
 		check(absf(sound.music.stream.get_length()*1000-play.end)<2.0,label+" 채보와 재생 길이")
 		var order := 0
@@ -84,10 +87,27 @@ func check_tracks() -> void:
 				order += 1
 		check(order==play.total and order==sound.tune.size(),label+" 타격 순서와 음높이 수")
 
+func check_pudding_voices() -> void:
+	var voices := [load("res://sound/song0.wav"),load("res://sound/song0b.wav")]
+	for mode in ["solo","duo","hard"]:
+		sound.setup(Catalog.Track.PUDDING,mode!="duo",false,"_hard0" if mode=="hard" else "")
+		var alternating := true
+		for order in sound.tune.size():
+			alternating = alternating and sound.response_note(order)==voices[order%2]
+		check(alternating and sound.use_turn_calls(false),mode+" 푸딩 탱·글과 차례 구령")
+		check(sound.hit_sound==load("res://sound/pudding_spoon.wav"),mode+" 푸딩 숟가락 접점만 사용")
+		check(sound.sample("miss")==load("res://sound/miss.wav"),mode+" 푸딩 원래 실패음")
+	sound.setup(Catalog.Track.PUDDING,true,true)
+	check(sound.hit_sound==load("res://sound/hit0.wav"),"체리 특집은 기존 타격음 유지")
+	check(sound.response_note(1)==load("res://sound/tune0.wav") and sound.use_turn_calls(true),"체리 특집은 기존 악기와 구령 유지")
+	sound.setup(Catalog.Track.REMIX,true)
+	check(sound.response_note(0,Catalog.Track.PUDDING)==load("res://sound/tune0.wav"),"리믹스의 푸딩 악기 유지")
+
 func run() -> void:
 	sound = Sound.new()
 	root.add_child(sound)
 	check_tracks()
+	check_pudding_voices()
 	check(sound.music.bus==&"BGM" and sound.lobby.bus==&"BGM" and sound.jingle.bus==&"BGM","배경음 버스")
 	check(sound.fx.bus==&"SFX" and sound.tap.bus==&"SFX" and sound.fx.stream.polyphony==32,"효과음 버스와 동시 발음")
 	check(sound.cue_fx.bus==&"Voice","음성 버스")
@@ -105,13 +125,14 @@ func run() -> void:
 	check(sound.last=="shine" or sound.last=="hit","맞히면 타격음")
 	check(heard(4125)=="","맞힌 박에는 실패음이 없다")
 	press(play,4500)
-	check(sound.last=="oops","쉬는 박에 누르면 헛친 소리")
+	check(sound.last=="","쉬는 박에는 실패음 없음")
 	check(heard(5120)=="" and heard(5121)=="miss" and heard(5140)=="","놓친 박은 판정이 끝난 뒤 한 번만")
-	# 같은 입력으로 헛침과 놓침이 모두 생기더라도 첫 소리만 남긴다.
+	# 시점을 벗어난 탭은 놓침이 확정될 때만 실패음이 난다.
 	play = synthetic()
 	press(play,4000)
+	sound.last = ""
 	press(play,4850)
-	check(sound.last=="oops" and heard(5121)=="","150ms 빠른 탭을 실패음으로 다시 알리지 않는다")
+	check(sound.last=="" and heard(5121)=="miss","150ms 빠른 탭 뒤 시간 초과로 한 번만 알림")
 	play = synthetic()
 	press(play,4150)
 	check(sound.last=="miss","150ms 늦은 탭은 놓침 뒤에 헛침을 겹치지 않는다")

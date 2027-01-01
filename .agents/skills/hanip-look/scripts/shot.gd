@@ -4,9 +4,10 @@ extends SceneTree
 # ./scripts/run-godot.command --audio-driver Dummy --script "$PWD/.agents/skills/hanip-look/scripts/shot.gd" -- 출력폴더 390x744,360x640 title home:2 play:2:9000
 const Difficulty = preload("res://game/difficulty.gd")
 const Records = preload("res://game/records.gd")
+const Catalog = preload("res://game/show_catalog.gd")
 const ALL := ["title","home:0","home:5","settings","album","play:0:6500","play:1:6500","play:2:6500","play:3:6500","play:4:6500","practice:0:0","pause:0:6500","result:0"]
 # 상태를 연 뒤 게임이 있어야 할 mode. 창이 뒤로 밀리면 게임이 스스로 일시정지하므로 다시 연다.
-const MODES := {"lives":"play","duo_lives":"play","down":"play","pro":"play","wave":"play","pro_result":"result","fail":"result","duo_fail":"result","play":"play","practice":"countdown","result":"result"}
+const MODES := {"coin":"offer","coin_shop":"offer","coin_bought":"offer","coin_encore":"offer","lives":"play","duo_lives":"play","down":"play","pro":"play","wave":"play","pro_result":"result","fail":"result","duo_fail":"result","play":"play","practice":"countdown","result":"result"}
 var game
 var temp := "user://look-%d.cfg"%OS.get_process_id()   # 여러 개를 동시에 돌려도 겹치지 않게
 var failed := 0
@@ -39,6 +40,7 @@ func open(state: String) -> bool:
 	game.session.relay = part[0] in ["duo_fail","duo_lives"]
 	game.guide = false
 	game.editions.picks.clear()
+	game.coins.opened = false   # 앞 상태에서 연 충전 창을 남기지 않는다.
 	if part[0] in ["pro","pro_result","pro_options"]:
 		game.records.data.set_value("0","rating",90)
 		game.session.tier = Difficulty.Tier.PRO
@@ -73,16 +75,16 @@ func open(state: String) -> bool:
 			game.begin(false)
 			await wait(0.3)
 			jump(ms)
-		"lives","duo_lives","down","down_result":   # 직접 하는 방송. 네 박 중 하나를 놓친 모습, 목숨이 다 된 모습과 그 결과. 10~12는 번외편 셋이다.
+		"lives","duo_lives","down","down_result":   # 직접 하는 방송. 네 박 중 하나를 놓친 모습, 목숨이 다 된 모습과 그 결과. 6~11은 제작실, 12~14는 번외편 셋이다.
 			game.records.data.set_value("5","rating",75)
-			if channel>=10:
+			if channel>=12:
 				game.home(0)
-				game.editions.select(channel-10)
+				game.editions.select(channel-12)
 				game.editions.go()
 			elif channel>=6:
-				for id in range(7,11):
+				for id in range(7,13):
 					game.records.data.set_value(str(id),"rating",75)
-				game.start_studio(false,channel-6)
+				game.start_studio(false,Catalog.desk_index(channel))
 			else:
 				game.home(channel)
 				game.begin(false)
@@ -97,6 +99,40 @@ func open(state: String) -> bool:
 			await process_frame
 			if part[0]=="down_result":
 				await wait(3.0)
+		"coin","coin_shop","coin_bought":   # 이어하기 카드, 코인이 없어 연 충전 창, 1개를 산 직후. 채널과 탈락할 무렵의 시각을 적는다.
+			game.records.data.set_value("coins","count",3 if part[0]=="coin" else 0)
+			game.home(channel)
+			game.begin(false)
+			await wait(0.3)
+			for n in game.play.notes:
+				if not n.demo and n.at<ms:
+					game.play.tap(n.at,1,n.kind=="up")
+			jump(ms+6000)
+			await wait(1.8)
+			if part[0]!="coin":
+				game.coins.use()
+			if part[0]=="coin_bought":
+				game.coins.buy(1,game.sponsor.link.coin_price(1))
+				await wait(1.0)
+		"coin_encore":   # 광고와 코인을 함께 고르는 앙코르
+			game.records.data.set_value("5","rating",75)
+			game.records.data.set_value("coins","count",3)
+			game.home(5)
+			game.start_encore()
+			await wait(0.3)
+			for n in game.play.notes:
+				if not n.demo and n.at<ms:
+					game.play.tap(n.at,1,n.kind=="up")
+			jump(ms+6000)
+			await wait(0.3)
+		"coin_arcade":   # 오락실 번호를 적는다.
+			game.records.data.set_value("coins","count",3)
+			game.arcade.open(channel)
+			game.arcade.begin(false)
+			await wait(0.5)
+			game.arcade.judge.lives = 0
+			game.arcade.fall(ms)
+			await wait(1.5)
 		"wave":
 			game.records.data.set_value("5","rating",75)
 			game.home(5)
@@ -110,9 +146,12 @@ func open(state: String) -> bool:
 				game.next_encore_wave(game.play.ending_ms)
 		"title": game.title()
 		"home": game.home(channel)
-		"settings":
+		"settings":   # settings:cues처럼 적으면 그 줄의 목록을 펼친다.
 			game.home(0)
 			game.settings()
+			if part.size()>1:
+				await wait(0.3)
+				game.hud[part[1]].pressed.emit()
 		"album":
 			game.home(0)
 			game.album(channel)
@@ -123,7 +162,15 @@ func open(state: String) -> bool:
 		"practice":
 			game.home(channel)
 			game.practice(ms)
+		"endings":   # 엔딩을 모두 모은 앨범
+			for id in Catalog.ROWS:
+				game.records.data.set_value(str(id),"rating",95)
+			game.home(0)
+			game.album(-1)
 		"result","pro_result","fail","duo_fail":
+			if channel>=6:
+				for id in range(7,13):
+					game.records.data.set_value(str(id),"rating",75)
 			game.home(channel)
 			game.begin(false)
 			await wait(0.3)

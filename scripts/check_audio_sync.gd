@@ -11,10 +11,14 @@ var seeks := 0
 
 func _initialize() -> void:
 	for i in Catalog.CHANNELS+Catalog.DESKS:
-		check_track(i)
-		if i!=Catalog.Track.REMIX:
-			check_track(i,true)
-	check_track(0,false,true)
+		check_track(Content.song(i))
+		check_track(Content.song(i,true))
+		check_track("res://sound/show_hard%d.ogg"%i)
+	check_track(Content.song(0,false,true))
+	var editions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/editions.json"))
+	for show in editions.specials:
+		for suffix in ["","_hard"]:
+			check_track("res://sound/show_%s%s.ogg"%[show.id,suffix])
 	check_clock()
 	print("Ogg 시크 %d개와 시계 보정 검사, 실패 %d개"%[seeks,errors])
 	quit(1 if errors else 0)
@@ -24,8 +28,7 @@ func check(ok: bool, label: String) -> void:
 		errors += 1
 		printerr("실패  ",label)
 
-func check_track(i: int, continuous := false, cherry := false) -> void:
-	var path := Content.song(i,continuous,cherry)
+func check_track(path: String) -> void:
 	var stream: AudioStreamOggVorbis = load(path)
 	var straight := stream.instantiate_playback()
 	straight.start()
