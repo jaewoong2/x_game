@@ -4,9 +4,10 @@ extends "res://game/arcade/arcade_stage.gd"
 const Jelly = preload("res://game/arcade/jelly.gd")
 const DESK := "res://art/arcade/desk.png"
 const SEAM := 574.0
+const CLEAN := 376.0     # 창문과 선반 아래, 빈 벽이 시작하는 높이
 const TRAY := 176.0
 signal felt(what: String, power: float)
-var desk: Texture2D = load(DESK)
+var desk: Texture2D
 var jelly: Jelly
 var kind := 3
 var owned := func(_i): return true
@@ -18,6 +19,9 @@ var quiet := 0.0
 var taut := false
 var marks: Array = []     # 누른 자리에 남는 동그라미
 static var alphas := {}
+
+func _init(installed := {}) -> void:
+	desk = load(installed.get(DESK,DESK))
 
 func choose(index: int) -> void:
 	kind = index
@@ -68,7 +72,8 @@ func _process(delta: float) -> void:
 		felt.emit("stretch",far)
 	elif far<1.2:
 		taut = false
-	marks = marks.filter(func(m): return clock-m[1]<0.35)
+	while not marks.is_empty() and clock-marks[0][1]>=0.35:
+		marks.pop_front()
 	queue_redraw()
 
 func press(id: int, at: Vector2) -> bool:
@@ -95,13 +100,14 @@ func tray(index: int) -> Rect2:
 	return Rect2(20+(index%6)*wide,size.y-TRAY+22+(index/6)*70,wide,68)
 
 func _draw() -> void:
-	room(desk,SEAM)
+	room(desk,SEAM,CLEAN)
 	if not jelly:
 		return
-	var foot := Vector2(jelly.center.x,floor_y()+3)
 	var high := clampf((floor_y()-jelly.center.y)/jelly.size.y-0.5,0,3)
-	draw_set_transform(foot,0,Vector2(1,0.17))
-	draw_circle(Vector2.ZERO,jelly.size.x*(0.52-0.07*high),Color(0.13,0.12,0.3,0.28-0.05*high),true,-1,true)
+	var radius := minf(jelly.span.x,jelly.size.x)*(0.5-0.07*high)
+	var foot := Vector2(clampf(jelly.center.x,radius,size.x-radius),floor_y()-6)
+	draw_set_transform(foot,0,Vector2(1,0.11))
+	draw_circle(Vector2.ZERO,radius,Color(0.13,0.12,0.3,0.28-0.05*high),true,-1,true)
 	draw_set_transform(Vector2.ZERO)
 	jelly.draw(self,Toys.sheet(kind))
 	for m in marks:

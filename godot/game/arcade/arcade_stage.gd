@@ -2,6 +2,7 @@ extends Control
 
 # 오락실 무대의 공통 부분. 판정은 judge가 정하고 무대는 읽기만 한다. 가운데는 늘 size.x/2다.
 const Palette = preload("res://game/palette.gd")
+const CountIn = preload("res://game/ui/count_in.gd")
 const Judge = preload("res://game/arcade/judge.gd")
 const Toys = preload("res://game/arcade/toys.gd")
 const INK := Palette.INK
@@ -12,6 +13,7 @@ const LIGHT := Palette.LIGHT
 const FONT := Palette.FONT
 var judge: Judge
 var t := 0
+var demo_age := -1    # 시범 타격 후 지난 ms. 판정과 입력 상태는 그대로 둔다.
 var reduced := false
 var live := false      # 직접 치는 화면이면 참. TV 미리보기와 결과에서는 거짓이다.
 var still := false     # 결과의 TV에 놓는 그림
@@ -27,6 +29,11 @@ func setup(play: Judge) -> void:
 
 func refresh(ms: int) -> void:
 	t = ms
+	demo_age = -1
+	if live and not reduced and judge and not judge.notes.is_empty():
+		var left: int = judge.notes[0].at-ms
+		if left>0 and left<=roundi(3*judge.beat):
+			demo_age = roundi(CountIn.beats_left(left,judge.beat)*judge.beat)-left
 	queue_redraw()
 
 func react(_events: Array[Dictionary], _ms: int) -> void:
@@ -42,9 +49,14 @@ func line() -> float:
 	return roundf(size.y*0.345)
 
 # 벽은 비율을 지키고 바닥만 화면 높이에 맞춰 늘린다. seam은 원화에서 벽이 끝나는 높이다.
-func room(art: Texture2D, seam: float) -> void:
+# clean 아래의 벽에는 소품이 없다. TV처럼 낮은 화면에서 소품이 중간에 잘리면 빈 벽만 쓴다.
+func room(art: Texture2D, seam: float, clean := INF) -> void:
 	var k := size.x/art.get_width()
 	var top := line()-seam*k
+	if top<0 and -top/k<clean and clean<seam:
+		draw_texture_rect_region(art,Rect2(0,0,size.x,line()),Rect2(0,clean,art.get_width(),seam-clean))
+		draw_texture_rect_region(art,Rect2(0,line(),size.x,size.y-line()),Rect2(0,seam,art.get_width(),art.get_height()-seam))
+		return
 	if top>0:
 		draw_texture_rect_region(art,Rect2(0,0,size.x,top+1),Rect2(0,0,art.get_width(),6))
 	draw_texture_rect_region(art,Rect2(0,top,size.x,seam*k),Rect2(0,0,art.get_width(),seam))
