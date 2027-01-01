@@ -19,8 +19,8 @@ func _initialize():
 		feet[name] = []
 		for i in boxes[name].size():
 			var b: Array = boxes[name][i]
-			# 뛰는 펭귄은 두 발의 높이가 달라 아래쪽을 넓게 본다.
-			var share := 0.3 if name == "penguin" and i == 3 else 0.06
+			# 뛰는 펭귄과 다리 드는 타자·투수는 발 높이가 달라 아래쪽을 넓게 본다.
+			var share := 0.3 if name == "penguin" and i == 3 else (0.14 if name in ["baseball","baseball_props"] and i == 1 else 0.06)
 			var low := 99999
 			var high := 0
 			for y in range(int(b[1]+b[3]*(1-share)),int(b[1]+b[3])):

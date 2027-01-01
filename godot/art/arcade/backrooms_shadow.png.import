@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://5bd8ia32k1f3"
-path="res://.godot/imported/backrooms_shadow.png-801f7d30d6a3adeb09cb87a94ba789b0.ctex"
+path.s3tc="res://.godot/imported/backrooms_shadow.png-801f7d30d6a3adeb09cb87a94ba789b0.s3tc.ctex"
+path.etc2="res://.godot/imported/backrooms_shadow.png-801f7d30d6a3adeb09cb87a94ba789b0.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://art/arcade/backrooms_shadow.png"
-dest_files=["res://.godot/imported/backrooms_shadow.png-801f7d30d6a3adeb09cb87a94ba789b0.ctex"]
+dest_files=["res://.godot/imported/backrooms_shadow.png-801f7d30d6a3adeb09cb87a94ba789b0.s3tc.ctex", "res://.godot/imported/backrooms_shadow.png-801f7d30d6a3adeb09cb87a94ba789b0.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

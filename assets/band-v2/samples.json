@@ -1,0 +1,80 @@
+{
+  "skank": {
+    "midi": 60.04
+  },
+  "melodica": {
+    "midi": 72.04
+  },
+  "rimshot": {
+    "midi": null
+  },
+  "conga_hi": {
+    "midi": null
+  },
+  "conga_lo": {
+    "midi": null
+  },
+  "gayageum": {
+    "midi": 62.02
+  },
+  "daegeum": {
+    "midi": 74.11
+  },
+  "kkwaenggwari": {
+    "midi": null
+  },
+  "buk": {
+    "midi": null
+  },
+  "janggu_hi": {
+    "midi": null
+  },
+  "sub808": {
+    "midi": 38.0
+  },
+  "trap_hat": {
+    "midi": null
+  },
+  "trap_clap": {
+    "midi": null
+  },
+  "surf": {
+    "midi": 52.09
+  },
+  "surf_hi": {
+    "midi": 64.02
+  },
+  "rock_kick": {
+    "midi": null
+  },
+  "rock_snare": {
+    "midi": null
+  },
+  "ride": {
+    "midi": null
+  },
+  "floor_tom": {
+    "midi": null
+  },
+  "trot_lead": {
+    "midi": 69.01
+  },
+  "accordion": {
+    "midi": 69.03
+  },
+  "techno_kick": {
+    "midi": null
+  },
+  "techno_clap": {
+    "midi": null
+  },
+  "techno_hat": {
+    "midi": null
+  },
+  "techno_open": {
+    "midi": null
+  },
+  "pluck_bass": {
+    "midi": 44.98
+  }
+}

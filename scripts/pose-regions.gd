@@ -3,7 +3,7 @@ extends SceneTree
 # ./scripts/run-godot.command --headless --script "$PWD/scripts/pose-regions.gd"
 # 3열 2행으로 그린 원화에서 투명 여백을 뺀 좌표를 기록한다. 원본 PNG는 바꾸지 않는다.
 const FOLDER := "res://art/poses/"
-const SHEETS := ["office", "penguin", "rice", "gimbap", "props", "mochi"]
+const SHEETS := ["office", "penguin", "rice", "gimbap", "props", "mochi", "baseball", "baseball_props"]
 
 func _initialize():
 	var boxes := {}

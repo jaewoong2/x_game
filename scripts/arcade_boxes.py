@@ -10,7 +10,7 @@ from PIL import Image
 
 ART = Path(__file__).resolve().parent.parent/'godot/art/arcade'
 out = {}
-for name, cols, rows in (('burger', 4, 3), ('squish1', 3, 2), ('squish2', 3, 2)):
+for name, cols, rows in (('burger', 4, 3), ('squish1', 3, 2), ('squish2', 3, 2), ('squish3', 4, 2)):
     alpha = np.array(Image.open(ART/f'{name}.png').convert('RGBA'))[..., 3] > 60
     h, w = alpha.shape; cells = []
     for r in range(rows):
