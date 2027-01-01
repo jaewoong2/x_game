@@ -40,7 +40,7 @@ func check_cues(stage, shows):
 		var end := roundi(pudding.bar_starts[i]+pudding.bar_spans[i])
 		for at in [start,end-1]:
 			stage.refresh(at,pudding.result(at))
-			check(pudding.group_of(at)==i and stage.twins_on()==(i>=4 and i<10),"114 BPM %d구간 접시 경계 %dms"%[i+1,at])
+			check(pudding.group_of(at)==i and stage.twins_on()==(i>=4 and i<10),"112 BPM %d구간 접시 경계 %dms"%[i+1,at])
 		if i>=12:
 			var handoff := roundi(pudding.bar_starts[i]+2*pudding.beat_ms)
 			stage.refresh(handoff-340,pudding.result(handoff-340))
@@ -93,7 +93,7 @@ func check_twists(stage, shows):
 		var when := at+roundi((i-2)*penguins.step_ms*0.32)
 		check(Cast.relay(penguins,when)[i]==1 and (i!=2 or Cast.cue_at(penguins,when)==Cast.Cue.BEAT),"펭귄 %d번째 박수 순서"%(i+1))
 	var knife := Round.new(shows[4])
-	var rest := knife.turn_at(5)+roundi(4*knife.step_ms)
+	var rest := knife.turn_at(9)+roundi(4*knife.step_ms)
 	check(Cast.twist(knife,rest,4,false)==1 and Cast.cue_at(knife,rest)==Cast.Cue.REST and Cast.twist(knife,rest+235,4,false)==0,"김밥은 연타 뒤 쉼표에서만 칼을 눕힌다")
 
 func check_impact(stage, shows):

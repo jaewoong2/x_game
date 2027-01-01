@@ -21,7 +21,36 @@ func wait_for_preview(content: Content) -> void:
 		if content.pending.is_empty():
 			break
 		await process_frame
-	check(content.pending.is_empty(),"특집 미리 읽기 완료")
+	check(content.pending.is_empty(),"미리 읽기 완료")
+
+func dial_checks(game: BroadcastGame, content: Content) -> void:
+	game.home(Track.PUDDING)
+	var dial = game.dial
+	var center: Vector2 = dial.center()
+	var first := Content.room(Track.OFFICE)
+	dial.press(1,center)
+	check(first in content.hinted and game.picked()==Track.PUDDING,"손잡이를 누르면 선택 전 다음 편 그림만 요청")
+	dial.release(1,center,true)
+	await wait_for_preview(content)
+	check(content.textures.is_empty() and game.picked()==Track.PUDDING,"취소 후 늦게 끝난 요청은 버림")
+	dial.press(2,center)
+	await wait_for_preview(content)
+	check(content.textures.has(first) and game.stage.channel==Track.PUDDING,"원화 준비 중에는 푸딩 유지")
+	var ready: WeakRef = weakref(content.textures[first])
+	dial.release(2,center)
+	check(ready.get_ref()!=null and game.stage.cast.scenery==ready.get_ref() and content.hinted.is_empty(),"떼면 준비한 원화로 방송 전환")
+	var kept := content.textures.keys()
+	var rim: Vector2 = center+Vector2.UP.rotated(dial.step*Track.PENGUIN)*dial.size.x*0.43
+	dial.press(3,rim)
+	await wait_for_preview(content)
+	check(content.textures.has(Content.room(Track.PENGUIN)),"둘레는 누른 눈금의 방송 준비")
+	dial.let_go()
+	check(content.textures.size()==kept.size() and content.textures.has_all(kept),"다이얼을 놓으면 기존 방송과 공유 그림만 유지")
+	dial.press(4,center)
+	game.begin(true)
+	await wait_for_preview(content)
+	check(content.hinted.is_empty() and content.textures.size()==kept.size() and content.textures.has_all(kept),"본방 시작 시 다음 편 그림 해제")
+	game.title()
 
 func run() -> void:
 	var game = preload("res://main.tscn").instantiate()
@@ -36,16 +65,18 @@ func run() -> void:
 	var stage = game.stage
 	var content: Content = stage.cast.content
 	var studio = stage.studio_cast
-	var counts := [0,3,4,2,3,11,5,6,5,7]
+	await dial_checks(game,content)
+	var counts := [0,3,4,3,3,11,5,6,5,7]
 	for id in counts.size():
 		var files := Content.images(id)
 		check(files.size()==counts[id],"%d번 무대별 그림 수" % id)
 		check(FileAccess.file_exists(Content.chart(id)) and FileAccess.file_exists(Content.tune(id)) and ResourceLoader.exists(Content.song(id)),"%d번 채보·음높이·본방 파일" % id)
 		game.home(id)
 		game.begin(true)
-		check(game.sound.music.stream.resource_path==Content.song(id,id==Track.PUDDING),"%d번 자동 보기 음원" % id)
+		check(game.sound.music.stream.resource_path==Content.song(id,id<Catalog.REGULAR),"%d번 자동 보기 음원" % id)
 		check(content.textures.size()==files.size() and content.textures.has_all(files.keys()) and not content.textures.values().has(null),"%d번 재생 전 필요한 원화만 준비" % id)
 		await process_frame
+	check(Content.images(Track.PENGUIN).has(Content.pose("props")),"체육관 매트를 재생 전 준비")
 	game.home(Track.PUDDING)
 	check(game.sound.music.stream==null,"홈에서 지난 곡 참조 해제")
 	check(content.textures.is_empty() and studio.panel_box.texture==null and studio.buzzer==null and studio.captions.sheet==null and studio.cutins.sheet==null,"제작실을 나가면 콘솔과 도구 해제")

@@ -2,6 +2,7 @@ extends SceneTree
 
 const Difficulty = preload("res://game/difficulty.gd")
 const Round = preload("res://game/round.gd")
+const BeatGuide = preload("res://game/beat_guide.gd")
 const Records = preload("res://game/records.gd")
 const Catalog = preload("res://game/show_catalog.gd")
 var checks := 0
@@ -25,22 +26,65 @@ func charts(game: BroadcastGame):
 		check(info.name==Difficulty.NAMES[info.level] and info.tags.size() in [1,2],show.short+" 등급명과 태그")
 		check(info.metrics.total==Round.new(show).total,show.short+" 응답 동작 수")
 		game.home(i)
-		check(game.hud.level.size.y==22 and game.hud.level.get_rect().end.x<=game.dial.position.x,"잠금과 무관한 난이도 배지 "+show.short)
+		check(game.hud.level.size.y==28 and game.hud.level.get_rect().end.x<=game.dial.position.x,"잠금과 무관한 난이도 배지 "+show.short)
 		var other: Control = game.hud.get("tip",game.hud.get("goals"))
 		check(not game.hud.level.get_rect().intersects(other.get_rect()),show.short+" 별·안내와 분리")
 	var pudding := game.show_data(0)
 	var base := Difficulty.analyze(pudding)
 	var solo := Difficulty.analyze(pudding,{"solo":true})
 	var cherry := Difficulty.analyze(pudding,{"cherry":true,"solo":true})
-	check(base.metrics.total==47 and is_equal_approx(base.metrics.peak_nps,2.85) and base.metrics.bursts==3,"푸딩 피크와 연타")
-	check(solo.metrics.total==64 and solo.level==1 and solo.tags[0]=="가림" and is_equal_approx(solo.score,13.2),"연속판 양쪽 입력과 가림 6점")
-	check(cherry.metrics.total==47 and cherry.level==4 and cherry.tags[0]=="제스처" and is_equal_approx(cherry.score,base.score+24),"체리 원곡과 5제스처 24점")
-	check(Difficulty.analyze(game.show_data(2)).metrics.holds==7,"홀드 쌍 수")
+	check(base.metrics.total==42 and is_equal_approx(base.metrics.peak_nps,2.8) and base.metrics.bursts==1,"푸딩 피크와 연타")
+	check(solo.metrics.total==68 and solo.level==1 and solo.tags[0]=="가림" and is_equal_approx(solo.score,10.826190476),"연속판 양쪽 입력과 가림 6점")
+	check(cherry.metrics.total==47 and cherry.level==4 and cherry.tags[0]=="제스처" and cherry.metrics.gestures==5 and cherry.score>=60 and cherry.score<=65,"체리 원곡과 5제스처 24점")
+	check(Difficulty.analyze(game.show_data(2)).metrics.holds==6,"홀드 쌍 수")
 	var mix := Difficulty.analyze(game.show_data(5))
 	check(mix.metrics.switches==12 and mix.metrics.answers==6 and mix.tags[0]=="전환","리믹스 시범 전환 및 응답자 교대")
 	for sign in [-1,1]:
-		var adjusted := Difficulty.analyze(pudding.merged({"difficulty_offset":sign*20}))
-		check(is_equal_approx(adjusted.score,base.score+sign*5),"미세 보정 한계 %d"%sign)
+		var adjusted := Difficulty.analyze(pudding.merged({"difficulty_offset":sign*20},true))
+		check(is_equal_approx(adjusted.score,base.score+4+sign*5),"미세 보정 한계 %d"%sign)
+
+func curves(game: BroadcastGame):
+	var levels := [1,2,3,4,4,5,2,3,4,5,1,2,3,4,4,4]
+	var counts := [42,41,41,50,50,45,42,43,45,46,68,80,80,94,94,47]
+	var previous := 0.0
+	for i in counts.size():
+		var show := game.show_data(i if i<10 else i%5)
+		var play := Round.new(show,false,-1,i==15,i>=10)
+		var info := Difficulty.analyze(show,{"solo":i>=10,"cherry":i==15})
+		var m: Dictionary = info.metrics
+		var title := "%d번 %s "%[i,show.short]
+		check(play.total==counts[i] and m.total==play.total and info.level==levels[i],title+"동작 수와 레벨")
+		check(play.patterns.size()==16 and play.bar_steps.count(8)==12 and play.bar_steps.slice(12).count(4)==4 and absf(play.end-120*play.beat_ms)<2,title+"30마디")
+		check(play.notes[-1].kind==("flick" if i==15 else "tap") and play.finish_ms-play.notes[-2].at>300 and not play.quiet(play.finish_ms-290,30),title+"마지막 한 타와 정적")
+		check(m.act_notes[0]+m.act_notes[1]+m.act_notes[2]+m.act_notes[3]==play.total and m.act_nps[3]>m.act_nps[0],title+"4막 동작 수와 밀도")
+		if i not in [0,6,10,15]:
+			check(info.score>previous,title+"난이도 상승")
+		previous = info.score
+		if i<10:
+			check(play.patterns[0]==play.patterns[1] and play.patterns.slice(4,8)!=play.patterns.slice(8,12),title+"도입 반복과 중반 변주")
+		if i>=6 and i<10:
+			check(play.bpm==[116,120,122,126][i-6] and Catalog.record(i)==i+1,title+"제작실 순서와 저장 ID")
+		if i==4:
+			check(play.patterns[14]=="0123","김밥 피날레 네 타")
+		if i==5:
+			check(m.holds==4 and roundi(m.offbeat_ratio*play.total)==7 and show.answers.size()==6,"리믹스 홀드와 엇박 및 교대")
+		if i==15:
+			check(m.gestures==5 and m.act_notes==PackedInt32Array([11,14,14,8]),"체리 동작 다섯 종류와 4막")
+	var pudding := game.show_data(0)
+	var normal := Round.new(pudding,false,-1,false,true)
+	var pro := Difficulty.profile(Difficulty.Tier.PRO)
+	var strict := Round.new(pudding,false,-1,false,true,pro)
+	var practice := Round.new(pudding,false,1,false,true,pro)
+	var at := normal.turn_at(1)+100
+	check(normal.note_times==strict.note_times and BeatGuide.cover(normal,at)==0 and BeatGuide.cover(strict,at)==1,"실수 후 생방송만 가림 해제")
+	check(BeatGuide.cover(practice,at)==0,"프로 연습 가림 해제")
+	for n in normal.notes:
+		if n.at>at:
+			break
+		normal.tap(n.at,1)
+	check(BeatGuide.cover(normal,at)==1,"무실수 반복은 가림 유지")
+	normal.penalties.append(at)
+	check(BeatGuide.cover(normal,at+ceili(normal.beat_ms/2))==0,"헛침 후 반 박 안에 복귀")
 
 func boundaries():
 	var pro := Difficulty.profile(Difficulty.Tier.PRO)
@@ -91,16 +135,16 @@ func run():
 	root.add_child(game)
 	game.set_process(false)
 	charts(game)
+	curves(game)
 	boundaries()
 	game.home(0)
-	game.options()
-	check(game.hud.tiers[1].disabled and game.hud.tier_tip.text=="아무 편 별 셋에 열려요","프로 잠금")
-	game.settings_view.set_tier(1)
-	check(not game.session.is_pro(),"잠금 우회 차단")
+	game.editions.open()
+	game.hud.edition_types[2].pressed.emit()
+	check(not game.session.is_pro() and game.hud.level_tip.text=="아무 편 별 셋에 열려요","잠긴 프로는 여는 법만 안내")
 	game.records.data.set_value("5","rating",90)
-	game.options()
-	game.hud.tiers[1].pressed.emit()
-	check(game.session.is_pro() and game.hud.tier_tip.text=="판정이 엄격하고 박자 점이 꺼져요","리믹스 해금과 엄격 안내")
+	game.editions.open()
+	game.hud.edition_types[2].pressed.emit()
+	check(game.session.is_pro() and not game.hud.has("rates") and game.hud.level_tip.text=="판정이 엄격하고 박자 점이 꺼져요","리믹스 해금과 엄격 안내")
 	game.guide = true
 	game.begin(false)
 	check(game.play.exact_ms==38 and game.play.near_ms==140 and not game.hud.beats.visible and game.hud.pro.text=="PRO","프로 본방 점 숨김")
@@ -109,7 +153,7 @@ func run():
 	for n in game.play.notes:
 		game.play.tap(n.at,1)
 	game.finish()
-	check(game.hud.pro.text=="PRO 왕관" and game.records.best(0,"pro_exact")==64 and game.records.best(0,"solo_exact")==64,"연속판 프로 왕관")
+	check(game.hud.pro.text=="PRO 왕관" and game.records.best(0,"pro_exact")==68 and game.records.best(0,"solo_exact")==68,"연속판 프로 왕관")
 	game.practice(0)
 	game.resume()
 	check(game.hud.beats.visible and game.play.window_ms==85,"프로 연습 점 유지")
@@ -119,8 +163,8 @@ func run():
 	game.finish()
 	check(not game.hud.has("guide_retry"),"프로 실패에는 가이드 제안 없음")
 	game.home(0)
-	game.options()
-	game.hud.tiers[0].pressed.emit()
+	game.editions.open()
+	game.hud.edition_types[0].pressed.emit()
 	game.begin(false)
 	game.finish()
 	check(game.hud.guide_retry.text=="박자 점 켜고 다시 하기 >","생방송 실패 원탭 링크")

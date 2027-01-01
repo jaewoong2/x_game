@@ -1,9 +1,9 @@
 ---
 name: hanip-rhythm
-description: 채널 쿵짝의 박자, 판정, 소리, 저장을 고치거나 검토할 때 지킬 규칙과 전체 검사 방법. round.gd, sound.gd, main.gd의 시계, tempo.gd, tuner.gd, shows.json, sound.py를 만지거나 "박자가 안 맞아", "판정이 이상해", "소리", "싱크", "진동", "타격감", "테스트 돌려" 같은 요청을 받으면 사용한다. Use before changing timing, judgement, audio sync, haptics or hit feedback in this Godot rhythm game.
+description: 테레비트의 박자, 판정, 소리, 저장을 고치거나 검토할 때 지킬 규칙과 전체 검사 방법. round.gd, sound.gd, main.gd의 시계, tempo.gd, tuner.gd, shows.json, sound.py를 만지거나 "박자가 안 맞아", "판정이 이상해", "소리", "싱크", "진동", "타격감", "테스트 돌려" 같은 요청을 받으면 사용한다. Use before changing timing, judgement, audio sync, haptics or hit feedback in this Godot rhythm game.
 ---
 
-# 채널 쿵짝 박자와 소리
+# 테레비트 박자와 소리
 
 자세한 구조는 `docs/ARCHITECTURE.md`, 명령은 `docs/WORKFLOW.md`에 있다. 고칠 부분의 절만 찾아 읽는다. 이 문서와 코드가 다르면 코드를 믿고 이 문서를 고친다.
 

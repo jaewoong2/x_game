@@ -72,6 +72,18 @@ func check_tracks() -> void:
 		check(sound.tunes[i].all(func(n): return absf(n)<=12),"멜로디가 한 옥타브 안에 있다")
 		check(absf(sound.music.stream.get_length()-play.end/1000.0)<0.06 and sound.hit_sound.get_length()<0.35,"%d번 음악과 타격음 길이"%(i+1))
 
+	for i in 6:
+		var play := Round.new(shows[i%5],false,-1,i==5,i<5)
+		sound.setup(i%5,i<5,i==5)
+		var label := "체리" if i==5 else "%d번 연속판"%i
+		check(sound.music.stream is AudioStreamOggVorbis and not sound.music.stream.loop,label+" 전용 Vorbis")
+		check(absf(sound.music.stream.get_length()*1000-play.end)<2.0,label+" 채보와 재생 길이")
+		var order := 0
+		for n in play.notes:
+			if not n.demo and n.order==order:
+				order += 1
+		check(order==play.total and order==sound.tune.size(),label+" 타격 순서와 음높이 수")
+
 func run() -> void:
 	sound = Sound.new()
 	root.add_child(sound)
@@ -130,13 +142,17 @@ func run() -> void:
 	check(heard(25130)=="","일찍 뗀 뒤 다시 울리지 않는다")
 	play = synthetic(false,-1,22000)
 	press(play,24000)
-	check(heard(25121)=="miss" and sound.pull<0,"너무 오래 누르면 실패음")
+	check(heard(25180)=="" and sound.pull>=0 and heard(25181)=="pop" and sound.pull<0,"오래 누르면 저절로 톡")
+	play = synthetic(false,-1,22000)
+	play.apply_profile({"soft_release":false})
+	press(play,24000)
+	check(heard(25121)=="miss" and sound.pull<0,"프로 PD는 너무 오래 누르면 실패음")
 	# 늦게 뗀 터치와 화면 갱신이 겹쳐도 한 번만 울린다.
 	play = synthetic(false,-1,22000)
 	press(play,24000)
-	check(heard(25119)=="","판정이 끝나기 전에는 조용하다")
-	press(play,25121,true)
-	check(sound.last=="miss" and heard(25125)=="" and heard(25140)=="","늦게 떼도 실패음은 한 번만")
+	check(heard(25179)=="","판정이 끝나기 전에는 조용하다")
+	press(play,25181,true)
+	check(sound.last=="pop" and heard(25185)=="" and heard(25200)=="","늦게 떼도 톡은 한 번만")
 	# 누르는 중에 다른 손가락이 닿아도 이어진다.
 	play = synthetic(false,-1,22000)
 	press(play,24000)
@@ -164,12 +180,12 @@ func run() -> void:
 	check(sound.pull>=0,"다른 손가락의 취소는 무시한다")
 	sound.hear(play.cancel(hold_at+100,1))
 	check(sound.pull<0 and play.active<0,"터치가 취소되면 꾹 소리도 멈춘다")
-	# 시간 초과와 기기의 취소가 겹쳐도 순서와 상관없이 시간 초과다.
+	# 저절로 떨어진 뒤에 기기의 취소가 와도 성공은 그대로다.
 	for late in [false,true]:
 		play = synthetic(false,5)
 		press(play,24000)
-		sound.hear(play.cancel(25121 if late else 25120,1))
-		check(sound.pull<0 and play.notes[-1].get("release_miss","")==("late" if late else ""),"취소와 시간 초과 구분")
+		sound.hear(play.cancel(25181 if late else 25180,1))
+		check(sound.pull<0 and play.notes[-1].hit==(25180 if late else -1),"취소와 저절로 떼기 구분")
 	play = synthetic(true)
 	check(play.advance(12000).size()>2 and heard(12001)=="","자동 보기도 지난 소리를 다시 내지 않는다")
 	play.rewind(6000)

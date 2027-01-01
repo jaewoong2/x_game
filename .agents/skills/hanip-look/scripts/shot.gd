@@ -6,7 +6,7 @@ const Difficulty = preload("res://game/difficulty.gd")
 const Records = preload("res://game/records.gd")
 const ALL := ["title","home:0","home:5","settings","album","play:0:6500","play:1:6500","play:2:6500","play:3:6500","play:4:6500","practice:0:0","pause:0:6500","result:0"]
 # 상태를 연 뒤 게임이 있어야 할 mode. 창이 뒤로 밀리면 게임이 스스로 일시정지하므로 다시 연다.
-const MODES := {"pro":"play","wave":"play","pro_result":"result","fail":"result","duo_fail":"result","play":"play","practice":"countdown","result":"result"}
+const MODES := {"lives":"play","duo_lives":"play","down":"play","pro":"play","wave":"play","pro_result":"result","fail":"result","duo_fail":"result","play":"play","practice":"countdown","result":"result"}
 var game
 var temp := "user://look-%d.cfg"%OS.get_process_id()   # 여러 개를 동시에 돌려도 겹치지 않게
 var failed := 0
@@ -36,8 +36,9 @@ func open(state: String) -> bool:
 	var channel := int(part[1]) if part.size()>1 else 0
 	var ms := int(part[2]) if part.size()>2 else 6500
 	game.session.tier = Difficulty.Tier.NORMAL
-	game.session.relay = part[0]=="duo_fail"
+	game.session.relay = part[0] in ["duo_fail","duo_lives"]
 	game.guide = false
+	game.editions.picks.clear()
 	if part[0] in ["pro","pro_result","pro_options"]:
 		game.records.data.set_value("0","rating",90)
 		game.session.tier = Difficulty.Tier.PRO
@@ -46,17 +47,56 @@ func open(state: String) -> bool:
 		"options","pro_options":
 			game.home(channel)
 			game.options()
-		"desks":
-			game.home(5)
-			game.settings_view.desks()
 		"cherry":
 			game.home(0)
 			game.cherry_view.open()
+		"level","hard","hard_result":   # 난이도 창, 하드와 한 단계 빠르기를 고른 홈, 그 결과. 채널을 적는다.
+			game.home(channel)
+			game.editions.open()
+			if part[0]!="level":
+				game.editions.choose_hard(1)
+				game.editions.choose_speed(2)
+			if part[0]=="hard":
+				game.editions.close()
+			if part[0]=="hard_result":
+				game.editions.go()
+				await wait(0.3)
+				for n in game.play.notes:
+					if not n.demo:
+						game.play.tap(n.at,1,n.kind=="up")
+				jump(game.play.end+1)
+		"extras":
+			game.home(channel)
+			game.editions.extras()
 		"pro":
 			game.home(channel)
 			game.begin(false)
 			await wait(0.3)
 			jump(ms)
+		"lives","duo_lives","down","down_result":   # 직접 하는 방송. 네 박 중 하나를 놓친 모습, 목숨이 다 된 모습과 그 결과. 10~12는 번외편 셋이다.
+			game.records.data.set_value("5","rating",75)
+			if channel>=10:
+				game.home(0)
+				game.editions.select(channel-10)
+				game.editions.go()
+			elif channel>=6:
+				for id in range(7,11):
+					game.records.data.set_value(str(id),"rating",75)
+				game.start_studio(false,channel-6)
+			else:
+				game.home(channel)
+				game.begin(false)
+			await wait(0.3)
+			var k := 0
+			for n in game.play.notes:
+				if not n.demo and n.at<ms:
+					k += 1
+					if part[0] in ["lives","duo_lives"] and k%4:
+						game.play.tap(n.at,1,n.kind=="up")
+			jump(ms)
+			await process_frame
+			if part[0]=="down_result":
+				await wait(3.0)
 		"wave":
 			game.records.data.set_value("5","rating",75)
 			game.home(5)

@@ -18,6 +18,19 @@ func check(ok: bool, title: String):
 
 func run():
 	var file := "user://broadcast-test-%d.cfg"%Time.get_ticks_usec()
+	var gate := Records.new(file+".gate")
+	gate.data.set_value("1","rating",100)
+	gate.data.set_value("2","rating",49)
+	check(not gate.unlocked(7),"직장인 완주만으로 제작실이 열리지 않는다")
+	gate.data.set_value("2","rating",50)
+	check(gate.unlocked(7),"찹쌀떡 50%에서 제작실 해금")
+	for desk in range(7,10):
+		gate.data.set_value(str(desk),"rating",49)
+		check(not gate.unlocked(desk+1),"제작실 %d 다음 방 잠금"%desk)
+		gate.data.set_value(str(desk),"rating",50)
+		check(gate.unlocked(desk+1),"제작실 %d 다음 방 해금"%desk)
+	gate.data.set_value("2","rating",0)
+	check(gate.unlocked(7),"이전 제작실 기록이 있으면 열린 방 유지")
 	var game = preload("res://main.tscn").instantiate()
 	game.records = Records.new(file)
 	game.motion_file = file+".motion"

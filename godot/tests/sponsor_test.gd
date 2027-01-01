@@ -229,7 +229,8 @@ func run():
 	# 4. 앙코르 이어하기
 	game.records.data.set_value("5","rating",100.0)
 	var fall := func(group: int):
-		var t: int = roundi(game.play.bar_starts[group]+game.play.bar_spans[group]*0.5+100)
+		# 꾹을 잡은 동안에는 추가 탭이 무시되므로 응답의 빈 박에 헛친다.
+		var t: int = game.play.turn_at(group)+(230 if group==5 else 100)
 		for i in 14:
 			if game.mode=="play":
 				game.press(t+i*40,1,false)

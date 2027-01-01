@@ -31,13 +31,13 @@ func run() -> void:
 	game.begin(false)
 	var play: Round = game.play
 	var show: Dictionary = game.shows[0]
-	check(play.continuous and play.total==64 and play.notes.size()==64 and play.patterns.size()==16,"푸딩 연속 16구간 64타")
+	check(play.continuous and play.total==68 and play.notes.size()==68 and play.patterns.size()==16,"푸딩 연속 16구간 68타")
 	check(play.end==Round.new(show).end and play.finish_ms==Round.new(show).finish_ms,"같은 곡 길이와 피니시")
 	check(play.notes.all(func(n): return not n.demo and n.hit<0) and play.result().hits==0,"자동 성공 없음")
 	check(game.sound.tune.size()==play.total and absf(game.sound.music.stream.get_length()*1000-play.end)<1,"멜로디 수와 반주 길이")
 	check(game.sound.music.stream.resource_path==Content.song(0,true),"연속 방송 전용 반주")
 	var first := play.note_times[0]
-	check(abs(first-2632)<=1 and play.is_responding(first) and play.is_responding(play.turn_at(0)),"첫 박부터 양쪽 모두 내 입력")
+	check(abs(first-2679)<=1 and play.is_responding(first) and play.is_responding(play.turn_at(0)),"첫 박부터 양쪽 모두 내 입력")
 	check(Kitchen.chef_frame(play,first-500,true)==Kitchen.Chef.READY and Kitchen.pose(play,first-500,false).due==999,"요리사가 먼저 준비")
 	check(Kitchen.pose(play,first-250,false).due==250 and Kitchen.chef_frame(play,first,true)==Kitchen.Chef.NOD,"숟가락은 반 박 전 준비")
 	game.update_play(first-100)
@@ -45,14 +45,14 @@ func run() -> void:
 	for n in play.notes:
 		game.press(n.at,1,false)
 		game.update_play(n.at)
-	check(play.result().hits==64 and play.result().exact==64 and play.result().rating==100,"전부 직접 쳐서 100%")
+	check(play.result().hits==68 and play.result().exact==68 and play.result().rating==100,"전부 직접 쳐서 100%")
 	check(play.bar_stats().points.all(func(p): return p==100.0),"모든 구간 분모에 두 마디 합산")
 	check(BeatGuide.cover(play,4000)==0 and BeatGuide.cover(play,7600)>0 and BeatGuide.cover(play,7600)<0.5 and BeatGuide.cover(play,9200)==1,"김이 단계적으로 올라옴")
-	check(BeatGuide.cover(play,10600)==0 and BeatGuide.cover(play,57600)==1 and BeatGuide.cover(play,60000)==0,"새 패턴 전에 복귀, 막판 관객과 피니시")
+	check(BeatGuide.cover(play,play.bar_times[2])==0 and BeatGuide.cover(play,play.turn_at(14))==1 and BeatGuide.cover(play,play.turn_at(15))==0,"새 패턴 전에 복귀, 막판 관객과 피니시")
 	game.records.data.set_value("0","exact",45)
 	game.records.record(0,play)
 	var rec := Records.new(tmp+".copy")
-	check(Backup.merge(rec,Backup.encode(game.records)) and rec.best(0,"exact")==45 and rec.best(0,"solo_exact")==64 and rec.unlocked(1),"기존 기록과 새 타수 분리, 해금 유지")
+	check(Backup.merge(rec,Backup.encode(game.records)) and rec.best(0,"exact")==45 and rec.best(0,"solo_exact")==68 and rec.unlocked(1),"기존 기록과 새 타수 분리, 해금 유지")
 	var cursor := 0
 	for g in play.patterns.size():
 		var part := Round.new(show,false,g,false,true)
@@ -87,7 +87,7 @@ func run() -> void:
 	game.home(0)
 	game.session.relay = true
 	game.begin(false)
-	check(not game.play.continuous and game.play.total==47 and game.play.notes[0].demo and game.sound.music.stream.resource_path==Content.song(0),"2인 교대와 기존 반주 유지")
+	check(not game.play.continuous and game.play.total==42 and game.play.notes[0].demo and game.sound.music.stream.resource_path==Content.song(0),"2인 교대와 기존 반주 유지")
 	game.sound.stop()
 	game.queue_free()
 	await create_timer(0.3).timeout

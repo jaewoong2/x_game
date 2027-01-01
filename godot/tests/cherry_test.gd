@@ -100,13 +100,30 @@ func run() -> void:
 	game.set_process(false)
 	game.home(0)
 	boundaries()
+	check(not game.hud.has("difficulty") and not game.hud.has("extras"),"첫 본방 전에는 추가 편성을 숨김")
+	game.records.data.set_value("0","rating",50.0)
+	game.home(0)
+	check(game.hud.has("difficulty") and game.hud.has("extras"),"푸딩 50%에 난이도와 번외편 표시")
 	game.session.relay = true
 	game.series = true
+	game.hud.extras.pressed.emit()
+	check(game.mode=="editions" and game.hud.extras.all(func(row): return row.disabled)==false,"번외편 목록")
 	game.hud.cherry.pressed.emit()
 	check(game.cherry_mode and not game.coop_mode and game.mode=="cherry","첫 방송에서 특집 진입")
+	check(game.hud.level.label=="Lv.4 · 제스처" and game.hud.level.get_rect().end.x<=384,"체리 특집 난이도와 태그")
+	for i in 3:
+		game.hud.scene.reduced = false
+		var move: Dictionary = game.cherry_view.demo.notes.filter(func(n): return n.at>=game.cherry_view.demo.bar_times[i])[0]
+		game.cherry_view.refresh(move.at-Round.INTRO)
+		check(game.hud.move.text==game.cherry_view.tip(move.kind),"TV 시범과 안내 글 일치 %d"%i)
+		check(game.hud.lessons[i].get_rect().end.y<game.hud.launch.position.y,"연습 단추와 시작 단추 분리 %d"%i)
+	game.hud.lessons[1].pressed.emit()
+	check(game.play.practice==1 and game.play.kinds[1][0]=="flick","던지기 단추는 던지기 연습으로")
+	game.exit_practice()
 	game.hud.launch.pressed.emit()
 	var p := game.play
-	var normal := Round.new(game.shows[0])
+	var normal := Round.new(game.shows[0].cherry)
+	check(game.sound.music.stream.resource_path.ends_with("show0_cherry.ogg") and game.sound.tune.size()==p.total,"체리 전용 원곡과 응답 멜로디")
 	check(p.total==47 and p.note_times==normal.note_times and p.end==normal.end and game.remaining==0,"원곡 16구간 시각과 개수 유지")
 	var first: int = p.notes[2].at
 	check(p.cherry_cue(p.bar_times[2]-50).is_empty(),"응답 중에는 다음 시범의 화살표 숨김")
@@ -131,7 +148,8 @@ func run() -> void:
 			check(n.hit>=0 and absi(n.hit-n.at)<=Round.EXACT,"실제 입력 경로 %s %d"%[n.kind,n.at])
 	check(p.result().score==100 and p.penalties.is_empty(),"터치로 전체 만점")
 	game.finish()
-	check(game.mode=="cherry" and game.cherry_view.result.score==100 and not FileAccess.file_exists(file) and not game.records.unlocked(1),"특집 결과와 정규 방송 분리")
+	check(game.mode=="cherry" and game.cherry_view.result.score==100 and not FileAccess.file_exists(file) and game.records.best(0)==50.0 and game.records.best(1)==0,"특집 결과와 정규 방송 분리")
+	check(game.hud.score.text=="47" and not game.hud.has("again"),"만점이면 다시 연습할 구간 없음")
 	game.practice(1)
 	game.resume()
 	p = game.play

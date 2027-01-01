@@ -1,9 +1,9 @@
 ---
 name: hanip-look
-description: 채널 쿵짝의 그림, 배색, 메뉴, 버튼, 글자, 애니메이션을 만들거나 고치고 눈으로 확인하는 방법. 새 원화나 이미지 생성 프롬프트, 화면 배치, 연출을 다루거나 "그림이 이상해", "AI 티 나", "간격", "글자 잘려", "화면 확인해" 같은 요청을 받으면 사용한다. Use for art direction, UI layout and visual checks in this game; captures real screens at several phone sizes.
+description: 테레비트의 그림, 배색, 메뉴, 버튼, 글자, 애니메이션을 만들거나 고치고 눈으로 확인하는 방법. 새 원화나 이미지 생성 프롬프트, 화면 배치, 연출을 다루거나 "그림이 이상해", "AI 티 나", "간격", "글자 잘려", "화면 확인해" 같은 요청을 받으면 사용한다. Use for art direction, UI layout and visual checks in this game; captures real screens at several phone sizes.
 ---
 
-# 채널 쿵짝 그림과 화면
+# 테레비트 그림과 화면
 
 ## 그림체
 
@@ -40,6 +40,8 @@ out="$(mktemp -d)"
 | `pause:0:6500` | 6.5초에서 일시정지 |
 | `practice:0:3` | 첫 방송의 네 번째 구간 연습 |
 | `result:0` | 전부 맞힌 결과 |
+| `lives:2:15000` `duo_lives:0:16000` | 직접 하는 방송에서 네 번에 하나씩 놓친 모습. 6~9는 제작실, 10~12는 번외편 |
+| `down:0:30000` `down_result:0:30000` | 목숨이 다 된 순간과 그 결과 |
 
 상태를 적지 않으면 대표 화면을 모두 찍는다. 움직임은 박자 앞뒤로 여러 시각을 찍어 비교한다. 예: `play:0:6250 play:0:6500 play:0:6600`.
 

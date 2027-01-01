@@ -35,13 +35,13 @@ func run():
 	for key in remix_data.answers:
 		var g := int(key)
 		var part = Round.new(remix_data,false,g)
-		var swap: int = part.turn_at(g)-roundi(part.step_ms)
+		var swap: int = part.handoff_at(g)
 		check(part.channel_of(swap-1)==int(remix_data.channels[g]) and part.channel_of(swap)==int(remix_data.answers[key])
 			and not part.is_responding(swap) and not part.quiet(swap,80),"교대 반 박 전 전환과 대사 비우기 %d"%g)
 		check(part.notes.all(func(n): return n.ch==part.channel_of(n.at)) and part.notes.front().ch!=part.notes.back().ch,"시범과 응답의 타격음이 무대와 일치 %d"%g)
 	check(rplay.bar_channels[13]==0 and rplay.answer_channels[13]==3 and rplay.channel_of(rplay.end)==0,"푸딩에서 펭귄으로, 마지막은 푸딩 엔딩")
-	var track: AudioStream = load("res://sound/show5.mp3")
-	check(absf(track.get_length()-56.25)<0.12,"리믹스 음원 길이 56.25초")
+	var track: AudioStream = load("res://sound/show5.ogg")
+	check(absf(track.get_length()-56.25)<0.001,"리믹스 음원 길이 56.25초")
 	for key in ["go","fever","super","oops","zap"]:
 		check(game.sound.VOICE.has(key) and game.sound.VOICE[key].get_length()>0.1,"보이스/전환음 "+key)
 
@@ -90,16 +90,19 @@ func run():
 			if game.effects.combo>=10 and game.stage.active_channel() in [0,1] and game.effects.chats.size()==1:
 				saw_chat = true
 			hit_count += 1
-			if hit_count == 27:
+			if hit_count == 26:
 				break
 	check(game.fever_tier==2 and game.effects.combo>=25,"25콤보 달성 시 황금시간대 피버 진입")
 	check(saw_chat,"10콤보 이상에서 푸딩·직장인에 댓글 한 개 등장")
+	game.update_play(game.play.bar_times[10]+1)
 	check(game.stage.active_channel()==3 and game.effects.chats.all(func(c):return c.text not in game.effects.CHAT_SHOW[0] and c.text not in game.effects.CHAT_SHOW[1]),"펭귄 무대로 넘어가면 이전 댓글 제거")
-	# 10구간 마지막 타격 직전까지 성공하고 마지막 한 박만 놓친다.
+	# 9구간의 마지막 입력 뒤 한 박 반 이상 남아 컷인이 다음 준비를 가리지 않는다.
+	game.start_remix(false)
+	game.effects.reduced = false
 	for n in game.play.notes:
 		if n.demo or n.hit>=0:
 			continue
-		if n.at==roundi(game.play.intro_ms+9*game.play.group_ms+12*game.play.step_ms):
+		if n.at==roundi(game.play.bar_starts[8]+12*game.play.step_ms):
 			game.update_play(n.at+150)
 			break
 		game.press(n.at, 1, n.kind=="up")
@@ -109,9 +112,9 @@ func run():
 		game.records.data.set_value(str(id),"rating",60.0)
 	game.home(3)
 	game.begin(false)
-	# 13구간 연타의 둘째 박을 놓치고 반 박 뒤에 바로 돌아온다.
-	var miss_at: int = roundi(game.play.bar_starts[12]+5*game.play.step_ms)
-	var back_at: int = roundi(game.play.bar_starts[12]+6*game.play.step_ms)
+	# 7구간 엇박 연타의 첫 박을 놓치고 반 박 뒤에 바로 돌아온다.
+	var miss_at: int = roundi(game.play.bar_starts[6]+3*game.play.step_ms)
+	var back_at: int = roundi(game.play.bar_starts[6]+4*game.play.step_ms)
 	for n in game.play.notes:
 		if not n.demo and n.at<miss_at:
 			game.press(n.at,1,n.kind=="up")
@@ -150,10 +153,10 @@ func run():
 					var to: int = from+game.voice_ms(game.sound.spoken)
 					clean = clean and not game.play.notes.any(func(n): return n.at>from-(30 if n.demo else 100) and n.at<to+50)
 			print("  %d번 방송 대사 %d번, 그중 간다 %d번 (지연 %d, 화면 간격 %dms)"%[id+1,talked,go,lead,setup[1]])
-			if id==0:
-				check(clean and go==0,"푸딩 연속 방송에 교대 대사 없음 (지연 %d)"%lead)
+			if id<5:
+				check(clean and go==0,"%d번 연속 방송에 교대 대사 없음 (지연 %d)"%[id+1,lead])
 			else:
-				check(clean and go>=(8 if id==5 else 3),"%d번 방송 대사가 박자를 가리지 않고 빠지지도 않는다 (지연 %d)"%[id+1,lead])
+				check(clean and go>=8,"%d번 방송 대사가 박자를 가리지 않고 빠지지도 않는다 (지연 %d)"%[id+1,lead])
 	# 축하 대사를 기다리는 동안 콤보가 끊기면 버린다.
 	game.session.kind = game.Kind.STANDARD
 	game.channel = 0
@@ -185,7 +188,7 @@ func run():
 	game.begin(false)
 	for again in 2:
 		game.sound.spoken = ""
-		for t in range(2000,4000,16):
+		for t in range(2000,game.play.turn_at(0),16):
 			game.update_play(t)
 		check(game.sound.spoken=="go","이어 해도 차례 앞의 대사 %d"%again)
 		game.start_ms = 2000

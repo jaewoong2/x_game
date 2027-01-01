@@ -121,7 +121,8 @@ func fair():
 		game.session.desk = maxi(0,id-6)
 		game.channel = id if id<5 else 0
 		game.launch(false)
-		var plain = Round.new(game.show_data(),false,-1,false,id==0)
+		game.play.hearts = false   # 점수만 비교한다
+		var plain = Round.new(game.show_data(),false,-1,false,id<5)
 		var k := 0
 		for n in answers():
 			k += 1
@@ -205,7 +206,7 @@ func results():
 # 제작실 네 방
 func desks():
 	game.records.data.clear()
-	game.records.data.set_value("1","rating",50.0)
+	game.records.data.set_value("2","rating",50.0)
 	for i in 4:
 		check(game.records.unlocked(7+i) and (i==3 or not game.records.unlocked(8+i)),"%d번째 방까지만 열림"%(i+1))
 		game.start_studio(false,i)
@@ -224,6 +225,13 @@ func desks():
 				await process_frame
 		game.finish()
 		check(game.records.best(7+i)>=90 and game.records.count()==0,"%d번째 방 기록은 따로 저장"%(i+1))
+	game.home(9)
+	check(game.hud.name.text=="제작실" and game.dial.star and game.dial.value==3,"제작실 마지막 별은 제작실 리믹스")
+	var preview := {}
+	for g in 4:
+		game.menu_view.preview(g*Round.GROUP+100)
+		preview[game.stage.studio_cast.scene_at(game.play,game.stage.t)] = true
+	check(preview.size()==3,"제작실 리믹스 미리보기에 세 방 모두 등장")
 	# 리믹스에서는 구간마다 방이 바뀌고 소리도 그 방 것을 쓴다.
 	game.start_studio(true,3)
 	var seen := {}
@@ -246,6 +254,7 @@ func desks():
 	for i in 3:
 		game.guide = false
 		game.start_studio(false,i)
+		game.play.hearts = false   # 치지 않고 건너뛰는 검사라 목숨을 끈다
 		var down = answers().filter(func(n): return n.kind=="down")[0]
 		var up = game.play.notes[game.play.notes.find(down)+1]
 		game.press(down.at,1,false)
