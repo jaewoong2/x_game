@@ -47,8 +47,10 @@ footer{margin-top:28px;font-size:14px}strong{color:#ffda80}
 </div>
 <h2>02　첫 주 특집 〈체리의 행방〉</h2>
 <div id="days" aria-label="회차 선택"></div>
-<section class="box"><small id="cast"></small><h3 id="title"></h3><p id="mission"></p><div id="copy"></div><p class="note" id="next"></p></section>
-<p class="note sub">전날의 결과는 첫 대사에만 반영합니다. 오늘 처음 온 사람도 같은 채보로 시작해요.</p>
+<section class="box"><small id="cast"></small><h3 id="title"></h3>
+<div id="arrival" hidden><label><input id="fresh" type="checkbox" style="width:auto;display:inline"> 1화를 건너뛴 시청자</label><p id="intro" aria-live="polite"></p></div>
+<p id="mission"></p><div id="copy"></div><p class="note" id="next"></p></section>
+<p class="note sub">2화를 선택하고 위의 네 박을 바꿔 보세요. 체리가 어디에 떨어졌는지에 따라 2화 첫 대사만 달라집니다.</p>
 <h2>03　편집권 열 장을 쓸 기회가 있을까?</h2>
 <div class="flex"><section class="box"><h3>한 사람이 한 달 동안</h3>
 <label>편집권을 쓸 수 있는 도전 <b id="na"></b><input id="a" type="range" min="0" max="200" value="40"></label>
@@ -65,17 +67,20 @@ const endings=[
  ['의상 사고','모자 위에 한 알 더','“계속 두드리셨죠? 요리사 모자까지 디저트로 나갔어요.”','마지막 네 박은 하나와 셋에 손을 쉬어요.'],
  ['행방불명','접시만 무사합니다','“방금 체리 하나, 옆 스튜디오로 굴러갔는데요?”','둘과 넷, 두 번 모두 숟가락이 닿을 때 톡!']
 ];
-let code='1111';
+const arrivals=['높은 데서 일한 경력으로 알람에 채용됐습니다.','위생모에서 발견된 체리입니다.','옆 스튜디오에서 찾았습니다.'];
+let code='1111',outcome=1,episode=0;
 function play(x){
  code=x; const miss=x[1]==='0'||x[3]==='0',extra=x[0]==='1'||x[2]==='1';
- const [tag,head,line,hint]=endings[miss?2:extra?1:0];
+ outcome=miss?2:extra?1:0;
+ const [tag,head,line,hint]=endings[outcome];
  Array.from(el('beats').children).forEach((btn,i)=>{
   btn.setAttribute('aria-pressed',x[i]==='1');btn.innerHTML='<small>'+['하나','둘','셋','넷'][i]+'</small>'+(x[i]==='1'?'톡':'쉼')
  });
  put('take','방송 직후　/　'+tag);put('news',head);put('ending',line);put('tip',hint);
+ show(episode);
 }
 for(let i=0;i<4;i++){let btn=document.createElement('button');btn.onclick=()=>play(code.slice(0,i)+(code[i]==='1'?'0':'1')+code.slice(i+1));el('beats').append(btn)}
-document.querySelectorAll('[data-code]').forEach(btn=>btn.onclick=()=>play(btn.dataset.code));play(code);
+document.querySelectorAll('[data-code]').forEach(btn=>btn.onclick=()=>play(btn.dataset.code));
 const week=[
  ['푸딩','체리가 어디로 갔지?','여덟 번 친 뒤 둘과 넷에만 톡.','“첫 방송부터 출연료 얘기가 나왔습니다.”','“일단 옆 스튜디오에 전화해 볼게요.”','내일은 체리가 아침 알람으로 출연합니다.'],
  ['직장인 → 펭귄','알람에 빨간 버튼이 생겼다','꾸벅이던 둘과 넷을 날개로 이어받아요.','“한 번에 일어났어요. 저 말고 옆자리 대리님이요.”','“알람은 껐는데 부장님이 박수를 치세요.”','잠이 덜 깬 채로 도시락을 주문했어요.'],
@@ -86,11 +91,16 @@ const week=[
  ['직장인 → 펭귄 → 푸딩','한 알의 출연료','첫날의 연타와 쉼을 다시 만나요. 끝에서 둘, 넷만 쳐요.','“일주일 출연료는 푸딩 한 접시로 합의했습니다.”','“정산하러 갔더니 모자만 회의실에 앉아 있네요.”','첫날과 오늘의 사진을 양쪽에 붙여 특집 표지를 만들어요.']
 ];
 function show(i){
+ episode=i;
+ el('arrival').hidden=i!==1;
+ put('intro',i===1?'“'+(el('fresh').checked?'새 알람 버튼이 좀 물렁하네요.':arrivals[outcome])+'”':'');
  Array.from(el('days').children).forEach((btn,k)=>btn.setAttribute('aria-pressed',i===k));
  const [cast,title,mission,yes,no,next]=week[i];put('cast',String(i+1).padStart(2,'0')+'화　/　'+cast);put('title',title);put('mission',mission);
- el('copy').replaceChildren(...['성공　'+yes,'소동　'+no].map(x=>{let p=document.createElement('p');p.textContent=x;return p}));put('next',next)
+ const replies=i===0?endings.map(([tag,,line])=>tag+'　'+line):['성공　'+yes,'소동　'+no];
+ el('copy').replaceChildren(...replies.map(x=>{let p=document.createElement('p');p.textContent=x;return p}));put('next',next)
 }
-week.forEach((_,i)=>{let btn=document.createElement('button');btn.textContent=(i+1)+'화';btn.onclick=()=>show(i);el('days').append(btn)});show(0);
+el('fresh').onchange=()=>show(episode);
+week.forEach((_,i)=>{let btn=document.createElement('button');btn.textContent=(i+1)+'화';btn.onclick=()=>show(i);el('days').append(btn)});play(code);
 function calc(){
  const [a,b,c]=['a','b','c'].map(id=>{let v=Number(el(id).value);put('n'+id,v+(id==='a'?'회':'%'));return v});
  let uses=a*b*c/10000;

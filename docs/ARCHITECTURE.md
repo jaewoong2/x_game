@@ -47,7 +47,7 @@
 
 - **본방 컷인**: [effects.gd](../godot/game/effects.gd)가 두 번 이어 틀리거나 10콤보 이상이 끊기면 `cut_in()`으로 0.35초 동안 해골·번개·영혼·까마귀와 자막을 띄운다. 다음 박자까지 빈 시간이 있을 때(`play.quiet`)만 나오고 연습과 자동 보기에는 나오지 않는다. 방송별 자리는 `cut_zone()`, 그림은 [cutin.gd](../godot/game/cutin.gd)가 맡는다. 동작 줄이기에서는 흑백 없이 그림과 자막만 보인다.
 - **강제 종영**: 앙코르 목숨이 없어지면 결과를 먼저 저장하고 [cutoff.gd](../godot/game/cutoff.gd)가 0.75초 동안 덮는다. 그동안의 탭은 막는다. 시청률 50% 미만의 결과와 속보에는 [flop.gd](../godot/game/ui/flop.gd)의 "생방송 대참사"가 나온다.
-- **제작실 네 방**: `session.desk`가 0 음향실, 1 자막실, 2 컷인실, 3 리믹스다. 차례로 116, 120, 122, 126 BPM이다. 박자표는 `studio_show`, `caption_show`, `cutin_show`, `studio_remix`(.json)이다. [studio_cast.gd](../godot/game/studio_cast.gd)가 모니터와 콘솔을, [caption_desk.gd](../godot/game/caption_desk.gd)와 [cutin_desk.gd](../godot/game/cutin_desk.gd)가 방별 장면을 그린다. 리믹스의 `channels`가 구간별 방을 정한다. 음향실은 [secret_desk.gd](../godot/game/secret_desk.gd)가 출연자의 비밀과 삐 가리개를 그린다. 음향실의 삐 소리는 응답 멜로디 음높이를 따른다.
+- **제작실 네 방**: `session.desk`가 0 음향실, 1 자막실, 2 컷인실, 3 리믹스다. 차례로 116, 120, 122, 126 BPM이다. 혼자 할 때는 `patterns`의 앞뒤를 모두 채점한다. 일반과 하드는 시범음이 없는 `show_hard{번호}.ogg`를 공유하고 음높이는 각각 `tune{번호}_solo.json`과 `tune_hard{번호}.json`에서 읽는다. 2인 교대는 `show{번호}.ogg`를 쓴다. 별도 응답 도구가 있는 통역실(`answers`)은 시범과 응답을 나눈다. 박자표는 `studio_show`, `caption_show`, `cutin_show`, `studio_remix`(.json)이다. [studio_cast.gd](../godot/game/studio_cast.gd)가 모니터와 콘솔을, [caption_desk.gd](../godot/game/caption_desk.gd)와 [cutin_desk.gd](../godot/game/cutin_desk.gd)가 방별 장면을 그린다. 리믹스의 `channels`가 구간별 방을 정한다. 음향실은 [secret_desk.gd](../godot/game/secret_desk.gd)가 출연자의 비밀과 삐 가리개를 그린다. 음향실의 삐 소리는 응답 멜로디 음높이를 따른다.
 
 ### 광고와 결제
 
@@ -60,6 +60,7 @@
 - 설정의 [박자 맞추기](../godot/game/tuner.gd)는 그림을 숨기고 `beat.wav`를 1초마다 들려준다. 본편과 같은 플레이어와 지연 계산을 쓰고 이미 저장한 값은 빼고 잰다. 처음 두 소리는 연습이고 다음 여덟 탭의 가운데 값을 쓴다. 손과 터치의 지연까지 포함한 값이라 기기의 출력 지연과 같지 않다.
 - [tempo.gd](../godot/game/tempo.gd)는 계산만 맡는다. 가운데 값에서 떨어진 정도의 중앙값(MAD)이 55ms를 넘거나 한 소리에 두 번 이상 누른 일이 세 번이면 다시 재게 한다. 가상 탭 5,000회에서 표준편차 40ms인 사람은 99.6%, 70ms인 사람은 79.5%가 통과했다. 범위는 -100~+400ms이고 벗어나면 잘라 저장하지 않는다.
 - 잰 뒤에는 푸딩과 소리를 함께 보며 10ms씩 조절하거나 0으로 되돌리고, `이대로 저장`을 눌러야 바뀐다. 동작 줄이기와 함께 `user://motion.cfg`에 저장하며 기본값은 0이다. 이어폰 종류는 구분하지 못하므로 바꾸면 다시 맞춰야 한다.
+- 정확 범위 안이라도 누른 박 20개 이상의 중앙값이 25ms 넘게 한쪽으로 치우치고 들쭉날쭉하지 않으면, 결과에 "내 손에 맞추기"가 뜬다. 한 번 누르면 그만큼 보정값에 더하고 다시 누르면 되돌린다(`result_view.gd`의 `leaning`).
 - 직접 플레이에서 8번 이상 맞힌 탭의 중앙값이 현재 모드의 정확 범위를 벗어나거나, 눌렀는데 맞힌 동작이 3분의 1보다 적으면 결과에서 설정을 안내한다.
 
 ### 대사가 나오는 때
@@ -155,7 +156,7 @@
 
 - [clock_controller.gd](../godot/game/clock_controller.gd)의 elapsed가 입력과 화면에 공급하는 시각은 하나다. 출발점은 단조 시계다. 재생 300ms 후부터 50ms 간격으로 재생 위치와 마지막 믹스 이후 경과를 읽는다. 출력 지연과 수동 보정값은 실시간 단위로 빼고 앙코르 배속을 반영한다. 같은 방향으로 15ms 이상 세 번 연속 벗어나면 한 번에 0.5ms씩 3ms 이내까지 추적한다. 시각이 역행하지 않게 하며 재개·새 방송 때 초기화한다. 헤드리스, Dummy, 박자 맞추기, start_us 직접 지정에서는 추적을 끈다.
 - [버스](../godot/default_bus_layout.tres)는 BGM(메뉴·본방·결과), SFX(판정·버튼·전환·컷인), Voice(대사)를 Master로 보낸다. Master의 HardLimiter 상한은 −1dB다. 효과음은 32개까지 겹칠 수 있다. 음소거는 Master만 바꾼다. 입력은 agile_event_flushing을 켰다.
-- 배포용 본방은 PCM에서 바로 만든 44.1kHz 스테레오 Vorbis 16곡이다. 곡마다 세 곳씩 총 48곳에서 시크를 검사한다. [정규 1인용](hanip/BEAT-GUIDE.md)은 구간마다 `solo_patterns`를 두 번씩 읽고 `show{번호}_solo.ogg`와 `tune{번호}_solo.json`을 쓴다. 김밥의 84타 작업본을 보존하기 위해 94타 연속판은 `show4_solo_94.ogg`로 구분한다. [생성과 시크 검사](WORKFLOW.md)는 정규·리믹스의 시범 위치, 정규 연속판의 시범음 제거, 곡 길이와 멜로디 수, 처음부터 디코딩한 구간과 시크한 구간의 일치를 따로 본다. 메뉴의 32초와 타이틀의 2초 WAV 루프는 그대로 쓴다.
+- 본방 반주는 PCM에서 바로 만든 44.1kHz 스테레오 Vorbis다. 제작실 1인 반주를 포함한 20곡에서 세 곳씩 총 60곳의 시크를 검사한다. [정규 1인용](hanip/BEAT-GUIDE.md)은 구간마다 `solo_patterns`를 두 번씩 읽고 `show{번호}_solo.ogg`와 `tune{번호}_solo.json`을 쓴다. 김밥의 84타 작업본을 보존하기 위해 94타 연속판은 `show4_solo_94.ogg`로 구분한다. [생성과 시크 검사](WORKFLOW.md)는 정규·리믹스의 시범 위치, 정규 연속판의 시범음 제거, 곡 길이와 멜로디 수, 처음부터 디코딩한 구간과 시크한 구간의 일치를 따로 본다. 메뉴의 32초와 타이틀의 2초 WAV 루프는 그대로 쓴다.
 - Round.Note는 채보를 읽을 때 필수 필드를 형식에 맞춰 채운다. 판정과 화면은 노트마다 사전 하나를 공유한다. RoundResult는 집계 상태와 캐시를 보유하고, 외부에 제공하는 결과 사본은 기존처럼 추가 필드를 허용한다. 상수 EXACT 55ms, WINDOW 120ms, NEAR 180ms와 점수·시청률 계산식은 유지했다.
 
 ### 재검증 기준과 호환성

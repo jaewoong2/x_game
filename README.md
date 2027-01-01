@@ -6,6 +6,8 @@
 
 푸딩을 혼자 시청률 50%로 마치면 제목 아래 난이도 배지를 눌러 [난이도와 빠르기](docs/hanip/EDITIONS.md)를 고를 수 있어요. 방송마다 속도를 다섯 단계로 조절하고 전용 하드 채보에 도전해 보세요. **번외편**의 출근 체조와 통역실은 각 60초, 리모컨 대왕 보스전은 97.5초예요. [모두 열고 시험하기](scripts/preview-editions.command) · [보스전 화면](docs/hanip/godot/edition-boss.png) · [오늘의 방송 기획안](docs/hanip/TODAY.md)
 
+**제작실에서 혼자 할 때**는 3·2·1에 맞춰 준비하고 첫 박부터 끝까지 직접 쳐요. [제작실 리믹스 21초 보기](docs/hanip/godot/studio-solo.mp4)
+
 **제작실과 오락실 다이얼의 마지막 별**에서 [리믹스](docs/hanip/godot/remix.png)를 골라 보세요. 제작실은 컷인실을 혼자 50%로 마치면 음향·자막·컷인이 교대하는 특집이 열려요. 오락실은 처음부터 왁뿌볼·키캡·버거를 66초 동안 이어서 할 수 있어요. 모은 말랑이는 조물조물 방에서 만져 보세요. [화면](docs/hanip/godot/arcade.png) · [규칙과 구조](docs/hanip/ARCADE.md)
 
 **정규 다섯 편의 1인 본방과 연습**에서는 [준비 → 3 → 2 → 1 → 시작!](docs/hanip/godot/count-in.mp4)에 맞춰 첫 타를 쳐요. 숫자가 바뀔 때마다 캐릭터가 한 번씩 먼저 보여 줘요. 뒤에서 한 박 먼저 준비하면 앞의 동작을 보고 누르세요. 반복 구간을 잘 치면 소품이 힌트를 잠깐 가리고, 놓치면 다시 보여요. 설정에서 **박자 동작 계속 보기**와 **본방 박자 점**을 따로 켤 수 있어요. [직장인·찹쌀떡·펭귄·김밥 29초 영상](docs/hanip/godot/solo-shows.mp4) · [푸딩 19초 영상](docs/hanip/godot/pudding-solo.mp4) · [박자 가이드 기획](docs/hanip/BEAT-GUIDE.md)
