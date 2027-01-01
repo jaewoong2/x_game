@@ -7,6 +7,8 @@ uniform vec2 visitor;
 uniform float presence;
 uniform float pulse = 0.0;
 uniform vec2 exit_at;
+uniform vec2 tape_at;
+uniform bool rescue;
 varying vec3 pos;
 
 // 한 칸에 바닥, 천장, 벽을 붙인다. UV2.x는 면의 종류, UV2.y는 맞닿은 벽이다.
@@ -93,6 +95,8 @@ void fragment() {
 	}
 	float dist_exit = length(pos.xz-exit_at);
 	color += vec3(.0,.22,.15)*exp(-.72*dist_exit);
+	vec3 tape_delta = pos-vec3(tape_at.x,1.12,tape_at.y);
+	color += vec3(.33,.035,.64)*exp(-.29*dot(tape_delta,tape_delta))*(1.+.38*pulse);
 	// 그림자가 머무는 칸의 형광등은 한 번만 서서히 어두워진다.
 	vec2 d = pos.xz-visitor;
 	float shade = exp(-dot(d,d)*.035);
@@ -109,6 +113,11 @@ void fragment() {
 	float lamp = 1.-smoothstep(.14,.43,length(beam));
 	color *= .77+.23*lamp;
 	color += vec3(.095,.086,.05)*lamp*exp(-.055*dist);
+	if (rescue) {
+		// 마지막 테이프가 켜지면 비상구의 청록빛이 복도까지 번진다.
+		color = mix(color,color.bgr*vec3(.58,1.38,1.12),.64);
+		color += vec3(.0,.19,.15)*smoothstep(.48,.94,color.g);
+	}
 	color *= 1.-1.02*dot(screen,screen);
 	color += (hash(FRAGCOORD.xy)-.5)*.029;
 	ALBEDO = color;

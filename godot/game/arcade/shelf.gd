@@ -1,6 +1,8 @@
 extends RefCounted
 
 # 오락실의 최고 기록과 모은 말랑이. 정규 방송의 기록과 파일을 나눠 서로 영향을 주지 않는다.
+const Claw = preload("res://game/arcade/claw_judge.gd")
+const Records = preload("res://game/records.gd")
 const Toys = preload("res://game/arcade/toys.gd")
 var data := ConfigFile.new()
 var path: String
@@ -25,6 +27,17 @@ func record(key: String, judge) -> bool:
 		data.set_value(key,"combo",judge.longest)
 	if judge.crown():
 		data.set_value(key,"crown",1)
+	if key.get_slice("/",0)=="remix" and rating>=Records.NEXT:
+		data.set_value(key,"clears",mini(3,int(best(key,"clears"))+1))
+	if judge is Claw:
+		# 난이도별 점수와 공통 진열장을 한 번에 저장한다.
+		var dolls: Array = setting("dolls",[]).duplicate()
+		for doll in judge.prizes():
+			if doll not in dolls:
+				dolls.append(doll)
+		data.set_value("setting","dolls",dolls)
+	if key.get_slice("/",0)=="backrooms" and judge.escaped and judge.tapes.size()>int(best(key,"tapes")):
+		data.set_value(key,"tapes",judge.tapes.size())
 	save()
 	return higher
 

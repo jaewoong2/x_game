@@ -5,7 +5,9 @@ const Jelly = preload("res://game/arcade/jelly.gd")
 const DESK := "res://art/arcade/desk.png"
 const SEAM := 574.0
 const CLEAN := 376.0     # 창문과 선반 아래, 빈 벽이 시작하는 높이
-const TRAY := 176.0
+const COLUMNS := 5
+const ROW_HEIGHT := 58.0
+const TRAY := ROW_HEIGHT*4+24.0
 signal felt(what: String, power: float)
 var desk: Texture2D
 var jelly: Jelly
@@ -18,23 +20,31 @@ var song_ms := -1.0      # 배경 음악의 시각. 말랑이가 박자에 맞�
 var quiet := 0.0
 var taut := false
 var marks: Array = []     # 누른 자리에 남는 동그라미
-static var alphas := {}
+var masks: Dictionary[int, PackedByteArray] = {}
 
 func _init(installed := {}) -> void:
+	super()
 	desk = load(installed.get(DESK,DESK))
 
 func choose(index: int) -> void:
 	kind = index
+	taut = false
+	quiet = 0.0
+	marks.clear()
 	var sheet := Toys.sheet(index)
-	var path: String = Toys.SHEETS[index/6]
-	if not alphas.has(path):
+	if not masks.has(index):
 		var image := sheet.get_image()
 		if image.is_compressed():
 			image.decompress()
-		alphas[path] = image
-	jelly = Jelly.new(Toys.box(index),sheet.get_size(),minf(236,size.x*0.56) if live else minf(size.x*0.44,size.y*0.52),Toys.LIST[index],alphas[path])
+		for id in Toys.LIST.size():
+			if Toys.sheet_index(id)==Toys.sheet_index(index):
+				masks[id] = Jelly.collision_mask(Toys.box(id),image)
+	jelly = Jelly.new(Toys.box(index),sheet.get_size(),minf(236,size.x*0.56) if live else minf(size.x*0.44,size.y*0.52),Toys.LIST[index],masks[index])
 	fit()
-	jelly.place(Vector2(mid(),floor_y()-jelly.size.y*(1.5 if live and not reduced else 0.5)))
+	var y := floor_y()-jelly.size.y*0.5
+	if live and not reduced:
+		y = maxf(y-jelly.size.y,jelly.room.position.y+jelly.size.y*0.5)
+	jelly.place(Vector2(mid(),y))
 
 func floor_y() -> float:
 	return size.y-TRAY-34 if live else size.y*0.9
@@ -77,9 +87,11 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func press(id: int, at: Vector2) -> bool:
-	if not jelly or not jelly.grab(id,at):
+	if not jelly:
 		return false
 	marks.append([at,clock])
+	if not jelly.grab(id,at):
+		return false
 	felt.emit("squish",(at.y-jelly.center.y)/jelly.size.y)
 	return true
 
@@ -96,8 +108,8 @@ func release(id: int) -> void:
 	felt.emit("snap" if far>1.3 else "lift",far)
 
 func tray(index: int) -> Rect2:
-	var wide := (size.x-40)/6
-	return Rect2(20+(index%6)*wide,size.y-TRAY+22+(index/6)*70,wide,68)
+	var wide := (size.x-40)/COLUMNS
+	return Rect2(20+(index%COLUMNS)*wide,size.y-TRAY+12+(index/COLUMNS)*ROW_HEIGHT,wide,ROW_HEIGHT)
 
 func _draw() -> void:
 	room(desk,SEAM,CLEAN)
@@ -121,6 +133,10 @@ func _draw() -> void:
 		var cell := tray(i)
 		var has: bool = owned.call(i)
 		if i==kind:
-			draw_circle(cell.get_center(),32,Palette.DUSK,true,-1,true)
-			draw_circle(cell.get_center(),32,GOLD,false,3,true)
-		Toys.draw(self,i,Vector2(cell.get_center().x,cell.get_center().y+20),46,Vector2.ONE,Color.WHITE if has else Color(0.1,0.11,0.2,0.75))
+			draw_circle(cell.get_center(),26,Palette.DUSK,true,-1,true)
+			draw_circle(cell.get_center(),26,GOLD,false,3,true)
+		elif not has:
+			draw_circle(cell.get_center(),24,Color(Palette.DUSK,0.45),true,-1,true)
+		var shape := Toys.box(i).size
+		var tray_foot := cell.get_center()+Vector2(0,20*shape.y/shape.x)
+		Toys.draw(self,i,tray_foot,40,Vector2.ONE,Color.WHITE if has else Color(0.28,0.32,0.48,0.72))

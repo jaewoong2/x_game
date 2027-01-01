@@ -20,10 +20,10 @@ const NOBODY := -99     # 손가락이 떠난 자국
 const FALL := 900.0
 # 살색은 피부처럼 보여서 쓰지 않는다. inside는 갈라진 틈으로 보이는 속 색이다.
 const TASTES := [
-	{"name":"솜사탕","inside":Color("eef4f8"),"crumbs":[Color("ffb3d9"),Color("ffe98a"),Color("8fd3ff")]},
-	{"name":"민초","inside":Color("a6f2cf"),"crumbs":[Color("5a3529"),Color("7ff0cf")]},
-	{"name":"청사과","inside":Color("f1f8b6"),"crumbs":[Color("84d63f"),Color("ecffb8")]},
-	{"name":"두쫀쿠","inside":Color("d8ec88"),"crumbs":[Color("8a5638"),Color("c9e06a")]}]
+	{"name":"WAX_COTTON","inside":Color("eef4f8"),"crumbs":[Color("ffb3d9"),Color("ffe98a"),Color("8fd3ff")]},
+	{"name":"WAX_MINT","inside":Color("a6f2cf"),"crumbs":[Color("5a3529"),Color("7ff0cf")]},
+	{"name":"WAX_APPLE","inside":Color("f1f8b6"),"crumbs":[Color("84d63f"),Color("ecffb8")]},
+	{"name":"WAX_COOKIE","inside":Color("d8ec88"),"crumbs":[Color("8a5638"),Color("c9e06a")]}]
 var desk: Texture2D
 var skins: Texture2D = load(SKINS)
 var shine: Texture2D = load(SHINE)
@@ -41,10 +41,12 @@ var presses: Array[Dictionary] = []  # 볼을 누른 자국 {at, ms, until, left
 var kneaded := 0
 var disc := PackedVector2Array()     # 볼을 덮는 그물. 반지름 1
 var faces := PackedInt32Array()
+var tastes: Array[int] = []
 var toys: Array = Toys.ORDER.duplicate()
 var kept: Array[int] = []            # 이번 판에서 얻은 말랑이
 
 func _init(installed := {}) -> void:
+	super()
 	desk = load(installed.get(DESK,DESK))
 
 func setup(play: Judge) -> void:
@@ -150,7 +152,7 @@ func load_ball(g: int) -> void:
 # 누른 자리에서 가까운 판일수록 크게 벌어진다. 이미 갈라진 곳을 또 누르면 더 잘게 벌어진다.
 func crack(note: Dictionary, ms: int) -> void:
 	var at: Vector2 = note.get("point",spot(note))
-	var sharp := absi(note.hit-note.at)<=Judge.EXACT
+	var sharp := absi(note.hit-note.at)<=judge.exact_ms
 	if not note.smash:
 		press(at,ms,note.until if note.kind=="hold" else ms+PRESS,LEFT)
 		crush(at,ms,0.74 if sharp else 0.56,0.62 if sharp else 0.42)
@@ -169,7 +171,7 @@ func press(at: Vector2, ms: int, until: int, left: float) -> void:
 func grip(id: int, at: Vector2, ms: int) -> void:
 	var last: Dictionary = presses[-1] if not presses.is_empty() else {}
 	if last.is_empty() or last.ms!=ms:
-		if at.length()>1.05 or judge.group_of(ms)!=group:
+		if judge.group_of(ms)!=group:
 			return
 		press(at,ms,ms+PRESS,0.0)
 		last = presses[-1]
@@ -265,8 +267,11 @@ func bend(points: PackedVector2Array, shape: Array) -> PackedVector2Array:
 func arrive(at: float) -> float:
 	return 1.0 if reduced else ease_out((t-at+judge.beat)/judge.beat)
 
+func flavor(g: int) -> int:
+	return g%TASTES.size() if tastes.is_empty() else tastes[g%tastes.size()]
+
 func taste(g: int) -> Dictionary:
-	return TASTES[g%TASTES.size()]
+	return TASTES[flavor(g)]
 
 func shadow(at: Vector2, wide: float) -> void:
 	draw_set_transform(at,0,Vector2(1,0.2))
@@ -278,6 +283,7 @@ func _draw() -> void:
 	if not judge or group<0 and not still:   # 첫 시각을 받기 전에는 볼이 없다.
 		return
 	room(desk,SEAM,CLEAN)
+	draw_rect(Rect2(Vector2.ZERO,size),daylight)
 	if still:
 		trophy()
 		return
@@ -312,7 +318,7 @@ func mesh(points: PackedVector2Array, put: Transform2D, art: Texture2D, from: Ve
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),faces,put*points,PackedColorArray([color]),uv,PackedInt32Array(),PackedFloat32Array(),art.get_rid() if art else RID())
 
 func corner(g: int) -> Vector2:
-	var n := g%TASTES.size()
+	var n := flavor(g)
 	return Vector2(0.25+0.5*(n%2),0.25+0.5*(n/2))
 
 func whole(g: int, at: Vector2, r: float, roll: float) -> void:
@@ -471,7 +477,7 @@ func burst(c: Vector2, r: float) -> void:
 		if n.hit<0 or age<0 or age>420 or n.kind=="trap":
 			continue
 		var at: Vector2 = c+n.get("point",spot(n))*r
-		var many := 16 if n.smash else 7 if absi(n.hit-n.at)<=Judge.EXACT else 3
+		var many := 16 if n.smash else 7 if absi(n.hit-n.at)<=judge.exact_ms else 3
 		var colors: Array = taste(n.group).crumbs
 		for j in many:
 			var u := age/420.0
@@ -517,9 +523,9 @@ func cues(c: Vector2, r: float) -> void:
 		if n.kind=="hold" and n.held==-100:
 			draw_circle(at,26,Color(LIGHT,alpha),true,-1,true)
 			draw_circle(at,26,Color(INK,alpha),false,4,true)
-			text("꾹",at,26,Color(INK,alpha))
+			text(tr("ARCADE_HOLD_MARK"),at,26,Color(INK,alpha))
 		elif n.kind!="hold":
-			star(at,25,alpha)
+			star(at,25+5*on_beat(),alpha)
 		if n.held==-100:
 			ring(at,24+(1-u)*64,color,6)
 	# 꾹 누르고 있는 자리에는 남은 길이를 둥글게 채운다.

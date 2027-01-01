@@ -5,13 +5,16 @@ extends RefCounted
 const EXACT := 55
 const WINDOW := 120
 const LIVES := 5
-const HEAL := 3     # 목숨이 빈 동안 이만큼 맞히면 하나 돌아온다. 90%를 맞히면 거의 늘 끝까지 가고 절반이면 끝난다.
-const MERCY := 500  # 한 번 틀린 뒤 이 시간 안의 실수는 목숨을 더 깎지 않는다.
+const KEYS_FEVER := 30
+const BURGER_FEVER := 15
 # 꾹은 끝까지 누르고 있으면 성공이고, 끝나기 전 이만큼은 먼저 떼도 된다. 짧은 꾹은 길이의 일부까지만 봐준다.
 const EASE := 250
 const EASE_PART := 0.4
 const NEAR := 180   # 이 안에서 빗나간 탭은 그 박을 치려던 것으로 보고 따로 빼지 않는다.
 
+var exact_ms := EXACT
+var window_ms := WINDOW
+var near_ms := NEAR
 var notes: Array[Dictionary] = []
 var groups: Array = []
 var lanes := 1
@@ -30,9 +33,10 @@ var total := 0
 var extras: Array[int] = []
 var lives := LIVES
 var hurt_at := -9999
+var fell_group := 0      # 마지막으로 목숨을 잃은 묶음
 var healed_at := -9999
-var healing := 0      # 목숨이 빈 동안 맞힌 수
-var past: Array = [[-1,LIVES]]   # 목숨이 바뀐 시각. 되감을 때 그때의 목숨으로 돌린다.
+var lesson := false
+var last_fever := -1
 var says := ""
 var said_at := -9999
 
@@ -61,6 +65,25 @@ func _init(chart: Dictionary, automatic := false, level := -1) -> void:
 			groups.append([roundi(at),roundi(at+16*beat)])
 			at += 16*beat
 
+func use_pro() -> void:
+	var profile := Difficulty.profile(Difficulty.Tier.PRO)
+	exact_ms = profile.exact
+	window_ms = profile.window
+	near_ms = profile.near
+	for n in notes:
+		if n.kind=="hold":
+			n.release_ms = n.until-window_ms
+
+# 다음 묶음의 음이나 재료가 연습 끝에 미리 보이지 않도록 한다.
+func practice_until(stop: int) -> void:
+	lesson = true
+	end = stop
+	notes = notes.filter(func(n): return n.at<stop)
+	total = 0
+	for note in notes:
+		if note.kind!="trap":
+			total += 2 if note.kind=="hold" else 1
+
 func rating() -> float:
 	return snappedf(100.0*hits/maxi(1,total+extras.size()),0.1)
 
@@ -72,28 +95,36 @@ func holding() -> bool:
 
 # 같은 게임이 이어질 때만 다음 볼이나 빵을 앞 구간에 미리 그린다.
 func continues(group: int) -> bool:
-	return group+1<groups.size() and (games.is_empty() or games[group]==games[group+1])
+	return not lesson and group+1<groups.size() and (games.is_empty() or games[group]==games[group+1])
 
 func keys(group: int) -> bool:
 	return lanes>1 if games.is_empty() else games[group]=="keys"
 
-func hurt(note: Dictionary, ms: int) -> void:
-	# 왁뿌볼과 버거의 첫 묶음은 연습이라 목숨이 줄지 않는다.
-	if watch or not keys(0) and note.get("group",group_of(ms))==0 or ms-hurt_at<MERCY or lives==0:
+func hurt(ms: int, group: int) -> void:
+	if watch or lesson or lives==0:
 		return
 	hurt_at = ms
+	fell_group = group
 	lives -= 1
-	past.append([ms,lives])
 
-func cheer(ms: int) -> void:
-	if lives==LIVES or lives==0:
+# 리믹스에서는 현재 무대의 피버 기준을 따른다.
+func fever_combo(note: Dictionary) -> int:
+	if not games.is_empty():
+		match games[note.group]:
+			"keys": return KEYS_FEVER
+			"burger": return BURGER_FEVER
+		return 0
+	if lanes>=4:
+		return KEYS_FEVER
+	return BURGER_FEVER if lanes==1 and note.item!="" else 0
+
+func cheer(note: Dictionary, ms: int) -> void:
+	if combo!=fever_combo(note) or note.at<=last_fever or watch or lesson:
 		return
-	healing += 1
-	if healing>=HEAL:
-		healing = 0
+	last_fever = note.at
+	if lives>0 and lives<LIVES:
 		lives += 1
 		healed_at = ms
-		past.append([ms,lives])
 
 func group_of(ms: int) -> int:
 	for i in groups.size():
@@ -107,6 +138,8 @@ func say(code: String, ms: int) -> void:
 
 # 이때부터는 손을 떼도 된다.
 static func free_at(note: Dictionary) -> int:
+	if note.has("release_ms"):
+		return note.release_ms
 	return note.until-mini(EASE,roundi((note.until-note.at)*EASE_PART))
 
 func land(note: Dictionary, ms: int) -> Dictionary:
@@ -114,21 +147,21 @@ func land(note: Dictionary, ms: int) -> Dictionary:
 	hits += 1
 	combo += 1
 	longest = maxi(longest,combo)
+	cheer(note,ms)
 	var off: int = ms-note.at
-	var sharp := absi(off)<=EXACT
+	var sharp := absi(off)<=exact_ms
 	exact += int(sharp)
-	cheer(ms)
 	say("exact" if sharp else "fast" if off<0 else "slow",ms)
 	return {"what":"hit","why":says,"note":note}
 
 func land_tail(note: Dictionary, ms: int) -> Dictionary:
 	note.tail = ms
 	note.held = -100
-	cheer(ms)
 	hits += 1
 	exact += 1
 	combo += 1
 	longest = maxi(longest,combo)
+	cheer(note,ms)
 	say("full",ms)
 	return {"what":"tail","why":"exact","note":note}
 
@@ -136,9 +169,7 @@ func drop(note: Dictionary, why: String, ms: int) -> Dictionary:
 	note.missed = true
 	note.held = -100
 	combo = 0
-	# 시작을 맞힌 꾹은 일찍 떼도 콤보만 끊긴다.
-	if why!="early":
-		hurt(note,ms)
+	hurt(ms,note.group)
 	say(why,ms)
 	return {"what":"miss","why":why,"note":note}
 
@@ -148,7 +179,7 @@ func advance(ms: int) -> Array[Dictionary]:
 	var first := next     # 화면이 오래 멈췄다가 한꺼번에 와도 그사이의 꾹을 빠뜨리지 않는다.
 	while next<notes.size():
 		var n := notes[next]
-		if n.at+(0 if watch else WINDOW+1)>ms:
+		if n.at+(0 if watch else window_ms+1)>ms:
 			break
 		next += 1
 		if n.kind=="trap":
@@ -169,14 +200,20 @@ func advance(ms: int) -> Array[Dictionary]:
 
 func press(ms: int, lane: int, id: int) -> Array[Dictionary]:
 	var events := advance(ms)
-	if watch or ms>=ending:
+	if watch or lives==0 or ms>=ending:
 		return events
 	var best := {}
+	var wrong := {}
 	for i in range(maxi(0,next-lanes),notes.size()):
 		var n := notes[i]
-		if n.at>ms+WINDOW:
+		if n.at>ms+window_ms:
 			break
-		if n.lane!=lane or n.hit>=0 or n.missed or absi(n.at-ms)>WINDOW:
+		if n.hit>=0 or n.missed or absi(n.at-ms)>window_ms:
+			continue
+		# 화음과 겹치는 판정 창에서 맞는 칸을 먼저 찾는다. 오답은 한 음만 소비한다.
+		if n.lane!=lane:
+			if wrong.is_empty() and n.kind!="trap" and (keys(n.group) or not games.is_empty() and games[n.group]=="backrooms"):
+				wrong = n
 			continue
 		# 창이 겹치면 먼저 온 음부터 채운다. 가까운 음을 고르면 늦게 치는 사람이 앞 음을 건너뛰고 뒤 음까지 잃는다.
 		best = n
@@ -186,7 +223,7 @@ func press(ms: int, lane: int, id: int) -> Array[Dictionary]:
 			best.hit = ms
 			combo = 0
 			extras.append(ms)
-			hurt(best,ms)
+			hurt(ms,best.group)
 			say("trap",ms)
 			events.append({"what":"trap","why":"","note":best})
 		else:
@@ -201,26 +238,30 @@ func press(ms: int, lane: int, id: int) -> Array[Dictionary]:
 			n.held = id
 			events.append({"what":"grab","why":"","note":n})
 			return events
-	# 첫 음이 다가오기 전에 눌러 보는 것은 실수가 아니다.
-	if ms<notes[0].at-NEAR or keys(group_of(ms)):
-		events.append({"what":"idle","why":"","note":{}})
+	if not wrong.is_empty():
+		events.append(drop(wrong,"wrong",ms))
 		return events
-	# 누르고 있는 동안 다른 손가락이 닿은 것은 세지 않는다.
-	var close := false
-	for i in range(maxi(0,next-2),notes.size()):
-		var n := notes[i]
-		if n.held!=-100:
-			return events
-		if n.at>ms+NEAR:
-			break
-		close = close or n.kind!="trap" and n.hit<0 and absi(n.at-ms)<=NEAR
-	combo = 0
-	if not close:
-		extras.append(ms)
-		hurt({},ms)
-	say("fast" if close else "extra",ms)
-	events.append({"what":"extra","why":says,"note":{}})
+	# 빈 박은 틀린 입력이 아니다. 살짝 빗나간 경우에만 시점을 안내한다.
+	if not keys(group_of(ms)) and holding():
+		return events
+	var off := stray(ms,lane)
+	if off:
+		say("late" if off>0 else "soon",ms)
+	events.append({"what":"idle","why":"","note":{}})
 	return events
+
+# 헛친 탭이 같은 칸의 가장 가까운 음보다 얼마나 늦었는지(+) 빨랐는지(-). 가까운 음이 없으면 0이다.
+func stray(ms: int, lane: int) -> int:
+	var best := 0
+	for i in range(maxi(0,next-8),notes.size()):
+		var n := notes[i]
+		if n.at>ms+near_ms:
+			break
+		if n.kind=="trap" or n.lane!=lane or n.hit>=0 or ms-n.at>near_ms:
+			continue
+		if best==0 or absi(ms-n.at)<absi(best):
+			best = ms-n.at
+	return best
 
 func release(ms: int, id: int) -> Array[Dictionary]:
 	var events := advance(ms)
@@ -243,11 +284,9 @@ func rewind(ms: int) -> void:
 	exact = 0
 	next = 0
 	extras = extras.filter(func(at): return at<ms)
-	past = past.filter(func(p): return p[0]<ms)
-	lives = past[-1][1]
+	# 멈췄다가 되감아도 남은 목숨과 이미 받은 피버는 유지한다.
 	hurt_at = -9999
 	healed_at = -9999
-	healing = 0
 	for n in notes:
 		if n.at>=ms:
 			n.hit = -1
@@ -264,7 +303,7 @@ func rewind(ms: int) -> void:
 			n.missed = true
 		if n.hit>=0:
 			hits += 1
-			exact += int(absi(n.hit-n.at)<=EXACT)
+			exact += int(absi(n.hit-n.at)<=exact_ms)
 			combo += 1
 			longest = maxi(longest,combo)
 		if n.missed:

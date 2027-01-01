@@ -1,7 +1,6 @@
 extends "res://game/arcade/arcade_stage.gd"
 
 # 키캡 콘서트. 위에서 내려온 키캡이 아래 키보드에 닿을 때 그 칸을 누른다. 여러 칸을 함께 누르기도 한다.
-const CAPS := preload("res://art/poses/keycaps.png")
 const NOTES := "res://art/arcade/notes.png"
 # 키캡 원화에서 올라온 키, 눌린 키, 불이 들어온 키
 const UP := Rect2(77,95,358,346)
@@ -9,14 +8,14 @@ const DOWN := Rect2(589,95,358,346)
 const LIT := Rect2(1101,95,358,346)
 const CAP := {"ivory":Rect2(36,170,440,172),"gold":Rect2(548,170,440,172),"pink":Rect2(1060,170,440,172)}
 const TUBE := {"ivory":Rect2(234,600,300,330),"gold":Rect2(1002,600,300,330)}
-const NAMES := {4:["테","레","비","트"],6:["테","레","비","트","T","V"]}
 const SPEEDS := [0.34,0.46,0.6]   # 1ms에 내려오는 거리
 const HEAD := 92.0      # 목숨, 별, 판정, 멈춤 단추가 쓰는 위쪽 띠. 노트는 그 아래에서 나온다.
-const FEVER := 30       # 이 콤보부터 피버, SUPER부터 황금 무대
+const FEVER := Judge.KEYS_FEVER       # 이 콤보부터 피버, SUPER부터 황금 무대
 const SUPER := 80
 const MARK := 50        # 이만큼 이을 때마다 콤보를 크게 알린다
 const BOOM := 850       # 한 번 친 자리의 폭죽과 키캡이 사라지는 시간
 const SURGE := 900.0    # 알림과 빛이 지나가는 시간
+var caps_art: Texture2D = load("res://art/poses/keycaps.png")
 var notes_art: Texture2D = load(NOTES)
 var speed := 1
 var down := {}          # 손가락 → 칸
@@ -70,6 +69,7 @@ func react(events: Array[Dictionary], ms: int) -> void:
 				booms.append({"lane":event.note.lane,"at":ms,"seed":float(event.note.at%997+event.note.lane*31),"tier":tier})
 
 func rewound() -> void:
+	super()
 	lit.clear()
 	booms.clear()
 	down.clear()
@@ -87,9 +87,9 @@ func cheer(ms: int) -> void:
 	if judge.combo>streak:
 		popped_at = ms
 	if now>tier:
-		surge(["","피버!","슈퍼 피버!"][now],ms)
+		surge(["",tr("ARCADE_SURGE_FEVER"),tr("ARCADE_SURGE_SUPER")][now],ms)
 	elif not judge.watch and floori(float(judge.combo)/MARK)>floori(float(streak)/MARK):
-		surge("%d콤보!"%(floori(float(judge.combo)/MARK)*MARK),ms)
+		surge(tr("ARCADE_SURGE_COMBO").format({"n":floori(float(judge.combo)/MARK)*MARK}),ms)
 	elif now<tier:
 		broke_at = ms
 		surge_at = -9999
@@ -146,7 +146,8 @@ func _draw() -> void:
 		if down.values().has(lane) or age<130:
 			beam(lane,0.34 if age<130 else 0.2)
 	draw_rect(Rect2(left,goal-19,board_wide(),38),Color(LIGHT,0.1))
-	draw_rect(Rect2(left,goal-1.5,board_wide(),3),Color(GOLD,0.8))
+	var thick := 3.0+5.0*on_beat()
+	draw_rect(Rect2(left,goal-thick/2,board_wide(),thick),Color(GOLD,0.8))
 	backlight(left,goal)
 	for i in range(maxi(0,judge.next-30),judge.notes.size()):
 		var note := judge.notes[i]
@@ -220,7 +221,7 @@ func announce(left: float, goal: float) -> void:
 	var alpha := 1-smoothstep(SURGE-250,SURGE,age)
 	var slam := 1.0 if reduced else 1+0.7*(1-ease_out(age/130))
 	draw_set_transform(Vector2(mid(),size.y*0.3),0.0 if reduced else -0.05,Vector2.ONE*slam)
-	text(surge_says,Vector2.ZERO,60 if surge_says.length()<4 else 52,Color(tone,alpha),Color(INK,alpha))
+	text(surge_says,Vector2.ZERO,60 if Cutin.span(surge_says)<3.6 else Cutin.fit(surge_says,board_wide()-24,52),Color(tone,alpha),Color(INK,alpha))
 	draw_set_transform(Vector2.ZERO)
 
 # 피버에서는 콤보를 레인 가운데에 크게 찍는다. 알림 글자가 뜬 동안은 비켜 준다.
@@ -229,7 +230,7 @@ func tally() -> void:
 		return
 	draw_set_transform(Vector2(mid(),size.y*0.3),0.0 if reduced else 0.1*pop()*(1 if streak%2 else -1),Vector2.ONE*(1+0.45*pop()))
 	text(str(judge.combo),Vector2.ZERO,92,Color(GOLD.lerp(LIGHT,pop()),0.62+0.38*pop()),Color(INK,0.75))
-	text("콤보",Vector2(0,62),24,Color(LIGHT,0.75),Color(INK,0.75))
+	text(tr("ARCADE_COMBO_WORD"),Vector2(0,62),24,Color(LIGHT,0.75),Color(INK,0.75))
 	draw_set_transform(Vector2.ZERO)
 
 # 만화처럼 뾰족하게 터지는 폭죽 하나
@@ -277,7 +278,7 @@ func barrage(left: float, goal: float) -> void:
 			var at := Vector2(x+side*(30+110*spin)*v,goal-30-(size.y*(1.5+0.7*spin))*v*(1-v))
 			var w := minf(28.0,lane_wide()*0.36)*(1-smoothstep(0.75,1.0,v))
 			draw_set_transform(at,side*(2+7*spin)*v)
-			draw_texture_rect_region(CAPS,Rect2(-w/2,-w/2,w,w*UP.size.y/UP.size.x),LIT if j%2 else UP)
+			draw_texture_rect_region(caps_art,Rect2(-w/2,-w/2,w,w*UP.size.y/UP.size.x),LIT if j%2 else UP)
 		draw_set_transform(Vector2.ZERO)
 
 # 친 키캡에서 옆으로 번지며 다른 키캡이 들썩인다.
@@ -353,16 +354,14 @@ func key(lane: int) -> void:
 	var wide := minf(lane_wide()*0.96,100.0)
 	var foot := Vector2(lane_x(lane),size.y-(30.0 if live else 10.0)-hop(lane))
 	var age: float = t-lit.get(lane,-9999)
-	var pressed: bool = down.values().has(lane) or judge.watch and age<120
+	var pressed: bool = down.values().has(lane) or swing(lane) > 0.35 or judge.watch and age<120
 	# 첫 음이 떨어질 칸에서 세 번 먼저 눌러 보인다.
 	var demo: bool = demo_age>=0 and demo_age<130 and lane==judge.notes[0].lane
 	var from := LIT if age<150 or demo else DOWN if pressed else UP
 	if not live and judge.lanes==4:
 		wide = minf(wide,90)
 	var high := wide*from.size.y/from.size.x
-	draw_texture_rect_region(CAPS,Rect2(foot.x-wide/2,foot.y-high,wide,high),from)
-	var face := foot.y-high*(0.55 if from!=UP else 0.6)
-	text(NAMES[judge.lanes][lane],Vector2(foot.x,face),roundi(wide*0.32),INK)
+	draw_texture_rect_region(caps_art,Rect2(foot.x-wide/2,foot.y-high,wide,high),from)
 
 func spark(lane: int, goal: float) -> void:
 	var age: float = t-lit[lane]

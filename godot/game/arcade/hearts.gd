@@ -1,6 +1,7 @@
 extends Control
 
-# 목숨. 틀리면 하나가 비면서 떨리고, 맞히다 보면 하나가 부풀며 돌아온다. 방송과 오락실이 함께 쓴다.
+const I18n = preload("res://game/i18n.gd")
+# 목숨. 틀리면 하나가 비면서 떨리고, 피버에 들어가면 하나가 부풀며 돌아온다. 방송과 오락실이 함께 쓴다.
 const ART = preload("res://art/arcade/heart.png")
 const Palette = preload("res://game/palette.gd")
 const COUNT := 5
@@ -17,7 +18,7 @@ func _init() -> void:
 	size = Vector2(STEP*(COUNT-1)+SIDE,SIDE)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	accessibility_name = "목숨 %d개"%lives
+	accessibility_name = tr_n("A11Y_LIVES","A11Y_LIVES",int(lives)).format({"n":int(lives)})
 
 func refresh(left: int, hurt_at: int, healed_at: int, ms: int) -> void:
 	better = healed_at>hurt_at
@@ -26,7 +27,7 @@ func refresh(left: int, hurt_at: int, healed_at: int, ms: int) -> void:
 		return
 	if lives!=left:
 		lives = left
-		accessibility_name = "목숨 %d개"%lives
+		accessibility_name = tr_n("A11Y_LIVES","A11Y_LIVES",int(lives)).format({"n":int(lives)})
 	since = now
 	queue_redraw()
 
@@ -51,6 +52,6 @@ static func curtain(game: BroadcastGame) -> void:
 	var shade = game.kit.put(ColorRect.new(),Rect2(Vector2.ZERO,game.board.size).grow(1200))
 	shade.color = Color("191b2e88")
 	game.ui.move_child(shade,0)
-	game.hud.down = game.kit.words("목숨 끝!",game.board.size.y*0.4,70,50,Palette.RED)
+	game.hud.down = game.kit.words(I18n.t("HEARTS_DOWN"),game.board.size.y*0.4,70,50,Palette.RED)
 	game.hud.down.add_theme_color_override("font_outline_color",Palette.LIGHT)
 	game.hud.down.add_theme_constant_override("outline_size",14)

@@ -5,7 +5,6 @@ extends RefCounted
 const N := 7
 const STEP := 1.0/120.0
 const GRAVITY := 1500.0
-const REACH := 78.0
 const FIRM := 9.0
 const MAX_STRAIN := 0.65  # 한 변의 방향 변화가 45도보다 작도록 1/√2 미만을 쓴다.
 var rest := PackedVector2Array()
@@ -14,6 +13,8 @@ var vel := PackedVector2Array()
 var solid := PackedByteArray()   # 그림이 있는 그물눈. 벽과 바닥에는 이것만 부딪힌다.
 var uv := PackedVector2Array()
 var faces := PackedInt32Array()
+var reach: float
+var pinch: float
 var stiff := 200.0
 var center := Vector2.ZERO
 var inertia := Vector2.ZERO
@@ -26,7 +27,22 @@ var room := Rect2(0,0,420,700)
 var hit := 0.0                   # 이번 갱신에서 벽이나 바닥에 부딪힌 빠르기
 var spare := 0.0
 
-func _init(from: Rect2, sheet: Vector2, wide: float, spec: Dictionary, alpha: Image) -> void:
+# 시트마다 한 번만 투명도를 읽고, 말랑이마다 충돌점 49개만 보관한다.
+static func collision_mask(from: Rect2, alpha: Image) -> PackedByteArray:
+	var mask := PackedByteArray()
+	for y in N:
+		for x in N:
+			var u := Vector2(x,y)/(N-1)
+			# 가장자리는 조금 안쪽을 본다. 테두리 바로 위는 투명해서 바닥에 닿는 점이 사라진다.
+			var pixel := from.position+(Vector2(0.5,0.5)+(u-Vector2(0.5,0.5))*0.85)*(from.size-Vector2.ONE)
+			mask.append(int(alpha.get_pixelv(Vector2i(pixel)).a>0.3))
+	mask[N*(N-1)+N/2] = 1
+	return mask
+
+func _init(from: Rect2, sheet: Vector2, wide: float, spec: Dictionary, mask: PackedByteArray) -> void:
+	solid = mask
+	reach = spec.reach
+	pinch = spec.pinch
 	stiff = spec.stiff*FIRM
 	calm = exp(-spec.damp*STEP)
 	size = Vector2(wide,wide*from.size.y/from.size.x)
@@ -36,16 +52,11 @@ func _init(from: Rect2, sheet: Vector2, wide: float, spec: Dictionary, alpha: Im
 			var offset := (u-Vector2(0.5,0.5))*size
 			rest.append(offset)
 			inertia += offset*offset
-			# 가장자리는 조금 안쪽을 본다. 테두리 바로 위는 투명해서 바닥에 닿는 점이 사라진다.
-			var pixel := from.position+(Vector2(0.5,0.5)+(u-Vector2(0.5,0.5))*0.85)*(from.size-Vector2.ONE)
 			uv.append((from.position+u*from.size)/sheet)
-			solid.append(int(alpha==null or alpha.get_pixelv(Vector2i(pixel)).a>0.3))
 			if x<N-1 and y<N-1:
 				var i := y*N+x
 				faces.append_array([i,i+1,i+N,i+1,i+N+1,i+N])
 	vel.resize(rest.size())
-	# 그림의 맨 아래 가운데는 늘 바닥에 닿는다.
-	solid[N*(N-1)+N/2] = 1
 
 func place(at: Vector2) -> void:
 	pos.clear()
@@ -68,8 +79,8 @@ func grab(id: int, at: Vector2) -> bool:
 	var near := []
 	for i in pos.size():
 		var far := pos[i].distance_to(at)
-		if far<REACH:
-			near.append([i,1-smoothstep(0.25,1.0,far/REACH),pos[i]-at])
+		if far<reach:
+			near.append([i,1-smoothstep(0.25,1.0,far/reach),(pos[i]-at)*(1.0-pinch)])
 	grabs[id] = {"at":at.clamp(room.position,room.end),"near":near}
 	return true
 
@@ -131,7 +142,7 @@ func share_drag() -> void:
 		var hold: Dictionary = grabs[id]
 		for item in hold.near:
 			var i: int = item[0]
-			var goal: Vector2 = hold.at+item[2]*0.7
+			var goal: Vector2 = hold.at+item[2]
 			vel[i] = vel[i].lerp(((goal-pos[i])*58).limit_length(6000),item[1]*0.62)
 	# 한 손으로 누른 자국은 남기고, 두 손으로 당길 때는 몸 전체가 함께 늘어난다.
 	var share := 0.78 if grabs.size()==1 else 0.96

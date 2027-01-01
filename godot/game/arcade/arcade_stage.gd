@@ -5,6 +5,7 @@ const Palette = preload("res://game/palette.gd")
 const CountIn = preload("res://game/ui/count_in.gd")
 const Judge = preload("res://game/arcade/judge.gd")
 const Toys = preload("res://game/arcade/toys.gd")
+const Cutin = preload("res://game/cutin.gd")
 const INK := Palette.INK
 const PAPER := Palette.PAPER
 const GOLD := Palette.GOLD
@@ -13,10 +14,13 @@ const LIGHT := Palette.LIGHT
 const FONT := Palette.FONT
 var judge: Judge
 var t := 0
+var swing_times := {}   # 건반 화음은 칸별로 따로 돌아온다.
+var swing_lane := -1
 var demo_age := -1    # 시범 타격 후 지난 ms. 판정과 입력 상태는 그대로 둔다.
 var reduced := false
 var live := false      # 직접 치는 화면이면 참. TV 미리보기와 결과에서는 거짓이다.
 var still := false     # 결과의 TV에 놓는 그림
+var daylight := Color.TRANSPARENT
 var before := {}       # 결과 그림에 쓰는 이번 판의 정보
 
 func _init() -> void:
@@ -40,7 +44,33 @@ func react(_events: Array[Dictionary], _ms: int) -> void:
 	pass
 
 func rewound() -> void:
-	pass
+	swing_times.clear()
+
+func stroke(ms: int, lane: int, hit: bool) -> void:
+	if judge.watch or judge.lives == 0 or ms >= judge.ending:
+		return
+	swing_lane = lane
+	if hit:
+		swing_times.erase(lane)
+	else:
+		swing_times[lane] = ms
+
+func swing(lane := swing_lane) -> float:
+	if not live or not swing_times.has(lane) or t >= judge.ending:
+		return 0.0
+	var age: int = t - swing_times[lane]
+	if age < 0 or age >= 160:
+		return 0.0
+	if reduced:
+		return 0.6 if age < 100 else 0.0
+	return (0.6 + 0.4 * smoothstep(0, 38, age)) * (1.0 - smoothstep(50, 160, age))
+
+# 음이 없는 박에도 누를 자리가 살짝 뛰어 박을 세어 준다. 박에서 1, 다음 박 앞에서 0이다.
+func on_beat() -> float:
+	if reduced or not live or not judge:
+		return 0.0
+	var left := 1.0-fposmod((t-judge.start)/judge.beat,1.0)
+	return left*left
 
 func mid() -> float:
 	return size.x/2
@@ -68,6 +98,7 @@ func ring(at: Vector2, radius: float, color: Color, width := 5.0) -> void:
 	draw_circle(at,radius,color,false,width,true)
 
 func text(value: String, at: Vector2, px: int, color: Color, outline := Color.TRANSPARENT) -> void:
+	value = tr(value)
 	var wide := FONT.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
 	var from := at+Vector2(-wide/2,px*0.36)
 	if outline.a>0:

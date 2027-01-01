@@ -3,7 +3,7 @@ extends "res://game/arcade/arcade_stage.gd"
 # 박자 버거. 줄에 매달려 지나가는 재료를 빵 위에 왔을 때 떨어뜨린다. 빗나간 만큼 실제로 비뚤게 쌓인다.
 const DINER := "res://art/arcade/diner.png"
 const FOOD := "res://art/arcade/burger.png"
-const GUEST := preload("res://art/poses/penguin.png")
+var guest_art: Texture2D = load("res://art/poses/penguin.png")
 const SEAM := 574.0
 const POSES := [Rect2(44,48,399,417),Rect2(554,52,446,409),Rect2(1077,51,372,418),Rect2(43,528,430,425),Rect2(552,558,440,415),Rect2(1089,572,369,403)]
 const CELLS := {"D":0,"B":1,"P":2,"C":3,"L":4,"T":5,"O":6,"E":7,"x":8,"y":9,"z":10,"A":11}
@@ -11,11 +11,13 @@ const CELLS := {"D":0,"B":1,"P":2,"C":3,"L":4,"T":5,"O":6,"E":7,"x":8,"y":9,"z":
 const THICK := {"D":60.0,"P":58.0,"C":18.0,"L":44.0,"T":42.0,"O":32.0,"E":50.0,"A":24.0,"B":120.0,"x":96.0,"y":150.0,"z":190.0}
 const SINK := {"C":50.0,"L":12.0,"E":12.0,"A":8.0}
 const FAST := 0.4       # 재료가 1ms에 움직이는 거리. 주문이 촘촘할수록 빨라진다.
-const SLOW := 0.22
+const SLOW := 0.31
 const DROP := 90.0
-const TRAPS := {"x":"양말","y":"오리","z":"자명종"}
+enum Grade { TRAP, BUN, GAP, WOBBLY, TASTY, DELUXE }
+const VERDICTS := {Grade.BUN:"BURGER_BUN",Grade.GAP:"BURGER_GAP",Grade.WOBBLY:"BURGER_WOBBLY",Grade.TASTY:"BURGER_TASTY",Grade.DELUXE:"BURGER_DELUXE"}
+const TRAPS := {"x":"BURGER_TRAP_SOCK","y":"BURGER_TRAP_DUCK","z":"BURGER_TRAP_CLOCK"}
 const K := 0.6
-const FEVER := 15       # 이 콤보부터 피버, SUPER부터 황금 무대
+const FEVER := Judge.BURGER_FEVER       # 이 콤보부터 피버, SUPER부터 황금 무대
 const SUPER := 30
 const MARK := 50        # 이만큼 이을 때마다 콤보를 크게 알린다
 const BOOM := 850       # 맞힌 자리의 불꽃과 튀는 재료가 사라지는 시간
@@ -93,6 +95,7 @@ func pop() -> float:
 	return 0.0 if reduced or t<popped_at else exp(-(t-popped_at)/70.0)
 
 func rewound() -> void:
+	super()
 	booms.clear()
 	counting = false
 	# 이어 하거나 리믹스에서 넘어오면 알림 없이 지금 콤보의 조명부터 시작한다.
@@ -134,9 +137,9 @@ func cheer(ms: int) -> void:
 	if judge.combo>streak:
 		popped_at = ms
 	if now>tier:
-		surge(["","피버!","슈퍼 피버!"][now],ms)
+		surge(["",tr("ARCADE_SURGE_FEVER"),tr("ARCADE_SURGE_SUPER")][now],ms)
 	elif not judge.watch and live and floori(float(judge.combo)/MARK)>floori(float(streak)/MARK):
-		surge("%d콤보!"%(floori(float(judge.combo)/MARK)*MARK),ms)
+		surge(tr("ARCADE_SURGE_COMBO").format({"n":floori(float(judge.combo)/MARK)*MARK}),ms)
 	elif judge.combo==0 and streak>=5 and not judge.watch and live:
 		broke_at = ms
 		broke_many = clampi(streak/4,3,7)
@@ -167,30 +170,42 @@ func refresh(ms: int) -> void:
 			goal = 0.0
 		lift = goal if reduced else lerpf(lift,goal,0.12)
 
-func verdict(g: int) -> String:
+# 버거의 됨됨이. 손님의 표정, 소리, 결과는 이 값으로 정하고 글은 verdict에서만 만든다.
+func grade(g: int) -> int:
 	var got := layers(g,judge.end)
 	var foods: Array = by_group[g].filter(func(n): return n.kind!="trap")
 	for n in got:
 		if n.kind=="trap":
-			return "%s 버거?!"%TRAPS[n.item]
+			return Grade.TRAP
 	if got.is_empty():
-		return "빵만 버거…"
+		return Grade.BUN
 	if got.size()<foods.size():
-		return "허전 버거"
+		return Grade.GAP
 	var worst := 0
 	for n in got:
 		worst = maxi(worst,absi(n.hit-n.at))
-	return "명품 버거!" if worst<=Judge.EXACT else "비틀 버거!" if worst>90 else "맛난 버거!"
+	return Grade.DELUXE if worst<=judge.exact_ms else Grade.WOBBLY if worst>90 else Grade.TASTY
+
+func verdict(g: int) -> String:
+	var kind := grade(g)
+	if kind==Grade.TRAP:
+		for n in layers(g,judge.end):
+			if n.kind=="trap":
+				return tr(TRAPS[n.item])
+	return tr(VERDICTS[kind])
 
 func _draw() -> void:
 	if not judge:
 		return
 	room(diner,SEAM)
+	draw_rect(Rect2(Vector2.ZERO,size),daylight)
 	if still:
 		trophy()
 		return
 	var g := judge.group_of(t)
+	# 빈 박에는 접시만 살짝 받쳐 든다. 레일과 재료의 궤도는 그대로 둔다.
 	var foot := base()+Vector2(0,lift)
+	var tray := foot - Vector2(0, 13 * swing())
 	backdrop(foot)
 	guest(g)
 	if t>=judge.ending:
@@ -200,12 +215,12 @@ func _draw() -> void:
 	var serve := clampf((t-(bounds[1]-judge.beat))/judge.beat,0,1)
 	ticket(g+int(serve>0.5 and judge.continues(g)))
 	flurry()
-	plate(foot)
+	plate(tray)
 	if serve>0:
 		# 다 된 버거는 창가로 날아가고 새 빵이 들어온다.
 		if judge.continues(g):
 			var enter := 1.0 if reduced else ease_out(serve)
-			bread(foot+Vector2((enter-1)*size.x,0))
+			bread(tray+Vector2((enter-1)*size.x,0))
 			# 다음 재료는 새 빵이 올 때 이미 화면 밖에서 오고 있다. 가운데에 갑자기 나타나지 않는다.
 			rail(g+1,foot)
 		var u := smoothstep(0,1,serve)
@@ -213,7 +228,7 @@ func _draw() -> void:
 		serve_trail(g,foot,serve)
 		stack(layers(g,t),from,lerpf(1,0.3,u))
 	else:
-		stack(layers(g,t),foot,1)
+		stack(layers(g,t),tray,1)
 		rail(g,foot)
 	if live and counting:
 		gauge()
@@ -368,7 +383,7 @@ func announce(seam: float) -> void:
 	var fill := GOLD if tier>1 else (LIGHT if tier==1 else GOLD)
 	var rim := INK if tier!=1 else RED.darkened(0.35)
 	draw_set_transform(Vector2(mid(),seam+54),0.0 if reduced else -0.04,Vector2.ONE*slam)
-	text(surge_says,Vector2.ZERO,52 if surge_says.length()<5 else 44,Color(fill,alpha),Color(rim,alpha))
+	text(surge_says,Vector2.ZERO,52 if Cutin.span(surge_says)<4.6 else Cutin.fit(surge_says,size.x-48,44),Color(fill,alpha),Color(rim,alpha))
 	draw_set_transform(Vector2.ZERO)
 
 # 재료가 닿는 순간의 충격파, 불꽃, 그리고 피버에서 양옆으로 튀는 작은 재료들.
@@ -443,10 +458,10 @@ func mini_prop(item: String, at: Vector2, wide: float, angle: float, alpha: floa
 func serve_trail(g: int, foot: Vector2, serve: float) -> void:
 	if reduced:
 		return
-	var said := verdict(g)
-	if said not in ["명품 버거!","맛난 버거!"]:
+	var kind := grade(g)
+	if kind not in [Grade.DELUXE,Grade.TASTY]:
 		return
-	var deluxe := said=="명품 버거!"
+	var deluxe := kind==Grade.DELUXE
 	var count := 6 if deluxe else 4
 	for i in count:
 		var back := serve-(i+1)*0.075
@@ -523,7 +538,7 @@ func rail(g: int, foot: Vector2) -> void:
 		if n.hit>=0 or absf(due)>size.x*0.8/paces[g]:
 			continue
 		var at := Vector2(x+side(n)*due*paces[g],y)
-		var near := absf(due)<=Judge.EXACT
+		var near := absf(due)<=judge.exact_ms
 		soon = soon or near
 		# 떨어질 자리의 그림자
 		if absf(at.x-x)<120:
@@ -535,16 +550,17 @@ func rail(g: int, foot: Vector2) -> void:
 		draw_circle(Vector2(at.x,wire),9,INK,true,-1,true)
 		draw_circle(Vector2(at.x,wire),5.5,RED if n.kind=="trap" else GOLD,true,-1,true)
 		slab(n.item,at,1,Vector2.ONE,0.0 if reduced else 0.05*sin(t*0.012+n.at))
-	var mark := GOLD if soon or demo_age>=0 and demo_age<130 else LIGHT
+	var mark := GOLD if soon or demo_age>=0 and demo_age<130 else LIGHT.lerp(GOLD,on_beat())
+	var gap := 7.0*on_beat()
 	for way in [-1,1]:
 		var tip := Vector2(x+way*4,wire)
-		var arrow := PackedVector2Array([Vector2(x-11,wire+way*22),Vector2(x+11,wire+way*22),Vector2(x,wire+way*7)])
+		var arrow := PackedVector2Array([Vector2(x-11,wire+way*(22+gap)),Vector2(x+11,wire+way*(22+gap)),Vector2(x,wire+way*(7+gap))])
 		draw_colored_polygon(arrow,mark)
 		arrow.append(arrow[0])
 		draw_polyline(arrow,INK,3,true)
 	# 첫 주문에서는 누를 때를 글자로도 알려 준다.
 	if g==0 and live and soon:
-		text("톡!",Vector2(x,wire-44),34,RED,LIGHT)
+		text(tr("JUDGE_TAP_NOW"),Vector2(x,wire-44),34,RED,LIGHT)
 
 func window() -> Vector2:
 	var k := size.x/1024.0
@@ -561,17 +577,17 @@ func guest(g: int) -> void:
 	# 앞 버거를 받고 두 박 동안 반응한다.
 	if g>0 and judge.continues(g-1) and since<span or t>=judge.ending:
 		var last := g if t>=judge.ending else g-1
-		var said := verdict(last)
+		var kind := grade(last)
 		cheer_u = clampf((t-judge.ending)/span if t>=judge.ending else since/span,0,1)
-		if said=="명품 버거!":
+		if kind==Grade.DELUXE:
 			pose = 3
 			cheer_kind = 2
 			hop = absf(sin(t*0.015))*14 if not reduced else 0.0
-		elif said=="맛난 버거!":
+		elif kind==Grade.TASTY:
 			pose = 2
 			cheer_kind = 1
 			hop = absf(sin(t*0.013))*10 if not reduced else 0.0
-		elif said=="비틀 버거!":
+		elif kind==Grade.WOBBLY:
 			pose = 4
 			hop = absf(sin(t*0.011))*6 if not reduced else 0.0
 		else:
@@ -600,7 +616,7 @@ func guest(g: int) -> void:
 		draw_circle(halo_at,110*s,Color(Palette.NIGHT,gloom),true,-1,true)
 	elif heat>0.0:
 		draw_circle(halo_at,108*s,Color(GOLD.lerp(LIGHT,0.4),(0.16+0.14*pulse())*heat),true,-1,true)
-	draw_texture_rect_region(GUEST,Rect2(at.x-from.size.x*k*0.54,at.y-from.size.y*k-hop,from.size.x*k,from.size.y*k+hop),from)
+	draw_texture_rect_region(guest_art,Rect2(at.x-from.size.x*k*0.54,at.y-from.size.y*k-hop,from.size.x*k,from.size.y*k+hop),from)
 	# 창틀의 아래 턱이 몸을 가린다.
 	var sill := Rect2(612,364,412,60)
 	draw_texture_rect_region(diner,Rect2(sill.position*s+Vector2(0,line()-SEAM*s),sill.size*s),sill)
@@ -637,7 +653,7 @@ func ticket(g: int) -> void:
 	tiny("D",Vector2(x,y),k)
 	y -= THICK.D*k
 	for n in foods:
-		var ghost: bool = n.missed or t>n.at+Judge.WINDOW and n.hit<0
+		var ghost: bool = n.missed or t>n.at+judge.window_ms and n.hit<0
 		tiny(n.item,Vector2(x,y),k,Color(1,1,1,0.25) if ghost else Color.WHITE)
 		y -= THICK[n.item]*k
 
@@ -658,4 +674,4 @@ func trophy() -> void:
 	var glad: bool = before.get("glad",true)
 	var from: Rect2 = POSES[3 if glad else 5]
 	var s := size.y*0.5/from.size.y
-	draw_texture_rect_region(GUEST,Rect2(size.x*0.68,size.y*0.94-from.size.y*s,from.size.x*s,from.size.y*s),from)
+	draw_texture_rect_region(guest_art,Rect2(size.x*0.68,size.y*0.94-from.size.y*s,from.size.x*s,from.size.y*s),from)
