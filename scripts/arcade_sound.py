@@ -4,7 +4,7 @@
   uv run --with numpy --with soundfile python scripts/arcade_sound.py [출력 폴더]    기본값은 godot/sound
 
 음악과 채보를 한 자리에서 만들므로 서로 어긋날 수 없다. 채보는 출력 폴더의 arcade/charts.json에 적는다.
-  arcade/wax.ogg      왁뿌볼 뿌시기. 100 BPM, 볼 열두 개
+  arcade/wax.ogg      왁뿌볼 뿌시기. 120 BPM, 볼 열두 개
   arcade/keys.ogg     키캡 콘서트. 138 BPM, 쉬움·보통(4키), 어려움(6키)이 한 곡을 함께 쓴다.
   arcade/burger.ogg   박자 버거. 120 BPM, 주문 열두 개와 마지막 탑
   arcade/toy.ogg      말랑이 만지기. 84 BPM 열여섯 마디를 끝없이 되풀이한다.
@@ -40,8 +40,12 @@ def master(name, mix, loop=False, quiet=0):
     x = mix.done()
     if loop:           # 끝에 남은 울림을 앞으로 접는다.
         n = int(round(16*S.BAR)); x[:len(x)-n] += x[n:]; x = x[:n]
+    return master_pcm(name, x, quiet + (4 if loop else 0))
+
+
+def master_pcm(name, x, quiet=0):
     g = 1.
-    for _ in range(3): g *= 10**((S.TARGET-quiet-(4 if loop else 0)-S.loudness(S.limit(x*g)))/20)
+    for _ in range(3): g *= 10**((S.TARGET-quiet-S.loudness(S.limit(x*g)))/20)
     x = S.limit(x*g)
     import soundfile as sf
     path, pending = OUT/f'{name}.ogg', OUT/f'.{name}.pending'
@@ -77,7 +81,8 @@ def finale(m, bar, name, style, remaining):
 # 볼 하나에 두 마디(반 박 16칸). 괄호는 꾹이다. 첫 박에서 시작해 다음 볼까지 두 박을 비운다. 마지막 숫자가 와장창 깨는 한 방이다.
 BALLS = ['0 4 8 12', '0 4 8 12', '0 4 6 8 12', '0 2 4 8 12', '0 (4-8) 12', '0 4 6 8 10 12',
          '0 2 4 (6-10) 12', '0 4 6 8 10 12', '0 3 6 8 10 12', '(0-4) 6 8 10 12', '0 2 4 6 7 8 10 12', '0 2 3 4 6 8 10 11 12']
-WAX_CHORDS = 'Am7 D7 GM7 CM7 F#dim B7 Em7 E7 Am7 D7 GM7 Em7 CM7 D7 Bm7 Em7 CM7 B7 Em7 Em7 Am7 D7 GM7 B7'.split()
+WAX_BPM = 120
+WAX_CHORDS = 'C6 Am7 Dm7 G7'.split()*6
 
 
 def tokens(text):
@@ -89,14 +94,15 @@ def tokens(text):
 
 
 def wax():
-    m = begin(100, 27, 301); notes = []
-    count_in(m)
-    groove(m, 'sneak', 0, 'Em7', 0, form=1)
+    import soundfile as sf
+    S.tempo(WAX_BPM)
+    # 첫 네 박과 마지막 화음까지 연주에 들어 있다. 입력 신호는 게임에서 코스별로 예약한다.
+    music, rate = sf.read(band.SAMPLES/'wax.flac')
+    assert len(WAX_CHORDS) == 2*len(BALLS)
+    assert rate == R and music.shape == (round((len(WAX_CHORDS)+2)*S.BAR), 2)
+    notes = []
     for g, text in enumerate(BALLS):
-        base = 8+16*g; level = 0 if g < 2 else 1 if g < 5 else 2 if g < 10 else 3
-        for half in (0, 1):
-            groove(m, 'sneak' if g < 6 else 'funk', 1+2*g+half, WAX_CHORDS[2*g+half], level, bool(half), form=2+(2*g+half) % 6,
-                   remaining=2*(len(BALLS)-g)-half)
+        base = 8+16*g
         hits = list(tokens(text))
         for j, (at, end) in enumerate(hits):
             name = WAX_CHORDS[2*g+int(at >= 8)]
@@ -107,13 +113,9 @@ def wax():
             if end: n.update(k='hold', e=ms(base+end))
             if last: n['smash'] = True
             notes.append(n)
-        # 볼이 굴러 들어오는 '도로록'
-        for j in range(3): m.put((base+13.5+j*.5)*S.STEP, S.rim(), .06+.02*j, -.4+.4*j)
-    end = 25*8
-    for j, n in enumerate(S.voice('Em7', 64)+S.voice('Em7', 76)): m.put(end*S.STEP+j*500, S.marimba(n, .8), .16, -.4+.1*j, .35)
-    m.put(end*S.STEP, S.kick(), .4)
-    length = master('wax', m)
-    return dict(bpm=100, start=ms(8), ending=ms(end), end=min(length, ms(end+8)), base=74, notes=notes,
+    end = 8+16*len(BALLS)
+    length = master_pcm('wax', music)
+    return dict(bpm=WAX_BPM, start=ms(8), ending=ms(end), end=length, base=74, notes=notes,
                 groups=[[ms(8+16*g), ms(8+16*(g+1))] for g in range(len(BALLS))])
 
 
