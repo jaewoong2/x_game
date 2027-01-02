@@ -765,3 +765,13 @@ Extend these two supplied squishy toy game sprite sheets with ONE NEW transparen
 Top row left to right: (1) a cute round white bunny head, short pink lined stubby ears, tiny smile. (2) bright orange tangerine fruit with one tiny green leaf touching top, no face. (3) chubby sky blue baby whale front view with little flippers, ivory belly and its tail peeking up to one side; no water. (4) lavender purple five-point star jelly candy with extremely fat rounded points, no face.
 Bottom row left to right: (5) sweet round caramel brown bear cub head, small round ears, cream muzzle. (6) thick plump mint macaron with a stripe of cream filling seen from side, no face. (7) small plump navy blue baby penguin sitting, white tummy, small orange beak and feet. (8) a fat round slice of Korean gimbap rice roll, black seaweed outline, ivory rice and three chunky colorful fillings yellow pink green in the middle, no face.
 ```
+
+## 영화관의 배우와 슬레이트
+
+[영화관 원화](../../godot/art/cinema.png)에 푸딩 편의 chef.png, props.png, stickers.png를 참고했다. 내장 이미지 생성 도구로 투명 배경에 만들었다. 위에서부터 마이크, 크레딧, 슬레이트, 트로피 순서이며 가로로 준비·성공·실패다.
+
+> Create a transparent 3-column by 4-row sprite sheet, 12 isolated drawings. Match the chef reference's loose thick dark brown line art, flat cream colors, and chibi proportions. Brown-haired star, white shirt, red bow tie, midnight tuxedo. Row 1 holds a vintage silver microphone, ready, shouting joyfully, forgetting the line. Row 2 holds a blank ivory scroll, rolled, proudly unrolled, tangled. Row 3 shows only two hands with a classic black-and-cream movie clapperboard, open, snapped shut, broken hinge. Row 4 shows the star with a gold cup, at chest height, triumphantly overhead, fumbling. No text, borders, or background.
+
+## 영화관 명대사 의상
+
+[명대사 배우](../../godot/art/cinema_roles.png)는 기존 테레비트 배우의 둥근 얼굴과 굵은 갈색 외곽선을 유지한 투명 배경 3열 4행 원화다. 이미지 생성 도구에 목도리와 코트, 왕관과 망토, 카드를 든 마술사, 닭다리를 든 요리사 순으로 요청했다. 왼쪽부터 말을 건네는 모습, 힘주어 외치는 모습, 당황하는 모습이다. 배경과 대사는 게임에서 그린다.

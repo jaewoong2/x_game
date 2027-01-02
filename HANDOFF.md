@@ -2,6 +2,8 @@
 
 **새 게임과 리메이크는 [`$hanip-game`](.agents/skills/hanip-game/SKILL.md)과 [테레비트 새 게임 제작 기준](docs/hanip/GAME-CHECKLIST.md)부터 읽는다.** 첫 기획에 대표 동작, BPM과 쉼, 전용 곡과 효과음, 스티커·업적·엔딩 조건을 함께 적는다. 마지막에는 모드별 기록과 재도전까지 점검한다. 새 레벨과 채보는 [리듬 설계 기준](docs/hanip/RHYTHM-DESIGN.md)과 [hanip-rhythm 스킬](.agents/skills/hanip-rhythm/SKILL.md)을 따른다.
 
+**[영화관](docs/hanip/CINEMA.md)** 은 네 번째 탭이다. 명대사, 엔딩 크레딧, 슬레이트, 시상식의 [66초 영상](docs/hanip/godot/cinema.mp4)과 [분리된 시험 창](scripts/preview-cinema.command)이 있다. 네 편은 기본 설치에 포함한다. 영화관 목록은 전용 곡을 반복한다. 명대사에는 한국어 연기와 여섯 언어 자막이 있다. 아래 경량판 용량은 영화관 추가 전 수치다. 실제 휴대폰에서 드래그 거리, 홀드, 청음과 블루투스 지연을 확인해야 한다.
+
 **[오락실 최적화](docs/hanip/PERFORMANCE-REVIEW.md)** 적용 후 Android·iOS 경량 PCK는 61.51 MiB다. 출시 전에 바뀐 그림 6장이 담긴 선택 설치 팩을 발행하고 같은 목록으로 빌드한다. 실기기에서 오락실 전환, 미로 그림 경계와 업적 사진 저장 화질을 확인한다.
 
 **[여섯 언어](docs/hanip/godot/languages.png)** 를 지원한다. 설정의 ‘언어 / Language’에서 바꾼다. 새 글은 코드에 한국어로 적지 말고 [번역 순서](docs/WORKFLOW.md#글을-고치거나-언어를-더할-때)대로 `godot/locale/ko.po`에 키로 더한다. 다음 출시 때 제작실 팩을 다시 올려야 한다. 원어민 검수, 휴대폰 확인, 한글 로고가 든 시작 화면 그림은 남았다.
@@ -37,6 +39,8 @@
 콤보에 따라 [무대 조명이 바뀐다](docs/hanip/godot/stage-light-compare.png). [영상](docs/hanip/godot/stage-light.mp4)과 [조절값](docs/hanip/FEEL_TUNING.md)을 본다. [콤보 끊김, 제작실 피버, 특별 엔딩 영상](docs/hanip/godot/stage-break-ending.mp4)도 있다. macOS의 "동작 줄이기"가 켜져 있으면 게임 설정 "자동"에서 움직이는 효과가 꺼진다. 사용자 평가와 휴대폰 프레임 확인이 남았다.
 
 [시청권 관리](docs/hanip/godot/paywall-manage.png)와 [0장 충전](docs/hanip/godot/paywall-empty.png)에서 무제한 혜택과 10장 구매 후 잔액을 보여 준다. [무제한 상세](docs/hanip/godot/paywall-pass.png)에서는 1회 결제와 복원을 선택할 수 있다. 실제 광고 SDK와 스토어는 아직 연결하지 않았다. [참고 사례와 전환율 비교 계획](docs/hanip/MONETIZATION.md#시청권-창과-무제한-상품)을 확인한다.
+
+[시청권이 다 차면 휴대폰 알림](docs/hanip/MONETIZATION.md#다-차면-알림)을 보낸다. 서버 없는 iOS 로컬 알림이고 시청권 창에서 켠다. 실제 iPhone에서 권한 창과 도착을 확인해야 하며 Android는 아직이다.
 
 목숨이 다 되면 [코인 1개로 틀린 구간부터 풀 목숨](docs/hanip/godot/coin-continue.png)으로 이어 한다. 코인은 [1개·10개·20개](docs/hanip/godot/coin-shop.png)로 팔고 시청권과 따로 센다. 가격은 시험값이고 실제 스토어는 연결하지 않았다. [규칙](docs/hanip/MONETIZATION.md#이어하기-코인)
 
