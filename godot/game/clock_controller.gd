@@ -179,7 +179,7 @@ func run_clock(ms: int, extra: int) -> void:
 	shift_ms = extra
 	set_output_latency(latency)
 	latency_after = start_us + LATENCY_US
-	tracking = game.screen in [Mode.PLAY,Mode.ARCADE] and DisplayServer.get_name()!="headless" and AudioServer.get_driver_name()!="Dummy"
+	tracking = game.screen in [Mode.PLAY,Mode.ARCADE,Mode.CINEMA] and DisplayServer.get_name()!="headless" and AudioServer.get_driver_name()!="Dummy"
 	sample_after = start_us+300000
 	last_ms = ms
 

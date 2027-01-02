@@ -2141,6 +2141,18 @@ msgstr "특집"
 msgid "NEWS_TRY_IT"
 msgstr "이번엔 직접 따라 해 볼까요?"
 
+msgid "NOTICE_DENIED"
+msgstr "휴대폰 설정에서 알림을 허용해 주세요"
+
+msgid "NOTICE_FULL"
+msgstr "시청권 {n}장이 다 찼어요!"
+
+msgid "NOTICE_FULL_BODY"
+msgstr "방송 시작할 시간이에요, PD님."
+
+msgid "NOTICE_ROW"
+msgstr "다 차면 알림 받기"
+
 msgid "OFFER_AD"
 msgstr "광고 보고 이어하기"
 
@@ -4523,3 +4535,105 @@ msgstr "솜사탕"
 
 msgid "WAX_MINT"
 msgstr "민초"
+
+msgid "MENU_BAND_CINEMA"
+msgstr "영화관"
+
+msgid "CINE_LINES"
+msgstr "명대사"
+
+msgid "CINE_ROLL"
+msgstr "엔딩 크레딧"
+
+msgid "CINE_SLATE"
+msgstr "슬레이트"
+
+msgid "CINE_PRIZE"
+msgstr "시상식"
+
+msgid "CINE_LINES_TIP"
+msgstr "대사를 한 마디씩 짚어요"
+
+msgid "CINE_ROLL_TIP"
+msgstr "자막을 밀어 올려요"
+
+msgid "CINE_SLATE_TIP"
+msgstr "박자에 맞춰 탁!"
+
+msgid "CINE_PRIZE_TIP"
+msgstr "트로피를 들어요"
+
+msgid "CINE_START"
+msgstr "상영 시작"
+
+msgid "CINE_LIST"
+msgstr "상영작 보기"
+
+msgid "CINE_NEXT"
+msgstr "다음 영화"
+
+msgid "CINE_TAP"
+msgstr "톡"
+
+msgid "CINE_HOLD"
+msgstr "꾹"
+
+msgid "CINE_DRAG"
+msgstr "누른 채 쭉!"
+
+msgid "CINE_WRONG"
+msgstr "화살표 방향으로!"
+
+msgid "CINE_KEEP"
+msgstr "끝까지 꾹!"
+
+msgid "CINE_GUIDE"
+msgstr "원이 겹칠 때 눌러요"
+
+msgid "CINE_LEFT"
+msgstr "누르고 왼쪽으로"
+
+msgid "CINE_RIGHT"
+msgstr "누르고 오른쪽으로"
+
+msgid "CINE_UP"
+msgstr "누르고 위로"
+
+msgid "CINE_TAP_TIP"
+msgstr "가볍게 톡!"
+
+msgid "CINE_HOLD_TIP"
+msgstr "한 박 동안 꾹"
+
+msgid "CINE_ROLES"
+msgstr "감독|주연|촬영|조명|음악|의상|각본|편집"
+
+msgid "CINE_CAST"
+msgstr "푸딩 셰프|토끼|야구 선수|펭귄|체리|곰 PD|말랑이|김밥펭귄"
+
+msgid "CINE_FILMS"
+msgstr "박하사탕|살인의 추억|관상|아저씨|곡성|타짜|극한직업|극한직업"
+
+msgid "CINE_LINE_1"
+msgstr "나 |다시… |돌아|갈|래!"
+
+msgid "CINE_LINE_2"
+msgstr "밥|은… |먹고 |다니|냐?"
+
+msgid "CINE_LINE_3"
+msgstr "내가 |왕이 |될… |상인|가?"
+
+msgid "CINE_LINE_4"
+msgstr "아|직… |한 발 |남았|다."
+
+msgid "CINE_LINE_5"
+msgstr "뭣|이… |중|헌|디!"
+
+msgid "CINE_LINE_6"
+msgstr "묻|고… |더블|로 |가!"
+
+msgid "CINE_LINE_7"
+msgstr "지금|까지… |이런 |맛은 |없었다."
+
+msgid "CINE_LINE_8"
+msgstr "이것은 |갈비|인가? |통닭|인가!"

@@ -64,6 +64,7 @@ func load_motion() -> void:
 	game.stage.keep_guide = settings.get_value("screen","keep_chef",false)==true
 	apply_cues(cues())
 	game.sound.calls_enabled = settings.get_value("sound","calls",true)==true
+	game.notices.on = settings.get_value("general","ticket_notice",false)==true
 	game.shift = Motion.shift(settings)
 	apply_motion()
 	var before := I18n.current
@@ -136,10 +137,12 @@ func save_settings() -> void:
 	file.set_value("sound","calls",game.sound.calls_enabled)
 	file.set_value("sound","shift",game.shift)
 	file.set_value("general","locale",I18n.chosen)
+	file.set_value("general","ticket_notice",game.notices.on)
 	game.save_error = file.save(game.motion_file)!=OK
 
 func settings() -> void:
-	if game.screen in [Mode.HOME,Mode.ARCADE]:
+	if game.screen in [Mode.HOME,Mode.ARCADE,Mode.CINEMA]:
+		game.cinema.return_here = game.screen==Mode.CINEMA
 		game.arcade.return_here = game.screen==Mode.ARCADE
 	game.menu_view.menu_music()
 	game.screen = Mode.SETTINGS
@@ -166,7 +169,9 @@ func tuned() -> void:
 		settings()
 
 func close_settings() -> void:
-	if game.arcade.return_here:
+	if game.cinema.return_here:
+		game.cinema.open()
+	elif game.arcade.return_here:
 		game.arcade.open()
 	else:
 		game.menu_view.home(game.picked())

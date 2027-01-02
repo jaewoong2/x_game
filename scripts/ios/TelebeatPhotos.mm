@@ -3,6 +3,7 @@
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/godot.hpp>
 #include <godot_cpp/variant/builtin_vararg_methods.hpp>
+#include "TelebeatNotices.h"
 
 using namespace godot;
 
@@ -46,6 +47,7 @@ extern "C" GDExtensionBool GDE_EXPORT telebeat_photos_init(GDExtensionInterfaceG
 	init.register_initializer([](ModuleInitializationLevel level) {
 		if (level == MODULE_INITIALIZATION_LEVEL_SCENE) {
 			GDREGISTER_CLASS(TelebeatPhotos);
+			GDREGISTER_CLASS(TelebeatNotices);
 		}
 	});
 	init.set_minimum_library_initialization_level(MODULE_INITIALIZATION_LEVEL_SCENE);

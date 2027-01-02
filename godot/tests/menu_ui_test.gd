@@ -42,11 +42,11 @@ func lineup() -> void:
 	check(game.photos.spins==0,"편성표 선택은 다이얼 돌리기 업적에서 제외")
 	check(game.picked()==1 and not game.hud.has("list") and game.dial.visible and not game.hud.has("launch"),"잠금 미리 보기만 가능")
 	game.home(0)
-	for band in 3:
+	for band in 4:
 		if band>0:
 			tap(game.hud.bands[band])
 		tap(game.hud.schedule)
-		var slots: int = [Catalog.CHANNELS,Catalog.DESKS,game.arcade.GAMES.size()][band]
+		var slots: int = [Catalog.CHANNELS,Catalog.DESKS,game.arcade.GAMES.size(),game.cinema.FILMS.size()][band]
 		check(game.hud.lineup.size()==slots,"채널 수 %d"%band)
 		for i in slots:
 			var row: Button = game.hud.lineup[i]
@@ -86,9 +86,11 @@ func navigation() -> void:
 	swipe(Vector2(-120,0))
 	check(game.hud.band==2 and game.arcade.in_menu(),"다음은 오락실")
 	swipe(Vector2(-120,0))
-	check(game.hud.band==0 and game.picked()==0,"세 방송국 순환")
+	check(game.hud.band==3 and game.cinema.in_menu(),"다음은 영화관")
+	swipe(Vector2(-120,0))
+	check(game.hud.band==0 and game.picked()==0,"네 방송국 순환")
 	swipe(Vector2(120,0),false,game.hud.schedule)
-	check(game.hud.band==2 and not game.hud.has("list"),"방송국 이름에서 반대 방향 순환")
+	check(game.hud.band==3 and not game.hud.has("list"),"방송국 이름에서 반대 방향 순환")
 	game.arcade.open(game.arcade.KEYS)
 	tap(game.hud.more)
 	await process_frame

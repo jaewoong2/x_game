@@ -43,10 +43,12 @@ var play_hud := preload("res://game/ui/play_hud.gd").new(self)
 var result_view := preload("res://game/ui/result_view.gd").new(self)
 var review_view := preload("res://game/ui/review_view.gd").new(self)
 var timing_view := preload("res://game/ui/timing_view.gd").new(self)
+var cinema := preload("res://game/cinema/cinema.gd").new(self)
 var arcade := preload("res://game/arcade/arcade.gd").new(self)
 var sponsor := preload("res://game/sponsor.gd").new(self)
 var tickets := preload("res://game/viewing_tickets.gd").new(self)
 var sponsor_view := preload("res://game/ui/sponsor_view.gd").new(self)
+var notices := preload("res://game/notices.gd").new(self)
 var coins := preload("res://game/coins.gd").new(self)
 var coin_view := preload("res://game/ui/coin_view.gd").new(self)
 
@@ -188,6 +190,7 @@ func _ready() -> void:
 	effects.mouse_filter = MOUSE_FILTER_IGNORE
 	ui.mouse_filter = MOUSE_FILTER_IGNORE
 	settings_view.load_motion()
+	notices.clear()
 	resized.connect(fit)
 	fit()
 	menu_view.title()
@@ -229,6 +232,9 @@ func relocalize() -> void:
 	for layer in [stage,effects,wall,arcade.layer]:
 		layer.queue_redraw()
 
+func has_dial() -> bool:
+	return screen==Mode.HOME or screen==Mode.ARCADE and arcade.in_menu() or screen==Mode.CINEMA and cinema.in_menu()
+
 func refresh_ui() -> void:
 	update_render_mode()
 	tickets.on_ui_refresh(screen)
@@ -248,12 +254,12 @@ func refresh_ui() -> void:
 	effects.visible = screen == Mode.PLAY
 	effects.position = Vector2.ZERO
 	effects.size = board.size
-	dial.visible = screen==Mode.HOME or screen==Mode.ARCADE and arcade.in_menu()
+	dial.visible = has_dial()
 	arcade.layer.visible = screen==Mode.ARCADE
 	if screen!=Mode.ARCADE and not (screen==Mode.ALBUM and album_return==Mode.ARCADE) and not (screen==Mode.SHOP and sponsor.shop_back==Mode.ARCADE):
 		arcade.leave()
 	dial.modulate = Color.WHITE   # 앞 화면의 밝아지는 효과가 중간에 끊겨도 제 색으로 돌아온다.
-	wall.visible = screen in [Mode.HOME,Mode.BREAK,Mode.SHOP,Mode.OPTIONS,Mode.CHERRY,Mode.EDITIONS,Mode.SHORTS] or screen==Mode.RESULT and not result_details or screen==Mode.TEMPO and tuner.step!="check" or screen==Mode.ARCADE and arcade.on_tv()
+	wall.visible = screen in [Mode.HOME,Mode.BREAK,Mode.SHOP,Mode.OPTIONS,Mode.CHERRY,Mode.EDITIONS,Mode.SHORTS] or screen==Mode.RESULT and not result_details or screen==Mode.TEMPO and tuner.step!="check" or screen==Mode.ARCADE and arcade.on_tv() or screen==Mode.CINEMA and cinema.on_tv()
 	wall.size = board.size
 	wall.clear()
 	if not dial.visible:
@@ -266,6 +272,7 @@ func refresh_ui() -> void:
 		Mode.SHORTS: shorts.ui()
 		Mode.CHERRY: cherry_view.menu()
 		Mode.ARCADE: arcade.ui()
+		Mode.CINEMA: cinema.ui()
 		Mode.PLAY: play_hud.game_ui()
 		Mode.PAUSE: settings_view.pause_ui()
 		Mode.COUNTDOWN: play_hud.countdown_ui()
@@ -311,7 +318,7 @@ func update_render_mode() -> void:
 		return
 	var hidden := backgrounded or unfocused
 	var still_menu: bool = stage.reduced and screen in [Mode.HOME,Mode.TITLE,Mode.SETTINGS,Mode.OPTIONS,Mode.EDITIONS]
-	var paused := screen==Mode.PAUSE or (screen==Mode.ARCADE and arcade.step==arcade.Step.PAUSE)
+	var paused := screen==Mode.PAUSE or (screen==Mode.ARCADE and arcade.step==arcade.Step.PAUSE) or (screen==Mode.CINEMA and cinema.step==cinema.Step.PAUSE)
 	if not hidden and not still_menu and not paused:
 		restore_render_mode()
 		return
@@ -348,11 +355,13 @@ func sync_edges() -> void:
 	if screen == Mode.TITLE:
 		backdrop = edges.TITLE
 		top = hud.title.tv_top()
+	elif screen==Mode.CINEMA and not cinema.on_tv():
+		backdrop = edges.CINEMA
 	elif screen == Mode.ARCADE and not arcade.on_tv():
 		backdrop = edges.ARCADE_BASE + arcade.active
 	elif stage.visible and screen not in [Mode.HOME,Mode.RESULT,Mode.BREAK,Mode.SHOP]:
 		backdrop = stage.active_channel()
-	if screen in [Mode.PAUSE,Mode.OFFER] or (screen == Mode.ARCADE and arcade.step in [arcade.Step.PAUSE,arcade.Step.OFFER]):
+	if screen in [Mode.PAUSE,Mode.OFFER] or (screen==Mode.CINEMA and cinema.step==cinema.Step.PAUSE) or (screen == Mode.ARCADE and arcade.step in [arcade.Step.PAUSE,arcade.Step.OFFER]):
 		overlay = Color("191b2ea8")
 	elif screen == Mode.REVIEW:
 		overlay = Color("191b2e88")
@@ -365,6 +374,8 @@ func tick() -> void:
 		clock.update_countdown()
 	elif screen == Mode.ARCADE:
 		arcade.tick()
+	elif screen == Mode.CINEMA:
+		cinema.tick()
 	elif screen == Mode.TEMPO:
 		tuner.update(clock.elapsed())
 	elif screen == Mode.TITLE:
@@ -410,6 +421,9 @@ func _input(event: InputEvent) -> void:
 	if screen==Mode.HOME:
 		menu_view.dial_input(event)
 		return
+	if screen==Mode.CINEMA:
+		cinema.handle(event,id,pointer)
+		return
 	if screen==Mode.ARCADE:
 		arcade.handle(event,id,pointer)
 		return
@@ -452,7 +466,10 @@ func _notification(what: int) -> void:
 		clock.pause()
 		if is_node_ready() and screen==Mode.ARCADE:
 			arcade.pause()
+		if is_node_ready() and screen==Mode.CINEMA:
+			cinema.pause()
 		if is_node_ready():
+			notices.plan()
 			update_render_mode()
 	elif what in [NOTIFICATION_APPLICATION_RESUMED,NOTIFICATION_APPLICATION_FOCUS_IN] and is_node_ready():
 		if what==NOTIFICATION_APPLICATION_RESUMED:
@@ -461,6 +478,7 @@ func _notification(what: int) -> void:
 			unfocused = false
 		if backgrounded or unfocused:
 			return
+		notices.clear()
 		update_render_mode()
 		if menu_view.in_menu():
 			menu_view.menu_music()
@@ -505,6 +523,7 @@ func go_back() -> void:
 		Mode.OPTIONS: menu_view.home(picked())
 		Mode.CHERRY: cherry_view.close()
 		Mode.ARCADE: arcade.back()
+		Mode.CINEMA: cinema.back()
 		Mode.TEMPO: tuner.close()
 		Mode.BREAK:
 			if sponsor.step=="after":

@@ -299,6 +299,7 @@ func ticket_modal(reason: String, animate := true) -> void:
 		kit.button_icon(ok,AirButton.Icon.HEART)
 	else:
 		balance_panel(column)
+		game.notices.row(column)
 		if sponsor.ticket_note!="":
 			var feedback := kit.row_text(column,sponsor.ticket_note,15,24)
 			feedback.add_theme_color_override("font_color",NIGHT if sponsor.ticket_note_ok else RED.darkened(0.28))
@@ -414,6 +415,7 @@ func pass_panel(column: VBoxContainer, owned: bool, locked: bool, animate: bool)
 	var bottom := kit.row_pair(content)
 	var price: String = game.sponsor.link.price()
 	var terms := VBoxContainer.new()
+	terms.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # 없으면 자동 줄바꿈 글이 한 글자 폭으로 줄어든다
 	terms.add_theme_constant_override("separation",0)
 	terms.alignment = BoxContainer.ALIGNMENT_CENTER
 	bottom.add_child(terms)

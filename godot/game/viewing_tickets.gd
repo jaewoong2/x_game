@@ -34,6 +34,9 @@ func next_in(now: int) -> int:
 		return 0
 	return maxi(0,Balance.new(game.records.data,now).next_at-now)
 
+func full_at(now: int) -> int:
+	return 0 if unlimited() else Balance.new(game.records.data,now).full_at()
+
 func clock_text(seconds: int) -> String:
 	return "%d:%02d"%[floori(seconds/60.0),seconds%60]
 
@@ -153,7 +156,7 @@ func refresh(now := int(Time.get_unix_time_from_system())) -> void:
 			cost = tr("TICKET_PASS") if b.size.x==0 or b.size.x>=150 else tr("TICKET_UNLIMITED")
 		elif empty and has_clock:
 			cost = tr("TICKET_ZERO_TAP") if offer else tr("TICKET_CHARGING")
-			if not offer and game.screen==game.Mode.ARCADE:
+			if not offer and game.screen in [game.Mode.ARCADE,game.Mode.CINEMA]:
 				cost = tr("TICKET_AUTO_FREE").format({"cost":cost})
 		elif empty:
 			if offer:
@@ -274,7 +277,7 @@ func close_modal(force := false) -> bool:
 	clear_modal_view()
 	if dial_was_visible:
 		dial_was_visible = false
-		game.dial.visible = game.screen==game.Mode.HOME or game.screen==game.Mode.ARCADE and game.arcade.in_menu()
+		game.dial.visible = game.has_dial()
 	refresh()
 	return true
 
@@ -283,7 +286,7 @@ func clear_modal_view() -> void:
 		if is_instance_valid(game.hud.ticket_modal):
 			game.hud.ticket_modal.hide()
 			game.hud.ticket_modal.queue_free()
-		for key in ["ticket_modal","ticket_card","ticket_ad","ticket_pack","ticket_remove_ads","ticket_close","ticket_count","ticket_timer","ticket_meter","ticket_preview","ticket_note"]:
+		for key in ["ticket_modal","ticket_card","ticket_ad","ticket_pack","ticket_remove_ads","ticket_close","ticket_count","ticket_timer","ticket_meter","ticket_preview","ticket_note","ticket_notice"]:
 			game.hud.erase(key)
 
 # 결과 화면에 시청권 0장으로 들어오면 점수를 잠깐 보여 준 뒤 충전 창을 띄운다.

@@ -471,7 +471,7 @@ func picture(index: int, rect: Rect2, ending := false, missing := false) -> Text
 	return node
 
 func air_button(kind: AirButton.Icon, x: float, action: Callable) -> Button:
-	var icon := AirButton.new(kind,MIST if game.screen in [Mode.HOME,Mode.RESULT,Mode.ARCADE] else INK if game.screen==Mode.PAUSE else LIGHT if game.studio_mode else NIGHT)
+	var icon := AirButton.new(kind,MIST if game.screen in [Mode.HOME,Mode.RESULT,Mode.ARCADE,Mode.CINEMA] else INK if game.screen==Mode.PAUSE else LIGHT if game.studio_mode else NIGHT)
 	put(icon,Rect2(x,2,60,60))
 	icon.mouse_filter = Control.MOUSE_FILTER_STOP
 	icon.pressed.connect(game.sound.tap.play)
@@ -540,7 +540,7 @@ func side_words(value: String, y: float, px: int, color: Color) -> Label:
 	return label
 
 func small_link(label: String, rect: Rect2, action: Callable) -> Button:
-	if game.screen in [Mode.HOME,Mode.ARCADE,Mode.RESULT]:
+	if game.screen in [Mode.HOME,Mode.ARCADE,Mode.CINEMA,Mode.RESULT]:
 		var key := button(label,rect,action,DUSK,17 if rect.size.x>=86 else 15)
 		key.add_theme_color_override("font_disabled_color",MIST)
 		return key

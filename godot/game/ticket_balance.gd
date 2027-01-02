@@ -20,6 +20,10 @@ func _init(data: ConfigFile, now: int) -> void:
 		count = mini(CAPACITY,count+gained)
 		next_at = 0 if count==CAPACITY else next_at+gained*INTERVAL
 
+# 5장이 모두 차는 시각. 이미 찼으면 0이다.
+func full_at() -> int:
+	return 0 if count>=CAPACITY else next_at+(CAPACITY-count-1)*INTERVAL
+
 func change(amount: int, now: int) -> bool:
 	if count+amount<0:
 		return false

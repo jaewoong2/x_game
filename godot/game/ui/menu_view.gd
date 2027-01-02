@@ -16,7 +16,7 @@ const INK := Palette.INK
 const GOLD := Palette.GOLD   # 켜진 상태와 배지
 const RED := Palette.RED    # 가장 중요한 단추 하나
 const MIST := Palette.MIST   # 벽 위의 작은 글자와 아이콘
-const BANDS := ["MENU_BAND_REGULAR","MENU_BAND_STUDIO","MENU_BAND_ARCADE"]
+const BANDS := ["MENU_BAND_REGULAR","MENU_BAND_STUDIO","MENU_BAND_ARCADE","MENU_BAND_CINEMA"]
 const EDGE := 36.0  # 방송 선택에서 로고, 제목, 별, 시작 단추가 시작하는 세로선
 const SPOTS := Catalog.SPOTS   # 특집 채널 미리보기에서 네 박 묶음마다 나오는 방송
 const Session = preload("res://game/session.gd")
@@ -81,12 +81,17 @@ func hint_dial(slot: int) -> void:
 
 func tune_from_list(band: int, slot: int) -> void:
 	game.kit.close_list()
-	if band==2:
+	if band==3:
+		game.cinema.open(slot)
+	elif band==2:
 		game.arcade.open(slot)
 	else:
 		home(Catalog.desk_track(slot) if band==1 else slot)
 
 func turn_dial(slot: int, count_spin := true) -> void:
+	if game.screen==Mode.CINEMA:
+		game.cinema.open(slot)
+		return
 	if game.screen==Mode.ARCADE:
 		game.arcade.turn(slot)
 		return
@@ -136,10 +141,20 @@ func home(index: int) -> void:
 		snow()
 
 func in_menu() -> bool:
-	return game.screen in [Mode.TITLE,Mode.HOME,Mode.OPTIONS,Mode.SETTINGS,Mode.CHERRY,Mode.EDITIONS] or (game.screen==Mode.ALBUM and game.album_return in [Mode.HOME,Mode.ARCADE]) or game.screen==Mode.ARCADE and game.arcade.step in [game.arcade.Step.HUB,game.arcade.Step.MIX]
+	match game.screen:
+		Mode.ALBUM: return game.album_return in [Mode.HOME,Mode.ARCADE,Mode.CINEMA]
+		Mode.CINEMA: return game.cinema.in_menu()
+		Mode.ARCADE: return game.arcade.step in [game.arcade.Step.HUB,game.arcade.Step.MIX]
+		_: return game.screen in [Mode.TITLE,Mode.HOME,Mode.OPTIONS,Mode.SETTINGS,Mode.CHERRY,Mode.EDITIONS]
 
 func menu_music() -> void:
 	if not game.unfocused and not game.backgrounded:
+		var cinema := game.screen==Mode.CINEMA or (game.screen==Mode.ALBUM and game.album_return==Mode.CINEMA)
+		if game.screen in [Mode.SETTINGS,Mode.TEMPO]:
+			cinema = game.cinema.return_here
+		if cinema and game.cinema.in_menu():
+			game.cinema.lobby()
+			return
 		game.sound.menu(-1 if game.screen==Mode.TITLE else Track.BLEEP if game.screen==Mode.ARCADE or (downloads and downloads.pack) else game.stage.channel)
 
 # 선택한 채널과 관계없이 같은 반주 위에 시범 네 묶음을 반복한다.
@@ -337,55 +352,30 @@ func level_badge(middle: float, choosable: bool) -> void:
 			shine.tween_property(badge,"scale",Vector2.ONE,0.24)
 			shine.parallel().tween_property(badge,"modulate",Color.WHITE,0.24)
 
-# 화살표와 TV 스와이프는 같은 방향으로 순환한다. 가운데 이름은 편성표를 연다.
+# 네 방송국을 직접 고르거나 TV를 쓸어 전환한다. 선택된 탭은 편성표를 연다.
 func bands(top: float, active: int) -> void:
 	var kit := game.kit
 	var y := kit.tv_heading_y(top)
 	game.hud.band = active
 	game.hud.bands = []
 	for i in BANDS.size():
-		var direction := 0 if active==i else (1 if i==(active+1)%BANDS.size() else -1)
-		var center := Vector2(210+direction*95,y+24)
-		var size := Vector2(130 if direction==0 else 60,48)
-		var action := lineup.bind(active) if direction==0 else change_band.bind(i)
-		var tab := kit.menu_link("",Rect2(center-size/2,size),action)
+		var action := lineup.bind(active) if i==active else change_band.bind(i)
+		var tab := kit.menu_link(tr(BANDS[i]),Rect2(14+i*98,y,98,48),action,20)
 		tab.accessibility_name = tr(BANDS[i])
-		if direction==0:
+		if i==active:
 			tab.accessibility_name = tr("MENU_TAB_A11Y").format({"name":tr(BANDS[i])})
 			tab.tooltip_text = tr("LINEUP_TITLE")
+			tab.add_theme_color_override("font_color",GOLD)
+			tab.draw.connect(draw_band.bind(tab))
 			game.hud.schedule = tab
 		else:
-			tab.tooltip_text = tr(BANDS[i])
-		tab.draw.connect(draw_band.bind(tab,direction,active))
+			tab.add_theme_color_override("font_color",MIST)
 		game.hud.bands.append(tab)
 
-func draw_band(tab: Button, direction: int, active: int) -> void:
-	var ink := GOLD if tab.button_pressed or tab.is_hovered() else MIST
-	var at := tab.size/2-Vector2(0,4)
-	if direction:
-		var end := at-Vector2(4*direction,0)
-		tab.draw_polyline(PackedVector2Array([end-Vector2(0,7),at+Vector2(4*direction,0),end+Vector2(0,7)]),ink,3.5,true)
-		return
-	# 전환 거리까지 끌면 손을 떼기 전에 목적지를 보여 준다.
-	if game.hud.has("swipe"):
-		active = game.hud.swipe.target
-	var font := Palette.FONT
-	var width := font.get_string_size(tr(BANDS[active]),HORIZONTAL_ALIGNMENT_LEFT,-1,24).x
-	var start := at-Vector2((width+25)*0.5,0)
-	for y in [-6,0,6]:
-		tab.draw_line(start+Vector2(0,y),start+Vector2(16,y),ink,2.5,true)
-	tab.draw_string(font,start+Vector2(25,8),tr(BANDS[active]),HORIZONTAL_ALIGNMENT_LEFT,-1,24,Palette.LIGHT)
-	var x := at.x-21
-	for i in BANDS.size():
-		var point := Vector2(x+3,41)
-		if active==i:
-			tab.draw_line(point,point+Vector2(10,0),GOLD,6,true)
-			tab.draw_circle(point,3,GOLD,true,-1,true)
-			tab.draw_circle(point+Vector2(10,0),3,GOLD,true,-1,true)
-			x += 10
-		else:
-			tab.draw_circle(point,3,Color(MIST,0.6),true,-1,true)
-		x += 13
+func draw_band(tab: Button) -> void:
+	var target: int = game.hud.swipe.target if game.hud.has("swipe") else game.hud.band
+	var x: float = tab.size.x*(target-game.hud.band)+tab.size.x/2
+	tab.draw_line(Vector2(x-26,43),Vector2(x+26,43),GOLD,3,true)
 
 func change_band(band: int) -> void:
 	game.dial.let_go()
@@ -393,6 +383,7 @@ func change_band(band: int) -> void:
 		0: home(game.regular_pick)
 		1: home(Catalog.desk_track(game.session.desk))
 		2: game.arcade.open()
+		3: game.cinema.open()
 
 func backdrop(title: String) -> Button:
 	var kit := game.kit
@@ -425,7 +416,7 @@ func lineup(active: int) -> void:
 	game.hud.lineup = []
 	game.hud.lineup_tabs = []
 	# 방송국을 바꿔도 탭과 닫기의 자리는 고정하고, 행 높이로 남는 공간을 나눈다.
-	var counts := [Catalog.CHANNELS,Catalog.DESKS,game.arcade.GAMES.size()]
+	var counts := [Catalog.CHANNELS,Catalog.DESKS,game.arcade.GAMES.size(),game.cinema.FILMS.size()]
 	var count: int = counts[active]
 	var height := 188+int(counts.max())*72
 	var pitch := (height-188.0)/count
@@ -438,7 +429,7 @@ func lineup(active: int) -> void:
 	title.reparent(sheet,false)
 	kit.button(tr("UI_CLOSE"),Rect2(288,12,72,48),kit.close_list).reparent(sheet,false)
 	for i in BANDS.size():
-		var tab := kit.menu_link(tr(BANDS[i]),Rect2(20+i*116,68,112,48),lineup.bind(i))
+		var tab := kit.menu_link(tr(BANDS[i]),Rect2(12+i*90,68,90,48),lineup.bind(i))
 		tab.reparent(sheet,false)
 		tab.disabled = i==active
 		tab.add_theme_stylebox_override("disabled",kit.selected_style)
@@ -449,7 +440,10 @@ func lineup(active: int) -> void:
 		var channel := Catalog.desk_track(i) if active==1 else i
 		var label: String
 		var hint: String
-		if active==2:
+		if active==3:
+			label = tr(game.cinema.TITLES[i])
+			hint = tr(game.cinema.TIPS[i])
+		elif active==2:
 			var entry: Dictionary = game.arcade.GAMES[i]
 			label = game.arcade.full_title(i)
 			hint = tr(entry.tip) if entry.tip else tr("LINEUP_TOYS_HINT")
@@ -479,7 +473,7 @@ func lineup(active: int) -> void:
 			line.reparent(row,false)
 		kit.words(">",9+inset,42,20,INK,314,24).reparent(row,false)
 		game.hud.lineup.append(row)
-	kit.words(tr("LINEUP_PICK_GAME") if active==2 else tr("LINEUP_PICK_SHOW"),height-52,32,17,Palette.DUSK,0,384).reparent(sheet,false)
+	kit.words(tr("LINEUP_PICK_GAME") if active>=2 else tr("LINEUP_PICK_SHOW"),height-52,32,17,Palette.DUSK,0,384).reparent(sheet,false)
 	show_sheet(shade,not browsing)
 
 # 로고, 스티커, 소리, 설정. 방송 선택과 오락실이 함께 쓴다.

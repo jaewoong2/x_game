@@ -10,6 +10,7 @@ const Cast = preload("res://game/cast.gd")
 const BACKDROP_SHADER = preload("res://game/backdrop.gdshader")
 const MENU := -1
 const TITLE := -2
+const CINEMA := -3
 const ARCADE_BASE := 100
 const FADE_WIDTH := 36.0
 var channel := MENU
@@ -40,7 +41,7 @@ func sync(board: Control, area: Vector2, scene: Control, next: int, overlay: Col
 	stage = scene
 	title_top = top
 	var screen := Rect2(-board.position / board.scale, area / board.scale)
-	var target_material: Material = menu_material if next == MENU else (null if next >= ARCADE_BASE else stage.material)
+	var target_material: Material = menu_material if next == MENU else (null if next==CINEMA or next >= ARCADE_BASE else stage.material)
 	if next == MENU and menu_material:
 		var has_tv: bool = wall != null and wall.visible and wall.shelf_y > 0.0
 		var has_glow: bool = wall != null and (has_tv or card_glow) and wall.tone.a > 0.0
@@ -77,6 +78,9 @@ func _draw() -> void:
 		draw_rect(bounds,Color.WHITE)
 		return
 	# 오락실 플레이 중에는 무대 배색과 이어지는 단색/띠 배경으로 넓은 화면 양옆을 채운다.
+	if channel==CINEMA:
+		draw_rect(bounds,Palette.NEWS_NIGHT.blend(shade))
+		return
 	if channel>=ARCADE_BASE:
 		draw_arcade(channel-ARCADE_BASE)
 		return
@@ -117,7 +121,7 @@ func draw_arcade(act: int) -> void:
 			draw_rect(Rect2(bounds.position.x,bounds.position.y,bounds.size.x,seam-bounds.position.y),Color("32375c"))
 			draw_rect(Rect2(bounds.position.x,seam,bounds.size.x,bounds.end.y-seam),Color("948dc7"))
 			if act==3:
-				var tray := size.y-176.0
+				var tray := size.y-preload("res://game/arcade/toy_picker.gd").BAR+20
 				draw_rect(Rect2(bounds.position.x,tray,bounds.size.x,bounds.end.y-tray),Palette.NIGHT)
 		_:   # 키캡 콘서트 / 긴급탈출 심야 방송국
 			draw_rect(bounds,Color("20243d"))

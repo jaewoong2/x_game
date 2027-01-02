@@ -240,6 +240,7 @@ func run() -> void:
 	game.hud.erase("ticket_save_error")
 	unified_balance()
 	migration()
+	notices()
 	game.sound.stop()
 	game.queue_free()
 	await create_timer(0.6).timeout
@@ -320,3 +321,60 @@ func migration() -> void:
 	old.save(file)
 	game.records = Records.new(file)
 	check(tickets.left()==3 and tickets.next_in(start)==180 and not game.records.data.has_section("retry"),"두 형식이 섞인 파일에서 새 잔액만 인정")
+
+# 시청권이 다 차는 시각의 알림. 휴대폰 대신 부른 내용을 적어 둔다.
+func notices() -> void:
+	var bell := game.notices
+	var calls := []
+	var reply := ["denied"]
+	check(not bell.available(),"알림을 쓸 수 없는 기기에서는 스위치 없음")
+	bell.native = func(method: StringName, args: Array):
+		calls.append([method,args])
+		if method==&"ask":
+			args[1].call(reply[0])
+	var planned := func() -> Array: return calls.filter(func(item): return item[0]==&"plan")
+	var start := now()
+	game.records = Records.new(path)
+	game.records.data.set_value("tickets","count",2)
+	game.records.data.set_value("tickets","next_at",start+200)
+	check(game.tickets.full_at(start)==start+200+2*600,"2장이면 세 번째 충전이 끝나는 시각")
+	check(game.tickets.full_at(start+200)==start+1400 and game.tickets.full_at(start+1400)==0,"충전이 진행돼도 같은 시각, 다 차면 없음")
+	game.settings()
+	game.tickets.open_modal("manage")
+	check(game.hud.ticket_card.get_combined_minimum_size().y<=game.board.size.y,"알림 줄이 있어도 창이 화면 안에 들어감")
+	check(game.hud.has("ticket_notice") and not bell.on and calls.all(func(item): return item[0]!=&"ask"),"창을 여는 것만으로 권한을 묻지 않음")
+	game.hud.ticket_notice.pressed.emit()
+	check(not bell.on and game.hud.ticket_note.text=="휴대폰 설정에서 알림을 허용해 주세요","거절하면 꺼 두고 안내")
+	game.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check(planned.call().is_empty(),"꺼져 있으면 예약하지 않음")
+	game.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	reply[0] = "granted"
+	game.hud.ticket_notice.pressed.emit()
+	check(bell.on and game.hud.ticket_notice.on,"허용하면 켜짐")
+	bell.on = false
+	game.load_motion()
+	check(bell.on,"다시 열어도 유지")
+	calls.clear()
+	game.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	var plan: Array = planned.call()
+	var bias: int = Time.get_time_zone_from_system().bias*60
+	check(plan.size()==1 and plan[0][1][1]=="시청권 5장이 다 찼어요!" and absf(plan[0][1][3]-(bell.daytime(start+1400,bias)-start))<=2,"앱을 벗어나면 다 차는 시각에 예약")
+	calls.clear()
+	game.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(calls.any(func(item): return item[0]==&"clear"),"돌아오면 예약 취소")
+	calls.clear()
+	game.records.data.set_value("tickets","count",5)
+	bell.plan()
+	game.records.data.set_value("tickets","count",2)
+	game.sponsor.owned = true
+	bell.plan()
+	game.sponsor.owned = false
+	check(planned.call().is_empty(),"이미 찼거나 무제한이면 예약하지 않음")
+	reply[0] = "blocked"
+	game.tickets.update_modal()
+	check(not bell.on and not game.hud.ticket_notice.on,"휴대폰 설정에서 껐으면 스위치도 꺼짐")
+	game.tickets.close_modal()
+	var hour := 3600
+	check(bell.daytime(22*hour,0)==22*hour and bell.daytime(23*hour,0)==32*hour and bell.daytime(2*hour,0)==8*hour and bell.daytime(8*hour,0)==8*hour,"밤 11시부터 아침 8시까지는 아침으로 미룸")
+	check(bell.daytime(15*hour,9*hour)==23*hour,"기기 시간대로 밤을 계산")
+	bell.native = Callable()

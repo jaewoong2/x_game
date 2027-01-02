@@ -2146,6 +2146,18 @@ msgstr "ESPECIAL"
 msgid "NEWS_TRY_IT"
 msgstr "¿Y si ahora lo haces tú?"
 
+msgid "NOTICE_DENIED"
+msgstr "Permite las notificaciones en los ajustes del móvil"
+
+msgid "NOTICE_FULL"
+msgstr "¡Ya tienes los {n} tickets!"
+
+msgid "NOTICE_FULL_BODY"
+msgstr "Es hora de salir al aire."
+
+msgid "NOTICE_ROW"
+msgstr "Avisarme al completarse"
+
 msgid "OFFER_AD"
 msgstr "Ver anuncio y seguir"
 
@@ -4535,3 +4547,105 @@ msgstr "Algodón de azúcar"
 
 msgid "WAX_MINT"
 msgstr "Menta y choco"
+
+msgid "MENU_BAND_CINEMA"
+msgstr "Cine"
+
+msgid "CINE_LINES"
+msgstr "Frases de cine"
+
+msgid "CINE_ROLL"
+msgstr "Créditos"
+
+msgid "CINE_SLATE"
+msgstr "Claqueta"
+
+msgid "CINE_PRIZE"
+msgstr "Premios"
+
+msgid "CINE_LINES_TIP"
+msgstr "Marca cada frase"
+
+msgid "CINE_ROLL_TIP"
+msgstr "Sube los créditos"
+
+msgid "CINE_SLATE_TIP"
+msgstr "¡Cierra al ritmo!"
+
+msgid "CINE_PRIZE_TIP"
+msgstr "Levanta el trofeo"
+
+msgid "CINE_START"
+msgstr "Empezar"
+
+msgid "CINE_LIST"
+msgstr "Cartelera"
+
+msgid "CINE_NEXT"
+msgstr "Otra película"
+
+msgid "CINE_TAP"
+msgstr "Toca"
+
+msgid "CINE_HOLD"
+msgstr "Mantén"
+
+msgid "CINE_DRAG"
+msgstr "¡Mantén y desliza!"
+
+msgid "CINE_WRONG"
+msgstr "¡Sigue la flecha!"
+
+msgid "CINE_KEEP"
+msgstr "¡No sueltes!"
+
+msgid "CINE_GUIDE"
+msgstr "Pulsa al juntarse los aros"
+
+msgid "CINE_LEFT"
+msgstr "Desliza a la izquierda"
+
+msgid "CINE_RIGHT"
+msgstr "Desliza a la derecha"
+
+msgid "CINE_UP"
+msgstr "Desliza hacia arriba"
+
+msgid "CINE_TAP_TIP"
+msgstr "¡Un toque!"
+
+msgid "CINE_HOLD_TIP"
+msgstr "Mantén un pulso"
+
+msgid "CINE_ROLES"
+msgstr "Dirección|Estrella|Cámara|Luz|Música|Vestuario|Guion|Montaje"
+
+msgid "CINE_CAST"
+msgstr "Chef Flan|Conejo|Bateador|Pingüino|Cereza|Oso|Gelatina|Pingüino Gimbap"
+
+msgid "CINE_FILMS"
+msgstr "Peppermint Candy|Memorias de un asesino|El lector de rostros|El hombre sin pasado|El extraño|Tazza|Trabajo extremo|Trabajo extremo"
+
+msgid "CINE_LINE_1"
+msgstr "¡Quiero |vol|ver |a|trás!"
+
+msgid "CINE_LINE_2"
+msgstr "¿Co|mes |bien |al |menos?"
+
+msgid "CINE_LINE_3"
+msgstr "¿Tengo |yo |cara |de |rey?"
+
+msgid "CINE_LINE_4"
+msgstr "¡Que|da |una |ba|la!"
+
+msgid "CINE_LINE_5"
+msgstr "¿Qué |es |lo |que |importa?"
+
+msgid "CINE_LINE_6"
+msgstr "¡Voy |y |do|blo |yo!"
+
+msgid "CINE_LINE_7"
+msgstr "Nunca |antes… |probé |algo |así."
+
+msgid "CINE_LINE_8"
+msgstr "¿Es |costilla |asada? |¡Pollo |frito!"

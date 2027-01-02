@@ -19,5 +19,17 @@ func check_photos() -> void:
 		printerr("사진 저장 모듈 응답 오류")
 		quit(1)
 		return
-	print("사진 저장 모듈 확인 완료")
+	# 권한 창을 띄우지 않고 상태만 묻는다.
+	reply = ""
+	if ClassDB.class_exists(&"TelebeatNotices"):
+		ClassDB.class_call_static(&"TelebeatNotices",&"ask",false,done)
+	for i in 120:
+		if reply!="":
+			break
+		await create_timer(0.05).timeout
+	if reply not in ["granted","blocked","unknown"]:
+		printerr("알림 모듈 응답 오류")
+		quit(1)
+		return
+	print("사진 저장·알림 모듈 확인 완료")
 	quit()

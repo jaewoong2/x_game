@@ -2141,6 +2141,18 @@ msgstr "特集"
 msgid "NEWS_TRY_IT"
 msgstr "次は自分でやってみよう！"
 
+msgid "NOTICE_DENIED"
+msgstr "スマホの設定で通知を許可してください"
+
+msgid "NOTICE_FULL"
+msgstr "チケット{n}枚が満タンです！"
+
+msgid "NOTICE_FULL_BODY"
+msgstr "PDさん、放送の時間ですよ！"
+
+msgid "NOTICE_ROW"
+msgstr "満タンになったら通知"
+
 msgid "OFFER_AD"
 msgstr "広告を見て続ける"
 
@@ -4523,3 +4535,105 @@ msgstr "わたあめ"
 
 msgid "WAX_MINT"
 msgstr "チョコミント"
+
+msgid "MENU_BAND_CINEMA"
+msgstr "映画館"
+
+msgid "CINE_LINES"
+msgstr "名セリフ"
+
+msgid "CINE_ROLL"
+msgstr "エンドロール"
+
+msgid "CINE_SLATE"
+msgstr "カチンコ"
+
+msgid "CINE_PRIZE"
+msgstr "授賞式"
+
+msgid "CINE_LINES_TIP"
+msgstr "セリフに合わせてタップ"
+
+msgid "CINE_ROLL_TIP"
+msgstr "字幕を上に送ろう"
+
+msgid "CINE_SLATE_TIP"
+msgstr "リズムに合わせてカチッ"
+
+msgid "CINE_PRIZE_TIP"
+msgstr "トロフィーを上げよう"
+
+msgid "CINE_START"
+msgstr "上映開始"
+
+msgid "CINE_LIST"
+msgstr "上映リスト"
+
+msgid "CINE_NEXT"
+msgstr "次の映画"
+
+msgid "CINE_TAP"
+msgstr "タップ"
+
+msgid "CINE_HOLD"
+msgstr "長押し"
+
+msgid "CINE_DRAG"
+msgstr "押したままスライド"
+
+msgid "CINE_WRONG"
+msgstr "矢印の方へ"
+
+msgid "CINE_KEEP"
+msgstr "そのまま長押し"
+
+msgid "CINE_GUIDE"
+msgstr "輪が重なったら押そう"
+
+msgid "CINE_LEFT"
+msgstr "押して左へ"
+
+msgid "CINE_RIGHT"
+msgstr "押して右へ"
+
+msgid "CINE_UP"
+msgstr "押して上へ"
+
+msgid "CINE_TAP_TIP"
+msgstr "軽くタップ"
+
+msgid "CINE_HOLD_TIP"
+msgstr "1拍分長押し"
+
+msgid "CINE_ROLES"
+msgstr "監督|主演|撮影|照明|音楽|衣装|脚本|編集"
+
+msgid "CINE_CAST"
+msgstr "プリンシェフ|うさぎ|打者|ペンギン|チェリー|くまPD|ぷにぷに|キンパペンギン"
+
+msgid "CINE_FILMS"
+msgstr "ペパーミント・キャンディー|殺人の追憶|観相師|アジョシ|哭声|タチャ|エクストリーム・ジョブ|エクストリーム・ジョブ"
+
+msgid "CINE_LINE_1"
+msgstr "あの|頃に|戻|り|たい！"
+
+msgid "CINE_LINE_2"
+msgstr "飯は|ちゃんと|食べ|てる|か？"
+
+msgid "CINE_LINE_3"
+msgstr "私は|王に|なる|顔|か？"
+
+msgid "CINE_LINE_4"
+msgstr "まだ|一|発|ある|ぞ！"
+
+msgid "CINE_LINE_5"
+msgstr "何が|大|事|なん|だ！"
+
+msgid "CINE_LINE_6"
+msgstr "乗った|倍|で|行|く！"
+
+msgid "CINE_LINE_7"
+msgstr "今|まで… |こんな|味は|なかった。"
+
+msgid "CINE_LINE_8"
+msgstr "これは|カルビ|か？ |チキン|か！"

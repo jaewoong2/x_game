@@ -2141,6 +2141,18 @@ msgstr "特輯"
 msgid "NEWS_TRY_IT"
 msgstr "這次換你親自試試？"
 
+msgid "NOTICE_DENIED"
+msgstr "請在手機設定中允許通知"
+
+msgid "NOTICE_FULL"
+msgstr "{n} 張觀看券都補滿了！"
+
+msgid "NOTICE_FULL_BODY"
+msgstr "PD，節目該開播了！"
+
+msgid "NOTICE_ROW"
+msgstr "補滿時通知我"
+
 msgid "OFFER_AD"
 msgstr "看廣告繼續"
 
@@ -4523,3 +4535,105 @@ msgstr "棉花糖"
 
 msgid "WAX_MINT"
 msgstr "薄荷巧克力"
+
+msgid "MENU_BAND_CINEMA"
+msgstr "電影院"
+
+msgid "CINE_LINES"
+msgstr "經典台詞"
+
+msgid "CINE_ROLL"
+msgstr "片尾字幕"
+
+msgid "CINE_SLATE"
+msgstr "場記板"
+
+msgid "CINE_PRIZE"
+msgstr "頒獎典禮"
+
+msgid "CINE_LINES_TIP"
+msgstr "跟著台詞點按"
+
+msgid "CINE_ROLL_TIP"
+msgstr "上滑捲動字幕"
+
+msgid "CINE_SLATE_TIP"
+msgstr "跟著節拍打板"
+
+msgid "CINE_PRIZE_TIP"
+msgstr "舉起獎盃"
+
+msgid "CINE_START"
+msgstr "開始放映"
+
+msgid "CINE_LIST"
+msgstr "影片清單"
+
+msgid "CINE_NEXT"
+msgstr "下一部"
+
+msgid "CINE_TAP"
+msgstr "點"
+
+msgid "CINE_HOLD"
+msgstr "按住"
+
+msgid "CINE_DRAG"
+msgstr "按住拖曳"
+
+msgid "CINE_WRONG"
+msgstr "跟著箭頭"
+
+msgid "CINE_KEEP"
+msgstr "繼續按住"
+
+msgid "CINE_GUIDE"
+msgstr "圓圈重合時按下"
+
+msgid "CINE_LEFT"
+msgstr "按住向左拖"
+
+msgid "CINE_RIGHT"
+msgstr "按住向右拖"
+
+msgid "CINE_UP"
+msgstr "按住向上拖"
+
+msgid "CINE_TAP_TIP"
+msgstr "輕點一下"
+
+msgid "CINE_HOLD_TIP"
+msgstr "按住一拍"
+
+msgid "CINE_ROLES"
+msgstr "導演|主演|攝影|燈光|音樂|服裝|編劇|剪輯"
+
+msgid "CINE_CAST"
+msgstr "布丁大廚|兔子|擊球手|企鵝|櫻桃|熊導演|軟糖|紫菜飯捲企鵝"
+
+msgid "CINE_FILMS"
+msgstr "薄荷糖|殺人回憶|觀相|大叔|哭聲|老千|雞不可失|雞不可失"
+
+msgid "CINE_LINE_1"
+msgstr "我|想|回|去|啊！"
+
+msgid "CINE_LINE_2"
+msgstr "你|有|好好|吃飯|嗎？"
+
+msgid "CINE_LINE_3"
+msgstr "我|有|帝王|之相|嗎？"
+
+msgid "CINE_LINE_4"
+msgstr "還|剩|一|發|呢！"
+
+msgid "CINE_LINE_5"
+msgstr "什|麼|才|重|要！"
+
+msgid "CINE_LINE_6"
+msgstr "跟|了|再|加|倍！"
+
+msgid "CINE_LINE_7"
+msgstr "至今|為止… |從未|有過|這種滋味。"
+
+msgid "CINE_LINE_8"
+msgstr "這是|烤排骨|嗎？ |炸雞|嗎！"

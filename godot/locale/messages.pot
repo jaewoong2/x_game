@@ -2139,6 +2139,18 @@ msgstr ""
 msgid "NEWS_TRY_IT"
 msgstr ""
 
+msgid "NOTICE_DENIED"
+msgstr ""
+
+msgid "NOTICE_FULL"
+msgstr ""
+
+msgid "NOTICE_FULL_BODY"
+msgstr ""
+
+msgid "NOTICE_ROW"
+msgstr ""
+
 msgid "OFFER_AD"
 msgstr ""
 
@@ -4514,4 +4526,106 @@ msgid "WAX_COTTON"
 msgstr ""
 
 msgid "WAX_MINT"
+msgstr ""
+
+msgid "MENU_BAND_CINEMA"
+msgstr ""
+
+msgid "CINE_LINES"
+msgstr ""
+
+msgid "CINE_ROLL"
+msgstr ""
+
+msgid "CINE_SLATE"
+msgstr ""
+
+msgid "CINE_PRIZE"
+msgstr ""
+
+msgid "CINE_LINES_TIP"
+msgstr ""
+
+msgid "CINE_ROLL_TIP"
+msgstr ""
+
+msgid "CINE_SLATE_TIP"
+msgstr ""
+
+msgid "CINE_PRIZE_TIP"
+msgstr ""
+
+msgid "CINE_START"
+msgstr ""
+
+msgid "CINE_LIST"
+msgstr ""
+
+msgid "CINE_NEXT"
+msgstr ""
+
+msgid "CINE_TAP"
+msgstr ""
+
+msgid "CINE_HOLD"
+msgstr ""
+
+msgid "CINE_DRAG"
+msgstr ""
+
+msgid "CINE_WRONG"
+msgstr ""
+
+msgid "CINE_KEEP"
+msgstr ""
+
+msgid "CINE_GUIDE"
+msgstr ""
+
+msgid "CINE_LEFT"
+msgstr ""
+
+msgid "CINE_RIGHT"
+msgstr ""
+
+msgid "CINE_UP"
+msgstr ""
+
+msgid "CINE_TAP_TIP"
+msgstr ""
+
+msgid "CINE_HOLD_TIP"
+msgstr ""
+
+msgid "CINE_ROLES"
+msgstr ""
+
+msgid "CINE_CAST"
+msgstr ""
+
+msgid "CINE_FILMS"
+msgstr ""
+
+msgid "CINE_LINE_1"
+msgstr ""
+
+msgid "CINE_LINE_2"
+msgstr ""
+
+msgid "CINE_LINE_3"
+msgstr ""
+
+msgid "CINE_LINE_4"
+msgstr ""
+
+msgid "CINE_LINE_5"
+msgstr ""
+
+msgid "CINE_LINE_6"
+msgstr ""
+
+msgid "CINE_LINE_7"
+msgstr ""
+
+msgid "CINE_LINE_8"
 msgstr ""

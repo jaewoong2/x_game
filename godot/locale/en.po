@@ -2146,6 +2146,18 @@ msgstr "SPECIAL"
 msgid "NEWS_TRY_IT"
 msgstr "Now try it yourself!"
 
+msgid "NOTICE_DENIED"
+msgstr "Allow notifications in your phone settings"
+
+msgid "NOTICE_FULL"
+msgstr "All {n} tickets are ready!"
+
+msgid "NOTICE_FULL_BODY"
+msgstr "Time to go on air, PD!"
+
+msgid "NOTICE_ROW"
+msgstr "Notify me when full"
+
 msgid "OFFER_AD"
 msgstr "Watch ad, keep going"
 
@@ -4535,3 +4547,105 @@ msgstr "Cotton candy"
 
 msgid "WAX_MINT"
 msgstr "Mint choc"
+
+msgid "MENU_BAND_CINEMA"
+msgstr "Cinema"
+
+msgid "CINE_LINES"
+msgstr "Movie lines"
+
+msgid "CINE_ROLL"
+msgstr "End credits"
+
+msgid "CINE_SLATE"
+msgstr "Clapperboard"
+
+msgid "CINE_PRIZE"
+msgstr "Awards night"
+
+msgid "CINE_LINES_TIP"
+msgstr "Tap each part of the line"
+
+msgid "CINE_ROLL_TIP"
+msgstr "Slide the credits up"
+
+msgid "CINE_SLATE_TIP"
+msgstr "Snap it on the beat!"
+
+msgid "CINE_PRIZE_TIP"
+msgstr "Raise the trophy"
+
+msgid "CINE_START"
+msgstr "Start film"
+
+msgid "CINE_LIST"
+msgstr "All films"
+
+msgid "CINE_NEXT"
+msgstr "Next film"
+
+msgid "CINE_TAP"
+msgstr "Tap"
+
+msgid "CINE_HOLD"
+msgstr "Hold"
+
+msgid "CINE_DRAG"
+msgstr "Press and drag!"
+
+msgid "CINE_WRONG"
+msgstr "Follow the arrow!"
+
+msgid "CINE_KEEP"
+msgstr "Keep holding!"
+
+msgid "CINE_GUIDE"
+msgstr "Press when the rings meet"
+
+msgid "CINE_LEFT"
+msgstr "Drag left"
+
+msgid "CINE_RIGHT"
+msgstr "Drag right"
+
+msgid "CINE_UP"
+msgstr "Drag up"
+
+msgid "CINE_TAP_TIP"
+msgstr "Tap once!"
+
+msgid "CINE_HOLD_TIP"
+msgstr "Hold for one beat"
+
+msgid "CINE_ROLES"
+msgstr "Director|Star|Camera|Lighting|Music|Costume|Writer|Editor"
+
+msgid "CINE_CAST"
+msgstr "Chef Pudding|Bunny|Batter|Penguin|Cherry|Bear PD|Jelly|Gimbap Penguin"
+
+msgid "CINE_FILMS"
+msgstr "Peppermint Candy|Memories of Murder|The Face Reader|The Man from Nowhere|The Wailing|Tazza|Extreme Job|Extreme Job"
+
+msgid "CINE_LINE_1"
+msgstr "I |want |to |go |back!"
+
+msgid "CINE_LINE_2"
+msgstr "Do |you |even |eat |well?"
+
+msgid "CINE_LINE_3"
+msgstr "Do |I |look |like |royalty?"
+
+msgid "CINE_LINE_4"
+msgstr "Just |one |bul|let |left!"
+
+msgid "CINE_LINE_5"
+msgstr "What |re|al|ly |matters?"
+
+msgid "CINE_LINE_6"
+msgstr "Call |and |dou|ble |it!"
+
+msgid "CINE_LINE_7"
+msgstr "Never |before… |a taste |quite like |this."
+
+msgid "CINE_LINE_8"
+msgstr "Is it |short |rib? |Fried |chicken!"
