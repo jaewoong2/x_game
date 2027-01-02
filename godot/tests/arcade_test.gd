@@ -287,9 +287,9 @@ func touch(at: Vector2, id: int, pressed: bool):
 func screens():
 	var arc = game.arcade
 	game.home(0)
-	check(game.hud.bands.size()==3 and not game.hud.bands[2].disabled and not arc.layer.visible,"정규 방송 옆의 오락실 탭")
-	for i in 3:
-		for j in range(i+1,3):
+	check(game.hud.bands.size()==4 and not game.hud.bands[2].disabled and not arc.layer.visible,"정규 방송 옆의 오락실 탭")
+	for i in 4:
+		for j in range(i+1,4):
 			check(not game.hud.bands[i].get_rect().intersects(game.hud.bands[j].get_rect()),"탭끼리 겹치지 않음")
 		check(game.hud.bands[i].size.x>=48 and game.hud.bands[i].get_rect().end.x<=420,"탭 크기")
 	var regular: int = game.regular_pick
@@ -909,6 +909,49 @@ func press_edges(jelly: Jelly, title: String):
 		var reached := contact+Vector2(0.01,0.01)-jelly.room.size*direction.abs()/2
 		check(held and reached.x>=0 and reached.y>=0 and whole,"%s 경계 %s에 눌렀다 떼도 그물 유지"%[title,direction])
 
+func toy_swipe(start: Vector2, end: Vector2):
+	touch(start,7,true)
+	var event := InputEventScreenDrag.new()
+	event.index = 7
+	event.position = game.board.get_global_transform()*end
+	game.arcade.handle(event,7,false)
+	touch(end,7,false)
+
+func toy_picker():
+	var arc = game.arcade
+	var stage = arc.view()
+	var picker = game.hud.picker
+	var reduced: bool = stage.reduced
+	stage.reduced = true
+	var bar: Vector2 = picker.position+picker.ROW.get_center()
+	var more: Vector2 = picker.position+picker.MORE.get_center()
+	check(picker.size.y<=100 and stage.jelly.size.x>=280 and stage.floor_y()>=stage.size.y-144,"큰 말랑이와 한 줄 선택 바")
+	check(picker.owned==range(20).filter(arc.shelf.has_toy) and picker.row.get_child_count()==arc.shelf.count(),"한 줄에는 모은 것만")
+	var count: int = arc.pokes
+	toy_swipe(bar,bar-Vector2(0,90))
+	check(picker.expanded and picker.sheet.visible and not picker.strip.visible and stage.drawer_lift>250,"위로 밀면 전체 목록")
+	check(picker.position.y+picker.grid.back().get_rect().end.y<=stage.size.y,"펼쳐도 마지막 줄을 누를 수 있음")
+	var locked: Vector2 = picker.position+picker.grid[1].get_rect().get_center()
+	toy_swipe(locked,locked)
+	check(stage.kind==3 and picker.expanded and "말랑 개봉쇼" in picker.hint.text and "고양이" in picker.heading.text,"잠긴 칸의 이름과 얻는 법")
+	game.go_back()
+	check(arc.step==Arcade.Step.TOY and not picker.expanded and stage.drawer_lift==0,"뒤로 가면 목록부터 접음")
+	toy_swipe(more,more)
+	check(picker.expanded,"격자 단추로 전체 목록")
+	var cloud: Vector2 = picker.position+picker.grid[8].get_rect().get_center()
+	toy_swipe(cloud,cloud)
+	check(stage.kind==8 and not picker.expanded and game.hud.name.text=="구름" and arc.shelf.setting("toy",-1)==8,"고르면 바로 접고 선택 저장")
+	toy_swipe(bar,bar-Vector2(0,100))
+	toy_swipe(cloud,cloud+Vector2(0,90))
+	check(not picker.expanded and stage.kind==8,"칸에서 아래로 끌면 선택 없이 접음")
+	toy_swipe(more,more)
+	toy_swipe(Vector2(200,240),Vector2(200,240))
+	check(not picker.expanded and arc.pokes==count and stage.marks.is_empty(),"목록 바깥을 눌러 닫아도 무대에 입력이 새지 않음")
+	toy_swipe(stage.jelly.center,more)
+	check(arc.pokes==count+1 and not picker.expanded and stage.jelly.grabs.is_empty(),"말랑이를 선택 바까지 끌어도 손을 놓음")
+	arc.take_toy(3)
+	stage.reduced = reduced
+
 func squishies():
 	var arc = game.arcade
 	arc.open(Arcade.TOY)
@@ -916,6 +959,7 @@ func squishies():
 	check(arc.step==Arcade.Step.TOY and game.hud.toys.size()==Toys.LIST.size() and game.sound.music.stream.loop,"말랑이 방")
 	for pad in game.hud.toys:
 		check(pad.size.x>=44 and pad.size.y>=44 and pad.get_rect().end.y<=game.board.size.y,"말랑이 고르는 칸 크기")
+	toy_picker()
 	arc.take_toy(1)
 	check(arc.view().kind==3 and "말랑 개봉쇼" in game.hud.tip.text,"없는 말랑이는 얻는 법을 알려 줌")
 	var sounds := {}
@@ -993,7 +1037,13 @@ func collect_toys():
 		if expected==5:
 			arc.visit(arc.fresh_toys[0])
 			check(arc.view().kind==15,"두 번째 판의 첫 새 말랑이는 별 젤리")
-			game.hud.toys[19].pressed.emit()
+			var picker = game.hud.picker
+			var bar: Vector2 = picker.position+picker.ROW.get_center()
+			var before: float = picker.scroll
+			toy_swipe(bar+Vector2(110,0),bar-Vector2(110,0))
+			check(picker.scroll>before and arc.view().kind==15 and not picker.expanded,"가로로 밀 때는 선택하지 않음")
+			var last: Vector2 = picker.position+picker.ROW.end-Vector2(36,36)
+			toy_swipe(last,last)
 			check(arc.view().kind==19 and Shelf.new(arc.shelf.path).setting("toy",-1)==19,"마지막 칸 김밥 선택 저장")
 	# 이전 버전에서 열두 개를 모은 기록에 새 번호만 추가된다.
 	arc.shelf = Shelf.new(temp+".legacy")

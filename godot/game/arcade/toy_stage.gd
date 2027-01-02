@@ -5,14 +5,12 @@ const Jelly = preload("res://game/arcade/jelly.gd")
 const DESK := "res://art/arcade/desk.png"
 const SEAM := 574.0
 const CLEAN := 376.0     # 창문과 선반 아래, 빈 벽이 시작하는 높이
-const COLUMNS := 5
-const ROW_HEIGHT := 58.0
-const TRAY := ROW_HEIGHT*4+24.0
+const Picker = preload("res://game/arcade/toy_picker.gd")
 signal felt(what: String, power: float)
 var desk: Texture2D
 var jelly: Jelly
 var kind := 3
-var owned := func(_i): return true
+var drawer_lift := 0.0
 var clock := 0.0
 var beat_ms := 60000.0/84
 var last_beat := -1
@@ -39,7 +37,7 @@ func choose(index: int) -> void:
 		for id in Toys.LIST.size():
 			if Toys.sheet_index(id)==Toys.sheet_index(index):
 				masks[id] = Jelly.collision_mask(Toys.box(id),image)
-	jelly = Jelly.new(Toys.box(index),sheet.get_size(),minf(236,size.x*0.56) if live else minf(size.x*0.44,size.y*0.52),Toys.LIST[index],masks[index])
+	jelly = Jelly.new(Toys.box(index),sheet.get_size(),size.x*0.68 if live else minf(size.x*0.44,size.y*0.52),Toys.LIST[index],masks[index])
 	fit()
 	var y := floor_y()-jelly.size.y*0.5
 	if live and not reduced:
@@ -47,7 +45,7 @@ func choose(index: int) -> void:
 	jelly.place(Vector2(mid(),y))
 
 func floor_y() -> float:
-	return size.y-TRAY-34 if live else size.y*0.9
+	return size.y-Picker.BAR-46 if live else size.y*0.9
 
 func fit() -> void:
 	if jelly:
@@ -107,10 +105,6 @@ func release(id: int) -> void:
 	taut = false
 	felt.emit("snap" if far>1.3 else "lift",far)
 
-func tray(index: int) -> Rect2:
-	var wide := (size.x-40)/COLUMNS
-	return Rect2(20+(index%COLUMNS)*wide,size.y-TRAY+12+(index/COLUMNS)*ROW_HEIGHT,wide,ROW_HEIGHT)
-
 func _draw() -> void:
 	room(desk,SEAM,CLEAN)
 	if not jelly:
@@ -118,25 +112,15 @@ func _draw() -> void:
 	var high := clampf((floor_y()-jelly.center.y)/jelly.size.y-0.5,0,3)
 	var radius := minf(jelly.span.x,jelly.size.x)*(0.5-0.07*high)
 	var foot := Vector2(clampf(jelly.center.x,radius,size.x-radius),floor_y()-6)
-	draw_set_transform(foot,0,Vector2(1,0.11))
+	# 펼친 동안에는 물리 좌표를 그대로 두고 말랑이와 그림자를 함께 축소한다.
+	var anchor := Vector2(mid(),108.0)
+	var zoom := 1.0-drawer_lift/(floor_y()-anchor.y) if live else 1.0
+	var shift := anchor*(1.0-zoom)
+	draw_set_transform(shift+foot*zoom,0,Vector2(1,0.11)*zoom)
 	draw_circle(Vector2.ZERO,radius,Color(0.13,0.12,0.3,0.28-0.05*high),true,-1,true)
-	draw_set_transform(Vector2.ZERO)
+	draw_set_transform(shift,0,Vector2.ONE*zoom)
 	jelly.draw(self,Toys.sheet(kind))
 	for m in marks:
 		var u: float = (clock-m[1])/0.35
 		draw_circle(m[0],14+46*ease_out(u),Color(LIGHT,0.75*(1-u)),false,5*(1-u)+1,true)
-	if not live:
-		return
-	draw_rect(Rect2(0,size.y-TRAY,size.x,TRAY),Palette.NIGHT)
-	draw_rect(Rect2(0,size.y-TRAY,size.x,3),INK)
-	for i in Toys.LIST.size():
-		var cell := tray(i)
-		var has: bool = owned.call(i)
-		if i==kind:
-			draw_circle(cell.get_center(),26,Palette.DUSK,true,-1,true)
-			draw_circle(cell.get_center(),26,GOLD,false,3,true)
-		elif not has:
-			draw_circle(cell.get_center(),24,Color(Palette.DUSK,0.45),true,-1,true)
-		var shape := Toys.box(i).size
-		var tray_foot := cell.get_center()+Vector2(0,20*shape.y/shape.x)
-		Toys.draw(self,i,tray_foot,40,Vector2.ONE,Color.WHITE if has else Color(0.28,0.32,0.48,0.72))
+	draw_set_transform(Vector2.ZERO)

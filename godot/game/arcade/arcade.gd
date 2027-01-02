@@ -18,6 +18,7 @@ const Claw = preload("res://game/arcade/claw_judge.gd")
 const Bird = preload("res://game/arcade/bird_judge.gd")
 const Hearts = preload("res://game/arcade/hearts.gd")
 const Shelf = preload("res://game/arcade/shelf.gd")
+const ToyPicker = preload("res://game/arcade/toy_picker.gd")
 const Toys = preload("res://game/arcade/toys.gd")
 const Burger = preload("res://game/arcade/burger_stage.gd")
 const INK := Palette.INK
@@ -250,7 +251,6 @@ func stage_on(index: int) -> void:
 		stages[index] = made
 		layer.add_child(made)
 		if index==TOY:
-			made.owned = shelf.has_toy
 			made.felt.connect(feel)
 	for key in stages:
 		stages[key].visible = key==index
@@ -633,6 +633,8 @@ func prepare_cues(ms: int) -> void:
 		return  # 발걸음은 반주에 있다.
 	var previous := -9999
 	var half := roundi(judge.beat*0.5)
+	# 왁뿌볼 단독 곡에서는 기타와 피아노 위로 반복되는 짧은 신호만 낮춘다.
+	var tick_db := -4.0 if pick==WAX else 0.0
 	for n in judge.notes:
 		if n.kind=="trap":
 			if pick==BURGER:  # 리믹스의 함정 소리는 반주에 있다.
@@ -648,14 +650,14 @@ func prepare_cues(ms: int) -> void:
 			continue
 		var flight := act(n.group)==BIRD
 		if gap>half and (not flight or gap>=900):
-			add_cue(ms,n.at-half,"ready")
+			add_cue(ms,n.at-half,"ready",tick_db)
 		if flight:
 			add_cue(ms,n.at,"note_keys",-11,pow(2.0,(n.pitch-chart(BIRD).base)/12.0))
 		elif n.kind=="hold" and pick!=KEYS:
 			add_cue(ms,n.at,"down")
 			add_cue(ms,n.until,"up")
 		else:
-			add_cue(ms,n.at,"tap")
+			add_cue(ms,n.at,"tap",tick_db)
 	if pick in [CLAW,REMIX]:
 		cues.sort_custom(func(a,b): return a.at<b.at)
 
@@ -1118,6 +1120,11 @@ func back() -> void:
 		Step.PAUSE: resume()
 		Step.OFFER: game.sponsor.decline()
 		Step.HUB: game.menu_view.home(game.regular_pick)
+		Step.TOY:
+			if game.hud.picker.expanded:
+				game.hud.picker.expand(false)
+			else:
+				open()
 		_: open()
 
 # ---------- 말랑이 ----------
@@ -1163,25 +1170,26 @@ func toy_ui() -> void:
 	game.hud.close.accessibility_name = tr("ARCADE_BACK")
 	game.hud.sound = kit.sound_button(272)
 	game.hud.sound.ink = LIGHT
-	game.hud.tip = kit.words(poke_line(),game.board.size.y-view().TRAY-30,26,16,Palette.NIGHT)
-	game.hud.toys = []
-	for i in Toys.LIST.size():
-		var pad: Button = kit.button("",view().tray(i),take_toy.bind(i))
-		for state in ["normal","hover","pressed","disabled"]:
-			pad.add_theme_stylebox_override(state,kit.empty)
-		pad.accessibility_name = tr(Toys.LIST[i].name) if shelf.has_toy(i) else tr("ARCADE_TOY_NONE")
-		game.hud.toys.append(pad)
+	game.hud.tip = kit.words(poke_line(),view().floor_y()+10,28,17,Palette.NIGHT)
+	game.hud.picker = kit.put(ToyPicker.new(),Rect2(Vector2.ZERO,game.board.size))
+	game.hud.picker.setup(game,view(),shelf,take_toy)
 
 func poke_line() -> String:
 	return tr("ARCADE_TOY_PLAY") if pokes==0 else tr("ARCADE_TOY_POKES").format({"n":int(pokes)})
 
 func take_toy(index: int) -> void:
 	if not shelf.has_toy(index):
-		game.hud.tip.text = tr("ARCADE_TOY_HOW")
+		if game.hud.picker.expanded:
+			game.hud.picker.locked(index)
+		else:
+			game.hud.tip.text = tr("ARCADE_TOY_HOW")
 		return
 	shelf.choose("toy",index)
 	view().choose(index)
-	game.refresh_ui()
+	game.hud.name.text = tr(Toys.LIST[index].name)
+	game.hud.feel.text = tr(Toys.LIST[index].feel)
+	game.hud.tip.text = poke_line()
+	game.hud.picker.select(index)
 
 func feel(what: String, power: float) -> void:
 	if step!=Step.TOY:
@@ -1313,6 +1321,7 @@ func hear(events: Array[Dictionary]) -> void:
 func release_all() -> void:
 	if step==Step.TOY and view().jelly:
 		view().jelly.grabs.clear()
+		game.hud.picker.cancel()
 
 func handle(event: InputEvent, id: int, pointer: bool) -> void:
 	if event.device==InputEvent.DEVICE_ID_EMULATION:
@@ -1353,6 +1362,8 @@ func handle(event: InputEvent, id: int, pointer: bool) -> void:
 		return
 	var at: Vector2 = node.get_global_transform().affine_inverse()*event.position
 	if step==Step.TOY:
+		if game.hud.picker.handle(event,id,pointer,at):
+			return
 		if not pointer:
 			node.drag(id,at)
 		elif event.pressed and not event.canceled:

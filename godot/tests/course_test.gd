@@ -57,10 +57,15 @@ func valid(arc: Arcade, data: Dictionary, level: int) -> bool:
 		var last: bool = i==j.notes.size()-1 or j.notes[i+1].group!=n.group
 		match arc.pick:
 			Arcade.WAX:
-				if last!=n.smash or (last and n.at!=bounds[1]-1200):
+				# 구간 경계와 타점을 각각 밀리초로 반올림하므로 최대 1ms 차이가 난다.
+				if last!=n.smash or (last and absf(bounds[1]-n.at-2*j.beat)>1):
 					return false
-				if n.kind=="hold" and (n.at%600!=0 or n.until!=n.at+1200 or j.notes[i+1].at<n.until+600):
-					return false
+				if n.kind=="hold":
+					var offset: float = n.at-bounds[0]
+					if absf(offset-snappedf(offset,j.beat))>1 or n.until-n.at!=roundi(2*j.beat):
+						return false
+					if j.notes[i+1].at-n.until<floori(j.beat):
+						return false
 			Arcade.BURGER:
 				if (first and n.at!=bounds[0]+(1000 if n.group==0 else 500)) or last!=(n.item=="B") or n.at-before<500:
 					return false
