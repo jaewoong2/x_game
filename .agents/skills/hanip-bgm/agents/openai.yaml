@@ -1,0 +1,4 @@
+interface:
+  display_name: "테레비트 음악 감독"
+  short_description: "오리지널 연주곡과 효과음을 방송 채보에 맞춰 설계하고 비교합니다"
+  default_prompt: "$hanip-bgm 으로 테레비트의 장면과 박자에 맞는 오리지널 연주곡을 만들어 줘."
